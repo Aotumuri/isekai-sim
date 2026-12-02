@@ -28,6 +28,10 @@ export const BANKRUPTCY_YEARS = 3;
 export const BANKRUPTCY_DESERTION = 0.15;
 export const BANKRUPTCY_UNREST = 15;
 
+/** Price levels at which expensive food or weapons drag a nation's economy. */
+export const FOOD_DRAG_LEVEL = 1.4;
+export const WEAPON_DRAG_LEVEL = 1.5;
+
 const PHASE_RANK: Record<EconomicPhase, number> = { depression: 0, recession: 1, stable: 2, boom: 3 };
 
 /**
@@ -81,7 +85,8 @@ export function updateEconomicCycles(world: WorldState): void {
     const hubs = hubsByOwner.get(nation.id);
     const wars = world.wars.filter((war) => war.nationAId === nation.id || war.nationBId === nation.id).length;
     const partners = partnerScore.get(nation.id);
-    const drivers = (weather === "bumper" ? 0.3 : weather === "drought" ? -0.5 : 0)
+    const priceDrag = (state.prices.food.multiplier > FOOD_DRAG_LEVEL ? -0.3 : 0) + (wars > 0 && state.prices.weapons.multiplier > WEAPON_DRAG_LEVEL ? -0.2 : 0);
+    const drivers = priceDrag + (weather === "bumper" ? 0.3 : weather === "drought" ? -0.5 : 0)
       + Math.min(0.6, (hubs?.count ?? 0) * 0.3) - (hubs?.blockaded ? 1 : 0) - Math.min(0.75, wars * 0.25)
       + (partners && partners.weight > 0 ? partners.sum / partners.weight * 0.3 : 0)
       + (drawUnit(world, `cycle:${nation.id}:${year}`) - 0.5) * 1.2;
