@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { FOOD_INTERVAL, updateFoodSupply } from "../../src/sim/food-supply";
 import { getHarvestWeather, HARVEST_WEATHER_FACTORS, hasEpidemic } from "../../src/sim/harvest-weather";
+import { updateSupplyAssessment } from "../../src/sim/supply-assessment";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { createSeededWorld } from "../helpers/seeded-world";
 
@@ -65,4 +66,27 @@ test("an epidemic year removes part of the population once and is announced", ()
   world.time.slowTick += FOOD_INTERVAL;
   updateFoodSupply(world);
   assert.equal((world.events ?? []).filter((event) => event.message.startsWith("Epidemic in ") && event.nationIds.includes(nation.id)).length, 1);
+});
+
+test("a breakthrough year adds a full level of progress once and is announced", async () => {
+  const { getResearchPortfolio, getResearchCost, updateResearch } = await import("../../src/sim/research");
+  const { hasBreakthrough } = await import("../../src/sim/harvest-weather");
+  const world = scene(true);
+  const nation = world.nations[0]!;
+  let year = 0;
+  while (!hasBreakthrough(world, nation.id, year)) year++;
+  assert.equal(hasBreakthrough(scene(false), nation.id, year), false);
+  world.time.fastTick = year * 365 + 100;
+  world.time.slowTick = 100;
+  nation.resources.steel = nation.resources.weapons = 1000; nation.resources.fuel = 100;
+  updateSupplyAssessment(world);
+  const root = getResearchPortfolio(world, nation.id);
+  const cost = getResearchCost(root, root.primaryBranch);
+  updateResearch(world);
+  assert.equal(root.breakthroughYear, year);
+  assert.equal((world.events ?? []).filter((event) => event.message.startsWith("Breakthrough in ") && event.nationIds.includes(nation.id)).length, 1);
+  assert(root.progress[root.primaryBranch] >= cost - 1e-9 || root.levels[root.primaryBranch] > 0);
+  world.time.slowTick += 10;
+  updateResearch(world);
+  assert.equal((world.events ?? []).filter((event) => event.message.startsWith("Breakthrough in ") && event.nationIds.includes(nation.id)).length, 1);
 });

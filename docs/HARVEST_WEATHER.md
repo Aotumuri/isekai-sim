@@ -9,3 +9,7 @@ Each nation draws a harvest weather for every in-world year: 10% droughts (harve
 ## Epidemics
 
 In 4% of nation-years an epidemic also strikes, removing 3% of the population of every district of the nation (`hasEpidemic`, same hash approach). It is announced as an `epidemic` chronicle headline and is not counted as famine deaths.
+
+## Scientific breakthroughs
+
+In 6% of nation-years the nation's scientists make a breakthrough (`hasBreakthrough`): the infantry program's main branch gains one full level of progress. It is announced as a `breakthrough` chronicle headline.

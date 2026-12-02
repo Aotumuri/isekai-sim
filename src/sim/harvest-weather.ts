@@ -60,3 +60,19 @@ export function hasEpidemic(world: WorldState, nationId: NationId, year: number)
   if (world.settings?.harvestWeatherEnabled !== true) return false;
   return identityHash(`${world.worldSeed ?? 0}:${nationId}:epidemic:${year}`) % 100 < EPIDEMIC_PERCENT;
 }
+
+/** Share of nation-years (percent) with a scientific breakthrough. */
+export const BREAKTHROUGH_PERCENT = 6;
+
+/**
+ * Tells whether a nation's scientists make a breakthrough in a year, without using random state.
+ *
+ * @param world World whose seed drives the draw.
+ * @param nationId Nation to look up.
+ * @param year In-world year index.
+ * @returns True on a breakthrough year; always false when natural events are disabled.
+ */
+export function hasBreakthrough(world: WorldState, nationId: NationId, year: number): boolean {
+  if (world.settings?.harvestWeatherEnabled !== true) return false;
+  return identityHash(`${world.worldSeed ?? 0}:${nationId}:breakthrough:${year}`) % 100 < BREAKTHROUGH_PERCENT;
+}

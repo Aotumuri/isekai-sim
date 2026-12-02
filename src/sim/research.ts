@@ -1,4 +1,5 @@
 import { countResearchPartners } from "./diplomacy";
+import { getWeatherYear, hasBreakthrough } from "./harvest-weather";
 import { changeResource } from "./international-trade";
 import { getPrototypeMaterialRates, prototypeScienceLimit } from "./research-materials";
 import { effectiveResearchLevel, lateResearchCost, limitEquipmentStat } from "./research-progression";
@@ -38,6 +39,8 @@ export interface ResearchPortfolio {
   primaryBranch: ResearchBranch;
   status: "researching" | "saving resources" | "capital isolated" | "complete" | "paused" | "government in exile";
   lastScience: number; totalScience: number; completedProjects: number;
+  /** In-world year whose breakthrough draw was last made. */
+  breakthroughYear?: number;
 }
 export interface ResearchState {
   byNationId: Map<NationId, ResearchPortfolio>; lastSlowTick: number; lastRetrofitSlowTick: number;
@@ -242,6 +245,23 @@ function advanceResearch(world: WorldState, nationId: NationId, { family, progra
   }
 }
 
+/**
+ * Gives the nation's main infantry branch a full level of progress in a breakthrough year.
+ *
+ * @param world World to read and announce in.
+ * @param nationId Nation whose scientists may break through.
+ * @param root The nation's root research program.
+ */
+function applyBreakthrough(world: WorldState, nationId: NationId, root: ResearchPortfolio): void {
+  const year = getWeatherYear(world);
+  if (root.breakthroughYear === year) return;
+  root.breakthroughYear = year;
+  if (!hasBreakthrough(world, nationId, year)) return;
+  root.progress[root.primaryBranch] += getResearchCost(root, root.primaryBranch);
+  recordSimulationEvent(world, { category: "research", nationIds: [nationId],
+    message: `Breakthrough in ${nationId}: scientists leap ahead in ${RESEARCH_BRANCH_NAMES[root.primaryBranch].toLowerCase()}.` });
+}
+
 export function updateResearch(world: WorldState): void {
   if (!world.settings?.researchEnabled) return;
   // The science budget and material costs apply once per ten-day accounting cycle.
@@ -272,6 +292,7 @@ export function updateResearch(world: WorldState): void {
     }
     if (!total) continue;
     const root = getResearchPortfolio(world, nation.id);
+    applyBreakthrough(world, nation.id, root);
     const investment = root.investment === "ambitious" ? 1.5 : root.investment === "economy" ? 0.5 : 1;
     const capacity = Math.min(3, 0.6 + (cities.get(nation.id)?.length ?? 0) * 0.12 + getNationCharacter(world, nation.id).innovation * 0.5) * investment;
     const materialLimit = Math.min(Math.max(0, nation.resources.steel - 6) / 0.4, Math.max(0, nation.resources.weapons - 6) / 0.2);
