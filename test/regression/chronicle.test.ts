@@ -384,4 +384,23 @@ test("chronicle announces each new technological age once", () => {
   portfolio.levels.armor = 9;
   observeChronicle(world, chronicle);
   assert.equal(eras()[1]!.names[0], "industrial");
+test("chronicle names the temperament of a commander who breaks off an offensive, once per cooldown", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const nationId = world.nations[0]!.id;
+  const breakOff = (id: string, breakOffTemperament: "deliberate" | "prompt") =>
+    world.offensiveOperations.history.push({ id, nationId, breakOffTemperament } as never);
+  breakOff("op-1", "deliberate");
+  breakOff("op-2", "prompt");
+  observeChronicle(world, chronicle);
+  observeChronicle(world, chronicle);
+  const kinds = () => chronicle.entries.filter((entry) => entry.kind.startsWith("commander-")).map((entry) => entry.kind);
+  assert.deepEqual(kinds(), ["commander-cautious"]);
+  world.time.fastTick += 400 * 1000;
+  breakOff("op-3", "prompt");
+  observeChronicle(world, chronicle);
+  assert.deepEqual(kinds(), ["commander-cautious", "commander-bold"]);
+  const bold = chronicle.entries.at(-1)!;
+  assert.match(translateHeadline("ja", "commander-bold", bold.names, bold.text), /果敢/);
 });
