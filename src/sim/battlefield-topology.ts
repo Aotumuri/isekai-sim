@@ -1007,8 +1007,15 @@ function sumRanges(ranges: Range[], prefixes: ReturnType<typeof buildPrefixes>) 
     capitals: sum(prefixes.capitals), contacts: sum(prefixes.frontline) };
 }
 
+const expandedRangesCache = new WeakMap<Range[], { order: MesoRegionId[]; ids: MesoRegionId[] }>();
+
+/** Expands DFS ranges into sorted region ids; memoized because structures are reused across ticks. Callers must not mutate the result. */
 function expandRanges(ranges: Range[], order: MesoRegionId[]): MesoRegionId[] {
-  return ranges.flatMap((range) => order.slice(range.start, range.end)).sort(compareIds);
+  const cached = expandedRangesCache.get(ranges);
+  if (cached && cached.order === order) return cached.ids;
+  const ids = ranges.flatMap((range) => order.slice(range.start, range.end)).sort(compareIds);
+  expandedRangesCache.set(ranges, { order, ids });
+  return ids;
 }
 
 function opportunityKey(opportunity: CollapseOpportunity): string {
