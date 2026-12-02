@@ -29,3 +29,16 @@ export function getNationCharacter(world: WorldState, nationId: NationId, readOn
   if (nation && !readOnly) nation.character = profile;
   return profile;
 }
+
+/** Every doctrine, in profile order. */
+export const NATIONAL_DOCTRINES: readonly NationalDoctrine[] = PROFILES.map((profile) => profile.doctrine);
+
+/**
+ * Returns a fresh copy of the character profile of a doctrine.
+ *
+ * @param doctrine Doctrine to look up.
+ * @returns A mutable copy of the profile.
+ */
+export function createDoctrineCharacter(doctrine: NationalDoctrine): NationCharacter {
+  return { ...PROFILES.find((profile) => profile.doctrine === doctrine)! };
+}

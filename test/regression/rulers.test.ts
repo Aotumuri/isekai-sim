@@ -80,3 +80,19 @@ test("a ruler can be slain when the capital falls and is replaced at once", () =
   assert(slain > 0);
   assert((world.events ?? []).some((event) => event.message.startsWith("Ruler slain in ")));
 });
+
+test("some successions shift the nation's doctrine and announce it", () => {
+  const world = scene();
+  advance(world, 1);
+  let shifted = 0;
+  for (const nation of world.nations) {
+    const before = nation.character?.doctrine;
+    for (let fall = 1; fall < 80; fall++) {
+      nation.capitalFallCount += 1;
+      advance(world, 1);
+      if (nation.character && nation.character.doctrine !== before) { shifted += 1; break; }
+    }
+  }
+  assert(shifted > 0);
+  assert((world.events ?? []).some((event) => /^Doctrine shift in .+ path\.$/.test(event.message)));
+});

@@ -46,6 +46,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "disaster-relief": "{0}は災害に見舞われた{1}に救援金を送った。",
     comet: "{0}年、彗星が空を横切り、どの国も不安に包まれた。",
     "ruler-died": "{0}の{1}（{2}）が{3}年の治世を終えて世を去った。",
+    "doctrine-shift": "新しい君主のもと、{0}は{1}の道へ舵を切った。",
     "ruler-slain": "{0}の首都陥落で、君主{1}が討ち死にした。",
     succession: "{0}で{1}が王位に就いた。",
     "succession-dispute": "{0}で{1}が継承争いの末に王位に就き、国内に不満が広がっている。",
@@ -77,6 +78,8 @@ const WONDER_NAMES_JA: Readonly<Record<string, string>> = { "great-library": "�
 
 const RULER_EPITHETS_JA: Readonly<Record<string, string>> = { unlucky: "不運王", conqueror: "征服王", hapless: "失地王", builder: "建設王", wise: "賢王", steady: "堅実王" };
 
+const DOCTRINE_NAMES_JA: Readonly<Record<string, string>> = { expansionist: "拡張主義", merchant: "商業重視", technocrat: "技術官僚", guardian: "守護", pragmatist: "現実主義", isolationist: "孤立主義" };
+
 const TECH_ERA_NAMES_JA: Readonly<Record<string, string>> = { dawn: "夜明け", early: "黎明", industrial: "工業", mechanized: "機械化", modern: "近代" };
 
 const WAR_CAUSES: Record<UiLanguage, Partial<Record<string, string>>> = {
@@ -107,6 +110,7 @@ export function translateHeadline(language: UiLanguage, kind: string, names: rea
   if (kind === "tech-era" && names.length === 1) return template.replace("{0}", TECH_ERA_NAMES_JA[names[0]!] ?? names[0]!);
   if ((kind === "wonder-begun" || kind === "wonder-built" || kind === "wonder-lost") && names.length === 2) return template.replace("{0}", names[0]!).replace("{1}", WONDER_NAMES_JA[names[1]!] ?? names[1]!);
   if (kind === "ruler-died" && names.length === 4) return template.replace("{0}", names[0]!).replace("{1}", names[1]!).replace("{2}", RULER_EPITHETS_JA[names[2]!] ?? names[2]!).replace("{3}", names[3]!);
+  if (kind === "doctrine-shift" && names.length === 2) return template.replace("{0}", names[0]!).replace("{1}", DOCTRINE_NAMES_JA[names[1]!] ?? names[1]!);
   if (kind === "research-first" && names.length === 3) {
     const branch = RESEARCH_BRANCH_MESSAGE_KEYS[names[1]!];
     return template.replace(/\{(\d)\}/g, (_, index: string) => (index === "1" && branch ? MESSAGES[language][branch] : names[Number(index)] ?? ""));

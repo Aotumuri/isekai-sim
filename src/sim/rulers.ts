@@ -3,6 +3,7 @@ import { identityHash } from "./nation-identity";
 import { isNationActive } from "./nation-active";
 import { getWeatherYear } from "./harvest-weather";
 import { hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
+import { createDoctrineCharacter, getNationCharacter, NATIONAL_DOCTRINES } from "./nation-character";
 import type { NationRuntime } from "./nation-runtime";
 import type { WorldState } from "./world-state";
 
@@ -84,10 +85,25 @@ export function judgeReign(world: WorldState, nation: NationRuntime, ruler: Rule
   return "steady";
 }
 
+/** Share of heirs (percent) who steer the nation toward a new doctrine. */
+export const DOCTRINE_SHIFT_PERCENT = 40;
+
+function maybeShiftDoctrine(world: WorldState, nation: NationRuntime, heirName: string): void {
+  const roll = identityHash(`${world.worldSeed ?? 0}:${nation.id}:doctrine:${nation.rulerCount}`);
+  if (roll % 100 >= DOCTRINE_SHIFT_PERCENT) return;
+  const current = getNationCharacter(world, nation.id).doctrine;
+  const options = NATIONAL_DOCTRINES.filter((doctrine) => doctrine !== current);
+  const next = options[(roll >>> 8) % options.length]!;
+  nation.character = createDoctrineCharacter(next);
+  recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+    message: `Doctrine shift in ${nation.id}: ${heirName} turns the nation toward the ${next} path.` });
+}
+
 function installHeir(world: WorldState, nation: NationRuntime, year: number, disputePercent: number): void {
   const heir = createRuler(world, nation, nation.rulerCount ?? 1, year);
   nation.rulerCount = (nation.rulerCount ?? 1) + 1;
   nation.ruler = heir;
+  maybeShiftDoctrine(world, nation, heir.name);
   if (identityHash(`${world.worldSeed ?? 0}:${nation.id}:dispute:${world.time.fastTick}`) % 100 < disputePercent) {
     const unrest = world.domesticUnrest?.byNationId.get(nation.id);
     if (unrest) unrest.pressure = Math.min(100, unrest.pressure + DISPUTED_SUCCESSION_UNREST);

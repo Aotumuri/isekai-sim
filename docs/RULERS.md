@@ -9,6 +9,8 @@ Every active nation has a named ruler (`nation.ruler`, `src/sim/rulers.ts`). The
 - **Epithets** are awarded when a ruler dies (`judgeReign`), from the nation's record during the reign, in priority order: *Unlucky* (the capital fell), *Conqueror* (land grew 30% or more), *Hapless* (land shrank 30% or more), *Builder* (a wonder was completed), *Wise* (research total grew by 4 or more), otherwise *Steady*.
 - **Succession** follows at once. In 15% of successions the throne is disputed, which adds 30 to the nation's domestic unrest pressure.
 
+In 40% of successions the heir changes the nation's doctrine (`maybeShiftDoctrine` replaces `nation.character` with another doctrine's profile), so aggression, cooperation, innovation and thrift drift across dynasties. It is announced as a `doctrine-shift` headline.
+
 When a capital falls, the ruler is killed in 35% of cases (`ruler-slain` headline) and the succession that follows is disputed 60% of the time.
 
 The chronicle records `ruler-died` (with name, epithet and years of reign), `succession` and `succession-dispute` headlines, localized in Japanese with the epithet translated.
