@@ -10,7 +10,8 @@ function scene(resistance = 0.6, count = GOVERNORATE_MIN_DISTRICTS) {
   const world = createSeededWorld({ quick: true });
   world.settings = createSimulationSettings({ politicalTurbulenceEnabled: true, diplomacyEnabled: true });
   const nation = world.nations[0]!;
-  const ids = world.macroRegions.filter((macro) => macro.nationId === nation.id).flatMap((macro) => macro.mesoRegionIds).slice(0, count);
+  const ids = world.macroRegions.filter((macro) => macro.nationId === nation.id).flatMap((macro) => macro.mesoRegionIds)
+    .filter((id) => id !== nation.capitalMesoId && world.mesoRegions.find((region) => region.id === id)?.type === "land").slice(0, count);
   world.annexations = new Map(ids.map((id) => [id, { owner: nation.id, resistance }]));
   return { world, nation, ids };
 }
@@ -64,4 +65,21 @@ test("a disloyal governorate revolts and its owner concedes or cracks down", () 
   }
   assert((world.events ?? []).some((event) => event.message.startsWith("Governorate revolt in ")));
   assert((world.events ?? []).some((event) => /^Governorate (self-rule|crackdown) in /.test(event.message)));
+});
+
+test("a governorate that revolts repeatedly breaks away as a new nation", () => {
+  const { world, nation } = scene(0.95);
+  world.domesticUnrest = { byNationId: new Map([[nation.id, { pressure: 100, lowSupportSlowTicks: 0, lastSlowTick: 0, cooldownUntilSlowTick: 0, phase: "crisis", revolutions: 0 }]]) };
+  const before = world.nations.length;
+  review(world, 1);
+  for (let year = 2; year < 300 && world.nations.length === before; year++) {
+    for (const state of world.annexations!.values()) state.resistance = 0.95;
+    world.domesticUnrest!.byNationId.get(nation.id)!.pressure = 100;
+    review(world, year);
+  }
+  assert.equal(world.nations.length, before + 1);
+  assert((world.events ?? []).some((event) => event.message.startsWith("Governorate independence ")));
+  assert.equal(world.governorates!.size, 0);
+  const founded = world.nations[world.nations.length - 1]!;
+  assert(founded.macroRegionIds.length > 0);
 });

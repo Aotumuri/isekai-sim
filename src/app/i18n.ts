@@ -62,6 +62,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "governorate-self-rule": "{0}は{1}総督府に広い自治を認めた。",
     "governorate-crackdown": "{0}は秩序回復のため、総督{1}を{2}総督府に送り込んだ。",
     "governorate-integrated": "{1}総督府は{0}の通常の州に統合された。",
+    "governorate-independence": "{0}の{1}総督府が{2}として独立した。",
     "federation-formed": "{1}か国が連邦を結成した。{0}が誕生した。",
     "federation-secession": "{0}が{1}から離脱した。",
     "federation-dissolved": "{0}は構成国が足りなくなり解消された。",
