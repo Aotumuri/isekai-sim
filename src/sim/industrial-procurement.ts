@@ -5,6 +5,7 @@ import { purchaseIndustrialResource, resourceReserve, TRADE_RESOURCE_VALUES, typ
 import { militaryFundingCost } from "./military-funding";
 import { isNationActive } from "./nation-active";
 import type { NationRuntime } from "./nation-runtime";
+import type { ProcurementExclusionReason } from "./instrumentation";
 import { getManualGovernmentId } from "./player-nation";
 import { assessIndustrialReserve, INDUSTRIAL_RESOURCES, type IndustrialResource } from "./resource-planning";
 import { daysToSlowTicks } from "./time";
@@ -51,7 +52,8 @@ function reserveCash(nation: NationRuntime, atWar: boolean): number {
     foodShortfall * TRADE_RESOURCE_VALUES.food;
 }
 
-function planPurchases(nation: NationRuntime, atWar: boolean, incoming: Set<IndustrialResource> | undefined): ProcurementPlan {
+function planPurchases(world: WorldState, nation: NationRuntime, atWar: boolean, incoming: Set<IndustrialResource> | undefined): ProcurementPlan {
+  const observe = world.instrumentation?.observeProcurementExclusion;
   const cashReserve = reserveCash(nation, atWar);
   const needs: Need[] = [];
   const exportFloors = new Map<IndustrialResource, number>();
@@ -59,8 +61,12 @@ function planPurchases(nation: NationRuntime, atWar: boolean, incoming: Set<Indu
     if (nation.resources[resource] === undefined) continue;
     const { shortage, target, exportFloor } = assessIndustrialReserve(nation, resource, atWar);
     exportFloors.set(resource, Math.max(exportFloor, resourceReserve(nation, resource)));
-    if (nation.treasury!.balance - cashReserve < TRADE_RESOURCE_VALUES[resource] || incoming?.has(resource) ||
-      shortage < 1 || shortage < target * 0.15) continue;
+    const cashShort = nation.treasury!.balance - cashReserve < TRADE_RESOURCE_VALUES[resource];
+    if (cashShort || incoming?.has(resource) || shortage < 1 || shortage < target * 0.15) {
+      // Only nations that actually lack the resource are reported.
+      if (observe && shortage >= 1) observe({ buyerId: nation.id, resource, reason: cashShort ? "cashReserve" : incoming?.has(resource) ? "incomingCargo" : "smallShortage" });
+      continue;
+    }
     const industry = nation.resourceFlow.industry;
     const operational = resource === "fuel" && (industry?.fuelDemand ?? 0) > (industry?.output.fuel ?? 0);
     const military = resource === "weapons" && atWar;
@@ -73,20 +79,30 @@ function planPurchases(nation: NationRuntime, atWar: boolean, incoming: Set<Indu
   return { nation, cashReserve, needs, exportFloors };
 }
 
-function considerSupplier(buyer: ProcurementPlan, seller: ProcurementPlan, landNeighbor: boolean, trust: number): void {
+function considerSupplier(world: WorldState, buyer: ProcurementPlan, seller: ProcurementPlan, landNeighbor: boolean, trust: number): void {
+  const observe = world.instrumentation?.observeProcurementExclusion;
   const fuelFloor = seller.exportFloors.get("fuel")!;
-  if (!landNeighbor && seller.nation.resources.fuel < fuelFloor + 2) return;
+  if (!landNeighbor && seller.nation.resources.fuel < fuelFloor + 2) {
+    if (observe) for (const need of buyer.needs) observe({ buyerId: buyer.nation.id, sellerId: seller.nation.id, resource: need.resource, reason: "sellerFuelFloor" });
+    return;
+  }
   const markup = 1.05 + (1 - (seller.nation.character?.cooperation ?? 0.5)) * 0.1;
   for (const need of buyer.needs) {
     const { resource } = need;
     const floor = seller.exportFloors.get(resource);
     if (floor === undefined) continue;
     const surplus = (seller.nation.resources[resource] ?? 0) - floor;
-    if (surplus < 1) continue;
+    if (surplus < 1) {
+      observe?.({ buyerId: buyer.nation.id, sellerId: seller.nation.id, resource, reason: "noSurplus" });
+      continue;
+    }
     const score = Math.min(1, surplus / need.quantity) + (landNeighbor ? 1 : 0) + trust / 200 - (markup - 1);
     const offers = need.offers;
     const index = offers.findIndex((offer) => score > offer.score);
-    if (index < 0 && offers.length === SUPPLIERS_PER_RESOURCE) continue;
+    if (index < 0 && offers.length === SUPPLIERS_PER_RESOURCE) {
+      observe?.({ buyerId: buyer.nation.id, sellerId: seller.nation.id, resource, reason: "offerListFull" });
+      continue;
+    }
     offers.splice(index < 0 ? offers.length : index, 0, { seller: seller.nation, floor, fuelFloor, markup, score });
     if (offers.length > SUPPLIERS_PER_RESOURCE) offers.pop();
   }
@@ -96,18 +112,27 @@ function findSuppliers(world: WorldState, plans: Map<NationId, ProcurementPlan>,
   const adjacency = new Set(getAdjacentNationPairs(world).map(([a, b]) => relationKey(a, b)));
   const ports = getPortTargetsByNation(world);
   const wars = buildWarAdjacency(world.wars);
+  const observe = world.instrumentation?.observeProcurementExclusion;
+  // Reports a pair-level exclusion once for every side that has needs.
+  const exclude = (a: ProcurementPlan, b: ProcurementPlan, reason: ProcurementExclusionReason) => {
+    if (!observe) return;
+    if (a.needs.length) observe({ buyerId: a.nation.id, sellerId: b.nation.id, reason });
+    if (b.needs.length) observe({ buyerId: b.nation.id, sellerId: a.nation.id, reason });
+  };
   for (const [key, relation] of getDiplomacyState(world).relations) {
     const a = plans.get(relation.nationAId), b = plans.get(relation.nationBId);
-    if (!a || !b || (!a.needs.length && !b.needs.length) || excluded.has(key) || relation.crisis ||
-      wars.get(a.nation.id)?.has(b.nation.id)) continue;
+    if (!a || !b || (!a.needs.length && !b.needs.length)) continue;
+    if (excluded.has(key)) { exclude(a, b, "pairBusyOrRetry"); continue; }
+    if (relation.crisis) { exclude(a, b, "crisis"); continue; }
+    if (wars.get(a.nation.id)?.has(b.nation.id)) { exclude(a, b, "atWar"); continue; }
     const landNeighbor = adjacency.has(key);
-    if (!landNeighbor && (!ports.get(a.nation.id)?.length || !ports.get(b.nation.id)?.length)) continue;
+    if (!landNeighbor && (!ports.get(a.nation.id)?.length || !ports.get(b.nation.id)?.length)) { exclude(a, b, "noPort"); continue; }
     const agreement = relation.treaties.some(({ type, expiresAtSlowTick }) =>
       (type === "trade" || type === "alliance") && expiresAtSlowTick > world.time.slowTick);
-    if ((!agreement && !areFactionPartners(world, a.nation.id, b.nation.id)) ||
-      isTradeEmbargoed(world, a.nation.id, b.nation.id)) continue;
-    if (a.needs.length) considerSupplier(a, b, landNeighbor, relation.trust);
-    if (b.needs.length) considerSupplier(b, a, landNeighbor, relation.trust);
+    if (!agreement && !areFactionPartners(world, a.nation.id, b.nation.id)) { exclude(a, b, "noTradeAgreement"); continue; }
+    if (isTradeEmbargoed(world, a.nation.id, b.nation.id)) { exclude(a, b, "embargo"); continue; }
+    if (a.needs.length) considerSupplier(world, a, b, landNeighbor, relation.trust);
+    if (b.needs.length) considerSupplier(world, b, a, landNeighbor, relation.trust);
   }
 }
 
@@ -144,7 +169,7 @@ function runProcurementReview(world: WorldState, state: InternationalTradeState,
   const wars = buildWarAdjacency(world.wars), manual = getManualGovernmentId(world);
   const plans = new Map<NationId, ProcurementPlan>();
   for (const nation of world.nations) if (nation.id !== manual && nation.treasury && isNationActive(nation)) {
-    plans.set(nation.id, planPurchases(nation, wars.has(nation.id), arrivals.get(nation.id)));
+    plans.set(nation.id, planPurchases(world, nation, wars.has(nation.id), arrivals.get(nation.id)));
   }
   const buyers = [...plans.values()].filter((plan) => plan.needs.length);
   if (!buyers.length) return;

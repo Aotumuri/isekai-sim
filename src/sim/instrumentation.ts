@@ -715,7 +715,22 @@ export type IndustrialProcurementObservation = {
   | { phase: "dispatched" | "delivered" | "returned"; dealId: string; quantity: number }
 );
 
+/** Why a buyer's need or a buyer-seller pair did not become an offer in an industrial procurement review. */
+export type ProcurementExclusionReason =
+  | "cashReserve" | "incomingCargo" | "smallShortage"
+  | "pairBusyOrRetry" | "crisis" | "atWar" | "noPort" | "noTradeAgreement" | "embargo"
+  | "sellerFuelFloor" | "noSurplus" | "offerListFull";
+
+/** One exclusion observed while building procurement offers; the seller is absent for buyer-only reasons. */
+export interface ProcurementExclusionObservation {
+  buyerId: NationId;
+  sellerId?: NationId;
+  resource?: IndustrialResource;
+  reason: ProcurementExclusionReason;
+}
+
 export interface SimulationInstrumentation {
+  observeProcurementExclusion?(sample: ProcurementExclusionObservation): void;
   observeIndustrialProcurement?(sample: IndustrialProcurementObservation): void;
   observeFuelFlow?(sample: FuelFlowObservation): void;
   observeRegionalAdvocacy?(event: RegionalAdvocacyObservation): void;

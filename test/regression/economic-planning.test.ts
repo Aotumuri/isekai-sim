@@ -369,3 +369,14 @@ test("a fuel buyer checks only three routes even among 220 eligible exporters", 
   assert.equal(state.procurement!.attempted, 3);
   assert.equal(state.deals.length, 0);
 });
+
+test("procurement reports the reason a buyer received no offer", () => {
+  const { world, seller, buyer } = connectedMarkets();
+  buyer.resources.steel = 0;
+  getRelation(world, seller.id, buyer.id).treaties.length = 0;
+  const reasons: string[] = [];
+  world.instrumentation = { recordDuration() {}, incrementCounter() {}, observeProcurementExclusion: ({ reason }) => { reasons.push(reason); } };
+  updateInternationalTrade(world);
+  assert.deepEqual(reasons.filter((reason) => reason === "noTradeAgreement"), ["noTradeAgreement"]);
+  assert.equal(getInternationalTradeState(world).deals.length, 0);
+});

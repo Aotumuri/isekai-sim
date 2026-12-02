@@ -83,6 +83,8 @@ const procurement = process.env.WORLD_PROCUREMENT_FUNNEL === "1"
       noRoute: number; rejected: number; dispatched: number; delivered: number; returned: number;
       quantities: { dispatched: number; delivered: number; returned: number } }>()
   : undefined;
+// Exclusion counts keyed by buyer, resource and reason, with the number of distinct sellers involved.
+const procurementExclusions = procurement ? new Map<string, { buyerId: string; resource: string; reason: string; count: number; sellers: Set<string> }>() : undefined;
 assert(!fuelAccounting || !disabled, "Fuel accounting requires the standard economic systems");
 const timings: Partial<Record<SimulationMetricName, number>> = {};
 const counters: Partial<Record<SimulationCounterName, number>> = {};
@@ -97,6 +99,18 @@ if (process.env.WORLD_METRICS === "1" || advocacy || fuelAccounting || procureme
     reassessment?.instrumentation.observeRegionalAdvocacy?.(event);
   },
   ...(fuelAccounting ? { observeFuelFlow: fuelAccounting.record } : {}),
+  ...(procurementExclusions ? {
+    observeProcurementExclusion(event: import("../../src/sim/instrumentation").ProcurementExclusionObservation) {
+      const key = `${event.buyerId}/${event.resource ?? "*"}/${event.reason}`;
+      let entry = procurementExclusions.get(key);
+      if (!entry) {
+        entry = { buyerId: event.buyerId, resource: event.resource ?? "*", reason: event.reason, count: 0, sellers: new Set() };
+        procurementExclusions.set(key, entry);
+      }
+      entry.count++;
+      if (event.sellerId) entry.sellers.add(event.sellerId);
+    },
+  } : {}),
   ...(procurement ? {
     observeIndustrialProcurement(event: import("../../src/sim/instrumentation").IndustrialProcurementObservation) {
       const { buyerId, resource, phase } = event;
@@ -190,6 +204,7 @@ for (const day of days) {
     politicalRecords, heapBeforeGcBytes, peakRssKiB: process.resourceUsage().maxRSS, heapBytes: process.memoryUsage().heapUsed,
     ...(fuelAccounting ? { fuelAccounting: fuelAccounting.summarize(), fiscalAccounting: fiscalAccounting?.summarize() } : {}),
     ...(procurement ? { procurementFunnel: [...procurement.values()] } : {}),
+    ...(procurementExclusions ? { procurementExclusions: [...procurementExclusions.values()].map(({ sellers, ...entry }) => ({ ...entry, sellers: sellers.size })) } : {}),
     ...(advocacy ? { advocacySchedule, advocacy: advocacy.summarize() } : {}),
     ...(reassessment ? { reassessment: reassessment.summarize() } : {}),
     ...(world.instrumentation ? { fastOnlyMs: fastMs, cycleBoundaryMs: slowMs, timings, counters } : {}),
