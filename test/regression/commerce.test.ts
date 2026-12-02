@@ -85,7 +85,7 @@ test("busy ports rise as hubs, earn income and charge foreign traders tolls", ()
   assert(a.treasury!.balance > before.a && b.treasury!.balance < before.b, "the buyer pays the seller's hub a toll");
   assert(hub.tollsCollected > 0);
   assert(getRelation(world, a.id, b.id).grievance > 0);
-  state.traffic.set(regionId, HUB_KEEP_TRAFFIC / 4);
+  state.traffic.set(regionId, HUB_KEEP_TRAFFIC / 4); state.traffic.set(b.capitalMesoId, 0);
   world.time.slowTick += COMMERCE_YEAR;
   updateTradeHubs(world);
   assert.equal(state.hubs.size, 0, "a hub without trade fades");
