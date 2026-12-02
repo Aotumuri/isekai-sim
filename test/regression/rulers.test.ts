@@ -147,3 +147,19 @@ test("a disputed succession amid heavy unrest can topple a monarchy", async () =
   assert.equal(nation.politics!.system, "democracy");
   assert((world.events ?? []).some((event) => event.message.startsWith("Regime change in ")));
 });
+
+test("ruler rapport is symmetric, bounded and tilts opinions", async () => {
+  const { getRulerRapport, MAX_RULER_RAPPORT } = await import("../../src/sim/ruler-rapport");
+  const world = scene();
+  advance(world, 1);
+  const [a, b] = world.nations;
+  assert.equal(getRulerRapport(world, a!, b!), getRulerRapport(world, b!, a!));
+  const seen = new Set<number>();
+  for (let index = 0; index < 400; index++) {
+    a!.ruler = { ...a!.ruler!, name: `Test${index}` };
+    const rapport = getRulerRapport(world, a!, b!);
+    assert(Math.abs(rapport) <= MAX_RULER_RAPPORT);
+    seen.add(Math.sign(rapport));
+  }
+  assert.deepEqual([...seen].sort(), [-1, 0, 1]);
+});

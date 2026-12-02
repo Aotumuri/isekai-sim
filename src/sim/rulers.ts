@@ -7,6 +7,8 @@ import { isNationActive } from "./nation-active";
 import { getWeatherYear } from "./harvest-weather";
 import { hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
 import { convertGovernmentSystem } from "./politics";
+import { getRulerRapport, NOTABLE_RAPPORT } from "./ruler-rapport";
+import { getAdjacentNationPairs } from "./world-cache";
 import { createDoctrineCharacter, getNationCharacter, NATIONAL_DOCTRINES } from "./nation-character";
 import type { NationRuntime } from "./nation-runtime";
 import type { WorldState } from "./world-state";
@@ -160,10 +162,30 @@ function changeGovernmentAfterCrisis(world: WorldState, nation: NationRuntime, p
   if (unrest) unrest.pressure = Math.max(0, unrest.pressure - 30);
 }
 
+/**
+ * Announces a friendship or feud between a new ruler and the ruler of a land neighbor.
+ *
+ * @param world World to update.
+ * @param nation Nation whose ruler has just changed.
+ */
+function announceRapport(world: WorldState, nation: NationRuntime): void {
+  for (const [a, b] of getAdjacentNationPairs(world)) {
+    const otherId = a === nation.id ? b : b === nation.id ? a : null;
+    const other = otherId ? world.nations.find((item) => item.id === otherId) : undefined;
+    if (!other?.ruler || !isNationActive(other)) continue;
+    const rapport = getRulerRapport(world, nation, other);
+    if (Math.abs(rapport) < NOTABLE_RAPPORT) continue;
+    recordSimulationEvent(world, { category: "diplomacy", nationIds: [nation.id, other.id],
+      message: `Ruler ${rapport > 0 ? "friendship" : "feud"}: ${nation.ruler!.name} of ${nation.id} and ${other.ruler.name} of ${other.id}.` });
+    return;
+  }
+}
+
 function installHeir(world: WorldState, nation: NationRuntime, year: number, disputePercent: number): void {
   const heir = createRuler(world, nation, nation.rulerCount ?? 1, year);
   nation.rulerCount = (nation.rulerCount ?? 1) + 1;
   nation.ruler = heir;
+  announceRapport(world, nation);
   maybeShiftDoctrine(world, nation, heir.name);
   if (identityHash(`${world.worldSeed ?? 0}:${nation.id}:dispute:${world.time.fastTick}`) % 100 < disputePercent) {
     const unrest = world.domesticUnrest?.byNationId.get(nation.id);

@@ -46,6 +46,8 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "disaster-relief": "{0}は災害に見舞われた{1}に救援金を送った。",
     comet: "{0}年、彗星が空を横切り、どの国も不安に包まれた。",
     "ruler-died": "{0}の{4}{1}（{2}）が{3}年の在任を終えて世を去った。",
+    "ruler-friendship": "{1}の{0}と{3}の{2}は、親密な友情を結んだ。",
+    "ruler-feud": "{1}の{0}と{3}の{2}は、深い確執に陥った。",
     "world-congress": "{0}会議が{2}大国の間で{1}に終わった。",
     "regime-republic": "{0}で王政が倒れ、共和制が宣言された。",
     "regime-crown": "{0}で強権者が王冠を奪い、共和制は終わった。",
