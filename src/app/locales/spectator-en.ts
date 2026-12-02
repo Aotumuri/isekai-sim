@@ -7,6 +7,8 @@ export const SPECTATOR_EN = {
   cinemaButton: "Cinema",
   cinemaTitle: "Cinematic camera: tours fronts, capitals and headlines on its own (V)",
   cinemaFront: "Front line: {0} vs {1}",
+  cinemaFrontAdvance: "Front line: {0} presses {1}",
+  cinemaFrontHolds: "Front line: {1} holds against {0}",
   cinemaCapital: "{0}'s capital is under threat",
   cinemaGiant: "{0}, the largest nation",
   cinemaSpotlight: "Spotlight: {0}",

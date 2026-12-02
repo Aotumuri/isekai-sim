@@ -26,7 +26,7 @@ test("the tour shows the whole world in peacetime and rotates through fronts dur
   assert.ok(listFrontLinks(world).length > 0);
   const warHistory = createShotHistory();
   const kinds = new Set<string>();
-  for (let index = 0; index < 8; index += 1) { const shot = chooseTourShot(world, warHistory); if (shot) kinds.add(shot.kind); }
+  for (let index = 0; index < 8; index += 1) { const shot = chooseTourShot(world, warHistory); if (shot) kinds.add(shot.kind); if (shot?.kind === "front") assert.equal(typeof shot.momentum, "number"); }
   assert.ok(kinds.has("front") || kinds.has("capital"), `kinds: ${[...kinds]}`);
   assert.ok(warHistory.step >= 8);
 });

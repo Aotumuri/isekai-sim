@@ -17,6 +17,8 @@ export interface CinemaShot {
   box: NationBounds;
   /** Nations the shot is about, for the caption. */
   nationIds: NationId[];
+  /** For front shots, how the war goes for the first nation (the attacker), from -1 to 1. */
+  momentum?: number;
 }
 
 /** Memory of what was shown recently, so shots rotate instead of repeating. */
@@ -136,7 +138,8 @@ export function chooseTourShot(world: WorldState, history: ShotHistory): CinemaS
     const pad = 40;
     const box = { minX: cluster.box.minX - pad, minY: cluster.box.minY - pad, maxX: cluster.box.maxX + pad, maxY: cluster.box.maxY + pad };
     const lead = cluster.links[0]!;
-    return { kind: "front", box, nationIds: [lead.fromNationId, lead.toNationId] };
+    const momentum = cluster.links.reduce((sum, link) => sum + link.momentum, 0) / cluster.links.length;
+    return { kind: "front", box, nationIds: [lead.fromNationId, lead.toNationId], momentum };
   };
   const capital = () => findThreatenedCapital(world, links, history.recentCenters);
   const giant = (): CinemaShot | null => {

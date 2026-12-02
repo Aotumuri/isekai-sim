@@ -20,6 +20,8 @@ const MIN_DWELL_MS = 5000;
 const GLIDE_MS = 3200;
 /** Milliseconds the tour pauses after the viewer moves the map by hand. */
 const MANUAL_PAUSE_MS = 25000;
+/** Momentum beyond which the caption says who is gaining ground. */
+const ADVANCE_THRESHOLD = 0.2;
 /** Largest zoom a cinematic shot may use. */
 const SHOT_MAX_SCALE = 2.2;
 /** Slow push-in applied while a shot is held. */
@@ -120,7 +122,13 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
   const describe = (shot: CinemaShot, entry?: ChronicleEntry): string => {
     switch (shot.kind) {
       case "headline": return entry ? translateHeadline(language, entry.kind, entry.names, translateEventMessage(language, entry.text)) : "";
-      case "front": return tr("cinemaFront", name(shot.nationIds[0]!), name(shot.nationIds[1]!));
+      case "front": {
+        const [attacker, defender] = [name(shot.nationIds[0]!), name(shot.nationIds[1]!)];
+        const momentum = shot.momentum ?? 0;
+        if (momentum > ADVANCE_THRESHOLD) return tr("cinemaFrontAdvance", attacker, defender);
+        if (momentum < -ADVANCE_THRESHOLD) return tr("cinemaFrontHolds", attacker, defender);
+        return tr("cinemaFront", attacker, defender);
+      }
       case "capital": return tr("cinemaCapital", name(shot.nationIds[0]!));
       case "spotlight": return tr("cinemaSpotlight", name(shot.nationIds[0]!));
       case "giant": return tr("cinemaGiant", name(shot.nationIds[0]!));

@@ -8,6 +8,8 @@ export const SPECTATOR_JA: Record<keyof typeof SPECTATOR_EN, string> = {
   cinemaButton: "シネマ",
   cinemaTitle: "シネマカメラ: 前線・首都・見出しを自動で巡回します (V)",
   cinemaFront: "前線: {0} 対 {1}",
+  cinemaFrontAdvance: "前線: {0}が{1}を押している",
+  cinemaFrontHolds: "前線: {1}が{0}の攻勢をしのいでいる",
   cinemaCapital: "{0}の首都が脅かされている",
   cinemaGiant: "最大の国 {0}",
   cinemaSpotlight: "注目の国: {0}",
