@@ -8,6 +8,8 @@ While watching, the screen shows a top bar (date, pause, speed), the map, a **La
 
 Unclaimed frontier lands, expeditions, colonies, pirates and sea power are described in [Exploration, colonies and sea power](docs/COLONIZATION.md).
 
+Religions, culture spheres and great people are described in [Religion, culture and great people](docs/RELIGION_AND_CULTURE.md).
+
 ## Setup
 
 ```bash

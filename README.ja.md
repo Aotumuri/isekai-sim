@@ -8,6 +8,8 @@
 
 無主地・探検・植民地・海賊・海軍力は[探検・植民地・海軍力](docs/COLONIZATION.ja.md)にあります。
 
+宗教・文化圏・偉人は[宗教・文化・偉人](docs/RELIGION_AND_CULTURE.ja.md)にあります。
+
 ## セットアップ
 
 ```bash
