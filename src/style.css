@@ -243,3 +243,4 @@ canvas {
 .ranking-label { position: relative; padding: 0 6px; line-height: 20px; }
 .chronicle-politics { color: #d6a6ff; }
 .chronicle-diplomacy { color: #9fc7ff; }
+.chronicle-war-declared, .chronicle-capital-fell, .chronicle-nation-fell, .chronicle-new-leader { font-weight: 600; }
