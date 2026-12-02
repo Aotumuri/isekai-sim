@@ -226,6 +226,8 @@ canvas {
 
 .chronicle-panel { position: fixed; bottom: 12px; right: 12px; width: 320px; max-height: 40vh; overflow: auto; z-index: 15; padding: 8px 12px; border: 1px solid #3a506d; border-radius: 8px; background: rgba(15, 26, 40, 0.85); color: #e7edf6; font: 12px/1.4 "Noto Sans", system-ui, sans-serif; pointer-events: auto; }
 .chronicle-follow { display: block; margin-bottom: 6px; color: #9fb4cf; cursor: pointer; }
+.chronicle-options { margin-bottom: 4px; color: #9fb4cf; }
+.chronicle-options > summary { cursor: pointer; user-select: none; margin-bottom: 4px; }
 .chronicle-link { cursor: pointer; }
 .chronicle-link:hover { background: #1c2f47; }
 .chronicle-panel h3 { margin: 0 0 6px; font-size: 13px; }

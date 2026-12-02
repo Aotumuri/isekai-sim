@@ -79,7 +79,11 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
   bindCheckboxPreference(filterBox, "selectedOnly");
   bindCheckboxPreference(majorBox, "majorOnly");
   bindCheckboxPreference(chimeBox, "chime");
-  panel.append(title, followLabel, paceLabel, filterLabel, majorLabel, chimeLabel, copyButton, empty, list);
+  // Rarely used controls hide in a fold so the feed leaves more of the map visible.
+  const options = document.createElement("details");
+  options.className = "chronicle-options";
+  options.append(Object.assign(document.createElement("summary"), { textContent: t("chronicleOptions") }), followLabel, paceLabel, chimeLabel, copyButton);
+  panel.append(title, filterLabel, majorLabel, options, empty, list);
   root.append(panel);
   const toast = document.createElement("div");
   toast.className = "chronicle-toast";

@@ -47,21 +47,57 @@ function drawShipments(graphics: Graphics, world: WorldState, meso: ReadonlyMap<
   }
 }
 
+/** Axis-aligned label box in world units. */
+interface LabelBox { x: number; y: number; halfWidth: number; halfHeight: number }
+
+function overlaps(a: LabelBox, b: LabelBox): boolean {
+  return Math.abs(a.x - b.x) < a.halfWidth + b.halfWidth && Math.abs(a.y - b.y) < a.halfHeight + b.halfHeight;
+}
+
+function collectVisibleTexts(container: Container): Text[] {
+  if (!container.visible) return [];
+  return container.children.flatMap((child) => child instanceof Text ? (child.visible ? [child] : []) : "children" in child ? collectVisibleTexts(child as Container) : []);
+}
+
+/**
+ * Puts each hub label below its ring, or above it when that collides with a visible nation label, or hides it when both do.
+ *
+ * @param hubLabels Hub labels with their ring centers.
+ * @param obstacles Layer whose visible children are nation labels (center-anchored).
+ */
+export function placeHubLabels(hubLabels: readonly { label: Text; ring: { x: number; y: number } }[], obstacles: Container): void {
+  const boxes: LabelBox[] = collectVisibleTexts(obstacles).map((text) => ({ x: text.x, y: text.y, halfWidth: text.width / 2, halfHeight: text.height / 2 }));
+  for (const { label, ring } of hubLabels) {
+    const halfWidth = label.width / 2, height = label.height;
+    const below: LabelBox = { x: ring.x, y: ring.y + RING_RADIUS + 2 + height / 2, halfWidth, halfHeight: height / 2 };
+    const above: LabelBox = { x: ring.x, y: ring.y - RING_RADIUS - 2 - height / 2, halfWidth, halfHeight: height / 2 };
+    const spot = [below, above].find((box) => !boxes.some((other) => overlaps(box, other)));
+    label.visible = spot !== undefined;
+    if (spot) { label.anchor.set(0.5, spot === below ? 0 : 1); label.position.set(ring.x, spot === below ? ring.y + RING_RADIUS + 2 : ring.y - RING_RADIUS - 2); }
+  }
+}
+
 /**
  * Attaches the hub marker layer and returns its per-frame updater.
  *
  * @param layer Layer that receives the markers.
  * @param world World to read.
+ * @param obstacles Optional layer of nation labels that hub names must not cover.
  * @returns A function that redraws the markers only when the hubs changed.
  */
-export function attachTradeHubMarkers(layer: Container, world: WorldState): () => void {
+export function attachTradeHubMarkers(layer: Container, world: WorldState, obstacles?: Container): () => void {
   let lastSignature = "";
+  let hubLabels: { label: Text; ring: { x: number; y: number } }[] = [];
+  let frame = 0;
   const meso = new Map(world.mesoRegions.map((region) => [region.id, region]));
   return () => {
+    frame += 1;
+    if (obstacles && frame % 15 === 0 && hubLabels.length) placeHubLabels(hubLabels, obstacles);
     const signature = getHubSignature(world);
     if (signature === lastSignature) return;
     lastSignature = signature;
     clearLayer(layer);
+    hubLabels = [];
     const graphics = new Graphics();
     drawShipments(graphics, world, meso);
     for (const hub of world.commerce?.hubs.values() ?? []) {
@@ -78,6 +114,7 @@ export function attachTradeHubMarkers(layer: Container, world: WorldState): () =
       label.anchor.set(0.5, 0);
       label.position.set(center.x, center.y + RING_RADIUS + 2);
       layer.addChild(label);
+      hubLabels.push({ label, ring: { x: center.x, y: center.y } });
     }
     layer.addChild(graphics);
   };

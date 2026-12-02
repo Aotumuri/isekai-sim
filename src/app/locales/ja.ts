@@ -12,6 +12,7 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   autoFollow: " 見出しを自動追従",
   autoPace: " 自動ペース調整（見出しで減速、静かなら加速）",
   selectedOnly: " 選択中の国のみ",
+  chronicleOptions: "その他の設定",
   majorOnly: " 重大な出来事のみ",
   chronicleMore: "（ほか{0}件）",
   copyHistory: "年表をコピー",

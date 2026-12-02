@@ -125,7 +125,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const updateWars = attachWarPanel(leftColumn, world);
   const updateRecords = attachRecordsPanel(leftColumn, world);
   const updateCommerce = attachCommercePanel(leftColumn, world);
-  const updateHubMarkers = attachTradeHubMarkers(renderer.worldLayers.layers.TradeHubs, world);
+  const updateHubMarkers = attachTradeHubMarkers(renderer.worldLayers.layers.TradeHubs, world, renderer.worldLayers.layers.NationLabels);
   const updateFaithCulture = attachFaithCulturePanel(leftColumn, world);
   const topBar = attachTopBar(root, clock, societyPanel.toggle);
   const societyDrawer = root.querySelector<HTMLElement>("#society-panel");
