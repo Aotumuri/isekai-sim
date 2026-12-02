@@ -71,6 +71,10 @@ export const UNREST_LOYALTY = 45;
 /** Years of age a colony needs for each level above the first. */
 export const LEVEL_AGES = [0, 3, 8, 16] as const;
 
+/** Fuel a colony ships home per unit of tribute, and the stock above which it stops. */
+export const COLONY_FUEL_FACTOR = 1.5;
+export const COLONY_FUEL_CAP = 150;
+
 /** Share of the colony's yearly trade value that reaches the treasury. */
 export const COLONY_INCOME_FACTOR = 0.3;
 
@@ -341,6 +345,8 @@ function reviewColony(world: WorldState, colony: Colony, year: number): void {
   const income = Math.round((land?.richness ?? 1) * colony.level * COLONY_INCOME_FACTOR * 10) / 10;
   colony.lastIncome = income;
   if (owner.treasury) owner.treasury.balance += income;
+  // Colonial cargoes include fuel for the mother country's fleet, up to a stockpile cap.
+  owner.resources.fuel = Math.min(COLONY_FUEL_CAP, owner.resources.fuel + income * COLONY_FUEL_FACTOR);
   const target = getLoyaltyTarget(world, colony, owner);
   colony.loyalty = Math.max(0, Math.min(100, colony.loyalty + Math.sign(target - colony.loyalty) * Math.min(10, Math.abs(target - colony.loyalty))));
   if (colony.loyalty >= UNREST_LOYALTY) { colony.warned = false; return; }

@@ -41,7 +41,7 @@ Hooks for other systems: `getColonies`, `findColonyAt`, `foundNationOnProvince`.
 - A title that has just changed hands stays put for 3 years, so the headlines do not flap.
 - When a naval battle ends with at least 500 manpower lost, it is recorded as a named sea battle (for example "the Gale Sea") at most once per pair every 180 days; the side that lost fewer men is named the victor, and a ring flashes on the map for 120 days.
 - **Fleet actions** (`updateFleetActions`): about once a season, each war whose two fleets are both at least 1 ship strong has a 30% chance of a decisive action in the sea between the capitals. The stronger fleet wins more often, the loser sinks about half its free warships and the winner about 15%.
-- **Naval programs** (`naval-program.ts`): nations with colonies (and, more weakly, expeditions or pirates nearby) may commission a warship each year from their treasury (cost 8) while their fleet is below target and their fuel stock can feed another hull. Warships without fuel are moored and count for nothing, as everywhere in the simulation.
+- **Naval programs** (`naval-program.ts`): nations with colonies (and, more weakly, expeditions or pirates nearby) may commission a warship each year from their treasury (cost 8) while their fleet is below target. A warship's fuel upkeep is 1 per slow tick (it was 4), and colonies ship fuel home with their tribute (up to a stockpile of 150), so fleets are sustainable; warships without fuel are still moored and count for nothing.
 
 ## Pirates (`piracy.ts`)
 

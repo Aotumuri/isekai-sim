@@ -14,10 +14,6 @@ import type { WorldState } from "./world-state";
 export const WARSHIP_COST = 8;
 export const WARSHIP_RESERVE = 6;
 
-/** Fuel stock a nation needs before commissioning a ship: a base plus an amount per ship already afloat. */
-export const FUEL_STOCK_BASE = 20;
-export const FUEL_STOCK_PER_SHIP = 10;
-
 /** Ship equivalents of fleet each colony or pirate haven asks for, and the cap. */
 export const FLEET_PER_COLONY = 0.8;
 export const FLEET_PER_HAVEN = 0.5;
@@ -50,9 +46,6 @@ export function updateNavalPrograms(world: WorldState): void {
   for (const nation of world.nations) {
     if (!isNationActive(nation) || !nation.treasury || nation.treasury.balance < WARSHIP_COST + WARSHIP_RESERVE) continue;
     if (getNavalPower(world, nation.id) >= getFleetTarget(world, nation.id)) continue;
-    // Warships burn fuel every slow tick; a nation without a stock to feed them would only moor them.
-    const fleet = world.units.filter((unit) => unit.nationId === nation.id && unit.type === "CombatShip").length;
-    if (nation.resources.fuel < FUEL_STOCK_BASE + FUEL_STOCK_PER_SHIP * fleet) continue;
     const ports = getNationPorts(world, nation.id);
     if (!ports.length || !spendTreasury(nation.treasury, "military", WARSHIP_COST)) continue;
     const port = ports[identityHash(`${world.worldSeed ?? 0}:${nation.id}:warship:${year}`) % ports.length]!;

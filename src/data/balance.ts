@@ -140,7 +140,7 @@ export const WORLD_BALANCE = {
         org: 0.85,
         combatPower: 2.0,
         weaponCost: 18,
-        fuelUse: 4,
+        fuelUse: 1,
       },
     },
   },
