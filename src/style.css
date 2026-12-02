@@ -275,6 +275,11 @@ canvas {
 .top-bar button { font: inherit; color: inherit; border: 1px solid #3a506d; background: #17283c; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
 .top-bar button:hover { background: #263f5e; border-color: #7caafa; }
 .top-bar kbd { font: inherit; color: #9cb5d6; margin-left: 6px; }
+.top-bar > * { flex-shrink: 0; white-space: nowrap; }
+.top-bar button { white-space: nowrap; }
+.ui-sidebar-open .top-bar kbd, .ui-sidebar-open .top-bar-tension { display: none; }
+.ui-sidebar-open .top-bar { gap: 6px; padding: 0 8px; }
+.ui-sidebar-open .top-bar-date { min-width: 0; }
 .top-bar-date { min-width: 120px; }
 .top-bar-group { display: flex; align-items: center; gap: 4px; }
 .top-bar-speed { min-width: 44px; text-align: center; }

@@ -868,4 +868,6 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   tenWarring: "戦乱",
   tenWorldWar: "大戦",
   chimeLabel: "重大な見出しを音で知らせる",
+  nibDoctrine: "国是",
+  nibIdeology: "思想",
 };

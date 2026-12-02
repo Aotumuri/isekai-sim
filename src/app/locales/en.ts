@@ -867,6 +867,8 @@ export const EN_MESSAGES = {
   tenWarring: "Warring",
   tenWorldWar: "World war",
   chimeLabel: "Chime on major headlines",
+  nibDoctrine: "Doctrine",
+  nibIdeology: "Ideology",
 } as const;
 
 /** Key of a UI message. */

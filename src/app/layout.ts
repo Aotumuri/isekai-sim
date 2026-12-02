@@ -30,3 +30,20 @@ export function yieldDocksToDrawer(drawer: HTMLElement, docks: readonly HTMLElem
     dock.classList.toggle("dock-yield", collides);
   }
 }
+
+/**
+ * Hides a dock while any visible competitor overlaps it, for example the left column on narrow screens
+ * once the nation sidebar pushes the right docks leftwards. The dock keeps its box so it can reappear.
+ *
+ * @param dock Element that steps aside.
+ * @param competitors Elements that win the space; those already yielding are ignored.
+ */
+export function yieldDockToDocks(dock: HTMLElement, competitors: readonly HTMLElement[]): void {
+  const rect = dock.getBoundingClientRect();
+  const collides = rect.width > 0 && competitors.some((other) => {
+    if (other.classList.contains("dock-yield")) return false;
+    const box = other.getBoundingClientRect();
+    return box.width > 0 && rect.left < box.right && rect.right > box.left && rect.top < box.bottom && rect.bottom > box.top;
+  });
+  dock.classList.toggle("dock-yield", collides);
+}

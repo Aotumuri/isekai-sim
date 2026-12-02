@@ -1,7 +1,9 @@
 import { tr } from "../app/i18n";
 import { getPlayerNation } from "../sim/player-nation";
 import { getMapView } from "./map-view-state";
-import { getNationName } from "../sim/nation-identity";
+import { getNationIdeology, getNationName } from "../sim/nation-identity";
+import { getNationCharacter } from "../sim/nation-character";
+import { getDoctrineName, getIdeologyName } from "../app/ui-names";
 import { Container, Graphics, Text, TextStyle, type FederatedPointerEvent } from "pixi.js";
 import { summarizeNavy } from "./naval-status";
 import { WORLD_BALANCE } from "../data/balance";
@@ -116,6 +118,8 @@ export function attachNationInfoBar(renderer: Renderer, world: WorldState): Nati
   surrenderLabel.resolution = renderer.app.renderer.resolution;
 
   const overviewRows = {
+    doctrine: createRow(tr("nibDoctrine"), "-", labelStyle, valueStyle, renderer),
+    ideology: createRow(tr("nibIdeology"), "-", labelStyle, valueStyle, renderer),
     units: createRow(tr("nibUnits"), "-", labelStyle, valueStyle, renderer),
     fleet: createRow(tr("nibFleet"), "-", labelStyle, valueStyle, renderer),
     seaSupply: createRow(tr("nibSeaSupply"), "-", labelStyle, valueStyle, renderer),
@@ -284,6 +288,8 @@ export function attachNationInfoBar(renderer: Renderer, world: WorldState): Nati
         if (nation) {
           const stats = buildNationStats(world, nation, mesoById);
           nameText.text = stats.displayName;
+          setRowValue(overviewRows.doctrine, getDoctrineName(getNationCharacter(world, nation.id, true).doctrine));
+          setRowValue(overviewRows.ideology, getIdeologyName(getNationIdeology(world, nation.id)));
           setRowValue(overviewRows.units, `${stats.unitCount}`);
           const navy = summarizeNavy(world, nation.id);
           setRowValue(overviewRows.fleet, tr("nibFleetValue", navy.combatShips, navy.transports));

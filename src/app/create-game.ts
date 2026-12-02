@@ -18,7 +18,7 @@ import { drawUnits } from "../render/draw/units";
 import { attachRegionHoverUI } from "../render/region/hover-ui";
 import { createRenderer } from "../render/renderer";
 import { attachTopBar } from "./top-bar";
-import { bindDrawerState, yieldDocksToDrawer } from "./layout";
+import { bindDrawerState, yieldDockToDocks, yieldDocksToDrawer } from "./layout";
 import { attachViewControls } from "../render/view/controls";
 import { createCameraFocus } from "../render/view/camera-focus";
 import { attachNationInfoBar } from "../render/nation-info-bar";
@@ -126,6 +126,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     updateSimulation(world, clock, renderer.app.ticker.deltaMS);
     // Right-side panels step aside while the nation sidebar is open.
     root.style.setProperty("--ui-right", `${renderer.uiRightWidth}px`);
+    root.classList.toggle("ui-sidebar-open", renderer.uiRightWidth > 0);
     let shouldRedrawIcons = false;
     if (world.territoryVersion !== lastTerritoryVersion) {
       drawNationBorders(
@@ -168,6 +169,8 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     topBar.update(world.time, clock);
     topBar.setTension(getWorldTension(world));
     if (societyDrawer) yieldDocksToDrawer(societyDrawer, rightDocks());
+    // On narrow screens the right docks win the space over the left column.
+    if (!document.body.classList.contains("drawer-open")) yieldDockToDocks(leftColumn, rightDocks());
     mapControls.update();
     updatePlayerControls?.();
     playerMap.update();

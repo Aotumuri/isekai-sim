@@ -16,3 +16,5 @@ Rules (`src/app/layout.ts`, `src/style.css`):
 - Opening the drawer sets `body.drawer-open`. The left dock hides, so the drawer replaces it. Right docks (map controls, chronicle, banner) that would collide with the open drawer or the sidebar hide themselves (`yieldDocksToDrawer`) and return once there is room.
 - Immersive mode (button or H key) hides everything except a faint toggle so the map can be viewed undisturbed.
 - Keyboard hints live in the help popover (`?`) instead of a permanent overlay.
+- When the nation sidebar pushes the right docks leftwards on a narrow screen and they would overlap the left dock, the left dock steps aside instead (`yieldDockToDocks`) and returns once there is room. While the sidebar is open the top bar drops its tension gauge and key hints (`.ui-sidebar-open`) so its buttons never wrap.
+- The sidebar's overview lists the nation's doctrine and ideology first.
