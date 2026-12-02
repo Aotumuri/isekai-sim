@@ -20,3 +20,4 @@ Rules (`src/app/layout.ts`, `src/style.css`):
 - On a narrow screen, when the left dock would run under the right docks, the left dock steps aside (`yieldDockToDocks`) and returns once there is room.
 - The drawer's selected-nation header lists doctrine, ideology, influence, stockpiles, war support, fleet and, while the nation is at war, its campaign stance with the reason (for example "Strategy: Defending (the capital is in danger)"). The reason is the policy's own cause (`WarCampaign.basis`), not the structural trigger (a changed war set or opponent) that caused the plan to be re-adopted.
 - The timeline is a modal overlay above every dock; see [Spectator views](SPECTATOR_VIEWS.md).
+- Narrow screens shed top bar items in steps so every button stays reachable: below 1240 px the key hints and the age badge hide, below 960 px the tension gauge hides, below 720 px the speed buttons hide, and below 820 px buttons get tighter padding.

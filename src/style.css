@@ -423,3 +423,8 @@ body.cinema-card-on .cinema-caption { opacity: 0; }
 .cinema-caption-timing::after { animation: cinema-timing var(--cinema-dwell, 15s) linear forwards; }
 @keyframes cinema-timing { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .cinema-caption-stats { display: block; margin-top: 2px; font-weight: 400; font-size: 12px; color: #b8c4d6; letter-spacing: 0.02em; }
+/* Narrow screens: shed the least important top bar items so every button stays reachable. */
+@media (max-width: 1240px) { .top-bar kbd { display: none; } .top-bar-tech-era { display: none; } .top-bar { gap: 6px; } }
+@media (max-width: 960px) { .top-bar-tension { display: none; } .top-bar-date { min-width: 0; } }
+@media (max-width: 720px) { .top-bar-group { display: none; } }
+@media (max-width: 820px) { .top-bar button { padding: 4px 6px; } .top-bar { padding: 0 6px; } }
