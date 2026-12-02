@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { breakTreaty, getDiplomacyState, getInfluence, getRelation, hasTreaty,
+import { breakTreaty, countResearchPartners, getDiplomacyState, getInfluence, getRelation, hasTreaty,
   improveRelations, isDiplomaticallyProtected, proposeTreaty, updateDiplomaticRelations } from "../../src/sim/diplomacy";
 import { declareWar } from "../../src/sim/war-state";
 import { createFixedSocietyWorld } from "../helpers/fixed-society-world";
@@ -82,4 +82,14 @@ test("relation evaluation is bounded, idempotent within an interval and removes 
   assert.equal([...getDiplomacyState(world).relations.values()].some((relation) =>
     relation.nationAId === b || relation.nationBId === b), false);
   assert.equal(world.nations.find((nation) => nation.id === a)!.macroRegionIds.length > 0, true);
+});
+
+test("a research pact counts as a partner until it expires", () => {
+  const { world, a, b, relation } = friendlyWorld();
+  assert.equal(countResearchPartners(world, a), 0);
+  assert(proposeTreaty(world, a, b, "research"));
+  assert.equal(countResearchPartners(world, a), 1);
+  assert.equal(countResearchPartners(world, b), 1);
+  world.time.slowTick = relation.treaties[0]!.expiresAtSlowTick;
+  assert.equal(countResearchPartners(world, a), 0);
 });

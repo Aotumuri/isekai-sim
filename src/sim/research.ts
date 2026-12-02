@@ -1,3 +1,4 @@
+import { countResearchPartners } from "./diplomacy";
 import { changeResource } from "./international-trade";
 import { getPrototypeMaterialRates, prototypeScienceLimit } from "./research-materials";
 import { effectiveResearchLevel, lateResearchCost, limitEquipmentStat } from "./research-progression";
@@ -189,6 +190,11 @@ function allocateResearch(nation: NationRuntime, allocation: ResearchAllocation,
   return science;
 }
 
+/** Science output bonus per research pact partner. */
+export const RESEARCH_PACT_BONUS = 0.2;
+/** Number of research pact partners that still add to the bonus. */
+export const RESEARCH_PACT_PARTNER_LIMIT = 3;
+
 function advanceResearch(world: WorldState, nationId: NationId, { family, program, priorities, science }: ResearchAllocation): void {
   if (science <= 0) {
     program.status = "saving resources";
@@ -197,6 +203,8 @@ function advanceResearch(world: WorldState, nationId: NationId, { family, progra
   const sum = Object.values(priorities).reduce((value, item) => value + item, 0);
   const branches = FAMILY_RESEARCH_BRANCHES[family];
   program.primaryBranch = [...branches].sort((a, b) => priorities[b] - priorities[a])[0]!;
+  // Each research pact adds a fifth to the nation's output, up to three partners.
+  science *= 1 + RESEARCH_PACT_BONUS * Math.min(RESEARCH_PACT_PARTNER_LIMIT, countResearchPartners(world, nationId));
   program.lastScience = science;
   program.totalScience += science;
   program.status = "researching";

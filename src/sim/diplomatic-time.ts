@@ -8,5 +8,6 @@ export const CRISIS_TRUCE_SLOW_TICKS = daysToSlowTicks(1200);
 export const TREATY_DURATION_SLOW_TICKS = {
   alliance: daysToSlowTicks(yearsToDays(8)),
   trade: daysToSlowTicks(yearsToDays(5)),
+  research: daysToSlowTicks(yearsToDays(5)),
   "non-aggression": daysToSlowTicks(yearsToDays(5)),
 } as const;

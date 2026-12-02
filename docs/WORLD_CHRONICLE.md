@@ -67,3 +67,7 @@ With "Auto-follow headlines" on, the camera also glides to the nation of each ne
 The four chronicle checkboxes (auto-follow, auto-pace, selected nation only, chime) are saved in `localStorage` (`src/app/ui-preferences.ts`) and restored on the next visit.
 
 When a war ends, the headline names the side whose land grew the most during the war and by how many regions (`war-ended` with four names); otherwise it only reports the end.
+
+## Research pacts
+
+Friendly nations that both run research programs sign a `research` treaty (five years, 10 influence, opinion ≥ 25). Each active pact raises the nation's science output by 20%, up to three partners.
