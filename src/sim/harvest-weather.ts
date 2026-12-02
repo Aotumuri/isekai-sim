@@ -177,6 +177,9 @@ export function hasGoldenAge(world: WorldState, nationId: NationId, year: number
   return drawYearly(world, nationId, "goldenage", year, GOLDEN_AGE_PERCENT);
 }
 
+/** Opinion bonus every wonder of either side adds to a pair of nations. */
+export const WONDER_ADMIRATION_OPINION = 2;
+
 /** Harvest bonus of each completed wonder. */
 export const WONDER_HARVEST_BONUS = 0.03;
 
