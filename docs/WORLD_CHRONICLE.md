@@ -35,3 +35,7 @@ Clicking the panel title folds the controls and empty-state hint away. While no 
 ## Immersive mode and translation checks
 
 The button at the top right (or the H key) hides every panel, control, and the date HUD so the map can be viewed undisturbed; the button stays faintly visible. `test/regression/translation-catalog.test.ts` fails when a UI message exists in only one language, when placeholders differ, or when a chronicle kind lacks a Japanese template. Nation names, ancestries and similar proper nouns stay in the Latin alphabet by design.
+
+## Localization of event text
+
+Headlines recorded by the chronicle use templates in `src/app/i18n.ts`. Free-text simulation events (history tab and imported chronicle entries) are English strings produced by the simulation. `src/app/event-translation.ts` translates them for display with ordered regular-expression rules; unmatched messages stay in English. `test/regression/event-translation.test.ts` checks that every rule matches and translates its own sample message.
