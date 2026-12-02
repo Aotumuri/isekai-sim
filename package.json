@@ -12,6 +12,7 @@
     "test:typecheck": "tsc -p tsconfig.test.json",
     "test:sim": "node --import tsx --test test/regression/simulation.test.ts",
     "benchmark": "node --import tsx test/benchmark/run-benchmark.ts",
+    "benchmark:game": "node --import tsx test/benchmark/full-game.ts",
     "benchmark:quick": "node --import tsx test/benchmark/run-benchmark.ts --quick",
     "benchmark:compare": "node --import tsx test/benchmark/compare-results.ts",
     "diagnose:theater-commander": "node --import tsx test/diagnostics/theater-commander-preference.ts",
