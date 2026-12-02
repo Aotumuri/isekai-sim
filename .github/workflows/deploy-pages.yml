@@ -1,19 +1,15 @@
 name: Build & Deploy
 on:
-  push:
-    branches: [ main ]
-    paths-ignore:
-      - '**/*.md'
-      - 'Docs/**'
-      - 'ResearchNotes/**'
-      - '.claude/**'
+  # Batch deploys: many pushes collapse into one build per interval.
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
   group: pages
-  # Let a running deploy finish; only the newest queued run waits for its turn.
   cancel-in-progress: false
 
 jobs:
@@ -22,20 +18,37 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
+
+      # Skip everything when main has not changed since the last deploy.
+      - name: Check for new commits
+        id: check
+        run: |
+          deployed=$(git fetch -q origin gh-pages 2>/dev/null && git show origin/gh-pages:DEPLOYED_SHA 2>/dev/null || true)
+          if [ "$deployed" = "$GITHUB_SHA" ] && [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Setup Node
+        if: steps.check.outputs.changed == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
 
       - name: Install
+        if: steps.check.outputs.changed == 'true'
         run: npm ci
 
       - name: Build
-        run: npm run build
+        if: steps.check.outputs.changed == 'true'
+        run: npm run build && echo "$GITHUB_SHA" > dist/DEPLOYED_SHA
 
       - name: Deploy to gh-pages
+        if: steps.check.outputs.changed == 'true'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
