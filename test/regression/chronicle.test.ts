@@ -334,3 +334,18 @@ test("chronicle announces a world war once when many nations fight at once", asy
   observeChronicle(world, chronicle);
   assert.equal(chronicle.entries.filter((entry) => entry.kind === "world-war").length, 1);
 });
+
+test("chronicle announces a hegemon once when one nation dominates the land", async () => {
+  const { createSeededWorld } = await import("../helpers/seeded-world");
+  const world = createSeededWorld({ quick: true });
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const [top, ...rest] = world.nations;
+  assert.ok(rest.length >= 3);
+  const pool = rest.flatMap((nation) => nation.macroRegionIds);
+  const half = Math.ceil(pool.length * 1.5);
+  top!.macroRegionIds = [...top!.macroRegionIds, ...pool, ...pool.slice(0, half)];
+  observeChronicle(world, chronicle);
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.filter((entry) => entry.kind === "hegemon").length, 1);
+});

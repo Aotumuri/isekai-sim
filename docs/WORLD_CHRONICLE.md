@@ -97,3 +97,7 @@ When a negotiated peace transfers districts, a `spoils` headline names the taker
 ## World war
 
 When at least three wars involve at least five nations at once, a `world-war` headline announces it. It re-arms once no more than two nations are fighting.
+
+## Hegemon
+
+When one nation first holds at least 30% of all active land (with four or more nations alive), a `hegemon` headline names it. The headline repeats only after another nation, or the same one after losing the status, takes the position.
