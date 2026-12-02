@@ -9,7 +9,7 @@ The six faiths of the world are the *ancient religions*. Each has a founder, a m
 Every land district follows one majority religion, shown on the Religion map mode (`R`). Each year:
 
 - **Spread.** A district may convert to a religion followed by neighboring districts. Pressure grows with the neighbor share and the religion's zeal, is boosted when the owning nation's state religion (the religion of its capital) is the candidate, and is resisted by the district's own religion (strongly in its holy city). When the faith family changes, 60% of the old followers move to the new family in the district's faith distribution, so the identity and unrest systems react.
-- **Prophets.** Rarely (4.5% per year, up to 14 living religions) a prophet founds a new religion in the most troubled district of the world. It takes part of the neighborhood with it.
+- **Prophets.** Rarely (8% per year, up to 14 living religions) a prophet founds a new religion in the most troubled district of the world. It takes part of the neighborhood with it.
 - **Schisms.** A religion with at least six districts may split. The nation with the most followers and unrest breaks away and founds an offshoot such as *Reformed Nine Wells*. Offshoots share the faith family of their parent and are drawn in shifted hues.
 - **Holy cities.** When a holy city changes hands the religion's zeal rises and a headline is written.
 - **Fading.** A religion that loses its last district fades from the world.

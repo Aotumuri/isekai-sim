@@ -103,7 +103,7 @@ function fameChance(world: WorldState, nationId: NationId, districts: number): n
   const nation = world.nations.find((candidate) => candidate.id === nationId)!;
   // Large, building, learned nations produce more famous people.
   const research = Object.values(world.research?.byNationId.get(nationId)?.levels ?? {}).reduce((sum, level) => sum + level, 0);
-  return Math.min(60, 8 + districts * 1.5 + (nation.wonders?.length ?? 0) * 8 + research * 0.4);
+  return Math.min(40, 4 + districts * 1 + (nation.wonders?.length ?? 0) * 6 + research * 0.25);
 }
 
 /**

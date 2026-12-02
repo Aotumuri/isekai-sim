@@ -44,6 +44,8 @@ export interface ReligionState {
   holyOwner: Map<string, NationId | undefined>;
   nextNumber: number;
   lastYear: number;
+  /** In-world year of the latest prophecy and schism, to keep them rare events. */
+  lastFoundingYear: number;
   /** Bumped whenever a district changes religion, so views can redraw. */
   version: number;
 }
@@ -52,10 +54,13 @@ export interface ReligionState {
 export const MAX_LIVING_RELIGIONS = 14;
 
 /** Yearly chance (per thousand) that a prophet founds a new religion somewhere. */
-export const PROPHECY_PER_THOUSAND = 45;
+export const PROPHECY_PER_THOUSAND = 80;
 
 /** Yearly chance (per thousand) that a large religion splits in a schism. */
-export const SCHISM_PER_THOUSAND = 80;
+export const SCHISM_PER_THOUSAND = 60;
+
+/** Years that must pass after any new religion before another prophecy or schism. */
+export const FOUNDING_COOLDOWN_YEARS = 12;
 
 /** Districts a religion needs before it can split. */
 export const SCHISM_MIN_DISTRICTS = 6;
@@ -78,7 +83,7 @@ const SCHISM_PREFIXES = ["Reformed", "Orthodox", "Reborn", "Pure", "Eastern", "N
  */
 export function getReligionState(world: WorldState): ReligionState {
   if (world.religions) return world.religions;
-  const state: ReligionState = { byId: new Map(), district: new Map(), holyOwner: new Map(), nextNumber: 0, lastYear: -1, version: 0 };
+  const state: ReligionState = { byId: new Map(), district: new Map(), holyOwner: new Map(), nextNumber: 0, lastYear: -1, lastFoundingYear: -Infinity, version: 0 };
   const populations = getRegionalPopulations(world);
   const seed = world.worldSeed ?? 0;
   const owners = getOwnerByMesoId(world);
@@ -302,7 +307,7 @@ function watchHolyCities(world: WorldState, state: ReligionState): void {
 function foundProphecy(world: WorldState, state: ReligionState, year: number, neighbors: Map<MesoRegionId, MesoRegionId[]>): void {
   const seed = world.worldSeed ?? 0;
   const living = [...state.byId.values()].filter((religion) => religion.extinctYear === undefined);
-  if (living.length >= MAX_LIVING_RELIGIONS || identityHash(`${seed}:prophecy:${year}`) % 1000 >= PROPHECY_PER_THOUSAND) return;
+  if (living.length >= MAX_LIVING_RELIGIONS || year - state.lastFoundingYear < FOUNDING_COOLDOWN_YEARS || identityHash(`${seed}:prophecy:${year}`) % 1000 >= PROPHECY_PER_THOUSAND) return;
   const owners = getOwnerByMesoId(world);
   // Prophets arise in the most troubled districts, since hardship breeds new hope.
   const candidates = [...neighbors.keys()].map((id) => {
@@ -316,6 +321,7 @@ function foundProphecy(world: WorldState, state: ReligionState, year: number, ne
   const current = state.byId.get(state.district.get(site.id) ?? "");
   const religion: Religion = { id: `religion-${number}`, name: nameNewReligion(world, state, undefined, number), family: current?.family ?? 0,
     founder: drawRulerName(world, `${site.owner}:prophet`, number), foundedYear: year, kind: "prophecy", holyCity: site.id, zeal: 60 + identityHash(`${seed}:zeal0:${number}`) % 30 };
+  state.lastFoundingYear = year;
   state.byId.set(religion.id, religion);
   state.holyOwner.set(religion.id, site.owner);
   addGreatPerson(world, { name: religion.founder, kind: "prophet", nationId: site.owner, birthYear: year, diesYear: year + 30, religionId: religion.id });
@@ -330,7 +336,7 @@ function splitSchism(world: WorldState, state: ReligionState, year: number): voi
   const seed = world.worldSeed ?? 0;
   const counts = countReligionDistricts(state);
   const living = [...state.byId.values()].filter((religion) => religion.extinctYear === undefined);
-  if (living.length >= MAX_LIVING_RELIGIONS) return;
+  if (living.length >= MAX_LIVING_RELIGIONS || year - state.lastFoundingYear < FOUNDING_COOLDOWN_YEARS) return;
   const owners = getOwnerByMesoId(world);
   const parent = living.filter((religion) => (counts.get(religion.id) ?? 0) >= SCHISM_MIN_DISTRICTS)
     .sort((a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0) || a.id.localeCompare(b.id))
@@ -342,16 +348,22 @@ function splitSchism(world: WorldState, state: ReligionState, year: number): voi
     const owner = owners.get(id);
     if (owner && religionId === parent.id) byNation.set(owner, [...(byNation.get(owner) ?? []), id]);
   }
+  // Followers, unrest and a dash of chance decide which nation breaks with the old church.
+  const rebelScore = (owner: NationId, ids: MesoRegionId[]) => ids.length + (world.domesticUnrest?.byNationId.get(owner)?.pressure ?? 0) / 20 + identityHash(`${seed}:rebel:${year}:${owner}`) % 1000 / 250;
   const rebel = [...byNation].filter(([owner, ids]) => ids.length >= 2 && world.nations.some((n) => n.id === owner && isNationActive(n)))
-    .sort((a, b) => b[1].length + (world.domesticUnrest?.byNationId.get(b[0])?.pressure ?? 0) / 20 - a[1].length - (world.domesticUnrest?.byNationId.get(a[0])?.pressure ?? 0) / 20 || a[0].localeCompare(b[0]))[0];
+    .sort((a, b) => rebelScore(b[0], b[1]) - rebelScore(a[0], a[1]) || a[0].localeCompare(b[0]))[0];
   if (!rebel) return;
+  // A nation that holds the whole faith splits it only in part, so the old church survives.
+  const seceding = rebel[1].length === (counts.get(parent.id) ?? 0)
+    ? [...rebel[1]].sort((a, b) => identityHash(`${seed}:split:${year}:${a}`) - identityHash(`${seed}:split:${year}:${b}`)).slice(0, Math.max(2, Math.floor(rebel[1].length / 2))) : rebel[1];
+  state.lastFoundingYear = year;
   const number = state.nextNumber++;
   const religion: Religion = { id: `religion-${number}`, name: nameNewReligion(world, state, parent, number), family: parent.family, parentId: parent.id,
-    founder: drawRulerName(world, `${rebel[0]}:reformer`, number), foundedYear: year, kind: "schism", holyCity: rebel[1][0], zeal: Math.min(95, parent.zeal + 15) };
+    founder: drawRulerName(world, `${rebel[0]}:reformer`, number), foundedYear: year, kind: "schism", holyCity: seceding[0], zeal: Math.min(95, parent.zeal + 15) };
   state.byId.set(religion.id, religion);
   state.holyOwner.set(religion.id, rebel[0]);
   addGreatPerson(world, { name: religion.founder, kind: "prophet", nationId: rebel[0], birthYear: year, diesYear: year + 30, religionId: religion.id });
-  for (const id of rebel[1]) state.district.set(id, religion.id);
+  for (const id of seceding) state.district.set(id, religion.id);
   state.version += 1;
   recordSimulationEvent(world, { category: "politics", nationIds: [rebel[0]],
     message: `Schism in ${rebel[0]}: ${religion.founder} breaks from ${parent.name} and founds ${religion.name}.` });
@@ -397,7 +409,7 @@ function proclaimHolyWar(world: WorldState, state: ReligionState, year: number, 
     const heresy = enemy.parentId === faith.id || faith.parentId === enemy.id ? 0.3 : 0;
     const holyCityLost = faith.holyCity && owners.get(faith.holyCity) === b ? 0.45 : 0;
     const motive = faith.zeal / 100 * 0.5 + heresy + holyCityLost;
-    if (identityHash(`${seed}:holy-war:${year}:${a}:${b}`) % 1000 >= motive * 70) continue;
+    if (identityHash(`${seed}:holy-war:${year}:${a}:${b}`) % 1000 >= motive * 120) continue;
     if (!startDiplomaticWar(world, a, b, "holy-war")) continue;
     recordSimulationEvent(world, { category: "military", nationIds: [a, b],
       message: `Holy war: ${a} takes up arms against ${b} in the name of ${faith.name}.` });
