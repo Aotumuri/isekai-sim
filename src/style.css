@@ -122,7 +122,7 @@ canvas {
 .faction-entry p { font-size: 12px; }
 .society-tabs { flex-wrap: wrap; }.society-tabs button { min-width: 90px; }
 
-.map-controls { position: fixed; z-index: 18; top: 12px; right: 65px; width: min(420px, calc(100vw - 80px)); padding: 12px; color: #eaf0f5; color-scheme: dark; border: 1px solid #49627d; border-radius: 10px; background: #102336ed; box-shadow: 0 8px 28px #0004; font: 12px/1.5 system-ui,sans-serif; }
+.map-controls { position: fixed; z-index: 18; top: 12px; right: calc(65px + var(--ui-right, 0px)); width: min(420px, calc(100vw - 80px)); padding: 12px; color: #eaf0f5; color-scheme: dark; border: 1px solid #49627d; border-radius: 10px; background: #102336ed; box-shadow: 0 8px 28px #0004; font: 12px/1.5 system-ui,sans-serif; }
 .map-mode-buttons { display: flex; flex-wrap: wrap; gap: 5px; }
 .map-controls button { border: 1px solid #45617f; border-radius: 5px; padding: 6px 9px; background: #1b344e; color: #e4edf7; font: inherit; cursor: pointer; }
 .map-controls button:hover,.map-controls button[aria-pressed=true] { background: #416c91; border-color: #b8d5ec; }
@@ -224,7 +224,7 @@ canvas {
 .player-controls button:disabled { opacity: .55; cursor: default; }
 .player-controls [data-war-note] { color: #c2d4e4; font-size: 12px; margin: 6px 0; }
 
-.chronicle-panel { position: fixed; bottom: 12px; right: 12px; width: 320px; max-height: 40vh; overflow: auto; z-index: 15; padding: 8px 12px; border: 1px solid #3a506d; border-radius: 8px; background: rgba(15, 26, 40, 0.85); color: #e7edf6; font: 12px/1.4 "Noto Sans", system-ui, sans-serif; pointer-events: auto; }
+.chronicle-panel { position: fixed; bottom: 12px; right: calc(12px + var(--ui-right, 0px)); width: 320px; max-height: 40vh; overflow: auto; z-index: 15; padding: 8px 12px; border: 1px solid #3a506d; border-radius: 8px; background: rgba(15, 26, 40, 0.85); color: #e7edf6; font: 12px/1.4 "Noto Sans", system-ui, sans-serif; pointer-events: auto; }
 .chronicle-follow { display: block; margin-bottom: 6px; color: #9fb4cf; cursor: pointer; }
 .chronicle-link { cursor: pointer; }
 .chronicle-link:hover { background: #1c2f47; }

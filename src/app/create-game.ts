@@ -113,6 +113,8 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
 
   renderer.app.ticker.add(() => {
     updateSimulation(world, clock, renderer.app.ticker.deltaMS);
+    // Right-side panels step aside while the nation sidebar is open.
+    root.style.setProperty("--ui-right", `${renderer.uiRightWidth}px`);
     let shouldRedrawIcons = false;
     if (world.territoryVersion !== lastTerritoryVersion) {
       drawNationBorders(

@@ -1,3 +1,4 @@
+import { tr } from "../app/i18n";
 import { getPlayerNation } from "../sim/player-nation";
 import { getMapView } from "./map-view-state";
 import { getNationName } from "../sim/nation-identity";
@@ -101,12 +102,12 @@ export function attachNationInfoBar(renderer: Renderer, world: WorldState): Nati
     fill: PANEL_TEXT,
   });
 
-  const titleText = new Text("Nation", titleStyle);
-  const nameText = new Text("Select a nation", nameStyle);
-  const overviewLabel = new Text("OVERVIEW", sectionStyle);
-  const resourcesLabel = new Text("RESOURCES", sectionStyle);
-  const supportLabel = new Text("WAR SUPPORT", sectionStyle);
-  const surrenderLabel = new Text("SURRENDER", sectionStyle);
+  const titleText = new Text(tr("nibNation"), titleStyle);
+  const nameText = new Text(tr("nibSelect"), nameStyle);
+  const overviewLabel = new Text(tr("nibOverview"), sectionStyle);
+  const resourcesLabel = new Text(tr("nibResources"), sectionStyle);
+  const supportLabel = new Text(tr("nibWarSupport"), sectionStyle);
+  const surrenderLabel = new Text(tr("nibSurrender"), sectionStyle);
   titleText.resolution = renderer.app.renderer.resolution;
   nameText.resolution = renderer.app.renderer.resolution;
   overviewLabel.resolution = renderer.app.renderer.resolution;
@@ -115,34 +116,34 @@ export function attachNationInfoBar(renderer: Renderer, world: WorldState): Nati
   surrenderLabel.resolution = renderer.app.renderer.resolution;
 
   const overviewRows = {
-    units: createRow("Units", "-", labelStyle, valueStyle, renderer),
-    fleet: createRow("Fleet", "-", labelStyle, valueStyle, renderer),
-    seaSupply: createRow("Sea supply", "-", labelStyle, valueStyle, renderer),
-    meso: createRow("Regions", "-", labelStyle, valueStyle, renderer),
-    cities: createRow("Cities", "-", labelStyle, valueStyle, renderer),
-    wars: createRow("Wars", "-", labelStyle, valueStyle, renderer),
+    units: createRow(tr("nibUnits"), "-", labelStyle, valueStyle, renderer),
+    fleet: createRow(tr("nibFleet"), "-", labelStyle, valueStyle, renderer),
+    seaSupply: createRow(tr("nibSeaSupply"), "-", labelStyle, valueStyle, renderer),
+    meso: createRow(tr("nibRegions"), "-", labelStyle, valueStyle, renderer),
+    cities: createRow(tr("nibCities"), "-", labelStyle, valueStyle, renderer),
+    wars: createRow(tr("nibWars"), "-", labelStyle, valueStyle, renderer),
   };
   const resourcesRows = {
-    steel: createRow("Steel", "-", labelStyle, valueStyle, renderer),
-    fuel: createRow("Fuel", "-", labelStyle, valueStyle, renderer),
-    manpower: createRow("Manpower", "-", labelStyle, valueStyle, renderer),
-    weapons: createRow("Weapons", "-", labelStyle, valueStyle, renderer),
+    steel: createRow(tr("resSteel"), "-", labelStyle, valueStyle, renderer),
+    fuel: createRow(tr("resFuel"), "-", labelStyle, valueStyle, renderer),
+    manpower: createRow(tr("nibManpower"), "-", labelStyle, valueStyle, renderer),
+    weapons: createRow(tr("resWeapons"), "-", labelStyle, valueStyle, renderer),
   };
   const supportRows = {
-    support: createRow("Support", "-", labelStyle, valueStyle, renderer),
-    duration: createRow("Duration", "-", labelStyle, valueStyle, renderer),
-    capital: createRow("Capital", "-", labelStyle, valueStyle, renderer),
-    cityLoss: createRow("City Loss", "-", labelStyle, valueStyle, renderer),
-    role: createRow("Role", "-", labelStyle, valueStyle, renderer),
-    boost: createRow("Boost", "-", labelStyle, valueStyle, renderer),
+    support: createRow(tr("nibSupport"), "-", labelStyle, valueStyle, renderer),
+    duration: createRow(tr("nibDuration"), "-", labelStyle, valueStyle, renderer),
+    capital: createRow(tr("nibCapital"), "-", labelStyle, valueStyle, renderer),
+    cityLoss: createRow(tr("nibCityLoss"), "-", labelStyle, valueStyle, renderer),
+    role: createRow(tr("nibRole"), "-", labelStyle, valueStyle, renderer),
+    boost: createRow(tr("nibBoost"), "-", labelStyle, valueStyle, renderer),
   };
   const surrenderRows = {
-    progress: createRow("Progress", "-", labelStyle, valueStyle, renderer),
-    occupation: createRow("Occupation", "-", labelStyle, valueStyle, renderer),
-    capital: createRow("Capital", "-", labelStyle, valueStyle, renderer),
-    cityLoss: createRow("City Loss", "-", labelStyle, valueStyle, renderer),
-    unitLoss: createRow("Unit Loss", "-", labelStyle, valueStyle, renderer),
-    multiplier: createRow("Support Mult", "-", labelStyle, valueStyle, renderer),
+    progress: createRow(tr("nibProgress"), "-", labelStyle, valueStyle, renderer),
+    occupation: createRow(tr("nibOccupation"), "-", labelStyle, valueStyle, renderer),
+    capital: createRow(tr("nibCapital"), "-", labelStyle, valueStyle, renderer),
+    cityLoss: createRow(tr("nibCityLoss"), "-", labelStyle, valueStyle, renderer),
+    unitLoss: createRow(tr("nibUnitLoss"), "-", labelStyle, valueStyle, renderer),
+    multiplier: createRow(tr("nibSupportMult"), "-", labelStyle, valueStyle, renderer),
   };
 
   const supportBarBg = new Graphics();
@@ -189,7 +190,7 @@ export function attachNationInfoBar(renderer: Renderer, world: WorldState): Nati
     fontWeight: "600",
     letterSpacing: 1,
   });
-  const tabText = new Text("NATION", tabTextStyle);
+  const tabText = new Text(tr("nibTabNation"), tabTextStyle);
   tabText.resolution = renderer.app.renderer.resolution;
   tabText.anchor.set(0.5);
   tabText.angle = -90;
@@ -285,8 +286,8 @@ export function attachNationInfoBar(renderer: Renderer, world: WorldState): Nati
           nameText.text = stats.displayName;
           setRowValue(overviewRows.units, `${stats.unitCount}`);
           const navy = summarizeNavy(world, nation.id);
-          setRowValue(overviewRows.fleet, `${navy.combatShips} combat / ${navy.transports} transport`);
-          setRowValue(overviewRows.seaSupply, `${navy.activeRoutes}/${navy.totalRoutes} routes active`);
+          setRowValue(overviewRows.fleet, tr("nibFleetValue", navy.combatShips, navy.transports));
+          setRowValue(overviewRows.seaSupply, tr("nibRoutesValue", navy.activeRoutes, navy.totalRoutes));
           setRowValue(overviewRows.meso, `${stats.mesoCount}`);
           setRowValue(overviewRows.cities, `${stats.cityCount}`);
           setRowValue(overviewRows.wars, `${stats.warCount}`);
@@ -460,7 +461,7 @@ function layoutEmptyPanel(
   surrenderBarBg: Graphics,
   surrenderBarFill: Graphics,
 ): number {
-  nameText.text = "Select a nation";
+  nameText.text = tr("nibSelect");
   for (const row of Object.values(overviewRows)) {
     setRowValue(row, "-");
   }
@@ -609,7 +610,7 @@ function layoutTab(
   screenHeight: number,
   isExpanded: boolean,
 ): void {
-  tabText.text = isExpanded ? "CLOSE" : "NATION";
+  tabText.text = isExpanded ? tr("nibTabClose") : tr("nibTabNation");
   tabBg.clear();
   tabBg.beginFill(TAB_BG, 0.96);
   tabBg.lineStyle(1, TAB_BORDER, 0.9);
