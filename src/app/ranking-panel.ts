@@ -1,4 +1,5 @@
 // Shows the largest nations as live bars so shifts in power are visible at a glance.
+import { detectUiLanguage, translateMessage } from "./i18n";
 import { getLandRanking } from "../sim/land-ranking";
 import { getNationColor } from "../render/nation-color";
 import { selectMapNation } from "../render/map-view-state";
@@ -18,7 +19,7 @@ export function attachRankingPanel(root: HTMLElement, world: WorldState): () => 
   const panel = document.createElement("aside");
   panel.className = "ranking-panel";
   const list = document.createElement("ol");
-  panel.append(Object.assign(document.createElement("h3"), { textContent: "Largest Nations" }), list);
+  panel.append(Object.assign(document.createElement("h3"), { textContent: translateMessage(detectUiLanguage(typeof navigator === "undefined" ? undefined : navigator.language), "rankingTitle") }), list);
   root.append(panel);
   let lastRefreshTick = -Infinity;
   return () => {

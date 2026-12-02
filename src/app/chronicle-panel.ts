@@ -1,5 +1,6 @@
 // Renders the world chronicle as a live headline feed for passive observation.
 import { createChronicle, formatChronicleText, type ChronicleEntryKind, filterChronicleByNation, observeChronicle } from "../sim/chronicle";
+import { detectUiLanguage, translateMessage, type MessageKey } from "./i18n";
 import { chooseAutoPaceIndex } from "../sim/auto-pace";
 import { setSpeedIndex, type SimClock } from "../sim/time";
 import { getMapView, selectMapNation } from "../render/map-view-state";
@@ -19,6 +20,8 @@ const MAJOR_KINDS: ReadonlySet<ChronicleEntryKind> = new Set(["war-declared", "c
  */
 export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock: SimClock): () => void {
   const chronicle = createChronicle();
+  const language = detectUiLanguage(typeof navigator === "undefined" ? undefined : navigator.language);
+  const t = (key: MessageKey) => translateMessage(language, key);
   const panel = document.createElement("aside");
   panel.className = "chronicle-panel";
   const list = document.createElement("ol");
@@ -26,27 +29,27 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
   followLabel.className = "chronicle-follow";
   const followBox = document.createElement("input");
   followBox.type = "checkbox";
-  followLabel.append(followBox, " Auto-follow headlines");
+  followLabel.append(followBox, t("autoFollow"));
   const paceLabel = document.createElement("label");
   paceLabel.className = "chronicle-follow";
   const paceBox = document.createElement("input");
   paceBox.type = "checkbox";
-  paceLabel.append(paceBox, " Auto-pace (slow for news, speed through quiet)");
+  paceLabel.append(paceBox, t("autoPace"));
   const filterLabel = document.createElement("label");
   filterLabel.className = "chronicle-follow";
   const filterBox = document.createElement("input");
   filterBox.type = "checkbox";
-  filterLabel.append(filterBox, " Selected nation only");
+  filterLabel.append(filterBox, t("selectedOnly"));
   const copyButton = document.createElement("button");
   copyButton.type = "button";
   copyButton.className = "chronicle-copy";
-  copyButton.textContent = "Copy history";
+  copyButton.textContent = t("copyHistory");
   copyButton.addEventListener("click", () => {
     const text = formatChronicleText(chronicle.entries, formatWorldDate);
-    void navigator.clipboard?.writeText(text).then(() => { copyButton.textContent = "Copied!"; }, () => { copyButton.textContent = "Copy failed"; })
-      .finally(() => window.setTimeout(() => { copyButton.textContent = "Copy history"; }, 1500));
+    void navigator.clipboard?.writeText(text).then(() => { copyButton.textContent = t("copied"); }, () => { copyButton.textContent = t("copyFailed"); })
+      .finally(() => window.setTimeout(() => { copyButton.textContent = t("copyHistory"); }, 1500));
   });
-  panel.append(Object.assign(document.createElement("h3"), { textContent: "World Chronicle" }), followLabel, paceLabel, filterLabel, copyButton, list);
+  panel.append(Object.assign(document.createElement("h3"), { textContent: t("chronicleTitle") }), followLabel, paceLabel, filterLabel, copyButton, list);
   root.append(panel);
   const toast = document.createElement("div");
   toast.className = "chronicle-toast";

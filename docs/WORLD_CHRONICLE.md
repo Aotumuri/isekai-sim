@@ -17,3 +17,7 @@ Major headlines (war declared, capital fallen, nation vanished or arisen, new la
 ## Sharing
 
 The "Copy history" button copies every retained headline to the clipboard as plain text, one dated line each (`formatChronicleText`).
+
+## Language
+
+Panel labels follow the browser language (`src/app/i18n.ts`): Japanese for `ja*` tags, English otherwise. Headline sentences are still generated in English by the simulation layer.
