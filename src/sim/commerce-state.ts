@@ -54,6 +54,8 @@ export interface NationEconomy {
   /** Smoothed health score: positive is prosperous, negative is struggling. */
   score: number;
   sinceSlowTick: number;
+  /** Consecutive years with an empty treasury. */
+  brokeYears?: number;
 }
 
 /** A guild of merchants based in a trade hub. */
@@ -105,6 +107,8 @@ export interface CommerceState {
   tollLedger: Map<string, { paid: number; count: number }>;
   /** Embargoes imposed over trade disputes, with the slow tick they began. */
   disputeEmbargoes: Map<string, number>;
+  /** Nation pairs (pairKey) that trade toll-free in a customs union. */
+  customsUnions: Set<string>;
   economies: Map<NationId, NationEconomy>;
   guilds: MerchantGuild[];
   companies: MercenaryCompany[];
@@ -139,7 +143,7 @@ export function getCommerceState(world: WorldState): CommerceState {
   const prices = {} as Record<PricedResource, CommodityPrice>;
   for (const resource of PRICED_RESOURCES) prices[resource] = { multiplier: 1, history: [1] };
   return world.commerce = { prices, tradeFlow: {}, traffic: new Map(), partnerVolume: new Map(), hubs: new Map(), tollLedger: new Map(),
-    disputeEmbargoes: new Map(), economies: new Map(), guilds: [], companies: [], raidLosses: 0, nextGuild: 0, nextCompany: 0,
+    disputeEmbargoes: new Map(), customsUnions: new Set(), economies: new Map(), guilds: [], companies: [], raidLosses: 0, nextGuild: 0, nextCompany: 0,
     lastPriceTick: -1, lastYearTick: -1, worldMood: "normal" };
 }
 

@@ -112,6 +112,9 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "mercenary-defected": "{1}に報酬を払われなかった傭兵団{2}は、{0}に寝返った。",
     "mercenary-plunder": "報酬を得られなかった傭兵団{1}は{0}の地を略奪して去った。",
     "mercenary-destroyed": "傭兵団{1}は{0}のために戦い、壊滅した。",
+    "customs-union": "{0}と{1}は関税同盟を結び、通行料なしで交易するようになった。",
+    "customs-union-ended": "{0}と{1}の関税同盟は崩壊した。",
+    "state-bankruptcy": "{0}は国家破綻し、給与を受けられない兵が脱走して不満が広がった。",
     "shipment-raided": "賊が{0}から{1}へ向かう{2}の積み荷を奪った。",
   },
 };

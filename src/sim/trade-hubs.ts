@@ -58,7 +58,7 @@ export function recordTradeDelivery(world: WorldState, deal: TradeDeal): void {
     if (!regionId) continue;
     state.traffic.set(regionId, (state.traffic.get(regionId) ?? 0) + value);
     const hub = state.hubs.get(regionId);
-    if (!hub || hub.ownerId !== ownerId || hub.blockadedBy) continue;
+    if (!hub || hub.ownerId !== ownerId || hub.blockadedBy || state.customsUnions.has(pairKey(ownerId, payerId))) continue;
     const owner = world.nations.find((nation) => nation.id === ownerId)?.treasury;
     const payer = world.nations.find((nation) => nation.id === payerId)?.treasury;
     const paid = Math.min(value * hub.tollPercent / 100, (payer?.balance ?? 0) - 10);
