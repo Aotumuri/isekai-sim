@@ -321,3 +321,16 @@ test("chronicle announces each third level of a research branch as a world first
   observeChronicle(world, chronicle);
   assert.equal(firsts().length, 2);
 });
+
+test("chronicle announces a world war once when many nations fight at once", async () => {
+  const { createSeededWorld } = await import("../helpers/seeded-world");
+  const world = createSeededWorld({ quick: true });
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const ids = world.nations.map((nation) => nation.id);
+  assert.ok(ids.length >= 6, "fixture needs six nations");
+  for (const [x, y] of [[0, 1], [2, 3], [4, 5]] as const) declareWar(world.wars, ids[x]!, ids[y]!, world.time.fastTick);
+  observeChronicle(world, chronicle);
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.filter((entry) => entry.kind === "world-war").length, 1);
+});

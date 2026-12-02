@@ -93,3 +93,7 @@ A `war-declared` headline adds the recorded cause of the war when it is not a pl
 ## Peace spoils
 
 When a negotiated peace transfers districts, a `spoils` headline names the taker and the loser. The English text also states how many districts changed hands.
+
+## World war
+
+When at least three wars involve at least five nations at once, a `world-war` headline announces it. It re-arms once no more than two nations are fighting.

@@ -9,7 +9,7 @@ import type { WarState } from "./war-state";
 import { RESEARCH_BRANCHES, RESEARCH_BRANCH_NAMES, type ResearchBranch } from "./research";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "research-first"] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "research-first", "world-war"] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -58,7 +58,13 @@ export interface Chronicle {
   researchMilestone: number;
   /** Highest world-first level already announced for each research branch. */
   branchRecords: Map<string, number>;
+  /** True while a world war has been announced and not yet subsided. */
+  worldWarActive: boolean;
 }
+
+/** Minimum simultaneous wars and belligerent nations for a world war headline. */
+const WORLD_WAR_MIN_WARS = 3;
+const WORLD_WAR_MIN_NATIONS = 5;
 
 /** Days a nation must stay the largest before an era is named after it. */
 export const ERA_LEAD_DAYS = 365;
@@ -94,7 +100,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map(), techLeaderId: null, researchMilestone: 0, branchRecords: new Map() };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map(), techLeaderId: null, researchMilestone: 0, branchRecords: new Map(), worldWarActive: false };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationIds: NationId[], names: string[] = []): void {
@@ -154,6 +160,12 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     // A repeated pairing becomes a named rivalry.
     if (!baseline && wagedWars >= RIVALRY_MIN_WARS) append(chronicle, tick, "rivalry", `${name(aggressor)} and ${name(defender)} are bitter rivals: war number ${wagedWars} between them.`, [aggressor, defender], [name(aggressor), name(defender), String(wagedWars)]);
   }
+  // Many nations fighting at once is announced as a world war; it re-arms once the fighting subsides.
+  const belligerents = new Set([...wars.values()].flat());
+  if (!baseline && !chronicle.worldWarActive && wars.size >= WORLD_WAR_MIN_WARS && belligerents.size >= WORLD_WAR_MIN_NATIONS) {
+    chronicle.worldWarActive = true;
+    append(chronicle, tick, "world-war", `A world war has erupted: ${belligerents.size} nations are now at war.`, [...belligerents], [String(belligerents.size)]);
+  } else if (chronicle.worldWarActive && belligerents.size <= 2) chronicle.worldWarActive = false;
   for (const [id, [aggressor, defender]] of chronicle.knownWarIds) {
     if (!wars.has(id)) {
       // The side whose land grew the most over the war is named as the gainer.
