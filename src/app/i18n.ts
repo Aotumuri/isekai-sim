@@ -48,6 +48,8 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "tech-edge": "{0}は優れた技術で{1}に対し優位に立った。",
     "tech-era": "世界は技術の「{0}」時代に入った。",
     espionage: "{0}の密偵が{1}の設計を盗み出した。",
+    "commander-cautious": "{0}の慎重な指揮官は、軍を温存するため攻勢を打ち切った。",
+    "commander-bold": "{0}の果敢な指揮官は、軍が尽きるまで攻勢を続けた。",
     "research-first": "{0}が世界で初めて{1}の研究をレベル{2}に到達させた。",
   },
 };

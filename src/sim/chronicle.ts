@@ -11,7 +11,7 @@ import type { WarState } from "./war-state";
 import { RESEARCH_BRANCHES, RESEARCH_BRANCH_NAMES, type ResearchBranch } from "./research";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era"] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold"] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -68,6 +68,10 @@ export interface Chronicle {
   techEdgeWarIds: Set<string>;
   /** Technological age already announced. */
   techEra: TechEra;
+  /** Ids of operations whose commander break-off was already considered. */
+  seenBreakOffIds: Set<string>;
+  /** Fast tick of each nation's latest commander headline, to keep them rare. */
+  commanderHeadlineTicks: Map<NationId, number>;
 }
 
 /** Minimum simultaneous wars and belligerent nations for a world war headline. */
@@ -102,6 +106,9 @@ export const WAR_CAUSE_PHRASES: Readonly<Partial<Record<NonNullable<WarState["ca
   revanche: "to win back lost land",
 };
 
+/** Days a nation must wait between commander headlines. */
+export const COMMANDER_HEADLINE_COOLDOWN_DAYS = 180;
+
 /** Maximum retained headlines. */
 export const CHRONICLE_LIMIT = 200;
 
@@ -111,7 +118,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map(), techLeaderId: null, researchMilestone: 0, branchRecords: new Map(), worldWarActive: false, hegemonId: null, techEdgeWarIds: new Set(), techEra: "dawn" };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map(), techLeaderId: null, researchMilestone: 0, branchRecords: new Map(), worldWarActive: false, hegemonId: null, techEdgeWarIds: new Set(), techEra: "dawn", seenBreakOffIds: new Set(), commanderHeadlineTicks: new Map() };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationIds: NationId[], names: string[] = []): void {
@@ -178,6 +185,16 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     chronicle.worldWarActive = true;
     append(chronicle, tick, "world-war", `A world war has erupted: ${belligerents.size} nations are now at war.`, [...belligerents], [String(belligerents.size)]);
   } else if (chronicle.worldWarActive && belligerents.size <= 2) chronicle.worldWarActive = false;
+  // A commander's temperament is named when it ends an offensive by breaking off.
+  for (const operation of world.offensiveOperations.history) {
+    if (!operation.breakOffTemperament || chronicle.seenBreakOffIds.has(operation.id)) continue;
+    chronicle.seenBreakOffIds.add(operation.id);
+    const last = chronicle.commanderHeadlineTicks.get(operation.nationId);
+    if (baseline || (last !== undefined && fastTicksToDays(tick - last) < COMMANDER_HEADLINE_COOLDOWN_DAYS)) continue;
+    chronicle.commanderHeadlineTicks.set(operation.nationId, tick);
+    if (operation.breakOffTemperament === "deliberate") append(chronicle, tick, "commander-cautious", `${name(operation.nationId)}'s cautious commander broke off the offensive to spare the army.`, [operation.nationId], [name(operation.nationId)]);
+    else append(chronicle, tick, "commander-bold", `${name(operation.nationId)}'s bold commander pressed the offensive until the army was spent.`, [operation.nationId], [name(operation.nationId)]);
+  }
   for (const [id, [aggressor, defender]] of chronicle.knownWarIds) {
     if (!wars.has(id)) {
       // The side whose land grew the most over the war is named as the gainer.

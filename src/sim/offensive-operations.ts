@@ -1,4 +1,4 @@
-import { decideTheaterLaunch, getTheaterBreakOffRatio, getTheaterStagingRequirement, type TheaterLaunchDecision } from "./theater-command";
+import { decideTheaterLaunch, getTheaterBreakOffRatio, getTheaterCommander, type TheaterCommander, getTheaterStagingRequirement, type TheaterLaunchDecision } from "./theater-command";
 import { campaignShouldStandDown } from "./war-campaign/peace-guidance";
 import { campaignCostLimitReached } from "./war-campaign/policy";
 import { getWarCampaign } from "./war-campaign/state";
@@ -278,6 +278,8 @@ export interface OffensiveOperation {
   outcome: OffensiveOperationOutcome | null;
   completionReason: OffensiveOperationCompletionReason | null;
   completedAtTick: number | null;
+  /** Temperament of the commander whose break-off ratio ended the operation as force-depleted. */
+  breakOffTemperament?: TheaterCommander["preference"];
 }
 
 export interface PocketClosureConfirmation {
@@ -1005,6 +1007,7 @@ function advanceOperation(
       operation.initialAssignedUnitCount * getTheaterBreakOffRatio(world, operation, settings.minimumSurvivingForceRatio),
     )
   ) {
+    operation.breakOffTemperament = getTheaterCommander(world, operation.nationId)?.preference;
     finishOperation(world, operation, "cancelled", "force-depleted");
     return { keep: true, changed: true };
   }
