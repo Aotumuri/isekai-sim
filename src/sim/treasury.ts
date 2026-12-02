@@ -3,6 +3,7 @@ import { getManualGovernmentId } from "./player-nation";
 import type { NationId } from "../worldgen/nation";
 import { isNationActive } from "./nation-active";
 import { getOwnerByMesoId } from "./world-cache";
+import { getRevenueFactor } from "./economic-cycles";
 import type { WorldState } from "./world-state";
 
 export const TAX_RATES = [5, 10, 15, 20, 25, 30] as const;
@@ -71,7 +72,7 @@ export function updateTreasuries(world: WorldState): void {
     const treasury = nation.treasury;
     treasury.population = population;
     treasury.taxablePopulation = taxablePopulation;
-    treasury.lastRevenue = world.time.slowTick === 0 ? 0 : taxablePopulation * treasury.taxRate / 100;
+    treasury.lastRevenue = world.time.slowTick === 0 ? 0 : taxablePopulation * treasury.taxRate / 100 * getRevenueFactor(world, nation.id);
     treasury.balance += treasury.lastRevenue;
   }
 }

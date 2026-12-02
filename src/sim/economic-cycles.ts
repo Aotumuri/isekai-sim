@@ -1,0 +1,113 @@
+// Moves each nation through booms, recessions and depressions that spread along trade ties.
+import type { NationId } from "../worldgen/nation";
+import { COMMERCE_YEAR, drawUnit, getCommerceState, recordCommerceHeadline, type EconomicPhase, type NationEconomy } from "./commerce-state";
+import { getDomesticUnrest } from "./domestic-unrest";
+import { getHarvestWeather, getWeatherYear } from "./harvest-weather";
+import { isNationActive } from "./nation-active";
+import { hasPoliticalTurbulence } from "./simulation-settings";
+import type { WorldState } from "./world-state";
+
+/** Tax revenue multiplier of each phase. */
+export const PHASE_REVENUE_FACTORS: Readonly<Record<EconomicPhase, number>> = { boom: 1.2, stable: 1, recession: 0.85, depression: 0.65 };
+
+/** Yearly domestic unrest pressure change of each phase. */
+export const PHASE_UNREST: Readonly<Record<EconomicPhase, number>> = { boom: -3, stable: 0, recession: 2, depression: 5 };
+
+/** Years a nation stays in a phase at least. */
+export const MIN_PHASE_YEARS = 2;
+
+/** Largest number of economic headlines per year, so booms and busts do not flood the feed. */
+export const MAX_ECONOMY_HEADLINES = 2;
+
+/** Share of nations in one mood that makes the whole world boom or slump. */
+export const WORLD_MOOD_SHARE = 0.25;
+
+const PHASE_RANK: Record<EconomicPhase, number> = { depression: 0, recession: 1, stable: 2, boom: 3 };
+
+/**
+ * Returns the tax revenue multiplier of a nation's current economic phase.
+ *
+ * @param world World to read.
+ * @param nationId Nation to look up.
+ * @returns 1 when the nation has no recorded cycle.
+ */
+export function getRevenueFactor(world: WorldState, nationId: NationId): number {
+  return PHASE_REVENUE_FACTORS[world.commerce?.economies.get(nationId)?.phase ?? "stable"];
+}
+
+function nextPhase(current: EconomicPhase, score: number): EconomicPhase {
+  if (score <= -1.4) return "depression";
+  if (score >= 1) return "boom";
+  if (current === "depression" && score < -0.6) return "depression";
+  if (current === "boom" && score >= 0.4) return "boom";
+  if (score <= -0.7 || (current === "recession" && score < -0.2)) return "recession";
+  return "stable";
+}
+
+/**
+ * Updates every nation's economic health once a year.
+ * Harvests, hubs, blockades, wars and trade partners push the score, and the score decides the phase.
+ *
+ * @param world World to update.
+ */
+export function updateEconomicCycles(world: WorldState): void {
+  const state = getCommerceState(world);
+  const year = getWeatherYear(world);
+  const scoreBefore = new Map<NationId, number>([...state.economies].map(([id, economy]) => [id, economy.score]));
+  const hubsByOwner = new Map<NationId, { count: number; blockaded: boolean }>();
+  for (const hub of state.hubs.values()) {
+    const entry = hubsByOwner.get(hub.ownerId) ?? { count: 0, blockaded: false };
+    hubsByOwner.set(hub.ownerId, { count: entry.count + 1, blockaded: entry.blockaded || !!hub.blockadedBy });
+  }
+  const partnerScore = new Map<NationId, { sum: number; weight: number }>();
+  for (const [key, volume] of state.partnerVolume) {
+    const [a, b] = key.split("|") as [NationId, NationId];
+    for (const [self, other] of [[a, b], [b, a]] as const) {
+      const entry = partnerScore.get(self) ?? { sum: 0, weight: 0 };
+      partnerScore.set(self, { sum: entry.sum + (scoreBefore.get(other) ?? 0) * Math.min(volume, 200), weight: entry.weight + Math.min(volume, 200) });
+    }
+  }
+  const changes: { nationId: NationId; phase: EconomicPhase; weight: number }[] = [];
+  for (const nation of world.nations) {
+    if (!isNationActive(nation)) { state.economies.delete(nation.id); continue; }
+    const economy: NationEconomy = state.economies.get(nation.id) ?? { phase: "stable", score: 0, sinceSlowTick: world.time.slowTick };
+    const weather = getHarvestWeather(world, nation.id, year);
+    const hubs = hubsByOwner.get(nation.id);
+    const wars = world.wars.filter((war) => war.nationAId === nation.id || war.nationBId === nation.id).length;
+    const partners = partnerScore.get(nation.id);
+    const drivers = (weather === "bumper" ? 0.3 : weather === "drought" ? -0.5 : 0)
+      + Math.min(0.6, (hubs?.count ?? 0) * 0.3) - (hubs?.blockaded ? 1 : 0) - Math.min(0.75, wars * 0.25)
+      + (partners && partners.weight > 0 ? partners.sum / partners.weight * 0.3 : 0)
+      + (drawUnit(world, `cycle:${nation.id}:${year}`) - 0.5) * 1.2;
+    economy.score = economy.score * 0.6 + drivers;
+    const phase = nextPhase(economy.phase, economy.score);
+    if (phase !== economy.phase && world.time.slowTick - economy.sinceSlowTick >= MIN_PHASE_YEARS * COMMERCE_YEAR) {
+      if (PHASE_RANK[phase] <= 0 || PHASE_RANK[phase] === 3) changes.push({ nationId: nation.id, phase, weight: nation.treasury?.population ?? 0 });
+      economy.phase = phase;
+      economy.sinceSlowTick = world.time.slowTick;
+    }
+    state.economies.set(nation.id, economy);
+    if (hasPoliticalTurbulence(world) && PHASE_UNREST[economy.phase] !== 0) {
+      const unrest = getDomesticUnrest(world, nation.id);
+      unrest.pressure = Math.min(100, Math.max(0, unrest.pressure + PHASE_UNREST[economy.phase]));
+    }
+  }
+  for (const change of changes.sort((a, b) => b.weight - a.weight || (a.nationId < b.nationId ? -1 : 1)).slice(0, MAX_ECONOMY_HEADLINES)) {
+    recordCommerceHeadline(world, change.phase === "boom" ? "economic-boom" : "depression", [change.nationId], [],
+      change.phase === "boom" ? `${change.nationId} is enjoying an economic boom.` : `${change.nationId} has fallen into a depression.`);
+  }
+  announceWorldMood(world);
+}
+
+function announceWorldMood(world: WorldState): void {
+  const state = getCommerceState(world);
+  const total = state.economies.size;
+  if (total < 4) return;
+  const slumping = [...state.economies.values()].filter((economy) => PHASE_RANK[economy.phase] <= 1).length / total;
+  const booming = [...state.economies.values()].filter((economy) => economy.phase === "boom").length / total;
+  const mood = slumping >= WORLD_MOOD_SHARE ? "depression" : booming >= WORLD_MOOD_SHARE ? "boom" : state.worldMood !== "normal" && Math.max(slumping, booming) > WORLD_MOOD_SHARE / 2 ? state.worldMood : "normal";
+  if (mood === state.worldMood) return;
+  state.worldMood = mood;
+  if (mood === "depression") recordCommerceHeadline(world, "world-depression", [], [String(getWeatherYear(world) + 1)], "A great depression grips the world as trade collapses.");
+  else if (mood === "boom") recordCommerceHeadline(world, "world-boom", [], [String(getWeatherYear(world) + 1)], "A world-wide economic boom lifts every trading nation.");
+}
