@@ -10,7 +10,7 @@ export interface WarState {
   openingAggressorIdeologyId?: string;
   campaignIntent?: CampaignOpeningIntent;
   claimObjective?: TerritorialClaimObjective;
-  cause?: "player-declaration" | "diplomatic-crisis" | "defensive-alliance" | "faction-obligation" | "allied-request" | "subject-uprising" | "revanche";
+  cause?: "player-declaration" | "diplomatic-crisis" | "defensive-alliance" | "faction-obligation" | "allied-request" | "subject-uprising" | "revanche" | "succession";
   ultimatumRegionIds?: MesoRegionId[];
   uprisingProvinces?: MacroRegionId[];
   id: WarId;

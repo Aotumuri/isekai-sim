@@ -107,6 +107,7 @@ export const WAR_CAUSE_PHRASES: Readonly<Partial<Record<NonNullable<WarState["ca
   "allied-request": "at an ally's request",
   "subject-uprising": "in a subject uprising",
   revanche: "to win back lost land",
+  succession: "to press a claim to the throne",
 };
 
 /** Days a nation must wait between commander headlines. */

@@ -91,6 +91,7 @@ const WAR_CAUSES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "allied-request": "同盟国の要請で",
     "subject-uprising": "属国の蜂起として",
     revanche: "失地を取り戻すため",
+    succession: "王位継承権を主張して",
   },
 };
 

@@ -96,3 +96,21 @@ test("some successions shift the nation's doctrine and announce it", () => {
   assert(shifted > 0);
   assert((world.events ?? []).some((event) => /^Doctrine shift in .+ path\.$/.test(event.message)));
 });
+
+test("a disputed succession can drag a royal in-law into a war of succession", async () => {
+  const { getAdjacentNationPairs } = await import("../../src/sim/world-cache");
+  const { getRelation } = await import("../../src/sim/diplomacy");
+  const world = scene();
+  advance(world, 1);
+  const [a, b] = getAdjacentNationPairs(world)[0]!;
+  const nation = world.nations.find((item) => item.id === a)!;
+  for (let year = 2; year < 400 && !world.wars.some((war) => war.cause === "succession"); year++) {
+    getRelation(world, a, b).treaties = [{ type: "dynastic", expiresAtSlowTick: Number.MAX_SAFE_INTEGER }];
+    nation.ruler!.diesYear = year;
+    advance(world, year);
+  }
+  const war = world.wars.find((item) => item.cause === "succession");
+  assert(war);
+  assert.equal(war.aggressorId, b);
+  assert.equal(war.defenderId, a);
+});

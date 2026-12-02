@@ -1,4 +1,6 @@
 // Gives every nation a named ruler whose reign, epithet and succession become part of the world's story.
+import { relationKey } from "./diplomacy";
+import { startDiplomaticWar } from "./diplomatic-crises";
 import { identityHash } from "./nation-identity";
 import { isNationActive } from "./nation-active";
 import { getWeatherYear } from "./harvest-weather";
@@ -99,6 +101,25 @@ function maybeShiftDoctrine(world: WorldState, nation: NationRuntime, heirName: 
     message: `Doctrine shift in ${nation.id}: ${heirName} turns the nation toward the ${next} path.` });
 }
 
+/** Share of related houses (percent) that go to war over a disputed throne. */
+export const SUCCESSION_CLAIM_PERCENT = 50;
+
+/**
+ * Lets a royal in-law of a nation in a disputed succession go to war to press a claim.
+ *
+ * @param world World to update.
+ * @param nation Nation whose throne is disputed.
+ */
+function pressSuccessionClaims(world: WorldState, nation: NationRuntime): void {
+  for (const other of world.nations) {
+    if (other.id === nation.id || !isNationActive(other)) continue;
+    const relation = world.diplomacy?.relations.get(relationKey(nation.id, other.id));
+    if (!relation?.treaties.some((treaty) => treaty.type === "dynastic" && treaty.expiresAtSlowTick > world.time.slowTick)) continue;
+    if (identityHash(`${world.worldSeed ?? 0}:${other.id}:claim:${nation.id}:${world.time.fastTick}`) % 100 >= SUCCESSION_CLAIM_PERCENT) continue;
+    if (startDiplomaticWar(world, other.id, nation.id, "succession")) return;
+  }
+}
+
 function installHeir(world: WorldState, nation: NationRuntime, year: number, disputePercent: number): void {
   const heir = createRuler(world, nation, nation.rulerCount ?? 1, year);
   nation.rulerCount = (nation.rulerCount ?? 1) + 1;
@@ -109,6 +130,7 @@ function installHeir(world: WorldState, nation: NationRuntime, year: number, dis
     if (unrest) unrest.pressure = Math.min(100, unrest.pressure + DISPUTED_SUCCESSION_UNREST);
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Succession dispute in ${nation.id}: ${heir.name} claims the throne amid unrest.` });
+    pressSuccessionClaims(world, nation);
   } else {
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Succession in ${nation.id}: ${heir.name} takes the throne.` });

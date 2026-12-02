@@ -148,7 +148,7 @@ export function resolveCrisisPeacefully(world: WorldState, a: NationId, b: Natio
 }
 
 export function startDiplomaticWar(world: WorldState, aggressorId: NationId, targetId: NationId,
-  cause: "diplomatic-crisis" | "defensive-alliance" | "faction-obligation" | "allied-request" = "diplomatic-crisis"): boolean {
+  cause: "diplomatic-crisis" | "defensive-alliance" | "faction-obligation" | "allied-request" | "succession" = "diplomatic-crisis"): boolean {
   if (getWarDeclarationMode(world) !== "diplomacy" || isDiplomaticallyProtected(world, aggressorId, targetId)) return false;
   if (![aggressorId, targetId].every((id) => world.nations.some((nation) => nation.id === id && isNationActive(nation)))) return false;
   if (findWar(world.wars, aggressorId, targetId)) return false;

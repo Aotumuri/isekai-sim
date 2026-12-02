@@ -11,6 +11,8 @@ Every active nation has a named ruler (`nation.ruler`, `src/sim/rulers.ts`). The
 
 In 40% of successions the heir changes the nation's doctrine (`maybeShiftDoctrine` replaces `nation.character` with another doctrine's profile), so aggression, cooperation, innovation and thrift drift across dynasties. It is announced as a `doctrine-shift` headline.
 
+In a disputed succession, a nation joined to the throne by a royal marriage (a `dynastic` treaty) goes to war with probability 50% to press its claim (war cause `succession`, "to press a claim to the throne" in the war headline).
+
 When a capital falls, the ruler is killed in 35% of cases (`ruler-slain` headline) and the succession that follows is disputed 60% of the time.
 
 The chronicle records `ruler-died` (with name, epithet and years of reign), `succession` and `succession-dispute` headlines, localized in Japanese with the epithet translated.
