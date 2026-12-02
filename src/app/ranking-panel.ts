@@ -1,10 +1,12 @@
 // Shows the largest nations as live bars so shifts in power are visible at a glance.
-import { detectUiLanguage, translateMessage } from "./i18n";
+import { detectUiLanguage, translateMessage, type MessageKey } from "./i18n";
+import { getGovernmentForm, type GovernmentForm } from "../sim/government-forms";
 import { getLandRanking } from "../sim/land-ranking";
 import { getNationColor } from "../render/nation-color";
 import { selectMapNation } from "../render/map-view-state";
 import type { WorldState } from "../sim/world-state";
 
+const FORM_KEYS: Readonly<Record<GovernmentForm, MessageKey>> = { kingdom: "poFormKingdom", empire: "poFormEmpire", republic: "poFormRepublic", theocracy: "poFormTheocracy", federation: "poFormFederation" };
 const ROW_COUNT = 5;
 const REFRESH_INTERVAL_TICKS = 5;
 
@@ -38,7 +40,7 @@ export function attachRankingPanel(root: HTMLElement, world: WorldState): () => 
       label.className = "ranking-label";
       const nation = world.nations.find((item) => item.id === entry.nationId);
       const wonders = nation?.wonders?.length ?? 0;
-      if (nation?.ruler) item.title = `${translateMessage(language, "poRuler")} ${nation.ruler.name}`;
+      if (nation?.ruler) item.title = `${translateMessage(language, FORM_KEYS[getGovernmentForm(world, nation)])} · ${translateMessage(language, "poRuler")} ${nation.ruler.name}`;
       // One star per completed wonder.
       label.textContent = `${entry.name} · ${Math.round(entry.share * 100)}%${wonders ? ` ${"★".repeat(Math.min(wonders, 6))}` : ""}`;
       item.append(bar, label);
