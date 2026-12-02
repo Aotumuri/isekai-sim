@@ -6,6 +6,7 @@ import { playChime } from "./chime";
 import { chooseAutoPaceIndex } from "../sim/auto-pace";
 import { setSpeedIndex, type SimClock } from "../sim/time";
 import { getMapView, selectMapNation } from "../render/map-view-state";
+import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "../sim/world-state";
 
 const TOAST_DURATION_MS = 6000;
@@ -17,9 +18,10 @@ const MAJOR_KINDS: ReadonlySet<ChronicleEntryKind> = new Set(["war-declared", "c
  * @param root Element that receives the feed.
  * @param world World to observe.
  * @param clock Clock whose speed auto-pace may adjust.
+ * @param focusNation Optional camera mover called with the nation of each new headline while auto-follow is on.
  * @returns A function that refreshes the feed from the current world state.
  */
-export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock: SimClock): () => void {
+export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock: SimClock, focusNation?: (nationId: NationId) => void): () => void {
   const chronicle = createChronicle();
   const language = detectUiLanguage(typeof navigator === "undefined" ? undefined : navigator.language);
   const t = (key: MessageKey) => translateMessage(language, key);
@@ -105,7 +107,7 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
     renderedFilterKey = filterKey;
     // The newest headline about a nation directs the map when auto-follow is on.
     const newest = chronicle.entries.at(-1);
-    if (followBox.checked && newest?.nationId) selectMapNation(world, newest.nationId);
+    if (followBox.checked && newest?.nationId) { selectMapNation(world, newest.nationId); focusNation?.(newest.nationId); }
     const visible = filterChronicleByNation(chronicle.entries, filterNationId).slice(-12).reverse();
     empty.hidden = visible.length > 0;
     list.replaceChildren(...visible.map((entry) => {

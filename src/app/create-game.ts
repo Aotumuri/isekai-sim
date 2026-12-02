@@ -20,6 +20,7 @@ import { createRenderer } from "../render/renderer";
 import { attachTopBar } from "./top-bar";
 import { bindDrawerState, yieldDocksToDrawer } from "./layout";
 import { attachViewControls } from "../render/view/controls";
+import { createCameraFocus } from "../render/view/camera-focus";
 import { attachNationInfoBar } from "../render/nation-info-bar";
 import { getNationColor } from "../render/nation-color";
 import type { NationId } from "../worldgen/nation";
@@ -95,7 +96,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   clock.paused = setup.paused ?? false;
   const societyPanel = attachSocietyPanel(root, world, clock);
   attachTimeControls(clock);
-  const updateChronicle = attachChroniclePanel(root, world, clock);
+  const updateChronicle = attachChroniclePanel(root, world, clock, createCameraFocus(renderer, world, Math.min(0.5, overviewScale ?? 0.5)));
   // Left-column panels stack in one container so they never overlap each other.
   const leftColumn = Object.assign(document.createElement("div"), { className: "left-column" });
   root.append(leftColumn);
