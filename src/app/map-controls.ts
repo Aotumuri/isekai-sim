@@ -21,6 +21,19 @@ const esc = (value: unknown) => String(value).replace(/[&<>"']/g, (char) => ({ "
 const POPULATION_KEYS = ["Q", "W", "R"] as const;
 const color = (value: number) => `#${value.toString(16).padStart(6, "0")}`;
 
+/** One-line explanations shown as tooltips on the map mode buttons. */
+const MODE_TOOLTIPS: Readonly<Record<string, string>> = {
+  political: "Territory coloured by owning nation",
+  terrain: "Land shape, rivers and vegetation without political colours",
+  diplomacy: "Relations of the selected nation: allies, rivals, enemies",
+  factions: "Political factions inside the selected nation",
+  claims: "Territorial claims of the selected nation",
+  ancestry: "Dominant ancestry of each region",
+  culture: "Dominant culture of each region",
+  faith: "Dominant religion of each region",
+  debug: "Front lines and simulation internals",
+};
+
 export function attachMapControls(root: HTMLElement, renderer: Renderer, world: WorldState,
   debug: FrontDebugOverlay, society: { openDiplomacy: () => void; openFactions: () => void; close: () => void }, onRegionSelected?: (id: MesoRegionId | null) => void): { update: () => void } {
   const controls = document.createElement("section"); controls.className = "map-controls"; controls.setAttribute("aria-label", "Map display");
@@ -28,6 +41,8 @@ export function attachMapControls(root: HTMLElement, renderer: Renderer, world: 
     <details class="map-display-options"><summary>Display settings</summary><label><input type="checkbox" data-map-option="provinceBorders" checked> Province borders</label><label><input type="checkbox" data-map-option="districtBorders"> District grid</label><label><input type="checkbox" data-map-option="labels" checked> Country names</label><label><input type="checkbox" data-map-option="occupations" checked> Occupation overlay</label><label><input type="checkbox" data-map-option="farmland"> Agricultural land</label></details>
     <div class="map-selection" data-map-view="selection"></div><div class="map-legend" data-map-view="legend"></div><p class="map-message" role="status" data-map-view="message"></p>`;
   root.appendChild(controls);
+  // Tooltips explain what each map mode colours.
+  for (const [mode, tip] of Object.entries(MODE_TOOLTIPS)) controls.querySelector(`[data-map-mode="${mode}"]`)?.setAttribute("title", tip);
   const view = (name: string) => controls.querySelector<HTMLElement>(`[data-map-view="${name}"]`)!;
   const enter = (mode: MapMode) => {
     if (!setMapMode(world, mode)) { view("message").textContent = "Select a nation on the map first."; return; }
