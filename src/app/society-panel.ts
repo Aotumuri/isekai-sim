@@ -1,5 +1,5 @@
 import { getIdeologyName, getAffinityLabel } from "./ui-names";
-import { DAYS_PER_SLOW_TICK, formatWorldDate, remainingDaysUntilSlowTick, slowTicksToDays } from "../sim/time";
+import { DAYS_PER_SLOW_TICK, remainingDaysUntilSlowTick, slowTicksToDays } from "../sim/time";
 import { getPlayerNation } from "../sim/player-nation";
 import { getPrototypeMaterialRates } from "../sim/research-materials";
 import { STRATEGIC_RESOURCES } from "../data/strategic-resources";
@@ -34,7 +34,8 @@ import { createSimulationSettings, getWarDeclarationMode } from "../sim/simulati
 import { licenseTechnology } from "../sim/technology-exchange";
 import { isNationActive, isNationPresent } from "../sim/nation-active";
 import { getBranchName, getDoctrineName, getFamilyName, getResourceName, getTreatyName } from "./ui-names";
-import { tr } from "./i18n";
+import { formatLocalizedDate, getUiLanguage, tr } from "./i18n";
+import { translateEventMessage } from "./event-translation";
 import type { SimClock } from "../sim/time";
 import type { WorldState } from "../sim/world-state";
 
@@ -258,7 +259,7 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
     const selectedOnly = control("event-nations").value === "selected";
     const events = (world.events ?? []).filter((event) =>
       (!category || event.category === category) && (!selectedOnly || event.nationIds.includes(a)));
-    view("events").innerHTML = events.slice(-40).reverse().map((event) => `<article class="society-event"><time>${formatWorldDate(event.tick)}</time><span>${esc(event.message)}</span></article>`).join("") || `<p class="society-note">${tr("noEvents")}</p>`;
+    view("events").innerHTML = events.slice(-40).reverse().map((event) => `<article class="society-event"><time>${formatLocalizedDate(getUiLanguage(), event.tick)}</time><span>${esc(translateEventMessage(getUiLanguage(), event.message))}</span></article>`).join("") || `<p class="society-note">${tr("noEvents")}</p>`;
     for (const button of panel.querySelectorAll<HTMLButtonElement>("button[data-action]")) {
       const action = button.dataset.action;
       if (["improve", "pact", "trade-pact", "alliance", "aid", "peace", "crisis", "negotiate", "concede", "reject", "break-alliance", "break-pact", "break-trade", "exchange", "license"].includes(action ?? "")) {
