@@ -93,6 +93,16 @@ export interface MercenaryCompany {
   foundedSlowTick: number;
 }
 
+/** A loan one nation made to another. */
+export interface StateLoan {
+  id: string;
+  lenderId: NationId;
+  borrowerId: NationId;
+  /** Principal plus interest still owed. */
+  debt: number;
+  years: number;
+}
+
 /** Everything the commerce systems remember about the world. */
 export interface CommerceState {
   prices: Record<PricedResource, CommodityPrice>;
@@ -112,6 +122,8 @@ export interface CommerceState {
   economies: Map<NationId, NationEconomy>;
   guilds: MerchantGuild[];
   companies: MercenaryCompany[];
+  loans: StateLoan[];
+  nextLoan: number;
   /** Shipments lost to pirates. */
   raidLosses: number;
   nextGuild: number;
@@ -143,7 +155,7 @@ export function getCommerceState(world: WorldState): CommerceState {
   const prices = {} as Record<PricedResource, CommodityPrice>;
   for (const resource of PRICED_RESOURCES) prices[resource] = { multiplier: 1, history: [1] };
   return world.commerce = { prices, tradeFlow: {}, traffic: new Map(), partnerVolume: new Map(), hubs: new Map(), tollLedger: new Map(),
-    disputeEmbargoes: new Map(), customsUnions: new Set(), economies: new Map(), guilds: [], companies: [], raidLosses: 0, nextGuild: 0, nextCompany: 0,
+    disputeEmbargoes: new Map(), customsUnions: new Set(), economies: new Map(), guilds: [], companies: [], loans: [], nextLoan: 0, raidLosses: 0, nextGuild: 0, nextCompany: 0,
     lastPriceTick: -1, lastYearTick: -1, worldMood: "normal" };
 }
 
