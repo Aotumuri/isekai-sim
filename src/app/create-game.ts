@@ -6,6 +6,7 @@ import { attachSocietyPanel } from "./society-panel";
 import { attachChroniclePanel } from "./chronicle-panel";
 import { attachRankingPanel } from "./ranking-panel";
 import { attachPowerHistoryPanel } from "./power-history-panel";
+import { getWorldTension } from "../sim/world-tension";
 import { attachRecordsPanel } from "./records-panel";
 import { createDefaultWorldConfig, createWorldConfig, type WorldMapPreset } from "../data/world-config";
 import { drawCityCapitalIcons } from "../render/draw/city-capital-icons";
@@ -163,6 +164,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
       );
     }
     topBar.update(world.time, clock);
+    topBar.setTension(getWorldTension(world));
     if (societyDrawer) yieldDocksToDrawer(societyDrawer, rightDocks());
     mapControls.update();
     updatePlayerControls?.();

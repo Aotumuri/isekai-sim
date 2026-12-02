@@ -1,5 +1,6 @@
 // Renders the fixed top bar: world date, pause and speed controls, drawer launcher, help and immersive toggle.
 import { decreaseSpeed, getSpeedMultiplier, increaseSpeed, type SimClock, type SimTime } from "../sim/time";
+import type { WorldTension } from "../sim/world-tension";
 import { formatLocalizedDate, getHudKeyLines, getUiLanguage, tr } from "./i18n";
 
 /** Handles returned by the top bar. */
@@ -8,6 +9,8 @@ export interface TopBar {
   element: HTMLElement;
   /** Refreshes the date, pause and speed readouts. */
   update: (time: SimTime, clock: SimClock) => void;
+  /** Refreshes the world tension gauge. */
+  setTension: (tension: WorldTension) => void;
 }
 
 /**
@@ -42,11 +45,22 @@ export function attachTopBar(root: HTMLElement, clock: SimClock, toggleDrawer: (
   pause.addEventListener("click", () => { clock.paused = !clock.paused; });
   slower.addEventListener("click", () => { decreaseSpeed(clock); });
   faster.addEventListener("click", () => { increaseSpeed(clock); });
-  bar.append(date, pause, group, spacer, drawer, help, helpPanel);
+  const tension = Object.assign(document.createElement("span"), { className: "top-bar-tension" });
+  const tensionFill = Object.assign(document.createElement("i"), { className: "top-bar-tension-fill" });
+  const tensionLabel = document.createElement("span");
+  tension.append(tensionFill, tensionLabel);
+  bar.append(date, pause, group, tension, spacer, drawer, help, helpPanel);
   root.append(bar);
+  const BAND_KEYS = { calm: "tenCalm", uneasy: "tenUneasy", warring: "tenWarring", "world-war": "tenWorldWar" } as const;
   let lastKey = "";
   return {
     element: bar,
+    setTension: ({ score, band }) => {
+      tensionFill.style.width = `${score}%`;
+      tension.dataset.band = band;
+      tension.title = tr("tenTitle", score);
+      tensionLabel.textContent = tr(BAND_KEYS[band]);
+    },
     update: (time, state) => {
       const key = `${time.fastTick}|${state.paused}|${state.speedIndex}`;
       if (key === lastKey) return;

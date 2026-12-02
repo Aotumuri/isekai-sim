@@ -4,7 +4,7 @@
 
 | 領域 | 内容 | ソース |
 | --- | --- | --- |
-| 上部バー | 世界の日付、一時停止、速度 − / +、外交・研究ドロワーのボタン、ヘルプ、パネル非表示 | `src/app/top-bar.ts` |
+| 上部バー | 世界の日付、一時停止、速度 − / +、世界の緊張度ゲージ（`src/sim/world-tension.ts`）、外交・研究ドロワーのボタン、ヘルプ、パネル非表示 | `src/app/top-bar.ts` |
 | 左ドック | 最大国ランキング、勢力の推移グラフ（30日間隔の2サンプル後に表示）、進行中の戦争、折りたたみ式の記録の殿堂 | `src/app/ranking-panel.ts`, `src/app/power-history-panel.ts`, `src/app/war-panel.ts`, `src/app/records-panel.ts` |
 | 右上 | 地図モード、表示設定、凡例 | `src/app/map-controls.ts` |
 | 右下 | 世界年代記 | `src/app/chronicle-panel.ts` |

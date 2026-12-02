@@ -861,6 +861,11 @@ export const EN_MESSAGES = {
   recWar: "Longest war: {0} vs {1}, {2} days",
   recNations: "Most nations at once: {0} ({1})",
   recCounts: "Wars declared: {0} · Nations fallen: {1}",
+  tenTitle: "World tension: {0}/100",
+  tenCalm: "Calm",
+  tenUneasy: "Uneasy",
+  tenWarring: "Warring",
+  tenWorldWar: "World war",
 } as const;
 
 /** Key of a UI message. */

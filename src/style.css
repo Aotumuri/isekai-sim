@@ -277,6 +277,12 @@ canvas {
 .top-bar-date { min-width: 120px; }
 .top-bar-group { display: flex; align-items: center; gap: 4px; }
 .top-bar-speed { min-width: 44px; text-align: center; }
+.top-bar-tension { position: relative; display: inline-flex; align-items: center; min-width: 110px; height: 22px; border: 1px solid #3a506d; border-radius: 11px; overflow: hidden; background: #101c2b; }
+.top-bar-tension-fill { position: absolute; inset: 0 auto 0 0; background: #4d8f6b; opacity: 0.7; transition: width 0.6s; }
+.top-bar-tension[data-band="uneasy"] .top-bar-tension-fill { background: #c9a94a; }
+.top-bar-tension[data-band="warring"] .top-bar-tension-fill { background: #d9803f; }
+.top-bar-tension[data-band="world-war"] .top-bar-tension-fill { background: #d44a4a; }
+.top-bar-tension span { position: relative; padding: 0 10px; font-size: 12px; }
 .top-bar-spacer { flex: 1; }
 .top-bar-paused { border-color: #f2c46d; color: #f2c46d; }
 .top-bar-help { position: absolute; top: 48px; right: 12px; width: 300px; padding: 10px 14px; border: 1px solid #3a506d; border-radius: 8px; background: rgba(13, 25, 41, 0.97); }
