@@ -2,6 +2,7 @@
 import { updateColonies, updateColonization } from "./colonies";
 import { updateExploration } from "./exploration";
 import { updateNavalSupremacy } from "./naval-power";
+import { updatePiracy } from "./piracy";
 import type { WorldState } from "./world-state";
 
 /**
@@ -15,4 +16,5 @@ export function updateFrontierWorld(world: WorldState): void {
   updateExploration(world);
   updateColonization(world);
   updateColonies(world);
+  updatePiracy(world);
 }

@@ -20,6 +20,7 @@ import {
 } from "./war-state";
 import { getNavalMission, getNavalUnitOwnership } from "./naval-strategy";
 import { isOperationalCombatShip } from "./maritime-escort";
+import { observeSeaBattleEnd } from "./sea-battles";
 
 export type BattleId = string & { __brand: "BattleId" };
 
@@ -165,6 +166,7 @@ export function updateBattles(world: WorldState): void {
   }
 
   if (world.battles.length > 0) {
+    for (const battle of world.battles) if (battle.lastActiveFastTick !== now) observeSeaBattleEnd(world, battle);
     world.battles = world.battles.filter((battle) => battle.lastActiveFastTick === now);
   }
 }

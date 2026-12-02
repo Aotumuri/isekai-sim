@@ -245,17 +245,29 @@ function takeShare(owner: NationRuntime, share: number) {
   return resources;
 }
 
-// Founds the colony's own state in the colony's province and, unless it was granted, opens the war of independence.
-function declareIndependence(world: WorldState, colony: Colony, owner: NationRuntime, peaceful: boolean): void {
-  const macro = world.macroRegions.find((item) => item.mesoRegionIds.some((id) => colony.regionIds.includes(id)) && item.nationId === owner.id);
-  if (!macro) return;
+/**
+ * Founds a new nation on a province that no nation (or a mother country) holds.
+ *
+ * @param world World to update.
+ * @param province Province (or unclaimed districts forming a new province) that becomes the nation's land.
+ * @param parent Mother country whose claims, stores and government the nation inherits, if any.
+ * @returns The new nation.
+ */
+export function foundNationOnProvince(world: WorldState, province: MacroRegionId | readonly MesoRegionId[], parent: NationRuntime | null): NationRuntime {
+  const newId = createNationId(world.nations.length);
+  updateTerritorialClaims(world);
+  if (typeof province !== "string") {
+    const id = `macro-founded-${world.nations.length}` as MacroRegionId;
+    world.macroRegions.push({ id, nationId: newId, mesoRegionIds: [...province], isCore: false });
+    province = id;
+  }
+  const macro = world.macroRegions.find((item) => item.id === province)!;
   const regions = getMesoById(world);
   const capitalId = macro.mesoRegionIds.find((id) => regions.get(id)?.building !== "port") ?? macro.mesoRegionIds[0]!;
-  const newId = createNationId(world.nations.length);
-  const share = Math.max(0.05, Math.min(0.4, macro.mesoRegionIds.length / Math.max(1, world.macroRegions.filter((item) => item.nationId === owner.id).reduce((sum, item) => sum + item.mesoRegionIds.length, 0))));
-  updateTerritorialClaims(world);
+  const held = parent ? world.macroRegions.filter((item) => item.nationId === parent.id).reduce((sum, item) => sum + item.mesoRegionIds.length, 0) : 1;
+  const share = Math.max(0.05, Math.min(0.4, macro.mesoRegionIds.length / Math.max(1, held)));
   const claimIds = new Set(macro.mesoRegionIds);
-  inheritTerritorialClaims(world, owner.id, newId, claimIds);
+  if (parent) inheritTerritorialClaims(world, parent.id, newId, claimIds);
   macro.nationId = newId;
   refreshProvinces(world);
   regions.get(capitalId)!.building = "capital";
@@ -265,7 +277,8 @@ function declareIndependence(world: WorldState, colony: Colony, owner: NationRun
     id: newId, capitalMesoId: capitalId, macroRegionIds: [macro.id],
     unitRoles: { defenseUnitIds: [], occupationUnitIds: [] }, capitalFallCount: 0, surrenderScore: 0, initialUnitCount: 2,
     initialCityCount: 1, warCooperation: WORLD_BALANCE.war.cooperation.max, warCooperationBoost: 0,
-    resources: takeShare(owner, share), treasury: splitTreasury(owner.treasury, share), food: splitFoodSupply(owner.food, share),
+    resources: parent ? takeShare(parent, share) : { ...createNationResources(), steel: 6, fuel: 6, manpower: 10, weapons: 4 },
+    treasury: splitTreasury(parent?.treasury, share), food: splitFoodSupply(parent?.food, share),
     resourceFlow: createNationResourceFlow(),
     nextUnitProductionTick: unitRange.min > 0 && unitRange.max > 0 ? nextScheduledTickRange(world.time.slowTick, unitRange.min, unitRange.max, world.simRng) : Number.POSITIVE_INFINITY,
     nextWarDeclarationTick: declareRange.min > 0 && declareRange.max > 0 ? nextScheduledTickRange(world.time.slowTick, declareRange.min, declareRange.max, world.simRng) : Number.POSITIVE_INFINITY,
@@ -273,20 +286,28 @@ function declareIndependence(world: WorldState, colony: Colony, owner: NationRun
   world.nations.push(nation);
   for (let i = 0; i < 2; i++) world.units.push(createDefaultUnit(createUnitId(world.unitIdCounter++), newId, capitalId));
   for (const id of claimIds) world.annexations?.delete(id);
-  world.frontier!.colonies.delete(colony.id);
-  establishRevolutionaryGovernment(world, owner, nation);
+  if (parent) establishRevolutionaryGovernment(world, parent, nation);
   world.occupation.version++;
   updateOccupation(world);
   updateTerritorialClaims(world);
-  recordSimulationEvent(world, { category: "politics", nationIds: [owner.id, newId],
-    message: peaceful ? `Colonial independence granted in ${owner.id}: ${colony.name} left as ${newId} by agreement.`
-      : `Colonial independence in ${owner.id}: ${colony.name} declared itself ${newId}.` });
+  return nation;
+}
+
+// Founds the colony's own state and, unless independence was granted, opens the war against the mother country.
+function declareIndependence(world: WorldState, colony: Colony, owner: NationRuntime, peaceful: boolean): void {
+  const macro = world.macroRegions.find((item) => item.mesoRegionIds.some((id) => colony.regionIds.includes(id)) && item.nationId === owner.id);
+  if (!macro) return;
+  const nation = foundNationOnProvince(world, macro.id, owner);
+  world.frontier!.colonies.delete(colony.id);
+  recordSimulationEvent(world, { category: "politics", nationIds: [owner.id, nation.id],
+    message: peaceful ? `Colonial independence granted in ${owner.id}: ${colony.name} left as ${nation.id} by agreement.`
+      : `Colonial independence in ${owner.id}: ${colony.name} declared itself ${nation.id}.` });
   if (peaceful) {
-    const relation = getRelation(world, owner.id, newId);
+    const relation = getRelation(world, owner.id, nation.id);
     relation.opinion = Math.min(100, relation.opinion + 30);
     return;
   }
-  const war = declareWar(world.wars, newId, owner.id, world.time.fastTick);
+  const war = declareWar(world.wars, nation.id, owner.id, world.time.fastTick);
   if (war) war.cause = "colonial-independence";
 }
 

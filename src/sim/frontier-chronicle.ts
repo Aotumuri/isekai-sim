@@ -53,7 +53,7 @@ const RULES: readonly FrontierRule[] = [
     text: (n) => n[1] ? `${n[0]} took command of the seas from ${n[1]}.` : `${n[0]}'s fleet now rules the waves.` },
   { kind: "naval-supremacy-lost", pattern: /^Naval supremacy lost in /, nations: 1,
     text: (n) => `${n[0]} no longer rules the waves, and no fleet does.` },
-  { kind: "pirate-haven", pattern: /^Pirate haven in .+?: the (.+?) took a base at (\w+)\.$/, nations: 0,
+  { kind: "pirate-haven", pattern: /^Pirate haven: the (.+?) took a base at (\w+)\.$/, nations: 0,
     text: (n) => `The ${n[0]} have raised a pirate haven at ${n[1]}.` },
   { kind: "pirate-raid", pattern: /^Pirate raid in .+?: the (.+?) plundered the harbor\.$/, nations: 1,
     text: (n) => `The ${n[1]} plundered the harbors of ${n[0]}.` },
