@@ -8,7 +8,7 @@ import { getMapView, selectMapNation } from "../render/map-view-state";
 import type { WorldState } from "../sim/world-state";
 
 const TOAST_DURATION_MS = 6000;
-const MAJOR_KINDS: ReadonlySet<ChronicleEntryKind> = new Set(["war-declared", "capital-fell", "nation-fell", "nation-risen", "new-leader", "revolution"]);
+const MAJOR_KINDS: ReadonlySet<ChronicleEntryKind> = new Set(["war-declared", "capital-fell", "nation-fell", "nation-risen", "new-leader", "revolution", "era-began"]);
 
 /**
  * Attaches a headline feed to the page and returns its per-frame updater.

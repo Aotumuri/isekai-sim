@@ -139,3 +139,21 @@ test("chronicle adds a digest when a world year ends", () => {
   observeChronicle(world, chronicle);
   assert.equal(chronicle.entries.filter((entry) => entry.kind === "year-summary").length, 1);
 });
+
+test("chronicle names an era after a nation that leads for a full year", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  world.time.fastTick += 100;
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.some((entry) => entry.kind === "era-began"), false);
+  world.time.fastTick += 300;
+  observeChronicle(world, chronicle);
+  const era = chronicle.entries.find((entry) => entry.kind === "era-began");
+  assert.ok(era && era.names.length === 1);
+  const count = chronicle.entries.length;
+  world.time.fastTick += 30;
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.filter((entry) => entry.kind === "era-began").length, 1);
+  assert.ok(chronicle.entries.length >= count);
+});

@@ -7,7 +7,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary"] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began"] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -40,7 +40,14 @@ export interface Chronicle {
   seenEventKeys: Set<string>;
   /** In-world year (0-based) of the latest year-end summary. */
   summarizedYear: number;
+  /** Nation that has led the land ranking since a given tick, for era detection. */
+  leaderStreak: { nationId: NationId; since: number } | null;
+  /** Nation whose era was last announced. */
+  eraNationId: NationId | null;
 }
+
+/** Days a nation must stay the largest before an era is named after it. */
+export const ERA_LEAD_DAYS = 365;
 
 /** Maximum retained headlines. */
 export const CHRONICLE_LIMIT = 200;
@@ -51,7 +58,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0 };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationIds: NationId[], names: string[] = []): void {
@@ -115,6 +122,13 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     append(chronicle, tick, "new-leader", `${name(leader.id)} is now the largest nation.`, [leader.id], [name(leader.id)]);
     chronicle.leaderId = leaderId;
   } else if (!chronicle.leaderId || (incumbent && !overtaken && !isNationActive(incumbent))) chronicle.leaderId = leaderId;
+  // A nation that stays the largest for a full year gives its name to an era.
+  if (leaderId && chronicle.leaderStreak?.nationId !== leaderId) chronicle.leaderStreak = { nationId: leaderId, since: tick };
+  const streak = chronicle.leaderStreak;
+  if (streak && tick - streak.since >= ERA_LEAD_DAYS && chronicle.eraNationId !== streak.nationId) {
+    if (!baseline) append(chronicle, tick, "era-began", `The Age of ${name(streak.nationId)} has begun.`, [streak.nationId], [name(streak.nationId)]);
+    chronicle.eraNationId = streak.nationId;
+  }
   const alliances = new Map<string, [NationId, NationId]>();
   for (const [key, relation] of world.diplomacy?.relations ?? []) {
     if (relation.treaties.some((treaty) => treaty.type === "alliance" && treaty.expiresAtSlowTick > world.time.slowTick)) alliances.set(key, [relation.nationAId, relation.nationBId]);

@@ -27,6 +27,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     unrest: "{0}で国内の不満が高まっている。",
     "exile-began": "{0}の政府が亡命した。",
     "exile-ended": "{0}の亡命政府が消滅した。",
+    "era-began": "{0}の時代が始まった。",
   },
 };
 

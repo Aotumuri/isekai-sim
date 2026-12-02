@@ -39,3 +39,7 @@ The button at the top right (or the H key) hides every panel, control, and the d
 ## Localization of event text
 
 Headlines recorded by the chronicle use templates in `src/app/i18n.ts`. Free-text simulation events (history tab and imported chronicle entries) are English strings produced by the simulation. `src/app/event-translation.ts` translates them for display with ordered regular-expression rules; unmatched messages stay in English. `test/regression/event-translation.test.ts` checks that every rule matches and translates its own sample message.
+
+## Eras
+
+When one nation stays the largest for 365 consecutive days, the chronicle announces "The Age of X has begun" (kind `era-began`, also shown as a banner). A new era is announced only when a different nation later holds the lead for a full year.
