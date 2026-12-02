@@ -116,3 +116,7 @@ The map also gets a faint edge vignette tinted by the current age (`body[data-te
 When a theater commander breaks off an offensive because the surviving force fell below its break-off ratio, the chronicle adds a `commander-cautious` (deliberate temperament) or `commander-bold` (prompt temperament) headline. Each nation gets at most one such headline per 180 days.
 
 Research pact headlines are throttled: a pact is skipped in the feed when either nation already had one in the last 730 days (`PACT_HEADLINE_COOLDOWN_DAYS`).
+
+## Cold war
+
+When the two largest factions (at least two members each) hold an average opinion of -15 or lower toward each other, the chronicle announces a `cold-war` headline (also a banner); when it rises to +10 or higher, a `cold-war-ended` headline follows (`observeColdWar`).

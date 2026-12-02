@@ -7,13 +7,14 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 import { getWorldTechEra, TECH_ERAS, type TechEra } from "./tech-era";
 import { findHegemon } from "./hegemon";
+import { relationKey } from "./diplomacy";
 import { getGovernmentForm, HEAD_TITLES, type GovernmentForm } from "./government-forms";
 import { WONDER_KINDS, WONDER_NAMES } from "./great-works";
 import type { WarState } from "./war-state";
 import { RESEARCH_BRANCHES, RESEARCH_BRANCH_NAMES, type ResearchBranch } from "./research";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "eruption", "golden-age", "wonder-begun", "wonder-built", "wonder-lost", "disaster-relief", "comet", "ruler-died", "ruler-slain", "mediation", "personal-union", "ruler-friendship", "ruler-feud", "world-congress", "regime-republic", "regime-crown", "governorate-founded", "governorate-revolt", "governorate-self-rule", "governorate-crackdown", "governorate-integrated", "federation-formed", "federation-secession", "federation-dissolved", "doctrine-shift", "succession", "succession-dispute", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "guarantee"] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "eruption", "golden-age", "wonder-begun", "wonder-built", "wonder-lost", "disaster-relief", "comet", "ruler-died", "ruler-slain", "cold-war", "cold-war-ended", "mediation", "personal-union", "ruler-friendship", "ruler-feud", "world-congress", "regime-republic", "regime-crown", "governorate-founded", "governorate-revolt", "governorate-self-rule", "governorate-crackdown", "governorate-integrated", "federation-formed", "federation-secession", "federation-dissolved", "doctrine-shift", "succession", "succession-dispute", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "guarantee"] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -66,6 +67,8 @@ export interface Chronicle {
   worldWarActive: boolean;
   /** Nation whose hegemony was last announced. */
   hegemonId: NationId | null;
+  /** Names of the two blocs locked in a cold war, or null. */
+  coldWar: [string, string] | null;
   /** Ids of wars whose technological edge was already announced. */
   techEdgeWarIds: Set<string>;
   /** Technological age already announced. */
@@ -126,7 +129,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map(), techLeaderId: null, researchMilestone: 0, branchRecords: new Map(), worldWarActive: false, hegemonId: null, techEdgeWarIds: new Set(), techEra: "dawn", seenBreakOffIds: new Set(), commanderHeadlineTicks: new Map(), pactHeadlineTicks: new Map() };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map(), techLeaderId: null, researchMilestone: 0, branchRecords: new Map(), worldWarActive: false, hegemonId: null, coldWar: null, techEdgeWarIds: new Set(), techEra: "dawn", seenBreakOffIds: new Set(), commanderHeadlineTicks: new Map(), pactHeadlineTicks: new Map() };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationIds: NationId[], names: string[] = []): void {
@@ -292,6 +295,7 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     chronicle.hegemonId = hegemon;
     if (hegemon && !baseline) append(chronicle, tick, "hegemon", `${name(hegemon)} has grown into a hegemon; the lesser powers eye it warily.`, [hegemon], [name(hegemon)]);
   }
+  observeColdWar(world, chronicle, baseline);
   observeBranchFirsts(world, chronicle, baseline, name);
   const era = getWorldTechEra(world);
   if (TECH_ERAS.indexOf(era) > TECH_ERAS.indexOf(chronicle.techEra)) {
@@ -436,6 +440,39 @@ function observeTechEdges(world: WorldState, chronicle: Chronicle, baseline: boo
  * @param baseline True on the first observation, which only records existing records.
  * @param name Resolves a nation id to its display name.
  */
+/** Average opinion between two blocs at or below which a cold war is declared, and at or above which it ends. */
+export const COLD_WAR_OPINION = -15;
+export const COLD_WAR_END_OPINION = 10;
+
+/**
+ * Announces a cold war between the two largest factions when their members dislike each other, and its end when they thaw.
+ *
+ * @param world World to read.
+ * @param chronicle Chronicle to update.
+ * @param baseline True on the first observation.
+ */
+function observeColdWar(world: WorldState, chronicle: Chronicle, baseline: boolean): void {
+  if (!world.factions || world.time.slowTick % 36 !== 0) return;
+  const blocs = world.factions.factions.filter((faction) => faction.memberIds.length >= 2).sort((a, b) => b.memberIds.length - a.memberIds.length || a.id.localeCompare(b.id)).slice(0, 2);
+  if (blocs.length < 2) return;
+  let total = 0, pairs = 0;
+  for (const a of blocs[0]!.memberIds) for (const b of blocs[1]!.memberIds) {
+    const relation = world.diplomacy?.relations.get(relationKey(a, b));
+    if (relation) { total += relation.opinion; pairs++; }
+  }
+  if (!pairs) return;
+  const average = total / pairs;
+  const names: [string, string] = [blocs[0]!.name, blocs[1]!.name];
+  if (!chronicle.coldWar && average <= COLD_WAR_OPINION) {
+    chronicle.coldWar = names;
+    if (!baseline) append(chronicle, world.time.fastTick, "cold-war", `A cold war grips the world: ${names[0]} and ${names[1]} regard each other with deep hostility.`, [...blocs[0]!.memberIds, ...blocs[1]!.memberIds], names);
+  } else if (chronicle.coldWar && average >= COLD_WAR_END_OPINION) {
+    const ended = chronicle.coldWar;
+    chronicle.coldWar = null;
+    if (!baseline) append(chronicle, world.time.fastTick, "cold-war-ended", `The cold war between ${ended[0]} and ${ended[1]} has thawed.`, [...blocs[0]!.memberIds, ...blocs[1]!.memberIds], ended);
+  }
+}
+
 function observeBranchFirsts(world: WorldState, chronicle: Chronicle, baseline: boolean, name: (id: NationId) => string): void {
   const best = new Map<ResearchBranch, { level: number; nationId: NationId }>();
   for (const nation of world.nations) {
