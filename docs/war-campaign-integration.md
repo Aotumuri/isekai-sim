@@ -48,3 +48,7 @@ Territory taken in an accepted settlement also adds 6 grievance per district (ca
 ## Cultural exchange
 
 `cultural` is an AI-proposed treaty (6 years) between nations with opinion of at least 15 and lingering grievance of at least 5. While it holds, grievance fades 0.6 faster per cycle, so bitter peace settlements can heal instead of always ending in revanche.
+
+## Humiliating peace
+
+The loser of a settlement that cedes land also gains domestic unrest pressure (4 per district, capped at 25), applied after the usual post-peace relief. Harsh terms can therefore topple the government that signed them.

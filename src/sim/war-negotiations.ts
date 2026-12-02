@@ -25,7 +25,7 @@ import { findWar, getWarCasualties } from "./war-state";
 import { daysToSlowTicks, fastTicksToDays, yearsToDays } from "./time";
 import { getNationCharacter } from "./nation-character";
 import { getNationName } from "./nation-identity";
-import { getRevolutionRisk } from "./domestic-unrest";
+import { getDomesticUnrest, getRevolutionRisk } from "./domestic-unrest";
 import { allFieldUnits } from "./mobilization";
 import { getUnitCombatStrength } from "./unit-strength";
 import { getForeignClaims } from "./territorial-claims";
@@ -372,6 +372,11 @@ export function acceptPeaceOffer(world: WorldState, recipient: NationId, propose
   relation.cooldownUntilSlowTick = truce.expiresAtSlowTick;
   // Harsh settlements breed revanchism: grievance grows with the land taken and erodes tension control after the truce.
   relation.grievance = Math.min(100, relation.grievance + Math.min(40, terms.demandedRegionIds.length * 6));
+  // A humiliating peace shakes the loser's government in proportion to the land it gave up.
+  if (terms.demandedRegionIds.length && !terms.localSubject) {
+    const unrest = getDomesticUnrest(world, recipient);
+    unrest.pressure = Math.min(100, unrest.pressure + Math.min(25, terms.demandedRegionIds.length * 4));
+  }
   if (terms.resourceReparation) {
     (world.resourceReparations ??= []).push({ ...terms.resourceReparation, payerId: recipient, recipientId: proposer,
       nextPaymentAt: world.time.slowTick + REPARATION_INTERVAL, expiresAt: truce.expiresAtSlowTick });

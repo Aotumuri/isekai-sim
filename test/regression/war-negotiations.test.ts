@@ -72,6 +72,7 @@ test("accepted territory exchanges and reparations settle atomically, preserve o
   assert.equal(getRelation(world, a.id, b.id).treaties.find((treaty) => treaty.type === "truce")?.expiresAtSlowTick, daysToSlowTicks(EXTENDED_PEACE_DAYS));
   assert.equal(world.warNegotiations?.settlements.length, 1);
   assert.ok(getRelation(world, a.id, b.id).grievance >= 6, "taking land leaves lasting grievance");
+  assert.ok(unrest.pressure > 0, "ceding land unsettles the loser's government");
 });
 test("unaffordable or stale proposals cannot charge resources or transfer any territory", () => {
   const { world, a, b, c, parcel } = scene(); const region = parcel(b.id);
