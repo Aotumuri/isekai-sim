@@ -374,6 +374,10 @@ export function acceptPeaceOffer(world: WorldState, recipient: NationId, propose
     (world.resourceReparations ??= []).push({ ...terms.resourceReparation, payerId: recipient, recipientId: proposer,
       nextPaymentAt: world.time.slowTick + REPARATION_INTERVAL, expiresAt: truce.expiresAtSlowTick });
   }
+  if (!localPlan && terms.demandedRegionIds.length) {
+    recordSimulationEvent(world, { category: "diplomacy", nationIds: [proposer, recipient],
+      message: `${proposer} took ${terms.demandedRegionIds.length} districts from ${recipient} in the peace settlement.` });
+  }
   if (!localPlan) recordAnnexation(world, proposer, terms.demandedRegionIds);
   recordAnnexation(world, recipient, terms.offeredRegionIds);
   if (terms.puppetTarget || terms.partition) installSubjectGovernment(world, proposer, recipient);

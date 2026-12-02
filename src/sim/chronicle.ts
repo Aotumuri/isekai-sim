@@ -8,7 +8,7 @@ import type { WorldState } from "./world-state";
 import type { WarState } from "./war-state";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough"] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils"] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -97,7 +97,7 @@ function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind
 }
 
 /** Imported kinds whose nation display names are recorded for localization, by name count. */
-const NAMED_KIND_ARITY: Partial<Record<ChronicleEntryKind, number>> = { revolution: 2, ultimatum: 2, puppet: 2, "peace-signed": 2, "research-pact": 2, "royal-marriage": 2, drought: 1, "bumper-harvest": 1, epidemic: 1, breakthrough: 1, unrest: 1 };
+const NAMED_KIND_ARITY: Partial<Record<ChronicleEntryKind, number>> = { revolution: 2, ultimatum: 2, puppet: 2, "peace-signed": 2, "research-pact": 2, "royal-marriage": 2, drought: 1, "bumper-harvest": 1, epidemic: 1, breakthrough: 1, unrest: 1, spoils: 2 };
 
 const NOTABLE_EVENTS: { pattern: RegExp; kind: ChronicleEntryKind }[] = [
   { pattern: /^Revolution in /, kind: "revolution" },
@@ -111,6 +111,7 @@ const NOTABLE_EVENTS: { pattern: RegExp; kind: ChronicleEntryKind }[] = [
   { pattern: / signed research\.$/, kind: "research-pact" },
   { pattern: /^Drought in /, kind: "drought" },
   { pattern: /^Breakthrough in /, kind: "breakthrough" },
+  { pattern: / took \d+ districts from .+ in the peace settlement\./, kind: "spoils" },
   { pattern: /^Epidemic in /, kind: "epidemic" },
   { pattern: /^Bumper harvest in /, kind: "bumper-harvest" },
   { pattern: / signed dynastic\.$/, kind: "royal-marriage" },

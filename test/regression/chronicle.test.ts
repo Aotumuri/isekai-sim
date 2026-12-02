@@ -255,6 +255,19 @@ test("chronicle reports a royal marriage with display names", () => {
   assert.ok(entry!.text.includes("joined in marriage"));
 });
 
+test("chronicle reports territory taken in a peace settlement", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const [a, b] = world.nations;
+  world.events ??= [];
+  world.events.push({ tick: world.time.fastTick, category: "diplomacy", nationIds: [a!.id, b!.id], message: `${a!.id} took 4 districts from ${b!.id} in the peace settlement.` } as never);
+  observeChronicle(world, chronicle);
+  const entry = chronicle.entries.find((item) => item.kind === "spoils");
+  assert.ok(entry);
+  assert.equal(entry!.names.length, 2);
+});
+
 test("chronicle celebrates each ten levels of the leading research total once", () => {
   const world = createSocietyWorld();
   const chronicle = createChronicle();

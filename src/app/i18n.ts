@@ -37,6 +37,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "research-milestone": "{0}の研究が合計レベル{1}に達した。",
     drought: "{0}を干ばつが襲い、今年の収穫は大きく落ち込む。",
     breakthrough: "{0}の科学者が飛躍的な発見をした。",
+    spoils: "{0}が講和の条件として{1}から領土を獲得した。",
     epidemic: "{0}で疫病が広がり、人口が減った。",
     "bumper-harvest": "{0}は豊作に恵まれた。",
     "tech-leader": "{0}が研究で世界の先頭に立った。",
