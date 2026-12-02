@@ -41,3 +41,16 @@ test("the history stays bounded and covers the whole span", () => {
   assert.equal(findNearestSnapshot(history, -5), 0);
   assert.equal(findNearestSnapshot(createTerritoryHistory(), 0), -1);
 });
+
+test("a snapshot remembers how many wars were going on", async () => {
+  const { declareWar } = await import("../../src/sim/war-state");
+  const { getAdjacentNationPairs } = await import("../../src/sim/world-cache");
+  const world = createSocietyWorld();
+  const history = createTerritoryHistory();
+  recordTerritoryHistory(world, history);
+  const [a, b] = [...getAdjacentNationPairs(world)][0]!;
+  declareWar(world.wars, a, b, 0);
+  world.time.fastTick += TERRITORY_SAMPLE_INTERVAL;
+  recordTerritoryHistory(world, history);
+  assert.deepEqual(history.snapshots.map((snapshot) => snapshot.warCount), [0, 1]);
+});

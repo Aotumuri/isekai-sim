@@ -28,6 +28,8 @@ const ADVANCE_THRESHOLD = 0.2;
 const SHOT_MAX_SCALE = 2.2;
 /** Slow push-in applied while a shot is held. */
 const PUSH_IN = 1.1;
+/** Slow pull-out applied to every other shot for variety. */
+const PULL_OUT = 0.92;
 
 /** Milliseconds without any input after which the tour starts by itself, when allowed. */
 const IDLE_START_MS = 90000;
@@ -99,6 +101,7 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
   let nextShotAt = 0;
   let shotStartedAt = 0;
   let driftAt = Infinity;
+  let pullOut = false;
   let heldBox: NationBounds | null = null;
   let pausedUntil = 0;
   let seenVersion = chronicle.version;
@@ -164,6 +167,11 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
     shotStartedAt = nowMs;
     nextShotAt = nowMs + dwellMs;
     heldBox = shot.box;
+    pullOut = !pullOut;
+    caption.style.setProperty("--cinema-dwell", `${dwellMs}ms`);
+    caption.classList.remove("cinema-caption-timing");
+    void caption.offsetWidth;
+    caption.classList.add("cinema-caption-timing");
     driftAt = nowMs + GLIDE_MS;
     rememberShot(history, shot);
   };
@@ -196,7 +204,7 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
       if (nowMs < pausedUntil) { caption.classList.remove("cinema-caption-visible"); nextShotAt = 0; return; }
       // After arriving, push in slowly so the shot never feels frozen.
       if (heldBox && nowMs >= driftAt) {
-        move(heldBox, { durationMs: Math.max(1000, nextShotAt - nowMs), maxScale: SHOT_MAX_SCALE, zoomFactor: PUSH_IN, linear: true });
+        move(heldBox, { durationMs: Math.max(1000, nextShotAt - nowMs), maxScale: SHOT_MAX_SCALE, zoomFactor: pullOut ? PULL_OUT : PUSH_IN, linear: true });
         driftAt = Infinity;
       }
       if (pendingHeadline && nowMs - shotStartedAt >= MIN_DWELL_MS) {

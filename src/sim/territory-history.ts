@@ -14,6 +14,8 @@ export const NO_OWNER = 0;
 export interface TerritorySnapshot {
   /** Fast tick of the snapshot. */
   fastTick: number;
+  /** Number of ongoing wars at that moment. */
+  warCount: number;
   /** Owner code per district in `world.mesoRegions` order: 0 is nobody, otherwise index + 1 into `TerritoryHistory.nationIds`. */
   owners: Uint16Array;
 }
@@ -63,7 +65,7 @@ export function recordTerritoryHistory(world: WorldState, history: TerritoryHist
     }
     owners[index] = code;
   });
-  history.snapshots.push({ fastTick: tick, owners });
+  history.snapshots.push({ fastTick: tick, warCount: world.wars.filter((war) => !war.isTest).length, owners });
   if (history.snapshots.length > TERRITORY_SAMPLE_LIMIT) thinSnapshots(history);
   history.lastTick = tick;
   history.version += 1;

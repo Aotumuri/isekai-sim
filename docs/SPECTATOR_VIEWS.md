@@ -14,7 +14,7 @@ Presentation features for watching the world without touching it. None of them c
 
 ## Cinematic camera
 
-While on, the camera tours the world by itself. A shot lasts about 15 seconds: a 3.2 s glide, then a slow push-in. The tour cycles between the busiest stretch of the front, a capital next to an enemy district, the strongest marching army and fleet, the largest nation, spotlights on the other large nations (so peacetime stays varied) and the whole world, skipping places shown recently. A major headline (the same kinds as the banner) interrupts after the current shot has run 5 seconds and frames the nations involved. A caption at the bottom centre names the shot (front captions say who presses and who holds, from the front's momentum); the headline banner is hidden meanwhile because the caption replaces it. Dragging or zooming the map by hand pauses the tour for 25 seconds. The setting is remembered. With "Start the cinema camera when idle" (display settings, on by default) the tour also starts by itself after 90 seconds without a click, wheel turn or key press, and stops at the next input.
+While on, the camera tours the world by itself. A shot lasts about 15 seconds: a 3.2 s glide, then a slow push-in. The tour cycles between the busiest stretch of the front, a capital next to an enemy district, the strongest marching army and fleet, the largest nation, spotlights on the other large nations (so peacetime stays varied) and the whole world, skipping places shown recently. A major headline (the same kinds as the banner) interrupts after the current shot has run 5 seconds and frames the nations involved. Shots alternate between a slow push-in and a slow pull-out, and a hairline under the caption runs down the time left in the shot. A caption at the bottom centre names the shot (front captions say who presses and who holds, from the front's momentum); the headline banner is hidden meanwhile because the caption replaces it. Dragging or zooming the map by hand pauses the tour for 25 seconds. The setting is remembered. With "Start the cinema camera when idle" (display settings, on by default) the tour also starts by itself after 90 seconds without a click, wheel turn or key press, and stops at the next input.
 
 ```mermaid
 flowchart LR
@@ -45,7 +45,7 @@ When districts change owner, a small ring in the new owner's colour pings at eac
 
 When the chronicle reports `capital-fell`, expanding red rings play over that nation's capital for about 4 seconds (`src/render/draw/capital-fall-effect.ts`), so the event is visible even when the map is zoomed out.
 
-Extras in the overlay: turning points of the last few snapshots appear as a subtitle over the map; clicking a nation in the legend dims every other nation (click again to clear); a strip of small pictures shows the world at the dawn of each recent age (click to jump); and the cinematic camera holds still while the overlay is open.
+Extras in the overlay: a red strip along the bottom of the share chart marks stretches with three or more wars at once (each snapshot stores its war count); turning points of the last few snapshots appear as a subtitle over the map; clicking a nation in the legend dims every other nation (click again to clear); a strip of small pictures shows the world at the dawn of each recent age (click to jump); and the cinematic camera holds still while the overlay is open.
 
 ## Which moments count
 

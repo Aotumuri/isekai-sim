@@ -22,6 +22,8 @@ const LEGEND_ROWS = 8;
 const CHART_SERIES = 7;
 /** Chart height in pixels. */
 const CHART_HEIGHT = 70;
+/** Ongoing wars from which a snapshot counts as a stretch of heavy fighting. */
+const WAR_BAND_WARS = 3;
 /** Snapshots back from the shown one whose turning points still appear as subtitles. */
 const SUBTITLE_WINDOW = 3;
 /** Era pictures shown under the controls. */
@@ -165,6 +167,12 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
       context.fill();
       series.shares.forEach((share, index) => { base[index]! += share; });
     }
+    // A red strip along the bottom marks the stretches with many wars at once.
+    history.snapshots.forEach((snapshot, index) => {
+      if (snapshot.warCount < WAR_BAND_WARS) return;
+      context.fillStyle = `rgba(255, 60, 40, ${Math.min(1, 0.6 + snapshot.warCount * 0.07)})`;
+      context.fillRect(((index - 0.5) / (count - 1)) * width, height - 12, width / (count - 1) + 1, 12);
+    });
     // Ticks along the top edge mark the turning points.
     context.fillStyle = "rgba(255, 255, 255, 0.75)";
     for (const entry of chronicle.entries) {
