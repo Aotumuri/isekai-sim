@@ -220,10 +220,10 @@ export function updateColonization(world: WorldState): void {
     const cost = COLONY_BASE_COST + COLONY_COST_PER_REGION * choice.land.regionIds.length;
     if (!spendTreasury(nation.treasury, "construction", cost)) continue;
     const fleet = Math.min(3, getNavalPower(world, nation.id));
-    const success = Math.max(25, Math.min(95, Math.round(92 - choice.land.nativeStrength * 60 + fleet * 3 - choice.distance * 10)));
+    const success = Math.max(25, Math.min(95, Math.round(98 - choice.land.nativeStrength * 55 + fleet * 3 - choice.distance * 10)));
     if (identityHash(`${seed}:${nation.id}:${choice.land.id}:settle:${world.time.slowTick}`) % 100 >= success) {
       (frontier.settleCooldown ??= new Map()).set(`${nation.id}:${choice.land.id}`, world.time.slowTick + SETTLE_RETRY_SLOW_TICKS);
-      choice.land.nativeStrength = Math.min(1, Math.round((choice.land.nativeStrength + 0.05) * 100) / 100);
+      choice.land.nativeStrength = Math.min(1, Math.round((choice.land.nativeStrength + 0.03) * 100) / 100);
       recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
         message: `Colony failed in ${nation.id}: settlers were driven from ${choice.land.name} by its defenders.` });
       continue;
