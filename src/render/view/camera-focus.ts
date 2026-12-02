@@ -68,7 +68,7 @@ export function createCameraFocus(renderer: Renderer, world: WorldState, minScal
   return (nationId) => {
     const bounds = getNationBounds(world, nationId);
     if (!bounds) return;
-    const view = { width: renderer.app.screen.width - renderer.uiRightWidth, height: renderer.app.screen.height - TOP_BAR_HEIGHT };
+    const view = { width: renderer.app.screen.width, height: renderer.app.screen.height - TOP_BAR_HEIGHT };
     const target = computeFocusTransform(bounds, view, minScale);
     const container = renderer.worldContainer;
     const from = { scale: container.scale.x, x: container.position.x, y: container.position.y };

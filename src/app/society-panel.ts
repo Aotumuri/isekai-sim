@@ -1,3 +1,4 @@
+import { summarizeNavy } from "../render/naval-status";
 import { getIdeologyName, getAffinityLabel } from "./ui-names";
 import { DAYS_PER_SLOW_TICK, remainingDaysUntilSlowTick, slowTicksToDays } from "../sim/time";
 import { getPlayerNation } from "../sim/player-nation";
@@ -181,8 +182,9 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
     }
     const mode = getWarDeclarationMode(world);
     setText("mode", mode === "diplomacy" ? tr("modeDiplomacyOn") : mode === "legacy" ? tr("modeLegacyOn") : tr("modeNone"));
+    const navy = summarizeNavy(world, a);
     const character = getNationCharacter(world, a), relation = world.diplomacy?.relations.get(relationKey(a, b));
-    view("country").innerHTML = `<strong>${n(a)}</strong><span>${tr("countryLine", getDoctrineName(character.doctrine), esc(getIdeologyName(getNationIdeology(world, a))), Math.floor(world.diplomacy?.influenceByNationId.get(a) ?? 30))}</span><small>${tr("stockLine", Math.floor(nation.resources.steel), Math.floor(nation.resources.fuel), Math.floor(nation.resources.weapons))}</small>`;
+    view("country").innerHTML = `<strong>${n(a)}</strong><span>${tr("countryLine", getDoctrineName(character.doctrine), esc(getIdeologyName(getNationIdeology(world, a))), Math.floor(world.diplomacy?.influenceByNationId.get(a) ?? 30))}</span><small>${tr("stockLine", Math.floor(nation.resources.steel), Math.floor(nation.resources.fuel), Math.floor(nation.resources.weapons))}</small><small>${tr("warLine", Math.round(Math.min(1, Math.max(0, nation.warCooperation)) * 100), navy.combatShips, navy.transports)}</small>`;
     const treaties = relation?.treaties.filter((treaty) => treaty.expiresAtSlowTick > world.time.slowTick) ?? [];
     const outrage = Math.round(getPublicOutrage(world, a, b));
     const partnerOutrage = Math.round(getPublicOutrage(world, b, a));

@@ -21,7 +21,6 @@ import { attachTopBar } from "./top-bar";
 import { bindDrawerState, yieldDockToDocks, yieldDocksToDrawer } from "./layout";
 import { attachViewControls } from "../render/view/controls";
 import { createCameraFocus } from "../render/view/camera-focus";
-import { attachNationInfoBar } from "../render/nation-info-bar";
 import { getNationColor } from "../render/nation-color";
 import type { NationId } from "../worldgen/nation";
 import { attachFrontDebugOverlay } from "../render/front-debug-overlay";
@@ -81,11 +80,13 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     0,
   );
   attachRegionHoverUI(renderer, world);
-  const nationInfoBar = attachNationInfoBar(renderer, world);
+  // Drop stage listeners left over from a previous game before re-attaching controls.
+  renderer.app.stage.removeAllListeners("pointertap");
+  renderer.worldContainer.mask = null;
   let overviewScale: number | undefined;
   if (!setup.world) {
     const { width, height } = renderer.app.screen;
-    const mapWidth = width - renderer.uiRightWidth;
+    const mapWidth = width;
     overviewScale = Math.min(1, mapWidth / world.width, height / world.height);
     const scale = overviewScale * 1.5;
     renderer.worldContainer.scale.set(scale);
@@ -124,9 +125,6 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
 
   renderer.app.ticker.add(() => {
     updateSimulation(world, clock, renderer.app.ticker.deltaMS);
-    // Right-side panels step aside while the nation sidebar is open.
-    root.style.setProperty("--ui-right", `${renderer.uiRightWidth}px`);
-    root.classList.toggle("ui-sidebar-open", renderer.uiRightWidth > 0);
     let shouldRedrawIcons = false;
     if (world.territoryVersion !== lastTerritoryVersion) {
       drawNationBorders(
@@ -180,7 +178,6 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     updatePower();
     updateWars();
     updateRecords();
-    nationInfoBar.update();
     frontDebugOverlay.update();
     drawUnits(
       renderer.worldLayers.layers.Unit,

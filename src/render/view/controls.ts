@@ -13,10 +13,7 @@ export function attachViewControls(renderer: Renderer, overviewScale = renderer.
   let isDragging = false;
   let lastPointer: Vec2 | null = null;
 
-  const isWorldPointer = (screenX: number): boolean => {
-    const worldWidth = renderer.app.screen.width - renderer.uiRightWidth;
-    return screenX <= worldWidth;
-  };
+  const isWorldPointer = (screenX: number): boolean => screenX <= renderer.app.screen.width;
 
   const stopDrag = (): void => {
     isDragging = false;

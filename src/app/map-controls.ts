@@ -68,7 +68,7 @@ export function attachMapControls(root: HTMLElement, renderer: Renderer, world: 
   renderer.app.stage.on("pointermove", (event) => { if (down && Math.hypot(event.global.x - down.x, event.global.y - down.y) > 5) dragged = true; });
   renderer.app.stage.on("pointertap", (event) => {
     down = null;
-    if (dragged || event.button !== 0 || event.global.x > renderer.app.screen.width - renderer.uiRightWidth) { dragged = false; return; }
+    if (dragged || event.button !== 0) { dragged = false; return; }
     const point = renderer.worldContainer.toLocal(event.global), region = findRegion(point, world.microRegions, bounds);
     const owner = region?.mesoRegionId ? getOwnerByMesoId(world).get(region.mesoRegionId) ?? null : null;
     onRegionSelected?.(region?.mesoRegionId ?? null);

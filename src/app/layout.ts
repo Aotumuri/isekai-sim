@@ -33,7 +33,7 @@ export function yieldDocksToDrawer(drawer: HTMLElement, docks: readonly HTMLElem
 
 /**
  * Hides a dock while any visible competitor overlaps it, for example the left column on narrow screens
- * once the nation sidebar pushes the right docks leftwards. The dock keeps its box so it can reappear.
+ * where it would run under the right docks. The dock keeps its box so it can reappear.
  *
  * @param dock Element that steps aside.
  * @param competitors Elements that win the space; those already yielding are ignored.

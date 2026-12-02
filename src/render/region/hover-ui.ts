@@ -46,8 +46,7 @@ export function attachRegionHoverUI(renderer: Renderer, world: WorldState): void
     if (!screenPos) {
       return false;
     }
-    const worldWidth = renderer.app.screen.width - renderer.uiRightWidth;
-    return screenPos.x <= worldWidth;
+    return screenPos.x <= renderer.app.screen.width;
   };
 
   const getUnitsForMeso = (mesoId: string | null): UnitState[] => {

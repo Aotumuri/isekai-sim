@@ -6,7 +6,6 @@ export interface Renderer {
   worldContainer: Container;
   uiContainer: Container;
   worldLayers: ReturnType<typeof createWorldLayers>;
-  uiRightWidth: number;
 }
 
 export function createRenderer(root: HTMLElement): Renderer {
@@ -32,5 +31,5 @@ export function createRenderer(root: HTMLElement): Renderer {
   worldContainer.position.set(0, 0);
   uiContainer.position.set(0, 0);
 
-  return { app, worldContainer, uiContainer, worldLayers, uiRightWidth: 0 };
+  return { app, worldContainer, uiContainer, worldLayers };
 }

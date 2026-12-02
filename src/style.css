@@ -122,7 +122,7 @@ canvas {
 .faction-entry p { font-size: 12px; }
 .society-tabs { flex-wrap: wrap; }.society-tabs button { min-width: 90px; }
 
-.map-controls { position: fixed; z-index: 18; top: 60px; right: calc(65px + var(--ui-right, 0px)); width: min(420px, calc(100vw - 80px)); padding: 12px; color: #eaf0f5; color-scheme: dark; border: 1px solid #49627d; border-radius: 10px; background: #102336ed; box-shadow: 0 8px 28px #0004; font: 12px/1.5 system-ui,sans-serif; }
+.map-controls { position: fixed; z-index: 18; top: 60px; right: 65px; width: min(420px, calc(100vw - 80px)); padding: 12px; color: #eaf0f5; color-scheme: dark; border: 1px solid #49627d; border-radius: 10px; background: #102336ed; box-shadow: 0 8px 28px #0004; font: 12px/1.5 system-ui,sans-serif; }
 .map-mode-buttons { display: flex; flex-wrap: wrap; gap: 5px; }
 .map-controls button { border: 1px solid #45617f; border-radius: 5px; padding: 6px 9px; background: #1b344e; color: #e4edf7; font: inherit; cursor: pointer; }
 .map-controls button:hover,.map-controls button[aria-pressed=true] { background: #416c91; border-color: #b8d5ec; }
@@ -224,7 +224,7 @@ canvas {
 .player-controls button:disabled { opacity: .55; cursor: default; }
 .player-controls [data-war-note] { color: #c2d4e4; font-size: 12px; margin: 6px 0; }
 
-.chronicle-panel { position: fixed; bottom: 12px; right: calc(12px + var(--ui-right, 0px)); width: 320px; max-height: 40vh; overflow: auto; z-index: 15; padding: 8px 12px; border: 1px solid #3a506d; border-radius: 8px; background: rgba(15, 26, 40, 0.85); color: #e7edf6; font: 12px/1.4 "Noto Sans", system-ui, sans-serif; pointer-events: auto; }
+.chronicle-panel { position: fixed; bottom: 12px; right: 12px; width: 320px; max-height: 40vh; overflow: auto; z-index: 15; padding: 8px 12px; border: 1px solid #3a506d; border-radius: 8px; background: rgba(15, 26, 40, 0.85); color: #e7edf6; font: 12px/1.4 "Noto Sans", system-ui, sans-serif; pointer-events: auto; }
 .chronicle-follow { display: block; margin-bottom: 6px; color: #9fb4cf; cursor: pointer; }
 .chronicle-link { cursor: pointer; }
 .chronicle-link:hover { background: #1c2f47; }
@@ -279,15 +279,12 @@ canvas {
 .chronicle-era-began { color: #ffd98a; font-weight: 600; }
 .chronicle-year-summary { color: #b8c4d6; font-style: italic; }
 /* Layout: a fixed top bar, a left dock, right docks, and one exclusive left drawer. */
-.top-bar { position: fixed; z-index: 30; top: 0; left: 0; right: calc(52px + var(--ui-right, 0px)); height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: rgba(13, 25, 41, 0.92); border-bottom: 1px solid #3a506d; color: #e7edf6; font: 13px "Noto Sans", system-ui, sans-serif; }
+.top-bar { position: fixed; z-index: 30; top: 0; left: 0; right: 52px; height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: rgba(13, 25, 41, 0.92); border-bottom: 1px solid #3a506d; color: #e7edf6; font: 13px "Noto Sans", system-ui, sans-serif; }
 .top-bar button { font: inherit; color: inherit; border: 1px solid #3a506d; background: #17283c; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
 .top-bar button:hover { background: #263f5e; border-color: #7caafa; }
 .top-bar kbd { font: inherit; color: #9cb5d6; margin-left: 6px; }
 .top-bar > * { flex-shrink: 0; white-space: nowrap; }
 .top-bar button { white-space: nowrap; }
-.ui-sidebar-open .top-bar kbd, .ui-sidebar-open .top-bar-tension { display: none; }
-.ui-sidebar-open .top-bar { gap: 6px; padding: 0 8px; }
-.ui-sidebar-open .top-bar-date { min-width: 0; }
 .top-bar-date { min-width: 120px; }
 .top-bar-group { display: flex; align-items: center; gap: 4px; }
 .top-bar-speed { min-width: 44px; text-align: center; }
