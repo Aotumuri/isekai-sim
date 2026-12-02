@@ -1,5 +1,5 @@
 // Gives every nation a named ruler whose reign, epithet and succession become part of the world's story.
-import { relationKey } from "./diplomacy";
+import { getRelation, proposeTreaty, relationKey } from "./diplomacy";
 import { startDiplomaticWar } from "./diplomatic-crises";
 import { getGovernmentForm, isElectedForm } from "./government-forms";
 import { identityHash } from "./nation-identity";
@@ -175,6 +175,9 @@ function changeGovernmentAfterCrisis(world: WorldState, nation: NationRuntime, p
   if (unrest) unrest.pressure = Math.max(0, unrest.pressure - 30);
 }
 
+/** Tension a ruler feud adds between the two nations. */
+export const FEUD_TENSION = 15;
+
 /**
  * Announces a friendship or feud between a new ruler and the ruler of a land neighbor.
  *
@@ -190,6 +193,9 @@ function announceRapport(world: WorldState, nation: NationRuntime): void {
     if (Math.abs(rapport) < NOTABLE_RAPPORT) continue;
     recordSimulationEvent(world, { category: "diplomacy", nationIds: [nation.id, other.id],
       message: `Ruler ${rapport > 0 ? "friendship" : "feud"}: ${nation.ruler!.name} of ${nation.id} and ${other.ruler.name} of ${other.id}.` });
+    // Friendly rulers seal it with a royal marriage; feuding rulers raise tension at the border.
+    if (rapport > 0) proposeTreaty(world, nation.id, other.id, "dynastic");
+    else getRelation(world, nation.id, other.id).tension += FEUD_TENSION;
     return;
   }
 }
