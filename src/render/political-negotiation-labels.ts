@@ -1,17 +1,19 @@
+import { tr } from "../app/i18n";
 import type { NationId } from "../worldgen/nation";
 import type { RegionalNegotiation } from "../sim/regional-negotiations";
 
 export function regionalNegotiationLabel(talks: RegionalNegotiation): string {
-  const demand = talks.requested === "autonomous" ? "local control" : "institutional protection";
-  const offer = talks.offer === "autonomous" ? "local control" : "institutional protection";
+  const word = (kind: RegionalNegotiation["requested"] | undefined) => (kind === "autonomous" ? tr("ntLocalControl") : tr("ntProtection"));
+  const demand = word(talks.requested);
+  const offer = word(talks.offer);
   switch (talks.status) {
-    case "demand": return `Demand for ${demand}`;
-    case "deferred": return `Demand for ${demand} deferred`;
-    case "offer": return `Demand for ${demand}, offer of ${offer}`;
-    case "agreed": return `Agreement for ${offer}`;
-    case "rejected": return `Talks over ${demand} failed`;
-    case "withdrawn": return `Demand for ${demand} withdrawn`;
-    case "violated": return `Agreement for ${offer} violated`;
+    case "demand": return tr("ntDemand", demand);
+    case "deferred": return tr("ntDeferred", demand);
+    case "offer": return tr("ntOffer", demand, offer);
+    case "agreed": return tr("ntAgreed", offer);
+    case "rejected": return tr("ntRejected", demand);
+    case "withdrawn": return tr("ntWithdrawn", demand);
+    case "violated": return tr("ntViolated", offer);
   }
 }
 
@@ -20,5 +22,5 @@ export function foreignBackingLabel(talks: RegionalNegotiation, nameOf: (id: Nat
   const backing = talks.foreign;
   if (!backing) return undefined;
   const strength = Math.round(backing.strength * 100);
-  return `Foreign support: ${nameOf(backing.sponsorId)} · ${strength}/100${backing.backlash >= 0.6 ? " · contested by the government" : ""}`;
+  return tr("ttForeignSupport", nameOf(backing.sponsorId), strength) + (backing.backlash >= 0.6 ? tr("ttContested") : "");
 }
