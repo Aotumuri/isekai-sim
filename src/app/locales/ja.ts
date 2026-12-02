@@ -712,6 +712,7 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   poFormRepublic: "共和国",
   poFormTheocracy: "神権国家",
   poFormFederation: "連邦",
+  poRegency: "幼君のため摂政{0}が政務を執っている（成人まであと{1}年）",
   poReign: "在位{0}年",
   poMonarchy: "君主制",
   poGoverning: "与党の思想:",

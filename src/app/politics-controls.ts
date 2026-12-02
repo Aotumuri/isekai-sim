@@ -171,7 +171,7 @@ export function attachPoliticsControls(
       const faithBan = getReligiousBan(world, nation);
       root.innerHTML = `<h2>${democracy ? tr("poDemocracy") : tr("poMonarchy")}</h2>
         <p><strong>${tr("poGoverning")}</strong> ${name(politics.governingIdeologyId)}</p>
-        ${nation.ruler ? `<p><strong>${tr(HEAD_KEYS[getGovernmentForm(world, nation)])}</strong> (${tr(FORM_KEYS[getGovernmentForm(world, nation)])}) <strong></strong> ${esc(nation.ruler.name)} · ${tr("poReign", Math.max(0, getWeatherYear(world) - nation.ruler.enthronedYear))}</p>` : ""}
+        ${nation.ruler ? `<p><strong>${tr(HEAD_KEYS[getGovernmentForm(world, nation)])}</strong> (${tr(FORM_KEYS[getGovernmentForm(world, nation)])}) <strong></strong> ${esc(nation.ruler.name)} · ${tr("poReign", Math.max(0, getWeatherYear(world) - nation.ruler.enthronedYear))}</p>${nation.ruler.regent ? `<p>${tr("poRegency", esc(nation.ruler.regent), Math.max(0, (nation.ruler.regencyUntilYear ?? 0) - getWeatherYear(world)))}</p>` : ""}` : ""}
         ${ban && ban.until > world.time.slowTick ? `<p>${tr("poBanned", name(ban.ideologyId), remainingDaysUntilSlowTick(world.time.fastTick, ban.until))}</p>` : ""}
         ${hasPoliticalTurbulence(world) ? `<h2>${tr("poGovTitle")}</h2>
           <p>${tr("poGovLine", Math.round(governance?.stability ?? 100), Math.round((governance?.diversity ?? 0) * 100))}</p>

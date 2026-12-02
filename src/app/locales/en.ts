@@ -712,6 +712,7 @@ export const EN_MESSAGES = {
   poFormRepublic: "republic",
   poFormTheocracy: "theocracy",
   poFormFederation: "federation",
+  poRegency: "Child ruler under regent {0} (comes of age in {1} years)",
   poReign: "reigning for {0} years",
   poGoverning: "Governing ideology:",
   poBanned: "<strong>Banned movement:</strong> {0} · {1} days remaining",
