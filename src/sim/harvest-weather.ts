@@ -199,3 +199,42 @@ export function countWonders(nation: NationRuntime): number {
 export function getWonderHarvestFactor(nation: NationRuntime): number {
   return 1 + countWonders(nation) * WONDER_HARVEST_BONUS;
 }
+
+/** Share of nation-years (percent) struck by a volcanic eruption. */
+export const ERUPTION_PERCENT = 2;
+
+/** Share of the population an eruption kills. */
+export const ERUPTION_MORTALITY = 0.04;
+
+/** Harvest multiplier of the volcanic winter that follows an eruption in the nation or a land neighbor. */
+export const VOLCANIC_WINTER_FACTOR = 0.85;
+
+/**
+ * Tells whether a volcano erupts in a nation in a year, without using random state.
+ *
+ * @param world World whose seed drives the draw.
+ * @param nationId Nation to look up.
+ * @param year In-world year index.
+ * @returns True on an eruption year; always false when natural events are disabled.
+ */
+export function hasEruption(world: WorldState, nationId: NationId, year: number): boolean {
+  return drawYearly(world, nationId, "eruption", year, ERUPTION_PERCENT);
+}
+
+/**
+ * Returns the harvest multiplier of the volcanic winter after last year's eruption in the nation or a land neighbor.
+ *
+ * @param world World whose seed drives the draw.
+ * @param nationId Nation to look up.
+ * @param year In-world year index.
+ * @returns VOLCANIC_WINTER_FACTOR during a volcanic winter, otherwise 1.
+ */
+export function getVolcanicWinterFactor(world: WorldState, nationId: NationId, year: number): number {
+  if (year < 1 || world.settings?.harvestWeatherEnabled !== true) return 1;
+  if (hasEruption(world, nationId, year - 1)) return VOLCANIC_WINTER_FACTOR;
+  const neighborErupted = getAdjacentNationPairs(world).some(([a, b]) => {
+    const other = a === nationId ? b : b === nationId ? a : null;
+    return other !== null && hasEruption(world, other, year - 1);
+  });
+  return neighborErupted ? VOLCANIC_WINTER_FACTOR : 1;
+}

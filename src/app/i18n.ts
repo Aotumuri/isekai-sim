@@ -44,6 +44,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "gold-rush": "{0}でゴールドラッシュが起き、国庫が潤った。",
     "wonder-begun": "{0}が{1}の建設に着手した。",
     "wonder-built": "{0}が{1}を完成させた。",
+    eruption: "{0}で火山が噴火し、降り注いだ灰が来年の収穫に影を落とす。",
     "golden-age": "{0}に黄金時代が訪れ、芸術と学問が花開いた。",
     "locust-swarm": "{0}をイナゴの大群が襲い、穀物の備蓄が食い荒らされた。",
     earthquake: "{0}を大地震が襲い、多くの命と復興費用が失われた。",

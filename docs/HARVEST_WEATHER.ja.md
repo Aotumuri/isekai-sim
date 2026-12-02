@@ -33,3 +33,7 @@
 ## 大建造物
 
 資金200以上で戦争中でない国は、毎年20%の確率で大建造物に着手し、資金120を支払う（`src/sim/great-works.ts` の `updateGreatWorks`）。3年後、平和であれば完成し、完成した建造物ごとに収穫が3%増える。着工と完成はどちらも年代記の見出し（`wonder-begun`、`wonder-built`）になる。
+
+## 火山噴火
+
+国と年の2%で火山が噴火し、人口の4%が失われる（`hasEruption`、見出し `eruption`）。火山灰で翌年は冷え込み、その国と陸続きの隣国の収穫が0.85倍になる（`getVolcanicWinterFactor`）。

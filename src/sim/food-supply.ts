@@ -9,7 +9,7 @@ import { POPULATION_DIMENSIONS } from "./regional-population";
 import { recordSimulationEvent } from "./simulation-settings";
 import { getOwnerByMesoId } from "./world-cache";
 import type { WorldState } from "./world-state";
-import { EPIDEMIC_MORTALITY, getHarvestWeather, getWeatherYear, EARTHQUAKE_MORTALITY, EARTHQUAKE_REPAIR_COST, getWonderHarvestFactor, GOLD_RUSH_CASH, GOLDEN_AGE_CASH, GOLDEN_AGE_UNREST_RELIEF, HARVEST_WEATHER_FACTORS, hasEarthquake, hasEpidemic, hasGoldenAge, hasGoldRush, hasLocustSwarm, LOCUST_STOCK_LOSS } from "./harvest-weather";
+import { EPIDEMIC_MORTALITY, getHarvestWeather, getWeatherYear, EARTHQUAKE_MORTALITY, EARTHQUAKE_REPAIR_COST, ERUPTION_MORTALITY, getVolcanicWinterFactor, hasEruption, getWonderHarvestFactor, GOLD_RUSH_CASH, GOLDEN_AGE_CASH, GOLDEN_AGE_UNREST_RELIEF, HARVEST_WEATHER_FACTORS, hasEarthquake, hasEpidemic, hasGoldenAge, hasGoldRush, hasLocustSwarm, LOCUST_STOCK_LOSS } from "./harvest-weather";
 import { daysToSlowTicks, slowTicksToDays } from "./time";
 
 export const FOOD_INTERVAL = daysToSlowTicks(100);
@@ -99,7 +99,7 @@ export function updateFoodSupply(world: WorldState): void {
     const { demand, ids } = districts;
     const year = getWeatherYear(world);
     const weather = getHarvestWeather(world, nation.id, year);
-    const harvest = districts.harvest * HARVEST_WEATHER_FACTORS[weather] * getWonderHarvestFactor(nation);
+    const harvest = districts.harvest * HARVEST_WEATHER_FACTORS[weather] * getWonderHarvestFactor(nation) * getVolcanicWinterFactor(world, nation.id, year);
     const food = nation.food ??= { stock: demand * (world.time.slowTick === 0 ? 12 : 0), harvest, demand,
       rationCoverage: 1, shortageCycles: 0, deaths: 0 };
     food.harvest = harvest;
@@ -128,6 +128,12 @@ export function updateFoodSupply(world: WorldState): void {
       if (unrest) unrest.pressure = Math.max(0, unrest.pressure - GOLDEN_AGE_UNREST_RELIEF);
       recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
         message: `Golden age in ${nation.id}: art and learning flourish, unrest eases and ${GOLDEN_AGE_CASH} cash is added to the treasury.` });
+    }
+    if (announceWeather && hasEruption(world, nation.id, year)) {
+      applyFamineDeaths(world, ids, ERUPTION_MORTALITY);
+      world.populationRevision = (world.populationRevision ?? 0) + 1;
+      recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+        message: `Volcanic eruption in ${nation.id}: ${Math.round(ERUPTION_MORTALITY * 100)}% of the population dies and ash clouds dim next year's harvests.` });
     }
     if (announceWeather && hasLocustSwarm(world, nation.id, year)) {
       food.stock *= 1 - LOCUST_STOCK_LOSS;

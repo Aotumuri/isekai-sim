@@ -33,3 +33,7 @@ In 3% of nation-years a golden age begins (`hasGoldenAge`): the treasury gains 6
 ## Great wonders
 
 A nation with at least 200 cash that is not at war begins a wonder in 20% of years (`updateGreatWorks` in `src/sim/great-works.ts`), paying 120 cash. It is finished three years later once the nation is at peace, and each completed wonder raises the nation's harvest by 3%. Both steps are chronicle headlines (`wonder-begun`, `wonder-built`).
+
+## Volcanic eruptions
+
+In 2% of nation-years a volcano erupts and kills 4% of the population (`hasEruption`, `eruption` headline). The ash cools the next year: harvests of that nation and its land neighbors are multiplied by 0.85 (`getVolcanicWinterFactor`).

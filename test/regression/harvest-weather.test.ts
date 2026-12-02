@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { FOOD_INTERVAL, updateFoodSupply } from "../../src/sim/food-supply";
-import { getHarvestWeather, HARVEST_WEATHER_FACTORS, hasEarthquake, hasEpidemic, hasGoldenAge, hasGoldRush, hasLocustSwarm } from "../../src/sim/harvest-weather";
+import { getHarvestWeather, getVolcanicWinterFactor, HARVEST_WEATHER_FACTORS, hasEarthquake, hasEpidemic, hasGoldenAge, hasGoldRush, hasLocustSwarm } from "../../src/sim/harvest-weather";
 import { updateSupplyAssessment } from "../../src/sim/supply-assessment";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { createSeededWorld } from "../helpers/seeded-world";
@@ -34,7 +34,7 @@ test("a drought year cuts the national harvest and is announced once", () => {
   const world = scene(true);
   const id = world.nations[0]!.id;
   let year = 0;
-  while (getHarvestWeather(world, id, year) !== "drought") year++;
+  while (getHarvestWeather(world, id, year) !== "drought" || getVolcanicWinterFactor(world, id, year) !== 1) year++;
   world.time.fastTick = year * 365 + 100;
   world.time.slowTick = FOOD_INTERVAL * 10;
   const baseline = scene(false);
@@ -177,4 +177,18 @@ test("a wealthy peaceful nation raises a wonder that raises its harvest", async 
   const messages = (world.events ?? []).filter((event) => event.nationIds.includes(nation.id)).map((event) => event.message);
   assert(messages.some((message) => message.startsWith("Wonder begun in ")));
   assert(messages.some((message) => message.startsWith("Wonder completed in ")));
+});
+
+test("an eruption is announced once and cools the next year's harvest", async () => {
+  const { hasEruption, getVolcanicWinterFactor, VOLCANIC_WINTER_FACTOR } = await import("../../src/sim/harvest-weather");
+  const world = scene(true);
+  const nation = world.nations[0]!;
+  let year = 1;
+  while (!hasEruption(world, nation.id, year)) year++;
+  assert.equal(hasEruption(scene(false), nation.id, year), false);
+  assert.equal(getVolcanicWinterFactor(world, nation.id, year + 1), VOLCANIC_WINTER_FACTOR);
+  world.time.fastTick = year * 365 + 100;
+  world.time.slowTick = FOOD_INTERVAL * 10;
+  updateFoodSupply(world);
+  assert.equal((world.events ?? []).filter((event) => event.message.startsWith("Volcanic eruption in ") && event.nationIds.includes(nation.id)).length, 1);
 });
