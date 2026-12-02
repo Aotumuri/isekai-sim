@@ -290,6 +290,60 @@ function checkRulerSlain(world: WorldState, nation: NationRuntime, ruler: Ruler)
   installHeir(world, nation, getWeatherYear(world), SLAIN_DISPUTE_PERCENT);
 }
 
+/** Yearly chance (percent) that a ruler is assassinated, and the multiplier when a feuding neighbor exists. */
+export const ASSASSINATION_PERCENT = 1;
+export const FEUD_ASSASSINATION_FACTOR = 5;
+/** Share of assassinations (percent) that lead to a disputed succession. */
+export const ASSASSINATION_DISPUTE_PERCENT = 60;
+/** Opinion and tension a public accusation costs and adds. */
+export const ACCUSATION_OPINION_LOSS = 30;
+export const ACCUSATION_TENSION = 30;
+
+/**
+ * Finds the adjacent nation whose ruler most bitterly feuds with this nation's ruler.
+ *
+ * @param world World to read.
+ * @param nation Nation whose ruler may be murdered.
+ * @returns The suspect, or undefined when no neighbor's ruler is a notable enemy.
+ */
+function findFeudingNeighbor(world: WorldState, nation: NationRuntime): NationRuntime | undefined {
+  let worst: { other: NationRuntime; rapport: number } | undefined;
+  for (const [a, b] of getAdjacentNationPairs(world)) {
+    const otherId = a === nation.id ? b : b === nation.id ? a : null;
+    const other = otherId ? world.nations.find((item) => item.id === otherId) : undefined;
+    if (!other?.ruler || !isNationActive(other)) continue;
+    const rapport = getRulerRapport(world, nation, other);
+    if (rapport <= -NOTABLE_RAPPORT && (!worst || rapport < worst.rapport)) worst = { other, rapport };
+  }
+  return worst?.other;
+}
+
+/**
+ * May murder the ruler; when a feuding neighbor exists, it is likelier and the nation blames that neighbor.
+ *
+ * @param world World to update.
+ * @param nation Nation whose ruler may be assassinated.
+ * @param ruler The reigning ruler.
+ * @param year Current in-world year.
+ * @returns True when the ruler was assassinated and an heir installed.
+ */
+function checkAssassination(world: WorldState, nation: NationRuntime, ruler: Ruler, year: number): boolean {
+  const suspect = findFeudingNeighbor(world, nation);
+  const percent = ASSASSINATION_PERCENT * (suspect ? FEUD_ASSASSINATION_FACTOR : 1);
+  if (identityHash(`${world.worldSeed ?? 0}:${nation.id}:assassin:${year}`) % 100 >= percent) return false;
+  recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+    message: `Ruler assassinated in ${nation.id}: ${ruler.name} was murdered.` });
+  if (suspect) {
+    const relation = getRelation(world, nation.id, suspect.id);
+    relation.opinion = Math.max(-100, relation.opinion - ACCUSATION_OPINION_LOSS);
+    relation.tension += ACCUSATION_TENSION;
+    recordSimulationEvent(world, { category: "diplomacy", nationIds: [nation.id, suspect.id],
+      message: `Assassination blamed: ${nation.id} accuses ${suspect.id} of murdering its ruler.` });
+  }
+  installHeir(world, nation, year, ASSASSINATION_DISPUTE_PERCENT);
+  return true;
+}
+
 /**
  * Ages every nation's ruler once a year: the old ruler dies with an epithet and an heir takes the throne, sometimes in dispute.
  *
@@ -318,7 +372,10 @@ export function updateRulers(world: WorldState): void {
         message: `Coming of age in ${nation.id}: ${ruler.name} takes the reins from regent ${ruler.regent}.` });
       delete ruler.regent;
     }
-    if (year < ruler.diesYear) continue;
+    if (year < ruler.diesYear) {
+      checkAssassination(world, nation, ruler, year);
+      continue;
+    }
     const epithet = judgeReign(world, nation, ruler);
     const reign = Math.max(1, year - ruler.enthronedYear);
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],

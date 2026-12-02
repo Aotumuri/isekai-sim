@@ -209,3 +209,17 @@ test("some hereditary successions bring a child ruler under a regent who later h
   }
   assert((world.events ?? []).some((event) => event.message.startsWith("Coming of age in ")));
 });
+
+test("rulers are sometimes assassinated, which installs an heir before the reign would end", () => {
+  const world = createSeededWorld({ quick: true });
+  world.settings = createSimulationSettings({ politicalTurbulenceEnabled: true, diplomacyEnabled: true });
+  const chronicle = createChronicle();
+  for (let year = 1; year < 600; year++) {
+    world.time.slowTick = year * 36;
+    world.time.fastTick = year * 365 + 100;
+    updateRulers(world);
+    for (const nation of world.nations) if (nation.ruler) nation.ruler.diesYear = year + 50;
+    observeChronicle(world, chronicle);
+  }
+  assert(chronicle.entries.some((entry) => entry.kind === "ruler-assassinated"));
+});

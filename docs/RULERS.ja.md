@@ -25,6 +25,8 @@
 
 **帝国の分裂。** 帝国の継承争いが起きると、45%の確率で（`fragmentEmpire`、`src/sim/imperial-fragmentation.ts`）首都から最も遠い州が新国家として離脱する（`foundBreakawayNation`、`src/sim/nation-founding.ts`。総督府の独立と共通）。帝国は不満圧力が15上がり、新国家とは原因`succession`の戦争になり、年代記に`empire-fragmented`が載る。分裂した場合、体制転換の判定は行わない。
 
+**暗殺。** 君主は毎年1%の確率で暗殺される（`checkAssassination`、`ruler-assassinated`見出し）。隣国の君主が目立つ敵（相性-10以下）の場合は確率が5倍になり、その隣国を公然と非難する（`assassination-blamed`: 好感度-30、緊張+30）。その後の継承争いは60%で起きる。
+
 **相性。** 2人の君主は、名前の巡り合わせで気が合うか衝突する（`src/sim/ruler-rapport.ts` の `getRulerRapport`。対称で-12〜+12、どちらかの元首が選挙で選ばれる場合は3分の1）。相性は両国間の目標好感度に加算される。新しい君主が即位し、隣国の君主との相性がどちらかの向きに10以上なら、年代記に `ruler-friendship` または `ruler-feud` が出る。友好の場合は王家の婚姻（`dynastic`条約）も試み（通常の好感度・信頼・影響力の条件を満たす場合）、不和の場合は両国の緊張が15上がる。
 
 **体制転換。** 継承争いのあと不満圧力が65以上なら、40%の確率で体制が変わる（`changeGovernmentAfterCrisis`）。君主制が倒れて共和制が宣言されるか（`regime-republic`）、共和国の攻撃性が0.5以上なら強権者が王冠を奪う（`regime-crown`）。`src/sim/politics.ts` の `convertGovernmentSystem` が議席・連立・次の任期を作り直し、不満は30下がる。

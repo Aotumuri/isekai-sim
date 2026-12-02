@@ -72,6 +72,8 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "ruler-slain": "{0}の首都陥落で、{2}{1}が討ち死にした。",
     succession: "{0}で{1}が{2}に就任した。",
     "empire-fragmented": "{0}帝国が分裂し、{1}が離脱した。",
+    "ruler-assassinated": "{0}で{2}{1}が暗殺された。",
+    "assassination-blamed": "{0}は君主暗殺の黒幕として{1}を非難した。",
     "regency": "{0}では幼い君主{1}が即位し、摂政{2}が政務を執ることになった。",
     "came-of-age": "{0}の{1}が成人し、摂政{2}から政務を引き継いだ。",
     "succession-dispute": "{0}で{1}が争いの末に権力を握り、国内に不満が広がっている。",
@@ -177,7 +179,7 @@ export function translateHeadline(language: UiLanguage, kind: string, names: rea
   if (kind === "tech-era" && names.length === 1) return template.replace("{0}", TECH_ERA_NAMES_JA[names[0]!] ?? names[0]!);
   if ((kind === "wonder-begun" || kind === "wonder-built" || kind === "wonder-lost") && names.length === 2) return template.replace("{0}", names[0]!).replace("{1}", WONDER_NAMES_JA[names[1]!] ?? names[1]!);
   if (kind === "ruler-died" && names.length >= 4) return template.replace("{0}", names[0]!).replace("{1}", names[1]!).replace("{2}", RULER_EPITHETS_JA[names[2]!] ?? names[2]!).replace("{3}", names[3]!).replace("{4}", HEAD_TITLES_JA[names[4] ?? ""] ?? "君主");
-  if ((kind === "ruler-slain" || kind === "succession") && names.length >= 2) return template.replace("{0}", names[0]!).replace("{1}", names[1]!).replace("{2}", HEAD_TITLES_JA[names[2] ?? ""] ?? "君主");
+  if ((kind === "ruler-slain" || kind === "ruler-assassinated" || kind === "succession") && names.length >= 2) return template.replace("{0}", names[0]!).replace("{1}", names[1]!).replace("{2}", HEAD_TITLES_JA[names[2] ?? ""] ?? "君主");
   if (kind === "world-congress" && names.length === 3) return template.replace("{0}", names[0]!).replace("{1}", CONGRESS_OUTCOMES_JA[names[1]!] ?? names[1]!).replace("{2}", names[2]!);
   if (kind === "shipment-raided" && names.length === 3) return template.replace("{0}", names[0]!).replace("{1}", names[1]!).replace("{2}", RESOURCE_NAMES_JA[names[2]!] ?? names[2]!);
   if ((kind === "price-surge" || kind === "price-crash") && names.length === 2) return template.replace("{0}", RESOURCE_NAMES_JA[names[0]!] ?? names[0]!).replace("{1}", names[1]!);
