@@ -6,3 +6,9 @@ Two mechanisms speed up national science without spending extra materials. Both 
 - **Technology diffusion**: a nation whose total research level trails the world leader gains 2% science output per missing level, capped at 30%. The leader total is refreshed every accounting cycle. This lets laggards catch up and keeps the leader title contestable, which feeds the `tech-leader` chronicle headline.
 
 Both bonuses add to one multiplier: `1 + pactBonus + diffusionBonus`.
+
+## Doctrine affinity and scholars
+
+- **Doctrine affinity**: each national doctrine favors three research branches (see `DOCTRINE_PREFERRED_BRANCHES`). Progress in those branches is 25% faster, and the research tab marks them with a star. Over time this gives nations a recognizable specialty, shown in the research tab and celebrated by `research-first` chronicle headlines.
+- **Scholars**: every active nation also earns a small material-free amount of progress each cycle on its leading program's top-priority branch, scaled by city count and innovation. Nations without steel or copper therefore still advance slowly. It does not count as science output and consumes nothing.
+- **Costs**: a branch's first level costs 45 science and each existing level adds 35, plus a small surcharge per level across all branches.
