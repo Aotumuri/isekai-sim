@@ -370,6 +370,8 @@ export function acceptPeaceOffer(world: WorldState, recipient: NationId, propose
   const relation = getRelation(world, proposer, recipient);
   const truce = relation.treaties.find((treaty) => treaty.type === "truce")!; truce.expiresAtSlowTick = world.time.slowTick + daysToSlowTicks(terms.truceDays);
   relation.cooldownUntilSlowTick = truce.expiresAtSlowTick;
+  // Harsh settlements breed revanchism: grievance grows with the land taken and erodes tension control after the truce.
+  relation.grievance = Math.min(100, relation.grievance + Math.min(40, terms.demandedRegionIds.length * 6));
   if (terms.resourceReparation) {
     (world.resourceReparations ??= []).push({ ...terms.resourceReparation, payerId: recipient, recipientId: proposer,
       nextPaymentAt: world.time.slowTick + REPARATION_INTERVAL, expiresAt: truce.expiresAtSlowTick });
