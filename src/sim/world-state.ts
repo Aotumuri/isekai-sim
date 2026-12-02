@@ -104,6 +104,12 @@ export interface WorldState {
   lastCongressCheckYear?: number;
   industrialRecovery?: Map<MesoRegionId, IndustrialRecovery>;
   regionalPopulations?: Map<MesoRegionId, RegionalPopulation>;
+  /** Religions, their districts and holy cities. */
+  religions?: import("./religions").ReligionState;
+  /** Famous scholars, artists, generals and prophets. */
+  greatPeople?: import("./great-people").GreatPeopleState;
+  /** Cultural spheres and the leading culture. */
+  cultures?: import("./cultures").CultureState;
   lastFoodTick?: number;
   /** In-world year of the last announced comet. */
   lastOmenYear?: number;
