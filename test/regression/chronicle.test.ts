@@ -349,3 +349,21 @@ test("chronicle announces a hegemon once when one nation dominates the land", as
   observeChronicle(world, chronicle);
   assert.equal(chronicle.entries.filter((entry) => entry.kind === "hegemon").length, 1);
 });
+
+test("chronicle announces a technological edge once per war", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const [a, b] = world.nations;
+  declareWar(world.wars, a!.id, b!.id, world.time.fastTick);
+  getResearchState(world).byNationId.set(a!.id, { ...getResearchPortfolio(world, a!.id), levels: { ...emptyResearchLevels(), firepower: 2 } });
+  observeChronicle(world, chronicle);
+  const edges = () => chronicle.entries.filter((entry) => entry.kind === "tech-edge");
+  assert.equal(edges().length, 0);
+  getResearchPortfolio(world, a!.id).levels.firepower = 7;
+  observeChronicle(world, chronicle);
+  observeChronicle(world, chronicle);
+  assert.equal(edges().length, 1);
+  assert.equal(edges()[0]!.nationId, a!.id);
+  assert.match(translateHeadline("ja", "tech-edge", edges()[0]!.names, "x"), /優位/);
+});

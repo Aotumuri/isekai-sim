@@ -10,7 +10,7 @@ import type { WarState } from "./war-state";
 import { RESEARCH_BRANCHES, RESEARCH_BRANCH_NAMES, type ResearchBranch } from "./research";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "research-first", "world-war", "hegemon"] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "research-first", "world-war", "hegemon", "tech-edge"] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -63,6 +63,8 @@ export interface Chronicle {
   worldWarActive: boolean;
   /** Nation whose hegemony was last announced. */
   hegemonId: NationId | null;
+  /** Ids of wars whose technological edge was already announced. */
+  techEdgeWarIds: Set<string>;
 }
 
 /** Minimum simultaneous wars and belligerent nations for a world war headline. */
@@ -84,6 +86,9 @@ export const RESEARCH_MILESTONE_STEP = 10;
 /** Branch level step at which the first nation to reach it is celebrated as a world first. */
 export const BRANCH_FIRST_STEP = 3;
 
+/** Research level lead a warring nation needs over its enemy before its technology is said to tip the war. */
+export const TECH_EDGE_MIN_LEAD = 5;
+
 /** English phrases that explain why a war began, keyed by the recorded cause. */
 export const WAR_CAUSE_PHRASES: Readonly<Partial<Record<NonNullable<WarState["cause"]>, string>>> = {
   "diplomatic-crisis": "after a diplomatic crisis",
@@ -103,7 +108,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map(), techLeaderId: null, researchMilestone: 0, branchRecords: new Map(), worldWarActive: false, hegemonId: null };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map(), techLeaderId: null, researchMilestone: 0, branchRecords: new Map(), worldWarActive: false, hegemonId: null, techEdgeWarIds: new Set() };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationIds: NationId[], names: string[] = []): void {
@@ -263,8 +268,32 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     if (top) append(chronicle, tick, "year-summary", `Year ${year} ended: ${active.size} nations, ${wars.size} wars, largest is ${top.name} (${Math.round(top.share * 100)}%).`, [top.nationId], [String(year), String(active.size), String(wars.size), top.name, String(Math.round(top.share * 100))]);
   }
   for (const id of active) if (!chronicle.firstSeenTick.has(id)) chronicle.firstSeenTick.set(id, tick);
+  observeTechEdges(world, chronicle, baseline, name, wars);
   chronicle.knownWarIds = wars;
   chronicle.activeNationIds = active;
+}
+
+/**
+ * Announces, once per war, when one side leads the other by enough research levels to tip the war.
+ *
+ * @param world World to read.
+ * @param chronicle Chronicle to update.
+ * @param baseline True on the first observation, which only records existing wars.
+ * @param name Resolves a nation id to its display name.
+ * @param wars Ongoing wars keyed by id with their two sides.
+ */
+function observeTechEdges(world: WorldState, chronicle: Chronicle, baseline: boolean, name: (id: NationId) => string, wars: Map<string, [NationId, NationId]>): void {
+  for (const id of chronicle.techEdgeWarIds) if (!wars.has(id)) chronicle.techEdgeWarIds.delete(id);
+  const total = (nationId: NationId) => Object.values(world.research?.byNationId.get(nationId)?.levels ?? {}).reduce((sum, level) => sum + level, 0);
+  for (const [id, [a, b]] of wars) {
+    if (chronicle.techEdgeWarIds.has(id)) continue;
+    const lead = total(a) - total(b);
+    if (Math.abs(lead) < TECH_EDGE_MIN_LEAD) continue;
+    chronicle.techEdgeWarIds.add(id);
+    if (baseline) continue;
+    const [winner, loser] = lead > 0 ? [a, b] : [b, a];
+    append(chronicle, world.time.fastTick, "tech-edge", `${name(winner)}'s superior technology gives it the edge over ${name(loser)}.`, [winner, loser], [name(winner), name(loser)]);
+  }
 }
 
 /**

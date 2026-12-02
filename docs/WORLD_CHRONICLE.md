@@ -86,6 +86,10 @@ Each time the leading national research total passes a multiple of ten levels, t
 
 The first nation to reach each third level (3, 6, 9, ...) of any research branch gets a `research-first` headline naming the nation, branch and level. Rivals who merely match the record do not repeat it.
 
+## Technological edge in war
+
+Once per war, when one side's total research level leads the other's by at least 5, the chronicle adds a `tech-edge` headline naming the advantaged nation and its enemy.
+
 ## War causes
 
 A `war-declared` headline adds the recorded cause of the war when it is not a plain declaration: a diplomatic crisis, a defensive alliance, a faction obligation, an ally's request, a subject uprising or a bid to win back land lost in an earlier peace (`revanche`). The cause key travels as the third name of the entry and is localized when the headline is rendered.

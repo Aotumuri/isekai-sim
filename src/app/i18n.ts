@@ -45,6 +45,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     epidemic: "{0}で疫病が広がり、人口が減った。",
     "bumper-harvest": "{0}は豊作に恵まれた。",
     "tech-leader": "{0}が研究で世界の先頭に立った。",
+    "tech-edge": "{0}は優れた技術で{1}に対し優位に立った。",
     "research-first": "{0}が世界で初めて{1}の研究をレベル{2}に到達させた。",
   },
 };
