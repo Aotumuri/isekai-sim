@@ -5,7 +5,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
 /** Kinds of headline the chronicle can record. */
-export type ChronicleEntryKind = "war-declared" | "war-ended" | "nation-fell" | "nation-risen" | "capital-fell";
+export type ChronicleEntryKind = "war-declared" | "war-ended" | "nation-fell" | "nation-risen" | "capital-fell" | "new-leader";
 
 /** One headline in the world chronicle. */
 export interface ChronicleEntry {
@@ -23,6 +23,7 @@ export interface Chronicle {
   knownWarIds: Map<string, [NationId, NationId]>;
   activeNationIds: Set<NationId> | null;
   capitalFallCounts: Map<NationId, number>;
+  leaderId: NationId | null;
 }
 
 /** Maximum retained headlines. */
@@ -34,7 +35,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map() };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string): void {
@@ -75,6 +76,15 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     }
   }
   chronicle.capitalFallCounts = fallCounts;
+  const leader = world.nations.filter(isNationActive).reduce<(typeof world.nations)[number] | null>((best, nation) => !best || nation.macroRegionIds.length > best.macroRegionIds.length ? nation : best, null);
+  const leaderId = leader?.id ?? null;
+  // Only a strict overtaking counts; ties keep the incumbent.
+  const incumbent = world.nations.find((nation) => nation.id === chronicle.leaderId);
+  const overtaken = leader && incumbent && isNationActive(incumbent) && leader.macroRegionIds.length > incumbent.macroRegionIds.length;
+  if (!baseline && leader && (overtaken || (chronicle.leaderId && !incumbent?.macroRegionIds.length))) {
+    append(chronicle, tick, "new-leader", `${name(leader.id)} is now the largest nation.`);
+    chronicle.leaderId = leaderId;
+  } else if (!chronicle.leaderId || (incumbent && !overtaken && !isNationActive(incumbent))) chronicle.leaderId = leaderId;
   chronicle.knownWarIds = wars;
   chronicle.activeNationIds = active;
 }

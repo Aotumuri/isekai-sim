@@ -38,3 +38,17 @@ test("chronicle reports a fallen capital", () => {
   observeChronicle(world, chronicle);
   assert.equal(chronicle.entries.at(-1)?.kind, "capital-fell");
 });
+
+test("chronicle reports a new largest nation only after strict overtaking", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const [leader, other] = [...world.nations].sort((a, b) => b.macroRegionIds.length - a.macroRegionIds.length);
+  const count = chronicle.entries.length;
+  other!.macroRegionIds = [...leader!.macroRegionIds];
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.length, count);
+  other!.macroRegionIds = [...leader!.macroRegionIds, ...other!.macroRegionIds, "extra" as never];
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.at(-1)?.kind, "new-leader");
+});
