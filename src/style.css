@@ -394,6 +394,10 @@ body.cinema-on .chronicle-toast { display: none; }
 .commerce-panel { width: 220px; padding: 8px 12px; border: 1px solid #3a506d; border-radius: 8px; background: rgba(15, 26, 40, 0.85); color: #e7edf6; font: 12px/1.4 "Noto Sans", system-ui, sans-serif; }
 .commerce-panel h3 { margin: 0 0 6px; font-size: 13px; }
 .commerce-heading { margin-top: 6px; color: #9fb4cf; font-weight: 600; }
+.commerce-price { display: flex; gap: 6px; align-items: baseline; white-space: nowrap; }
+.commerce-price-name { flex: 0 0 auto; }
+.commerce-spark { flex: 1 1 0; min-width: 0; overflow: hidden; font-family: "DejaVu Sans Mono", Menlo, monospace; letter-spacing: -1px; }
+.commerce-price-value { flex: 0 0 auto; }
 .commerce-muted { color: #8094ac; }
 .commerce-click { cursor: pointer; }
 .commerce-click:hover { background: #1c2f47; }

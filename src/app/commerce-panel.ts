@@ -28,6 +28,15 @@ export function drawSparkline(history: readonly number[]): string {
   }).join("");
 }
 
+/** Adds a price row whose sparkline shrinks to fit, so long localized names never wrap the row. */
+function addPriceLine(parent: HTMLElement, name: string, spark: string, value: string, className = ""): void {
+  const line = Object.assign(document.createElement("div"), { className: `commerce-line commerce-price ${className}`.trim() });
+  line.append(Object.assign(document.createElement("span"), { className: "commerce-price-name", textContent: name }),
+    Object.assign(document.createElement("span"), { className: "commerce-spark", textContent: spark }),
+    Object.assign(document.createElement("span"), { className: "commerce-price-value", textContent: value }));
+  parent.append(line);
+}
+
 function addLine(parent: HTMLElement, text: string, className = "", onClick?: () => void, title = ""): void {
   const line = Object.assign(document.createElement("div"), { className: `commerce-line ${className}`.trim(), textContent: text, title });
   if (onClick) line.addEventListener("click", onClick);
@@ -63,7 +72,7 @@ export function attachCommercePanel(root: HTMLElement, world: WorldState): () =>
       const price = commerce.prices[resource];
       const previous = price.history.at(-2) ?? price.multiplier;
       const trend = price.multiplier > previous + 0.02 ? "▲" : price.multiplier < previous - 0.02 ? "▼" : "▶";
-      addLine(body, `${translateMessage(language, RESOURCE_KEYS[resource])} ${drawSparkline(price.history)} ${price.multiplier.toFixed(1)}x ${trend}`,
+      addPriceLine(body, translateMessage(language, RESOURCE_KEYS[resource]), drawSparkline(price.history), `${price.multiplier.toFixed(1)}x ${trend}`,
         price.alert === "surge" ? "commerce-surge" : price.alert === "crash" ? "commerce-crash" : "");
     }
     addLine(body, translateMessage(language, "commerceHubs"), "commerce-heading");
