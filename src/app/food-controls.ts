@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { slowTicksToDays } from "../sim/time";
 import { expandGrainStorage, grainStorageCost, GRAIN_STORAGE_MAX } from "../sim/grain-storage";
 import { canIrrigate, installIrrigation, IRRIGATION_COST } from "../sim/irrigation";
@@ -19,26 +20,26 @@ const quantity = (amount: number): string => amount.toFixed(1);
 export function attachFoodControls(root: HTMLElement, world: WorldState, selected: () => NationId,
   partner: () => NationId, feedback: (message: string) => void) {
   root.innerHTML = `
-    <h2>National food supply</h2>
+    <h2>${tr("fdTitle")}</h2>
     <p data-food-view="stock"></p><p class="society-note" data-food-view="balance"></p>
     <p data-food-view="status"></p><p class="society-note" data-food-view="deaths"></p>
-    <p class="society-note">Open Display settings on the map to see agricultural land. Occupied districts stop supplying the national harvest.</p>
-    <label>Ration policy <select data-food-control="rations"><option value="normal">Normal · 100%</option><option value="conserve">Conserve · 94%</option><option value="emergency">Emergency · 88%</option></select></label>
-    <label><input type="checkbox" data-food-control="asylum"> Expand refugee reception from neighboring crises</label>
+    <p class="society-note">${tr("fdMapNote")}</p>
+    <label>${tr("fdRation")}<select data-food-control="rations"><option value="normal">${tr("fdRationNormal")}</option><option value="conserve">${tr("fdRationConserve")}</option><option value="emergency">${tr("fdRationEmergency")}</option></select></label>
+    <label><input type="checkbox" data-food-control="asylum">${tr("fdAsylum")}</label>
     <p class="society-note" data-food-view="refugees"></p>
-    <button type="button" data-food-action="storage">Expand grain storage</button>
+    <button type="button" data-food-action="storage">${tr("fdExpandStorage")}</button>
     <p class="society-note" data-food-view="storage"></p>
-    <h2>Irrigation</h2><label>Farm district <select data-food-control="irrigation"></select></label>
-    <button type="button" data-food-action="irrigate">Build irrigation</button>
-    <p class="society-note">${IRRIGATION_COST.cash} cash and ${IRRIGATION_COST.steel} steel · +40% harvest in the selected district. Requires workable land, control and supply.</p>
-    <label><input type="checkbox" data-food-control="export-protection"> Protect 600 days of grain from export</label>
-    <h2>Grain trade with selected partner</h2>
-    <p class="society-note">Governments with a looming shortage look for suppliers automatically. Shipments require an agreement, open route and exportable stock.</p>
-    <label>Grain quantity <input type="number" min="1" max="1000" step="1" value="20" data-food-control="amount"></label>
-    <div class="society-actions"><button type="button" data-food-action="buy">Buy grain</button><button type="button" data-food-action="aid">Send grain relief</button><button type="button" data-food-action="embargo"></button></div>
+    <h2>${tr("fdIrrigation")}</h2><label>${tr("fdFarmDistrict")}<select data-food-control="irrigation"></select></label>
+    <button type="button" data-food-action="irrigate">${tr("fdBuildIrrigation")}</button>
+    <p class="society-note">${tr("fdIrrigationNote", IRRIGATION_COST.cash, IRRIGATION_COST.steel)}</p>
+    <label><input type="checkbox" data-food-control="export-protection">${tr("fdProtect")}</label>
+    <h2>${tr("fdTradeTitle")}</h2>
+    <p class="society-note">${tr("fdTradeNote")}</p>
+    <label>${tr("fdQuantity")}<input type="number" min="1" max="1000" step="1" value="20" data-food-control="amount"></label>
+    <div class="society-actions"><button type="button" data-food-action="buy">${tr("fdBuy")}</button><button type="button" data-food-action="aid">${tr("fdAid")}</button><button type="button" data-food-action="embargo"></button></div>
     <p class="society-note" data-food-view="trade"></p>
-    <h2>Subject requisitions</h2>
-    <label>Share of the selected partner’s harvest <select data-food-control="levy">${FOOD_LEVY_RATES.map((rate) => `<option value="${rate}">${Math.round(rate * 100)}%</option>`).join("")}</select></label>
+    <h2>${tr("fdSubjects")}</h2>
+    <label>${tr("fdLevyShare")}<select data-food-control="levy">${FOOD_LEVY_RATES.map((rate) => `<option value="${rate}">${Math.round(rate * 100)}%</option>`).join("")}</select></label>
     <p class="society-note" data-food-view="levy"></p>`;
   const view = (name: string) => root.querySelector<HTMLElement>(`[data-food-view="${name}"]`)!;
   const buy = root.querySelector<HTMLButtonElement>('[data-food-action="buy"]')!;
@@ -59,19 +60,19 @@ export function attachFoodControls(root: HTMLElement, world: WorldState, selecte
     const target = world.nations.find((item) => item.id === partner()), food = nation.food;
     const enabled = world.settings?.foodEnabled !== false;
     const domestic = enabled && !!food && isNationActive(nation);
-    view("stock").textContent = domestic ? `Grain stockpile ${quantity(food.stock)} / ${quantity(foodStorageLimit(food.demand, food.storageLevel))}`
-      : enabled ? "No active food supply." : "Food simulation is paused.";
+    view("stock").textContent = domestic ? tr("fdStock", quantity(food.stock), quantity(foodStorageLimit(food.demand, food.storageLevel)))
+      : enabled ? tr("fdNoSupply") : tr("fdPaused");
     const level = food?.storageLevel ?? 0, storageCost = grainStorageCost(level);
     storage.disabled = !domestic || level >= GRAIN_STORAGE_MAX || (nation.treasury?.balance ?? 0) < storageCost.cash ||
       nation.resources.steel < storageCost.steel;
-    view("storage").textContent = level >= GRAIN_STORAGE_MAX ? "Strategic grain storage fully expanded."
-      : `Level ${level}/${GRAIN_STORAGE_MAX} · ${storageCost.cash} cash + ${storageCost.steel} steel for 60 more days of full-ration capacity.`;
+    view("storage").textContent = level >= GRAIN_STORAGE_MAX ? tr("fdStorageFull")
+      : tr("fdStorageLine", level, GRAIN_STORAGE_MAX, storageCost.cash, storageCost.steel);
     const key = `${nation.id}:${world.territoryVersion}:${world.irrigatedDistricts?.size ?? 0}`;
     if (key !== irrigationKey) {
       irrigationKey = key;
       const previous = irrigation.value;
       const sites = [...(world.agriculturalLand?.keys() ?? [])].filter((id) => canIrrigate(world, nation.id, id));
-      irrigation.replaceChildren(...sites.map((id) => new Option(`District ${id.replace("meso-", "")}`, id)));
+      irrigation.replaceChildren(...sites.map((id) => new Option(tr("fdDistrict", id.replace("meso-", "")), id)));
       if (sites.includes(previous as MesoRegionId)) irrigation.value = previous;
     }
     irrigation.disabled = !domestic || !irrigation.options.length;
@@ -79,7 +80,7 @@ export function attachFoodControls(root: HTMLElement, world: WorldState, selecte
       nation.resources.steel < IRRIGATION_COST.steel;
     asylum.disabled = !domestic;
     asylum.checked = food?.asylum ?? false;
-    view("refugees").textContent = domestic ? `Last 10s · ${(food.refugeesReceived ?? 0).toFixed(2)} population units received from famine or occupation. Arrivals increase food demand and the tax base.` : "";
+    view("refugees").textContent = domestic ? tr("fdRefugees", (food.refugeesReceived ?? 0).toFixed(2)) : "";
     protection.disabled = !domestic;
     protection.checked = food?.protectGrainExports ?? false;
     rations.disabled = !domestic;
@@ -87,16 +88,16 @@ export function attachFoodControls(root: HTMLElement, world: WorldState, selecte
     if (domestic) {
       const transfer = food.levy ?? 0;
       const days = foodReserveDays(food);
-      view("balance").textContent = `Per ${slowTicksToDays(FOOD_INTERVAL)} days · Harvest ${quantity(food.harvest)} · Rations ${quantity(food.demand)} · Net requisitions ${transfer >= 0 ? "+" : ""}${quantity(transfer)}.`;
-      const status = food.shortageCycles >= FAMINE_THRESHOLD ? "Famine" : food.rationCoverage + 1e-8 < RATION_POLICIES[food.rationPolicy ?? "normal"] ? "Food shortage" : Number.isFinite(days) ? "Using reserves" : "Rations met";
-      view("status").textContent = `${status} · Last ration coverage ${Math.round(food.rationCoverage * 100)}%${Number.isFinite(days) ? ` · Reserves last about ${days} days at the current deficit` : ""}.`;
-      view("deaths").textContent = food.deaths > 0 ? `Famine deaths to date: ${food.deaths.toFixed(2)} population units.` : "";
+      view("balance").textContent = tr("fdBalance", slowTicksToDays(FOOD_INTERVAL), quantity(food.harvest), quantity(food.demand), `${transfer >= 0 ? "+" : ""}${quantity(transfer)}`);
+      const status = food.shortageCycles >= FAMINE_THRESHOLD ? tr("fdFamine") : food.rationCoverage + 1e-8 < RATION_POLICIES[food.rationPolicy ?? "normal"] ? tr("fdShortage") : Number.isFinite(days) ? tr("fdUsingReserves") : tr("fdRationsMet");
+      view("status").textContent = tr("fdStatusLine", status, Math.round(food.rationCoverage * 100), Number.isFinite(days) ? tr("fdReserveLasts", days) : "");
+      view("deaths").textContent = food.deaths > 0 ? tr("fdDeaths", food.deaths.toFixed(2)) : "";
     } else for (const key of ["balance", "status", "deaths"]) view(key).textContent = "";
     const trade = !!target && target !== nation && isNationActive(nation) && isNationActive(target) &&
       getWarDeclarationMode(world) === "diplomacy" && !!world.settings?.tradeEnabled;
     const ownEmbargo = !!target && hasTradeEmbargo(world, nation.id, target.id);
     const blocked = !!target && isTradeEmbargoed(world, nation.id, target.id);
-    embargo.textContent = ownEmbargo ? "Lift embargo" : "Impose trade embargo";
+    embargo.textContent = ownEmbargo ? tr("fdLiftEmbargo") : tr("fdImposeEmbargo");
     embargo.disabled = !trade;
     const agreement = !!target && hasTradeAgreement(world, nation.id, target.id);
     const offered = Number(amount.value), validAmount = amount.validity.valid && Number.isFinite(offered) && offered >= 1;
@@ -105,14 +106,14 @@ export function attachFoodControls(root: HTMLElement, world: WorldState, selecte
       target.food.stock < offered + resourceReserve(target, "food");
     aid.disabled = !domestic || !trade || blocked || !agreement || !validAmount || !target?.food ||
       food.stock < offered + resourceReserve(nation, "food");
-    view("trade").textContent = blocked ? "An embargo blocks trade in both directions, including grain." :
-      `${quantity(validAmount ? price() : 0)} cash · ${target?.food ? `Partner exportable grain ${quantity(Math.max(0, target.food.stock - resourceReserve(target, "food")))}.` : "Partner has no food stockpile."}${trade && !agreement ? " Negotiate a trade pact first." : ""}`;
+    view("trade").textContent = blocked ? tr("fdEmbargoBlocks") :
+      tr("fdTradeLine", quantity(validAmount ? price() : 0), target?.food ? tr("fdPartnerExportable", quantity(Math.max(0, target.food.stock - resourceReserve(target, "food")))) : tr("fdPartnerNoStock"), trade && !agreement ? tr("fdNeedPact") : "");
     const subject = !!target && getSubjectOverlord(world, target.id) === nation.id;
     levy.disabled = !domestic || !subject;
     levy.value = String(subject ? target.subjectGovernment?.foodLevy ?? 0 : 0);
     view("levy").textContent = subject
-      ? "Requisitions require an open route. Taking harvests increases the subject’s independence pressure and can leave its population short of food."
-      : "Select one of this nation’s subjects as the diplomatic partner to set a levy.";
+      ? tr("fdLevyActive")
+      : tr("fdLevyHint");
   }
 
   const refresh = () => {
@@ -125,7 +126,7 @@ export function attachFoodControls(root: HTMLElement, world: WorldState, selecte
   });
   storage.addEventListener("click", () => {
     const expanded = expandGrainStorage(world, selected());
-    feedback(expanded ? "Strategic grain storage expanded." : "Storage expansion requires a supplied capital and available funds.");
+    feedback(expanded ? tr("fdFbStorage") : tr("fdFbStorageFail"));
     refresh();
   });
   asylum.addEventListener("change", () => {
@@ -134,31 +135,31 @@ export function attachFoodControls(root: HTMLElement, world: WorldState, selecte
   });
   irrigate.addEventListener("click", () => {
     const built = installIrrigation(world, selected(), irrigation.value as MesoRegionId);
-    feedback(built ? "Irrigation completed." : "Irrigation requires a safe, supplied farm district and available funds.");
+    feedback(built ? tr("fdFbIrrigation") : tr("fdFbIrrigationFail"));
     refresh();
   });
   rations.addEventListener("change", () => {
-    if (setRationPolicy(world, selected(), rations.value as RationPolicy)) feedback("Ration policy updated.");
+    if (setRationPolicy(world, selected(), rations.value as RationPolicy)) feedback(tr("fdFbRation"));
     refresh();
   });
   amount.addEventListener("input", refresh);
   levy.addEventListener("change", () => {
-    if (setSubjectFoodLevy(world, selected(), partner(), Number(levy.value))) feedback("Harvest requisition policy updated.");
+    if (setSubjectFoodLevy(world, selected(), partner(), Number(levy.value))) feedback(tr("fdFbLevy"));
     refresh();
   });
   aid.addEventListener("click", () => {
     const sent = sendGrainAid(world, selected(), partner(), Number(amount.value));
-    feedback(sent ? "Grain relief dispatched." : "Grain relief needs an open route, an agreement and sufficient surplus grain.");
+    feedback(sent ? tr("fdFbAid") : tr("fdFbAidFail"));
     refresh();
   });
   buy.addEventListener("click", () => {
     const success = proposeResourceTrade(world, partner(), selected(), "food", Number(amount.value), "cash", price());
-    feedback(success ? "Grain order dispatched. The cargo is in transit." : "The order could not be dispatched. Check the route, agreement and available stock.");
+    feedback(success ? tr("fdFbBuy") : tr("fdFbBuyFail"));
     refresh();
   });
   embargo.addEventListener("click", () => {
     const enabled = !hasTradeEmbargo(world, selected(), partner());
-    if (setTradeEmbargo(world, selected(), partner(), enabled)) feedback(enabled ? "Trade embargo imposed." : "Trade embargo lifted.");
+    if (setTradeEmbargo(world, selected(), partner(), enabled)) feedback(enabled ? tr("fdFbEmbargoOn") : tr("fdFbEmbargoOff"));
     refresh();
   });
   return { update };
