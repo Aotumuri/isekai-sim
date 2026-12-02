@@ -6,7 +6,7 @@ These systems turn the faith and culture maps into a living history. They run on
 
 The six faiths of the world are the *ancient religions*. Each has a founder, a mythic founding year, a **holy city** (the district where its followers are strongest, favoring cities) and a **zeal** value from 10 to 95.
 
-Every land district follows one majority religion, shown on the Religion map mode (`W`). Each year:
+Every land district follows one majority religion, shown on the Religion map mode (`R`). Each year:
 
 - **Spread.** A district may convert to a religion followed by neighboring districts. Pressure grows with the neighbor share and the religion's zeal, is boosted when the owning nation's state religion (the religion of its capital) is the candidate, and is resisted by the district's own religion (strongly in its holy city). When the faith family changes, 60% of the old followers move to the new family in the district's faith distribution, so the identity and unrest systems react.
 - **Prophets.** Rarely (4.5% per year, up to 14 living religions) a prophet founds a new religion in the most troubled district of the world. It takes part of the neighborhood with it.
