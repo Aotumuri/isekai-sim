@@ -7,6 +7,8 @@ import { isNationActive } from "./nation-active";
 import { getWeatherYear } from "./harvest-weather";
 import { hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
 import { convertGovernmentSystem } from "./politics";
+import { getSubjectOverlord, installSubjectGovernment } from "./subject-governments";
+import { findWar } from "./war-state";
 import { getRulerRapport, NOTABLE_RAPPORT } from "./ruler-rapport";
 import { getAdjacentNationPairs } from "./world-cache";
 import { createDoctrineCharacter, getNationCharacter, NATIONAL_DOCTRINES } from "./nation-character";
@@ -181,6 +183,33 @@ function announceRapport(world: WorldState, nation: NationRuntime): void {
   }
 }
 
+/** Share of ordinary successions (percent) in which a stronger royal in-law inherits the crown. */
+export const PERSONAL_UNION_PERCENT = 10;
+
+/**
+ * Lets the crown pass to a stronger royal in-law, turning the nation into a subject of the in-law's realm.
+ *
+ * @param world World to update.
+ * @param nation Nation whose ruler has just changed.
+ * @returns True when a personal union was formed.
+ */
+function formPersonalUnion(world: WorldState, nation: NationRuntime): boolean {
+  if (nation.politics?.system !== "monarchy" || getSubjectOverlord(world, nation.id) || nation.subjectGovernment) return false;
+  for (const other of world.nations) {
+    if (other.id === nation.id || !isNationActive(other) || other.politics?.system !== "monarchy" || other.subjectGovernment ||
+      getSubjectOverlord(world, other.id) || other.macroRegionIds.length <= nation.macroRegionIds.length) continue;
+    const relation = world.diplomacy?.relations.get(relationKey(nation.id, other.id));
+    if (!relation?.treaties.some((treaty) => treaty.type === "dynastic" && treaty.expiresAtSlowTick > world.time.slowTick)) continue;
+    if (findWar(world.wars, nation.id, other.id)) continue;
+    if (identityHash(`${world.worldSeed ?? 0}:${nation.id}:union:${world.time.fastTick}`) % 100 >= PERSONAL_UNION_PERCENT) continue;
+    installSubjectGovernment(world, other.id, nation.id);
+    recordSimulationEvent(world, { category: "politics", nationIds: [other.id, nation.id],
+      message: `Personal union: the crown of ${nation.id} passes to the house of ${other.id}.` });
+    return true;
+  }
+  return false;
+}
+
 function installHeir(world: WorldState, nation: NationRuntime, year: number, disputePercent: number): void {
   const heir = createRuler(world, nation, nation.rulerCount ?? 1, year);
   nation.rulerCount = (nation.rulerCount ?? 1) + 1;
@@ -197,6 +226,7 @@ function installHeir(world: WorldState, nation: NationRuntime, year: number, dis
   } else {
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Succession in ${nation.id}: ${heir.name} takes the throne.` });
+    formPersonalUnion(world, nation);
   }
 }
 

@@ -163,3 +163,27 @@ test("ruler rapport is symmetric, bounded and tilts opinions", async () => {
   }
   assert.deepEqual([...seen].sort(), [-1, 0, 1]);
 });
+
+test("a succession can pass the crown to a stronger royal in-law and make the nation a subject", async () => {
+  const { getNationalPolitics } = await import("../../src/sim/politics");
+  const { getRelation } = await import("../../src/sim/diplomacy");
+  const { getSubjectOverlord } = await import("../../src/sim/subject-governments");
+  const world = scene();
+  advance(world, 1);
+  world.wars.length = 0;
+  const [weak, strong] = [world.nations[0]!, world.nations.reduce((best, nation) => nation.macroRegionIds.length > best.macroRegionIds.length ? nation : best)];
+  if (weak === strong) return;
+  getNationalPolitics(world, weak).system = "monarchy";
+  getNationalPolitics(world, strong).system = "monarchy";
+  for (let year = 2; year < 600 && !getSubjectOverlord(world, weak.id); year++) {
+    getRelation(world, weak.id, strong.id).treaties = [{ type: "dynastic", expiresAtSlowTick: Number.MAX_SAFE_INTEGER }];
+    weak.ruler!.diesYear = year;
+    // Keep unrest out of the way so a dispute cannot topple the monarchy first.
+    world.domesticUnrest = { byNationId: new Map() };
+    // A war of succession would block the union, so clear wars as well.
+    world.wars.length = 0;
+    advance(world, year);
+  }
+  assert.equal(getSubjectOverlord(world, weak.id), strong.id);
+  assert((world.events ?? []).some((event) => event.message.startsWith("Personal union: ")));
+});
