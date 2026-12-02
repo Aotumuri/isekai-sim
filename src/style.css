@@ -312,3 +312,6 @@ body.immersive .immersive-toggle:hover { opacity: 1; }
 body.drawer-open .left-column { display: none; }
 .dock-yield { visibility: hidden; pointer-events: none; }
 .top-bar-tech-era { padding: 2px 10px; border: 1px solid #3a506d; border-radius: 11px; font-size: 12px; background: #101c2b; white-space: nowrap; }
+.chronicle-tech-era { color: #ffd98a; font-weight: 600; }
+.chronicle-research-first, .chronicle-tech-edge { color: #9ad8ff; }
+.chronicle-espionage { color: #c9a0e8; }
