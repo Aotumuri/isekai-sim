@@ -34,6 +34,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "era-began": "{0}の時代が始まった。",
     rivalry: "{0}と{1}は宿敵となった。両国の戦争はこれで{2}度目だ。",
     "research-pact": "{0}と{1}が研究協定を結んだ。",
+    guarantee: "{0}と{1}が互いの独立を守ると誓った。",
     "royal-marriage": "{0}と{1}の王家が婚姻で結ばれた。",
     "research-milestone": "{0}の研究が合計レベル{1}に達した。",
     drought: "{0}を干ばつが襲い、今年の収穫は大きく落ち込む。",

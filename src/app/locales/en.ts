@@ -285,6 +285,7 @@ export const EN_MESSAGES = {
   campROpportunity: "an affordable opportunity appeared",
   campRPreserve: "it wants to preserve its forces",
   campaignLine: "Strategy: {0} — {1}",
+  treatyGuarantee: "Guarantee of independence",
   treatyCultural: "Cultural exchange",
   treatyTruce: "Truce",
   resSteel: "Steel",

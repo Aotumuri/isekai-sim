@@ -66,3 +66,7 @@ Each automatic nation has one theater commander, re-appointed when the governing
 - Break-off: an operation is called off as `force-depleted` when its surviving force falls below the ordinary 45% ratio shifted by 12 points (deliberate 57%, prompt 33%).
 
 Measurement (`npm run diagnose:theater-commander`, 12 small-world seeds, forced wars, 1,080 days): launch readiness was always full by the minimum preparation time, so the launch rule rarely changes anything; the break-off rule changed war outcomes in 7 of 12 seeds (casualties 2,579 deliberate / 2,547 natural / 2,374 prompt). See `ResearchNotes/20261202_TheaterCommanderPreferenceBaseline.md`.
+
+## Guarantee of independence
+
+While a hegemon exists, lesser powers with opinion of at least 30 may sign a `guarantee` treaty (6 years). A guarantor joins a war against the guaranteed nation exactly like an ally defending it (`defensive-alliance`), so coalitions can form against an aggressive hegemon.

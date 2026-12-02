@@ -286,6 +286,7 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   campROpportunity: "無理のない好機が訪れたため",
   campRPreserve: "戦力を温存したいため",
   campaignLine: "方針：{0}（{1}）",
+  treatyGuarantee: "独立保障",
   treatyCultural: "文化交流",
   treatyTruce: "停戦",
   resSteel: "鋼鉄",

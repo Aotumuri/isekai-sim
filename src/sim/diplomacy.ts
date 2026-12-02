@@ -20,7 +20,7 @@ import { getAdjacentNationPairs } from "./world-cache";
 import { buildWarAdjacency, findWar, isAtWar, normalizeWarPair } from "./war-state";
 import type { WorldState } from "./world-state";
 
-export type TreatyType = "non-aggression" | "trade" | "alliance" | "truce" | "research" | "dynastic" | "cultural";
+export type TreatyType = "non-aggression" | "trade" | "alliance" | "truce" | "research" | "dynastic" | "cultural" | "guarantee";
 export interface Treaty { type: TreatyType; expiresAtSlowTick: number; negotiatedPeace?: boolean }
 export interface DiplomaticCrisis {
   aggressorId: NationId;
@@ -152,7 +152,7 @@ export function spendInfluence(world: WorldState, nationId: NationId, amount: nu
 
 function requiredTreatyTrust(type: Exclude<TreatyType, "truce">, a: NationRuntime, b: NationRuntime, now: number): number {
   const risk = Math.max(treatyRisk(a, now), treatyRisk(b, now));
-  return type === "alliance" ? 55 + risk / 2 : type === "trade" ? 30 + risk / 4 : type === "research" ? 35 + risk / 4 : type === "dynastic" ? 40 + risk / 4 : type === "cultural" ? 25 : 30;
+  return type === "alliance" ? 55 + risk / 2 : type === "trade" ? 30 + risk / 4 : type === "research" ? 35 + risk / 4 : type === "dynastic" ? 40 + risk / 4 : type === "cultural" ? 25 : type === "guarantee" ? 35 : 30;
 }
 
 export function proposeTreaty(world: WorldState, proposerId: NationId, partnerId: NationId,
@@ -166,8 +166,8 @@ export function proposeTreaty(world: WorldState, proposerId: NationId, partnerId
   if (type === "alliance" && (getSubjectOverlord(world, proposerId) || getSubjectOverlord(world, partnerId))) return false;
   const relation = getRelation(world, proposerId, partnerId);
   if (type !== "non-aggression" && Math.max(getPublicOutrage(world, proposerId, partnerId), getPublicOutrage(world, partnerId, proposerId)) >= 55) return false;
-  const threshold = type === "alliance" ? 55 : type === "research" ? 25 : type === "dynastic" ? 30 : type === "cultural" ? 15 : type === "non-aggression" ? 20 : 10;
-  const cost = type === "alliance" ? 20 : type === "research" ? 10 : type === "dynastic" ? 15 : type === "cultural" ? 6 : type === "non-aggression" ? 12 : 8;
+  const threshold = type === "alliance" ? 55 : type === "research" ? 25 : type === "dynastic" ? 30 : type === "cultural" ? 15 : type === "guarantee" ? 30 : type === "non-aggression" ? 20 : 10;
+  const cost = type === "alliance" ? 20 : type === "research" ? 10 : type === "dynastic" ? 15 : type === "cultural" ? 6 : type === "guarantee" ? 12 : type === "non-aggression" ? 12 : 8;
   const trustNeeded = requiredTreatyTrust(type, proposer, partner, world.time.slowTick);
   if (relation.crisis || relation.opinion < threshold || relation.trust < trustNeeded ||
     !spendInfluence(world, proposerId, cost)) return false;
@@ -287,7 +287,7 @@ export function updateDiplomaticRelations(world: WorldState): void {
     const affinity = getIdeologicalAffinity(world, a, b);
     const outrage = Math.max(getPublicOutrage(world, a, b), getPublicOutrage(world, b, a));
     const treatyGoodwill = relation.treaties.reduce((sum, treaty) => sum +
-      ({ alliance: 22, "non-aggression": 8, trade: 8, research: 8, dynastic: 14, cultural: 6, truce: 2 }[treaty.type]), 0);
+      ({ alliance: 22, "non-aggression": 8, trade: 8, research: 8, dynastic: 14, cultural: 6, guarantee: 10, truce: 2 }[treaty.type]), 0);
     // Evidence of cooperation can overcome ideological friction. Personality alone cannot drift every pair to +100.
     const targetOpinion = clamp((cooperation - 0.5) * 45 + affinity * 30 + (relation.trust - 40) * 0.45 +
       treatyGoodwill + (commonEnemy ? 25 : 0) + (hegemonId ? (a === hegemonId || b === hegemonId ? -HEGEMON_FEAR_OPINION : HEGEMON_FEAR_OPINION) : 0) - relation.grievance * 0.5 - outrage * 0.65, -100, 100);
@@ -318,6 +318,8 @@ export function updateDiplomaticRelations(world: WorldState): void {
     if (world.settings?.tradeEnabled && relation.opinion >= 10) proposeTreaty(world, a, b, "trade");
     // Monarchies that trust each other seal the bond with a royal marriage.
     if (relation.opinion >= 30) proposeTreaty(world, a, b, "dynastic");
+    // Lesser powers pledge to defend one another against a hegemon.
+    if (hegemonId && a !== hegemonId && b !== hegemonId && relation.opinion >= 30) proposeTreaty(world, a, b, "guarantee");
     // Former enemies with lingering resentment mend ties through cultural exchange.
     if (relation.opinion >= 15 && relation.grievance >= 5) proposeTreaty(world, a, b, "cultural");
     // Friendly nations that both run research programs pool their scientists.

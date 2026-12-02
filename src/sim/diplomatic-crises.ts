@@ -299,7 +299,7 @@ export function updateDiplomaticCrises(world: WorldState): void {
     for (const ally of world.nations.filter(isNationActive)) {
       if (ally.id === playerId || ally.id === war.aggressorId || ally.id === war.defenderId || areFactionPartners(world, ally.id, war.defenderId) ||
         findWar(world.wars, ally.id, war.aggressorId)) continue;
-      const treaty = hasTreaty(world, ally.id, war.defenderId, "alliance");
+      const treaty = hasTreaty(world, ally.id, war.defenderId, "alliance") || hasTreaty(world, ally.id, war.defenderId, "guarantee");
       const pact = getDefensePact(world, ally.id, war.defenderId)?.against === war.aggressorId;
       if (!treaty && (!pact || !hasWarApproach(world, ally.id, war.aggressorId))) continue;
       if (world.wars.filter((item) => item.nationAId === ally.id || item.nationBId === ally.id).length >= 2) continue;

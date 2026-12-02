@@ -9,6 +9,7 @@ export const TREATY_DURATION_SLOW_TICKS = {
   alliance: daysToSlowTicks(yearsToDays(8)),
   trade: daysToSlowTicks(yearsToDays(5)),
   dynastic: daysToSlowTicks(yearsToDays(8)),
+  guarantee: daysToSlowTicks(yearsToDays(6)),
   cultural: daysToSlowTicks(yearsToDays(6)),
   research: daysToSlowTicks(yearsToDays(5)),
   "non-aggression": daysToSlowTicks(yearsToDays(5)),
