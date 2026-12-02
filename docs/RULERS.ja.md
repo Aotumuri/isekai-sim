@@ -21,6 +21,8 @@
 
 **同君連合。** 君主制の国の通常の継承のうち10%で、`dynastic` 条約で結ばれ、戦争中でない、より大きな君主制国が王位を継ぐ。その国は相手の属国になり（`installSubjectGovernment`、見出し `personal-union`）、以後は通常の属国の自治・自治政府・独立交渉が働く。
 
+**摂政。** 世襲の政体で、争いのない継承の20%では後継者が幼君となる（`beginRegency`、`regency`見出し）。摂政が4年間政務を執り、その間は次の宣戦も同じ期間先送りされる。その後、成人する（`came-of-age`見出し）。
+
 **相性。** 2人の君主は、名前の巡り合わせで気が合うか衝突する（`src/sim/ruler-rapport.ts` の `getRulerRapport`。対称で-12〜+12、どちらかの元首が選挙で選ばれる場合は3分の1）。相性は両国間の目標好感度に加算される。新しい君主が即位し、隣国の君主との相性がどちらかの向きに10以上なら、年代記に `ruler-friendship` または `ruler-feud` が出る。
 
 **体制転換。** 継承争いのあと不満圧力が65以上なら、40%の確率で体制が変わる（`changeGovernmentAfterCrisis`）。君主制が倒れて共和制が宣言されるか（`regime-republic`）、共和国の攻撃性が0.5以上なら強権者が王冠を奪う（`regime-crown`）。`src/sim/politics.ts` の `convertGovernmentSystem` が議席・連立・次の任期を作り直し、不満は30下がる。

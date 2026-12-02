@@ -187,3 +187,25 @@ test("a succession can pass the crown to a stronger royal in-law and make the na
   assert.equal(getSubjectOverlord(world, weak.id), strong.id);
   assert((world.events ?? []).some((event) => event.message.startsWith("Personal union: ")));
 });
+
+test("some hereditary successions bring a child ruler under a regent who later hands over", () => {
+  const world = createSeededWorld({ quick: true });
+  world.settings = createSimulationSettings({ politicalTurbulenceEnabled: true, diplomacyEnabled: true });
+  let year = 1;
+  const nation = world.nations[0]!;
+  nation.politics = { ...(nation.politics as object), system: "monarchy" } as typeof nation.politics;
+  for (; year < 400 && !(world.events ?? []).some((event) => event.message.startsWith("Regency in ")); year++) {
+    world.time.slowTick = year * 36;
+    world.time.fastTick = year * 365 + 100;
+    for (const other of world.nations) { other.rulerCheckYear = undefined; if (other.ruler) other.ruler.diesYear = 0; }
+    updateRulers(world);
+  }
+  assert((world.events ?? []).some((event) => event.message.startsWith("Regency in ")));
+  for (const stop = year + 8; year < stop; year++) {
+    world.time.slowTick = year * 36;
+    world.time.fastTick = year * 365 + 100;
+    for (const other of world.nations) other.rulerCheckYear = undefined;
+    updateRulers(world);
+  }
+  assert((world.events ?? []).some((event) => event.message.startsWith("Coming of age in ")));
+});

@@ -21,6 +21,8 @@ When a capital falls, the ruler is killed in 35% of cases (`ruler-slain` headlin
 
 **Personal union.** In 10% of ordinary successions of a monarchy, a larger monarchy joined to it by a `dynastic` treaty and not at war with it inherits the crown: the nation becomes a subject of the in-law (`installSubjectGovernment`, `personal-union` headline), after which the usual subject autonomy, self-government and independence negotiations apply.
 
+**Regency.** In 20% of calm successions of a hereditary form (not elected, not a personal union) the heir is a child (`beginRegency`, `regency` headline): a regent governs for 4 years and the nation's next war declaration is pushed back by that long, then the ruler comes of age (`came-of-age` headline).
+
 **Rapport.** Two rulers get along or clash by chance of their names (`getRulerRapport` in `src/sim/ruler-rapport.ts`, symmetric, from -12 to +12, a third of that when either head of state is elected). The rapport is added to the target opinion between their nations. When a new ruler comes to power beside a neighbor with rapport of 10 or more in either direction, the chronicle announces a `ruler-friendship` or `ruler-feud`.
 
 **Regime change.** When a disputed succession leaves unrest pressure at 65 or more, there is a 40% chance that the regime changes (`changeGovernmentAfterCrisis`): a monarchy falls and a republic is proclaimed (`regime-republic`), or, if the republic's character has aggression of 0.5 or more, a strongman seizes the crown (`regime-crown`). `convertGovernmentSystem` in `src/sim/politics.ts` resets the seats, coalition and next mandate, and unrest eases by 30.

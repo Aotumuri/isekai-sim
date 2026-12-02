@@ -37,7 +37,18 @@ export interface Ruler {
   startResearch: number;
   /** Capital falls already accounted for. */
   seenCapitalFalls?: number;
+  /** Year a child ruler comes of age; absent for adult rulers. */
+  regencyUntilYear?: number;
+  /** Name of the regent who governs until then. */
+  regent?: string;
 }
+
+/** Share of calm hereditary successions (percent) in which the heir is a child under a regency. */
+export const REGENCY_PERCENT = 20;
+/** Years a regency lasts. */
+export const REGENCY_YEARS = 4;
+/** Slow ticks per in-world year. */
+const SLOW_TICKS_PER_YEAR = 36;
 
 /** Shortest and longest reign length in years is MIN + a draw below SPAN. */
 export const REIGN_MIN_YEARS = 10;
@@ -210,6 +221,25 @@ function formPersonalUnion(world: WorldState, nation: NationRuntime): boolean {
   return false;
 }
 
+/**
+ * Maybe makes the new heir a child: a regent governs, the nation avoids declaring wars until the ruler comes of age.
+ *
+ * @param world World to update.
+ * @param nation Nation with the new heir.
+ * @param heir The heir who just took the throne.
+ * @param year Current in-world year.
+ */
+function beginRegency(world: WorldState, nation: NationRuntime, heir: Ruler, year: number): void {
+  if (identityHash(`${world.worldSeed ?? 0}:${nation.id}:regency:${world.time.fastTick}`) % 100 >= REGENCY_PERCENT) return;
+  heir.regencyUntilYear = year + REGENCY_YEARS;
+  heir.regent = drawRulerName(world, `${nation.id}:regent`, identityHash(`${nation.id}:${year}`) % 1000);
+  if (Number.isFinite(nation.nextWarDeclarationTick)) {
+    nation.nextWarDeclarationTick = Math.max(nation.nextWarDeclarationTick, world.time.slowTick + REGENCY_YEARS * SLOW_TICKS_PER_YEAR);
+  }
+  recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+    message: `Regency in ${nation.id}: child ruler ${heir.name} reigns under regent ${heir.regent}.` });
+}
+
 function installHeir(world: WorldState, nation: NationRuntime, year: number, disputePercent: number): void {
   const heir = createRuler(world, nation, nation.rulerCount ?? 1, year);
   nation.rulerCount = (nation.rulerCount ?? 1) + 1;
@@ -226,7 +256,7 @@ function installHeir(world: WorldState, nation: NationRuntime, year: number, dis
   } else {
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Succession in ${nation.id}: ${heir.name} takes the throne.` });
-    formPersonalUnion(world, nation);
+    if (!formPersonalUnion(world, nation) && !isElectedForm(getGovernmentForm(world, nation))) beginRegency(world, nation, heir, year);
   }
 }
 
@@ -274,6 +304,12 @@ export function updateRulers(world: WorldState): void {
       nation.ruler.diesYear -= served;
       nation.rulerCount = 1;
       continue;
+    }
+    if (ruler.regencyUntilYear !== undefined && year >= ruler.regencyUntilYear) {
+      delete ruler.regencyUntilYear;
+      recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+        message: `Coming of age in ${nation.id}: ${ruler.name} takes the reins from regent ${ruler.regent}.` });
+      delete ruler.regent;
     }
     if (year < ruler.diesYear) continue;
     const epithet = judgeReign(world, nation, ruler);

@@ -71,6 +71,8 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "doctrine-shift": "新しい君主のもと、{0}は{1}の道へ舵を切った。",
     "ruler-slain": "{0}の首都陥落で、{2}{1}が討ち死にした。",
     succession: "{0}で{1}が{2}に就任した。",
+    "regency": "{0}では幼い君主{1}が即位し、摂政{2}が政務を執ることになった。",
+    "came-of-age": "{0}の{1}が成人し、摂政{2}から政務を引き継いだ。",
     "succession-dispute": "{0}で{1}が争いの末に権力を握り、国内に不満が広がっている。",
     "wonder-lost": "{0}の首都陥落で{1}の建設が中止された。",
     "wonder-built": "{0}が{1}を完成させた。",
