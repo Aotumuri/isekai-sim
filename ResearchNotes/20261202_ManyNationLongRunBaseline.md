@@ -112,3 +112,27 @@
 - 310 日目以降の呼び出し数は約 1.7 倍（750 → 1,269）に増えただけだが、評価時間は約 17 倍（約 0.25 秒 → 約 4.4 秒）になった。呼び出し数の増加では説明できず、**1 回あたりの費用が約 10 倍**になっている（約 0.3 ms → 約 3.5 ms）。
 - 推定: 310 日目以降に、戦場・占領の状況が変わって `assessPeaceOffer` 内部の分岐（`campaignContinuationPressure` や領土価値の計算など、戦域規模に依存する処理）が重い経路に入った。ただし内訳は未計測。
 - 次の手順: `assessPeaceOffer` 内の各因子（`getWarAdvantage`、`campaignContinuationPressure`、`getNationalTerritorialValue`、`competingWarPressure`）の呼び出し別の累積時間を一時計測し、310 日目以降に増える因子を特定する。#11 は開いたままにする。
+
+### 因子別の計測と最適化（肯定的結果）
+
+`assessPeaceOffer` の因子ごとの累積時間（一時プローブ、コミットなし。窓は 90 日）:
+
+| 窓の終了日 | competing | advantage | territorial value | occupied | power |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 180 | 1,972 ms | 287 ms | 158 ms | 91 ms | 59 ms |
+| 270 | 1,598 ms | 259 ms | 112 ms | 83 ms | 58 ms |
+| 360 | **13,203 ms** | 2,184 ms | 342 ms | 620 ms | 192 ms |
+
+`competingWarPressure` が支配的だった。呼び出しごとに、自国が関わる全戦争の敵国について `nationalPower`（全野戦部隊を走査）と `occupationRatio`（全地区を走査）を再計算していたため、1 国の戦争数が増える局面（310 日以降）で費用が急増した。
+
+変更: `competingWarPressure` が既存の `PeaceAssessmentContext`（1 回の評価パス限りのキャッシュ）の国力表を使い、占領率を `occupationRatio` として同コンテキストに保持するようにした（式は変更していない）。
+
+| 項目 | 変更前 | 変更後 |
+| --- | ---: | ---: |
+| 最終署名（同シード、同条件） | — | **一致** |
+| 270〜360 日窓の `warCampaign.evaluation` | 27.0〜27.5 秒 | **6.0 秒** |
+| 310 日目以降の 1 回あたり評価 | 約 4.4 秒 | 約 0.94 秒 |
+| 360 日の累積CPU | 101〜104 秒 | 51.7 秒 |
+| 全テスト | 931 件通過 | 933 件通過 |
+
+判定: 挙動を変えずに固定費を約 4.7 倍減らした（署名一致）。限界: 1 シード・1 構成のみ。別シードと 221 国の平時ケースでの署名一致確認は未実施。残りの上位処理は `repositionUnits`・`assignment.rebuild`・`warCampaign.evaluation` の残余。#11 は、別シードでの再現確認が済むまで開いたままにする。
