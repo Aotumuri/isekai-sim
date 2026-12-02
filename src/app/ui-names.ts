@@ -15,6 +15,8 @@ const DOCTRINE_KEYS: Readonly<Record<string, MessageKey>> = {
 };
 const TREATY_KEYS: Readonly<Record<string, MessageKey>> = { alliance: "treatyAlliance", trade: "treatyTrade", "non-aggression": "treatyNonAggression", truce: "treatyTruce" };
 
+const IDEOLOGY_KEYS: Readonly<Record<string, MessageKey>> = { communism: "ideCommunism", capitalism: "ideCapitalism", cohesionism: "ideCohesionism", "avian-supremacy": "ideAvianSupremacy" };
+
 const lookup = (table: Readonly<Record<string, MessageKey>>, id: string): string => (table[id] ? tr(table[id]!) : id);
 
 /** Localized name of a tradable or strategic resource. */
@@ -31,5 +33,21 @@ export const getTreatyName = (id: string): string => lookup(TREATY_KEYS, id);
 /** Ids of every identifier that has a localized name, for completeness tests. */
 export const NAMED_IDENTIFIERS = {
   resources: Object.keys(RESOURCE_KEYS), families: Object.keys(FAMILY_KEYS), branches: Object.keys(BRANCH_KEYS),
-  doctrines: Object.keys(DOCTRINE_KEYS), treaties: Object.keys(TREATY_KEYS),
+  doctrines: Object.keys(DOCTRINE_KEYS), treaties: Object.keys(TREATY_KEYS), ideologies: Object.keys(IDEOLOGY_KEYS),
 } as const;
+
+/**
+ * Localized display name of an ideology; custom ideologies keep their own name.
+ *
+ * @param ideology Ideology id and its default English name.
+ * @returns The name in the active UI language.
+ */
+export const getIdeologyName = (ideology: { id: string; name: string }): string => (IDEOLOGY_KEYS[ideology.id] ? tr(IDEOLOGY_KEYS[ideology.id]!) : ideology.name);
+
+/**
+ * Localized label for an ideological affinity score.
+ *
+ * @param affinity Affinity from -1 to 1.
+ * @returns A short label in the active UI language.
+ */
+export const getAffinityLabel = (affinity: number): string => tr(affinity >= 0.75 ? "affAligned" : affinity <= -0.75 ? "affOpposed" : affinity <= -0.5 ? "affConflicting" : "affDifferent");

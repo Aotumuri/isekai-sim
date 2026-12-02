@@ -1,3 +1,4 @@
+import { getIdeologyName } from "../../app/ui-names";
 import { foreignBackingLabel, regionalNegotiationLabel } from "../political-negotiation-labels";
 import { getRegionalIdentityGrievance, grievanceLevel } from "../../sim/identity-grievances";
 import { POPULATION_GROUPS } from "../../sim/regional-population";
@@ -27,7 +28,7 @@ export function formatRegionTooltip(
   world?: WorldState,
 ): string {
   if (world?.mapView && world.mapView.mode !== "debug") {
-    const lines = nation ? [getNationName(world, nation.id), getNationIdeology(world, nation.id).name,
+    const lines = nation ? [getNationName(world, nation.id), getIdeologyName(getNationIdeology(world, nation.id)),
       `Faction: ${getNationFaction(world, nation.id)?.name ?? "Non-aligned"}`] : [region.isSea ? "Open sea" : "Unclaimed territory"];
     if (meso) {
       if (isPopulationMode(world.mapView.mode)) lines.push(...formatPopulationDistrict(world, meso.id, world.mapView.mode));

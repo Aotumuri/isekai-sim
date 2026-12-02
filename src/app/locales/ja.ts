@@ -289,4 +289,12 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   brHandling: "精度・取り回し",
   brCapacity: "積載量",
   noShipments: "輸送はまだありません。",
+  ideCommunism: "共産主義",
+  ideCapitalism: "資本主義",
+  ideCohesionism: "結束主義",
+  ideAvianSupremacy: "鳥人至上主義",
+  affAligned: "一致",
+  affOpposed: "対立",
+  affConflicting: "衝突",
+  affDifferent: "相違",
 };

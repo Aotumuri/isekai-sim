@@ -1,3 +1,4 @@
+import { getIdeologyName, getAffinityLabel } from "./ui-names";
 import { DAYS_PER_SLOW_TICK, formatWorldDate, remainingDaysUntilSlowTick, slowTicksToDays } from "../sim/time";
 import { getPlayerNation } from "../sim/player-nation";
 import { getPrototypeMaterialRates } from "../sim/research-materials";
@@ -9,7 +10,7 @@ import { attachTreasuryControls } from "./treasury-controls";
 import { attachPoliticsControls } from "./politics-controls";
 import { attachPeaceControls } from "./peace-controls";
 import { getDesignTransportCapacity } from "../sim/unit-capabilities";
-import { getIdeologicalAffinity, ideologyAffinityLabel } from "../sim/ideology-relations";
+import { getIdeologicalAffinity } from "../sim/ideology-relations";
 import { getPublicOutrage } from "../sim/persecution-reaction";
 import { attachExileControls } from "./exile-controls";
 import { attachMilitaryCooperationControls } from "./military-cooperation-controls";
@@ -189,13 +190,13 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
     const mode = getWarDeclarationMode(world);
     setText("mode", mode === "diplomacy" ? tr("modeDiplomacyOn") : mode === "legacy" ? tr("modeLegacyOn") : tr("modeNone"));
     const character = getNationCharacter(world, a), relation = world.diplomacy?.relations.get(relationKey(a, b));
-    view("country").innerHTML = `<strong>${n(a)}</strong><span>${tr("countryLine", getDoctrineName(character.doctrine), esc(getNationIdeology(world, a).name), Math.floor(world.diplomacy?.influenceByNationId.get(a) ?? 30))}</span><small>${tr("stockLine", Math.floor(nation.resources.steel), Math.floor(nation.resources.fuel), Math.floor(nation.resources.weapons))}</small>`;
+    view("country").innerHTML = `<strong>${n(a)}</strong><span>${tr("countryLine", getDoctrineName(character.doctrine), esc(getIdeologyName(getNationIdeology(world, a))), Math.floor(world.diplomacy?.influenceByNationId.get(a) ?? 30))}</span><small>${tr("stockLine", Math.floor(nation.resources.steel), Math.floor(nation.resources.fuel), Math.floor(nation.resources.weapons))}</small>`;
     const treaties = relation?.treaties.filter((treaty) => treaty.expiresAtSlowTick > world.time.slowTick) ?? [];
     const outrage = Math.round(getPublicOutrage(world, a, b));
     const partnerOutrage = Math.round(getPublicOutrage(world, b, a));
     const diplomacyPane = wrapper.querySelector<HTMLElement>('[data-pane="diplomacy"]')!;
     diplomacyPane.classList.toggle("society-no-partner", !!embeddedHost && a === b);
-    view("relation").innerHTML = `<h2>${tr("relationsHeading", n(b))}</h2><p class="society-note">${tr("ideologiesLine", esc(getNationIdeology(world, a).name), esc(getNationIdeology(world, b).name), ideologyAffinityLabel(getIdeologicalAffinity(world, a, b)))}</p>${findWar(world.wars, a, b) ? `<p class="society-note">${tr("atWar")}</p>` : ""}${relation ? `<div class="society-metrics"><span>${tr("metricOpinion")} <b>${Math.round(relation.opinion)}</b></span><span>${tr("metricTrust")} <b>${Math.round(relation.trust)}</b></span><span>${tr("metricTension")} <b>${Math.round(relation.tension)}</b></span></div><p class="society-note">${treaties.map((treaty) => tr("daysRemaining", getTreatyName(treaty.type), remainingDaysUntilSlowTick(world.time.fastTick, treaty.expiresAtSlowTick))).join(" / ") || tr("noTreaties")}</p>` : `<p class="society-note">${tr("noRelationHistory")}</p>`}`;
+    view("relation").innerHTML = `<h2>${tr("relationsHeading", n(b))}</h2><p class="society-note">${tr("ideologiesLine", esc(getIdeologyName(getNationIdeology(world, a))), esc(getIdeologyName(getNationIdeology(world, b))), getAffinityLabel(getIdeologicalAffinity(world, a, b)))}</p>${findWar(world.wars, a, b) ? `<p class="society-note">${tr("atWar")}</p>` : ""}${relation ? `<div class="society-metrics"><span>${tr("metricOpinion")} <b>${Math.round(relation.opinion)}</b></span><span>${tr("metricTrust")} <b>${Math.round(relation.trust)}</b></span><span>${tr("metricTension")} <b>${Math.round(relation.tension)}</b></span></div><p class="society-note">${treaties.map((treaty) => tr("daysRemaining", getTreatyName(treaty.type), remainingDaysUntilSlowTick(world.time.fastTick, treaty.expiresAtSlowTick))).join(" / ") || tr("noTreaties")}</p>` : `<p class="society-note">${tr("noRelationHistory")}</p>`}`;
     if (outrage || partnerOutrage) view("relation").insertAdjacentHTML("beforeend",
       `<p class="society-note">${tr("outrageLine", n(a), outrage, n(b), partnerOutrage)}</p>`);
     if (treaties.some((treaty) => treaty.type === "truce")) {

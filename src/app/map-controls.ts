@@ -1,3 +1,4 @@
+import { getIdeologyName } from "./ui-names";
 import { getPlayerNation } from "../sim/player-nation";
 import type { MesoRegionId } from "../worldgen/meso-region";
 import { tr, type MessageKey } from "./i18n";
@@ -114,7 +115,7 @@ export function attachMapControls(root: HTMLElement, renderer: Renderer, world: 
     lastContentKey = contentKey;
     for (const button of controls.querySelectorAll<HTMLElement>("[data-map-mode]")) button.setAttribute("aria-pressed", String(button.dataset.mapMode === state.mode));
     const selected = state.selectedNationId;
-    view("selection").innerHTML = selected ? `<strong>${esc(getNationName(world, selected))}</strong><span>${world.exileGovernments?.byNationId.get(selected)?.status === "exiled" ? tr("govInExile", esc(getNationName(world, world.exileGovernments.byNationId.get(selected)!.hostId))) : ""}${esc(getNationIdeology(world, selected).name)} · ${esc(getNationFaction(world, selected)?.name ?? tr("nonAligned"))}</span><button type="button" data-map-action="diplomacy">${tr("openDiplomacy")}</button><button type="button" data-map-mode="claims">${tr("viewClaims")}</button>` : `<span>${tr("clickNation")}</span>`;
+    view("selection").innerHTML = selected ? `<strong>${esc(getNationName(world, selected))}</strong><span>${world.exileGovernments?.byNationId.get(selected)?.status === "exiled" ? tr("govInExile", esc(getNationName(world, world.exileGovernments.byNationId.get(selected)!.hostId))) : ""}${esc(getIdeologyName(getNationIdeology(world, selected)))} · ${esc(getNationFaction(world, selected)?.name ?? tr("nonAligned"))}</span><button type="button" data-map-action="diplomacy">${tr("openDiplomacy")}</button><button type="button" data-map-mode="claims">${tr("viewClaims")}</button>` : `<span>${tr("clickNation")}</span>`;
     if (state.mode === "diplomacy" && state.diplomaticFocusId) {
       const labels = { selected: tr("relSelected"), friendly: tr("relFriendly"), neutral: tr("relNeutral"), hostile: tr("relHostile"), war: tr("relWar") };
       view("legend").innerHTML = `<h2>${tr("relationsWith", esc(getNationName(world, state.diplomaticFocusId)))}</h2>${Object.entries(DIPLOMATIC_COLORS).map(([status, value]) => `<span class="map-legend-item"><i style="background:${color(value)}"></i>${labels[status as keyof typeof labels]}</span>`).join("")}${state.targetNationId ? `<p>${esc(getNationName(world, state.targetNationId))}: ${labels[getDiplomaticStatus(world, state.diplomaticFocusId, state.targetNationId)]}</p>` : ""}`;

@@ -288,6 +288,14 @@ export const EN_MESSAGES = {
   brHandling: "Accuracy & handling",
   brCapacity: "Cargo capacity",
   noShipments: "No shipments yet.",
+  ideCommunism: "Communism",
+  ideCapitalism: "Capitalism",
+  ideCohesionism: "Cohesionism",
+  ideAvianSupremacy: "Avian Supremacy",
+  affAligned: "Aligned",
+  affOpposed: "Opposed",
+  affConflicting: "Conflicting",
+  affDifferent: "Different",
 } as const;
 
 /** Key of a UI message. */
