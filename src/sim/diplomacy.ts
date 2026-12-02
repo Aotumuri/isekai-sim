@@ -267,6 +267,8 @@ export function updateDiplomaticRelations(world: WorldState): void {
   const rebuilding = new Set<NationId>();
   for (const district of world.industrialRecovery?.values() ?? []) rebuilding.add(district.owner);
   const player = getManualGovernmentId(world);
+  // Lesser powers draw together against a runaway hegemon.
+  const hegemonId = findHegemon([...active.values()]);
   for (const [key, relation] of state.relations) {
     const a = relation.nationAId, b = relation.nationBId;
     const nationA = active.get(a), nationB = active.get(b);
@@ -285,7 +287,7 @@ export function updateDiplomaticRelations(world: WorldState): void {
       ({ alliance: 22, "non-aggression": 8, trade: 8, research: 8, dynastic: 14, cultural: 6, truce: 2 }[treaty.type]), 0);
     // Evidence of cooperation can overcome ideological friction. Personality alone cannot drift every pair to +100.
     const targetOpinion = clamp((cooperation - 0.5) * 45 + affinity * 30 + (relation.trust - 40) * 0.45 +
-      treatyGoodwill + (commonEnemy ? 25 : 0) - relation.grievance * 0.5 - outrage * 0.65, -100, 100);
+      treatyGoodwill + (commonEnemy ? 25 : 0) + (hegemonId && a !== hegemonId && b !== hegemonId ? HEGEMON_FEAR_OPINION : 0) - relation.grievance * 0.5 - outrage * 0.65, -100, 100);
     relation.opinion = clamp(relation.opinion + clamp((targetOpinion - relation.opinion) * 0.04, -2, 2), -100, 100);
     const distrust = Math.max(0, -affinity);
     const treatyTrust = relation.treaties.length ? 0.8 * (1 - distrust * 0.25) : 0.1 * (1 - distrust * 0.65);
@@ -318,6 +320,25 @@ export function updateDiplomaticRelations(world: WorldState): void {
     // Friendly nations that both run research programs pool their scientists.
     if (relation.opinion >= 25 && world.research?.byNationId.has(a) && world.research.byNationId.has(b)) proposeTreaty(world, a, b, "research");
   }
+}
+
+/** Land share above which the largest nation frightens everyone else. */
+export const HEGEMON_LAND_SHARE = 0.3;
+
+/** Opinion bonus two lesser nations feel toward each other while a hegemon exists. */
+export const HEGEMON_FEAR_OPINION = 10;
+
+/**
+ * Finds a nation holding at least HEGEMON_LAND_SHARE of all active land.
+ *
+ * @param nations Active nations.
+ * @returns The hegemon id, or null when no nation is that dominant.
+ */
+export function findHegemon(nations: readonly NationRuntime[]): NationId | null {
+  const total = nations.reduce((sum, nation) => sum + nation.macroRegionIds.length, 0);
+  if (!total || nations.length < 4) return null;
+  const top = nations.reduce((best, nation) => nation.macroRegionIds.length > best.macroRegionIds.length ? nation : best);
+  return top.macroRegionIds.length / total >= HEGEMON_LAND_SHARE ? top.id : null;
 }
 
 function clamp(value: number, min: number, max: number): number { return Math.min(max, Math.max(min, value)); }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { breakTreaty, countResearchPartners, getDiplomacyState, getInfluence, getRelation, hasTreaty,
-  improveRelations, isDiplomaticallyProtected, proposeTreaty, updateDiplomaticRelations } from "../../src/sim/diplomacy";
+  findHegemon, improveRelations, isDiplomaticallyProtected, proposeTreaty, updateDiplomaticRelations } from "../../src/sim/diplomacy";
 import { declareWar } from "../../src/sim/war-state";
 import { createFixedSocietyWorld } from "../helpers/fixed-society-world";
 import { createSocietyWorld } from "../helpers/society-world";
@@ -124,4 +124,14 @@ test("cultural exchange speeds the fading of grievance", () => {
     updateDiplomaticRelations(scene.world);
   }
   assert(withTreaty.relation.grievance < without.relation.grievance);
+});
+
+test("a dominant nation is detected as hegemon only with enough nations and land share", () => {
+  const { world } = friendlyWorld();
+  const nations = world.nations;
+  const fake = (count: number) => ({ id: "x", macroRegionIds: new Array(count).fill(0) }) as never;
+  assert.equal(findHegemon([fake(5), fake(1), fake(1)]), null, "needs at least four nations");
+  assert.equal(findHegemon([fake(5), fake(2), fake(2), fake(2)]), "x");
+  assert.equal(findHegemon([fake(2), fake(2), fake(2), fake(2)]), null);
+  assert.ok(nations.length > 0);
 });
