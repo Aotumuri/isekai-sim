@@ -107,7 +107,7 @@ test("filtering by nation keeps every headline that involves it", () => {
 });
 
 test("chronicle text lists one dated headline per line", () => {
-  const entries = [{ fastTick: 1, kind: "war-declared" as const, text: "A went to war.", nationIds: [] }, { fastTick: 2, kind: "war-ended" as const, text: "B ended.", nationIds: [] }];
+  const entries = [{ fastTick: 1, kind: "war-declared" as const, text: "A went to war.", nationIds: [], names: [] }, { fastTick: 2, kind: "war-ended" as const, text: "B ended.", nationIds: [], names: [] }];
   assert.equal(formatChronicleText(entries, (tick) => `Day ${tick}`), "Day 1 — A went to war.\nDay 2 — B ended.");
   assert.equal(formatChronicleText([], () => ""), "");
 });

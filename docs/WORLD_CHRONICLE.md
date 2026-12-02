@@ -20,4 +20,4 @@ The "Copy history" button copies every retained headline to the clipboard as pla
 
 ## Language
 
-Panel labels follow the browser language (`src/app/i18n.ts`): Japanese for `ja*` tags, English otherwise. Headline sentences are still generated in English by the simulation layer.
+Panel labels follow the browser language (`src/app/i18n.ts`): Japanese for `ja*` tags, English otherwise. Headlines for wars, alliances, capitals, nations, exile, and the largest nation are rendered from Japanese templates when the language is Japanese; imported political and diplomatic event text stays in English.

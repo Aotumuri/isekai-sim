@@ -12,3 +12,11 @@ test("both languages define every label", () => {
   assert.notEqual(translateMessage("ja", "chronicleTitle"), translateMessage("en", "chronicleTitle"));
   assert.equal(translateMessage("en", "rankingTitle"), "Largest Nations");
 });
+
+test("headlines render from templates in Japanese and fall back to English text", async () => {
+  const { translateHeadline } = await import("../../src/app/i18n");
+  assert.equal(translateHeadline("ja", "war-declared", ["Aria", "Bren"], "x"), "AriaがBrenに宣戦した。");
+  assert.equal(translateHeadline("en", "war-declared", ["Aria", "Bren"], "Aria went to war."), "Aria went to war.");
+  assert.equal(translateHeadline("ja", "politics", ["Aria"], "Revolution!"), "Revolution!");
+  assert.equal(translateHeadline("ja", "war-declared", [], "fallback"), "fallback");
+});

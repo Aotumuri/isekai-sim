@@ -1,6 +1,6 @@
 // Renders the world chronicle as a live headline feed for passive observation.
 import { createChronicle, formatChronicleText, type ChronicleEntryKind, filterChronicleByNation, observeChronicle } from "../sim/chronicle";
-import { detectUiLanguage, translateMessage, type MessageKey } from "./i18n";
+import { detectUiLanguage, translateHeadline, translateMessage, type MessageKey } from "./i18n";
 import { chooseAutoPaceIndex } from "../sim/auto-pace";
 import { setSpeedIndex, type SimClock } from "../sim/time";
 import { getMapView, selectMapNation } from "../render/map-view-state";
@@ -85,7 +85,7 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
       const fresh = chronicle.entries.slice(-(chronicle.version - toastedVersion)).filter((entry) => MAJOR_KINDS.has(entry.kind));
       toastedVersion = chronicle.version;
       const major = fresh.at(-1);
-      if (major) showToast(major.text);
+      if (major) showToast(translateHeadline(language, major.kind, major.names, major.text));
     }
     if (chronicle.version === renderedVersion && filterKey === renderedFilterKey) return;
     renderedVersion = chronicle.version;
@@ -101,7 +101,7 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
         item.classList.add("chronicle-link");
         item.addEventListener("click", () => selectMapNation(world, nationId));
       }
-      item.textContent = `${formatWorldDate(entry.fastTick)} — ${entry.text}`;
+      item.textContent = `${formatWorldDate(entry.fastTick)} — ${translateHeadline(language, entry.kind, entry.names, entry.text)}`;
       return item;
     }));
   };

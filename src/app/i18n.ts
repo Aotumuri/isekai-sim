@@ -26,6 +26,37 @@ const MESSAGES = {
   },
 } as const;
 
+const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
+  en: {},
+  ja: {
+    "war-declared": "{0}が{1}に宣戦した。",
+    "war-ended": "{0}と{1}の戦争が終結した。",
+    "nation-fell": "{0}が地図から消えた。",
+    "nation-risen": "新国家{0}が誕生した。",
+    "capital-fell": "{0}の首都が陥落した。",
+    "new-leader": "{0}が最大国になった。",
+    "alliance-formed": "{0}と{1}が同盟を結んだ。",
+    "alliance-ended": "{0}と{1}の同盟が終わった。",
+    "exile-began": "{0}の政府が亡命した。",
+    "exile-ended": "{0}の亡命政府が消滅した。",
+  },
+};
+
+/**
+ * Renders a headline in the UI language, falling back to the original English text.
+ *
+ * @param language The UI language.
+ * @param kind The headline kind.
+ * @param names Display names substituted for {0}, {1}.
+ * @param fallback Text used when no template exists or no names were recorded.
+ * @returns The localized headline.
+ */
+export function translateHeadline(language: UiLanguage, kind: string, names: readonly string[], fallback: string): string {
+  const template = HEADLINES[language][kind];
+  if (!template || names.length === 0) return fallback;
+  return template.replace(/\{(\d)\}/g, (_, index: string) => names[Number(index)] ?? "");
+}
+
 /** Message keys shared by every language. */
 export type MessageKey = keyof (typeof MESSAGES)["en"];
 
