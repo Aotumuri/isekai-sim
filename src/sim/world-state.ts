@@ -162,5 +162,9 @@ export interface WorldState {
   time: SimTime;
   /** Unclaimed lands that nations can explore and settle. */
   frontier?: import("./frontier").FrontierState;
+  /** Nation whose fleet rules the waves. */
+  navalSupremacy?: import("./naval-power").NavalSupremacy;
+  /** Pirate havens raiding the sea lanes. */
+  piracy?: import("./piracy").PiracyState;
   instrumentation?: SimulationInstrumentation;
 }

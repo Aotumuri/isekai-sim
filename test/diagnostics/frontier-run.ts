@@ -11,6 +11,17 @@ const world = withMutedSimulationLogs(() => createSeededWorld({ seed: Number(raw
 console.log("nations", world.nations.length, "frontier", getFrontierLands(world).map((land) => `${land.name}(${land.regionIds.length})`).join(", "));
 const days = Number(rawYears) * 365;
 const started = Date.now();
-withMutedSimulationLogs(() => { for (let day = 0; day < days; day++) stepSimulationDay(world); });
+const seen = new Set<string>();
+const log: string[] = [];
+withMutedSimulationLogs(() => {
+  for (let day = 0; day < days; day++) {
+    stepSimulationDay(world);
+    for (const event of world.events ?? []) {
+      const key = `${event.tick}|${event.message}`;
+      if (!seen.has(key) && /discovered|expedition|colon|pirate|naval|haven|fleet|sea battle|free port/i.test(event.message)) log.push(`d${event.tick} ${event.message}`);
+      seen.add(key);
+    }
+  }
+});
 console.log("elapsed ms", Date.now() - started, "active nations", world.nations.filter((nation) => nation.macroRegionIds.length).length);
-for (const event of (world.events ?? []).filter((event) => /frontier|colon|expedition|pirate|naval|independ/i.test(event.message)).slice(-40)) console.log(`d${event.tick}`, event.message);
+console.log(log.join("\n"));

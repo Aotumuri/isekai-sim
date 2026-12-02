@@ -3,6 +3,7 @@ import { EN_MESSAGES, type MessageKey } from "./locales/en";
 import { JA_MESSAGES } from "./locales/ja";
 import { formatWorldDate, fastTicksToDays, DAYS_PER_YEAR } from "../sim/time";
 import { WAR_CAUSE_PHRASES } from "../sim/chronicle";
+import { FRONTIER_HEADLINES_JA } from "./frontier-headlines-ja";
 
 /** Supported UI languages. */
 export type UiLanguage = "en" | "ja";
@@ -12,6 +13,7 @@ const MESSAGES: Record<UiLanguage, Record<MessageKey, string>> = { en: EN_MESSAG
 const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
   en: {},
   ja: {
+    ...FRONTIER_HEADLINES_JA,
     "war-declared": "{0}が{1}に宣戦した。",
     "war-declared:3": "{0}が{1}に宣戦した（{2}）。",
     "war-ended": "{0}と{1}の戦争が終結した。",
@@ -113,6 +115,7 @@ const WAR_CAUSES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "subject-uprising": "属国の蜂起として",
     revanche: "失地を取り戻すため",
     succession: "王位継承権を主張して",
+    "colonial-independence": "植民地の独立戦争として",
   },
 };
 

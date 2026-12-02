@@ -5,6 +5,8 @@ import type { MacroRegion } from "../worldgen/macro-region";
 import type { MesoRegion, MesoRegionId } from "../worldgen/meso-region";
 import type { Nation, NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
+import type { Colony } from "./colonies";
+import type { Expedition } from "./exploration";
 
 /** A stretch of land that no nation has claimed yet. */
 export interface FrontierLand {
@@ -26,6 +28,14 @@ export interface FrontierLand {
 /** Frontier lands of a world, by id. */
 export interface FrontierState {
   lands: Map<string, FrontierLand>;
+  /** Voyages under way. */
+  expeditions: Expedition[];
+  /** Colonies founded on frontier lands, by id. */
+  colonies: Map<string, Colony>;
+  /** Ordinal for the next expedition or colony id. */
+  nextNumber: number;
+  /** Last in-world year colonies were reviewed. */
+  lastColonyYear?: number;
 }
 
 /** A cluster picked at map generation, before it has a name. */
@@ -164,7 +174,7 @@ export function createFrontierState(clusters: readonly FrontierCluster[], seed: 
     lands.set(id, { id, name, regionIds: [...cluster.regionIds], discoveredBy: [],
       nativeStrength: Math.round((0.1 + (hash % 70) / 100) * 100) / 100, richness: 1 + (hash >>> 8) % 5 });
   });
-  return { lands };
+  return { lands, expeditions: [], colonies: new Map(), nextNumber: 0 };
 }
 
 /**
