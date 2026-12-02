@@ -1353,6 +1353,10 @@ function moveUnitTowardTarget(
   return false;
 }
 
+/** Scratch buffers reused by every nearest-target search to avoid per-search allocation. */
+const nearestSearchQueue: MesoRegionId[] = [];
+const nearestSearchVisited = new Set<MesoRegionId>();
+
 function findNearestTarget(
   startId: MesoRegionId,
   targetSet: Set<MesoRegionId>,
@@ -1360,8 +1364,13 @@ function findNearestTarget(
   neighborsById: Map<MesoRegionId, MesoRegionId[]>,
   isAllowed: (id: MesoRegionId) => boolean,
   instrumentation?: SimulationInstrumentation,
+  unreachableRegions?: Set<MesoRegionId>,
 ): MesoRegionId | null {
   const startedAt = instrumentation ? performance.now() : 0;
+  if (unreachableRegions?.has(startId)) {
+    recordPathfindingSearch(instrumentation, startedAt, 0, false);
+    return null;
+  }
   if (!isAllowed(startId)) {
     recordPathfindingSearch(instrumentation, startedAt, 0, false);
     return null;
@@ -1371,8 +1380,12 @@ function findNearestTarget(
     return startId;
   }
 
-  const queue: MesoRegionId[] = [startId];
-  const visited = new Set<MesoRegionId>([startId]);
+  const queue = nearestSearchQueue;
+  const visited = nearestSearchVisited;
+  queue.length = 0;
+  visited.clear();
+  queue.push(startId);
+  visited.add(startId);
   let head = 0;
 
   while (head < queue.length) {
@@ -1396,6 +1409,10 @@ function findNearestTarget(
   }
 
   recordPathfindingSearch(instrumentation, startedAt, visited.size, false);
+  // A failed search proves no free target is reachable from anywhere it visited.
+  if (unreachableRegions) {
+    for (const id of visited) unreachableRegions.add(id);
+  }
   return null;
 }
 
@@ -2227,6 +2244,8 @@ function assignNearestTargets(
     return units;
   }
 
+  // Assigned targets only grow during this pass, so a failed search stays failed.
+  const unreachableRegions = new Set<MesoRegionId>();
   const remaining: UnitState[] = [];
   for (const unit of units) {
     if (assignedTargets.size >= targetSet.size) {
@@ -2240,6 +2259,7 @@ function assignNearestTargets(
       neighborsById,
       isAllowed,
       instrumentation,
+      unreachableRegions,
     );
     if (target) {
       unit.moveTargetId = target;
