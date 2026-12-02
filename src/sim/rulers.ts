@@ -344,6 +344,32 @@ function checkAssassination(world: WorldState, nation: NationRuntime, ruler: Rul
   return true;
 }
 
+/** Unrest pressure at which a hereditary ruler may abdicate, the yearly chance (percent), and the relief it brings. */
+export const ABDICATION_UNREST = 70;
+export const ABDICATION_PERCENT = 12;
+export const ABDICATION_RELIEF = 20;
+
+/**
+ * Lets a hereditary ruler facing a restless realm step down in favor of an heir, which calms the nation.
+ *
+ * @param world World to update.
+ * @param nation Nation whose ruler may abdicate.
+ * @param ruler The reigning ruler.
+ * @param year Current in-world year.
+ * @returns True when the ruler abdicated.
+ */
+function checkAbdication(world: WorldState, nation: NationRuntime, ruler: Ruler, year: number): boolean {
+  if (isElectedForm(getGovernmentForm(world, nation))) return false;
+  const unrest = world.domesticUnrest?.byNationId.get(nation.id);
+  if (!unrest || unrest.pressure < ABDICATION_UNREST ||
+    identityHash(`${world.worldSeed ?? 0}:${nation.id}:abdicate:${year}`) % 100 >= ABDICATION_PERCENT) return false;
+  recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+    message: `Abdication in ${nation.id}: ${ruler.name} steps down amid unrest.` });
+  unrest.pressure = Math.max(0, unrest.pressure - ABDICATION_RELIEF);
+  installHeir(world, nation, year, 0);
+  return true;
+}
+
 /**
  * Ages every nation's ruler once a year: the old ruler dies with an epithet and an heir takes the throne, sometimes in dispute.
  *
@@ -373,7 +399,7 @@ export function updateRulers(world: WorldState): void {
       delete ruler.regent;
     }
     if (year < ruler.diesYear) {
-      checkAssassination(world, nation, ruler, year);
+      if (!checkAssassination(world, nation, ruler, year)) checkAbdication(world, nation, ruler, year);
       continue;
     }
     const epithet = judgeReign(world, nation, ruler);

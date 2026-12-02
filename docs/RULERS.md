@@ -27,6 +27,8 @@ When a capital falls, the ruler is killed in 35% of cases (`ruler-slain` headlin
 
 **Assassination.** Each year a ruler has a 1% chance of being murdered (`checkAssassination`, `ruler-assassinated` headline); the chance is five times higher when an adjacent nation's ruler is a notable enemy (rapport -10 or worse). Then the victim publicly blames that neighbor (`assassination-blamed`: -30 opinion, +30 tension), and the succession is disputed 60% of the time.
 
+**Abdication.** A hereditary ruler of a nation with 70 or more unrest pressure steps down with a 12% yearly chance (`checkAbdication`, `abdication` headline): unrest eases by 20 and the heir succeeds without a dispute.
+
 **Rapport.** Two rulers get along or clash by chance of their names (`getRulerRapport` in `src/sim/ruler-rapport.ts`, symmetric, from -12 to +12, a third of that when either head of state is elected). The rapport is added to the target opinion between their nations. When a new ruler comes to power beside a neighbor with rapport of 10 or more in either direction, the chronicle announces a `ruler-friendship` or `ruler-feud`. Friendship also tries a royal marriage (`proposeTreaty` `dynastic`, subject to the usual opinion, trust and influence checks); a feud adds 15 border tension.
 
 **Regime change.** When a disputed succession leaves unrest pressure at 65 or more, there is a 40% chance that the regime changes (`changeGovernmentAfterCrisis`): a monarchy falls and a republic is proclaimed (`regime-republic`), or, if the republic's character has aggression of 0.5 or more, a strongman seizes the crown (`regime-crown`). `convertGovernmentSystem` in `src/sim/politics.ts` resets the seats, coalition and next mandate, and unrest eases by 30.

@@ -1,6 +1,7 @@
 // Verifies that rulers age, die with an epithet and are succeeded, once per year and deterministically.
 import assert from "node:assert/strict";
 import test from "node:test";
+import { getNationalPolitics } from "../../src/sim/politics";
 import { drawRulerName, judgeReign, updateRulers } from "../../src/sim/rulers";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { createSeededWorld } from "../helpers/seeded-world";
@@ -222,4 +223,21 @@ test("rulers are sometimes assassinated, which installs an heir before the reign
     observeChronicle(world, chronicle);
   }
   assert(chronicle.entries.some((entry) => entry.kind === "ruler-assassinated"));
+});
+
+test("a hereditary ruler facing high unrest sometimes abdicates and the unrest eases", () => {
+  const world = createSeededWorld({ quick: true });
+  world.settings = createSimulationSettings({ politicalTurbulenceEnabled: true, diplomacyEnabled: true });
+  const nation = world.nations[0]!;
+  getNationalPolitics(world, nation).system = "monarchy";
+  world.domesticUnrest = { byNationId: new Map([[nation.id, { pressure: 90, lowSupportSlowTicks: 0, lastSlowTick: 0, cooldownUntilSlowTick: 0, phase: "crisis", revolutions: 0 }]]) };
+  for (let year = 1; year < 300 && !(world.events ?? []).some((event) => event.message.startsWith("Abdication in ")); year++) {
+    world.time.slowTick = year * 36;
+    world.time.fastTick = year * 365 + 100;
+    for (const other of world.nations) if (other.ruler) other.ruler.diesYear = year + 50;
+    world.domesticUnrest!.byNationId.get(nation.id)!.pressure = 90;
+    updateRulers(world);
+  }
+  assert((world.events ?? []).some((event) => event.message.startsWith("Abdication in ")));
+  assert(world.domesticUnrest!.byNationId.get(nation.id)!.pressure <= 70);
 });
