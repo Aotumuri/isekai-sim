@@ -34,6 +34,7 @@ import { createFrontPulse } from "../render/draw/front-pulse";
 import { listFrontLinks } from "../render/front-links";
 import { FRONT_PULSE_OFF_CLASS } from "./spectator-options";
 import { attachCinemaMode } from "./cinema-mode";
+import { attachTimelinePanel } from "./timeline-panel";
 import { attachWarPanel } from "./war-panel";
 import { attachTimeControls } from "./time-controls";
 import type { WorldState } from "../sim/world-state";
@@ -52,8 +53,6 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const world = setup.world ?? createWorld(config);
   if (!NATION_PLAY_ENABLED) leavePlayerNation(world);
   setup.onWorldReady?.(world);
-  // Development hook so browser checks can inspect and steer the running game.
-  if (import.meta.env.DEV) (window as unknown as { __isekai?: unknown }).__isekai = { world, renderer, config };
   const nationColor = (id: NationId) => getNationColor(id, world);
   drawMicroRegions(renderer.worldLayers.layers.MicroTerrain, world.microRegions);
   drawMesoBorders(renderer.worldLayers.layers.MesoBorder, world.microRegions);
@@ -103,6 +102,8 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   attachViewControls(renderer, overviewScale);
   const clock = createSimClock();
   clock.paused = setup.paused ?? false;
+  // Development hook so browser checks can inspect and steer the running game.
+  if (import.meta.env.DEV) (window as unknown as { __isekai?: unknown }).__isekai = { world, renderer, config, clock };
   const societyPanel = attachSocietyPanel(root, world, clock);
   attachTimeControls(clock);
   const updateChronicle = attachChroniclePanel(root, world, clock, createCameraFocus(renderer, world, Math.min(0.5, overviewScale ?? 0.5)));
@@ -120,6 +121,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const frontDebugOverlay = attachFrontDebugOverlay(renderer, world);
   attachImmersiveMode(topBar.element, renderer);
   const cinema = attachCinemaMode(topBar.element, root, renderer, world, updateChronicle.chronicle, Math.min(0.5, overviewScale ?? 0.5));
+  const timeline = attachTimelinePanel(topBar.element, root, world, updateChronicle.chronicle);
   const playerMap = attachPlayerMap(renderer, world);
   let selectedDistrict: MesoRegionId | null = null;
   const mapControls = attachMapControls(root, renderer, world, frontDebugOverlay, societyPanel,
@@ -180,6 +182,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     // On narrow screens the right docks win the space over the left column.
     if (!document.body.classList.contains("drawer-open")) yieldDockToDocks(leftColumn, rightDocks());
     cinema.update(performance.now());
+    timeline.update();
     yieldDockToDocks(cinema.caption, [...rightDocks(), leftColumn]);
     mapControls.update();
     updatePlayerControls?.();

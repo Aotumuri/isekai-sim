@@ -193,8 +193,8 @@ export function formatLocalizedDate(language: UiLanguage, fastTick: number): str
 }
 
 const HUD_KEY_LINES: Record<UiLanguage, readonly string[]> = {
-  en: ["Keys [ ] or 1-8", "Hold Space: Region / naval orders", "E: Diplomacy · C: Claims · F: Debug", "D: Debug settings · P: Pause"],
-  ja: ["キー [ ] または 1-8: 速度", "Space長押し: 地域・海軍の指示", "E: 外交 · C: 領有権 · F: デバッグ", "D: デバッグ設定 · P: 一時停止"],
+  en: ["Keys [ ] or 1-8", "Hold Space: Region / naval orders", "E: Diplomacy · C: Claims · F: Debug", "D: Debug settings · P: Pause", "V: Cinema camera · T: Timeline · H: Hide panels"],
+  ja: ["キー [ ] または 1-8: 速度", "Space長押し: 地域・海軍の指示", "E: 外交 · C: 領有権 · F: デバッグ", "D: デバッグ設定 · P: 一時停止", "V: シネマカメラ · T: 年表 · H: パネルを隠す"],
 };
 
 /**

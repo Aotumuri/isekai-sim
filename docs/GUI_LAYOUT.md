@@ -8,6 +8,8 @@ The interface is arranged in fixed regions so panels never overlap.
 | Left dock | Largest-nations ranking, power history chart (appears after two samples, 30 days apart), ongoing wars, collapsible hall of records | `src/app/ranking-panel.ts`, `src/app/power-history-panel.ts`, `src/app/war-panel.ts`, `src/app/records-panel.ts` |
 | Right top | Map mode buttons, display settings, legend | `src/app/map-controls.ts` |
 | Right bottom | World chronicle | `src/app/chronicle-panel.ts` |
+| Top bar extras | Cinema (`V`) and Timeline (`T`) buttons | `src/app/cinema-mode.ts`, `src/app/timeline-panel.ts` |
+| Bottom centre | Cinema caption (above the headline banner; hidden while overlapping docks) | `src/app/cinema-mode.ts` |
 | Left drawer | Diplomacy & Research (one drawer at a time) | `src/app/society-panel.ts` |
 
 Rules (`src/app/layout.ts`, `src/style.css`):
@@ -17,3 +19,4 @@ Rules (`src/app/layout.ts`, `src/style.css`):
 - Keyboard hints live in the help popover (`?`) instead of a permanent overlay.
 - On a narrow screen, when the left dock would run under the right docks, the left dock steps aside (`yieldDockToDocks`) and returns once there is room.
 - The drawer's selected-nation header lists doctrine, ideology, influence, stockpiles, war support, fleet and, while the nation is at war, its campaign stance with the reason (for example "Strategy: Defending (the capital is in danger)"). The reason is the policy's own cause (`WarCampaign.basis`), not the structural trigger (a changed war set or opponent) that caused the plan to be re-adopted.
+- The timeline is a modal overlay above every dock; see [Spectator views](SPECTATOR_VIEWS.md).

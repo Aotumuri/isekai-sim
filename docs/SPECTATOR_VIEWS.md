@@ -1,0 +1,36 @@
+# Spectator views
+
+Presentation features for watching the world without touching it. None of them changes the simulation.
+
+| Feature | Keys / UI | Source |
+| --- | --- | --- |
+| Front-line animation | Display settings → "Front-line animation" | `src/render/front-links.ts`, `src/render/draw/front-pulse.ts` |
+| Cinematic camera | Top bar "Cinema" button, `V` | `src/app/cinema-mode.ts`, `src/render/cinema-shots.ts`, `src/render/view/camera-focus.ts` |
+| Timeline and timelapse | Top bar "Timeline" button, `T` | `src/app/timeline-panel.ts`, `src/sim/territory-history.ts`, `src/render/territory-map-renderer.ts` |
+
+## Front-line animation
+
+`listFrontLinks` finds every pair of neighbouring districts held by nations at war (occupation counts as holding) and orients it from the aggressor to the defender. `createFrontPulse` draws a glowing link, dots in the attacker's colour streaming along it and a pulsing ring at each contact on the `FrontPulse` layer. The list is cached until territory, occupation or the war list changes; at most 260 links are animated per frame.
+
+## Cinematic camera
+
+While on, the camera tours the world by itself. A shot lasts about 15 seconds: a 3.2 s glide, then a slow push-in. The tour cycles between the busiest stretch of the front, a capital next to an enemy district, the largest nation and the whole world, skipping places shown recently. A major headline (the same kinds as the banner) interrupts after the current shot has run 5 seconds and frames the nations involved. A caption at the bottom centre names the shot; the headline banner is hidden meanwhile because the caption replaces it. Dragging or zooming the map by hand pauses the tour for 25 seconds. The setting is remembered.
+
+```mermaid
+flowchart LR
+  Chronicle -->|major headline| CinemaMode
+  Front[listFrontLinks] --> Shots[chooseTourShot]
+  Shots --> CinemaMode
+  CinemaMode -->|createCameraMover| Camera
+  CinemaMode --> Caption
+```
+
+## Timeline and timelapse
+
+`recordTerritoryHistory` stores the owner of every district every 180 days (and immediately on era changes, falls, rises, world wars and hegemons), keeping at most 360 snapshots by thinning the older half. The overlay paints any snapshot onto a canvas (`createTerritoryMapRenderer` maps each pixel to its district once, then recolours in one pass), with a slider, play/pause, 1×/2×/4× replay speed, "Latest", a list of the largest powers at that time and a clickable list of turning points. "Save image" downloads the stamped picture, which doubles as a per-era world map snapshot. The overlay is modal: click outside or press `Esc` to close.
+
+## Layout rules
+
+- The caption yields to the right docks and the left column (`yieldDockToDocks`).
+- The timeline is a modal overlay above every dock, so nothing overlaps it.
+- Immersive mode (`H`) hides the docks and top bar buttons but keeps the caption and the `V` and `T` keys.

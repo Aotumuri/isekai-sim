@@ -8,6 +8,8 @@
 | 左ドック | 最大国ランキング、勢力の推移グラフ（30日間隔の2サンプル後に表示）、進行中の戦争、折りたたみ式の記録の殿堂 | `src/app/ranking-panel.ts`, `src/app/power-history-panel.ts`, `src/app/war-panel.ts`, `src/app/records-panel.ts` |
 | 右上 | 地図モード、表示設定、凡例 | `src/app/map-controls.ts` |
 | 右下 | 世界年代記 | `src/app/chronicle-panel.ts` |
+| 上部バーの追加ボタン | シネマ（`V`）と年表（`T`） | `src/app/cinema-mode.ts`, `src/app/timeline-panel.ts` |
+| 下中央 | シネマのキャプション（見出しバナーの上。ドックと重なる時は隠れる） | `src/app/cinema-mode.ts` |
 | 左ドロワー | 外交・研究（同時に開けるのは1つ） | `src/app/society-panel.ts` |
 
 ルール（`src/app/layout.ts`、`src/style.css`）:
@@ -17,3 +19,4 @@
 - キー操作の説明は常時表示ではなく、ヘルプ（`?`）のポップアップに入れた。
 - 狭い画面で左ドックが右ドックの下に潜り込む場合は、左ドックのほうが場所を譲り（`yieldDockToDocks`）、余裕ができると戻る。
 - ドロワーの選択国の見出しには、国是・思想・影響力・備蓄・戦争支持・艦隊に加え、戦争中は方針とその理由（例：「方針：防衛（首都が危機にあるため）」）が出る。理由は方針を選んだ政策上の原因（`WarCampaign.basis`）で、計画を採り直した構造上のきっかけ（交戦中の戦争や敵の変化）ではない。
+- 年表はすべてのドックより上のモーダルです。[観戦ビュー](SPECTATOR_VIEWS.ja.md)を参照。
