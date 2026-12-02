@@ -891,6 +891,7 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   recHint: "タイトルをクリックで展開・折りたたみ。",
   fcTitle: "信仰と文化",
   fcHint: "タイトルをクリックで展開・折りたたみ。宗教は地区ごとに広がり、文化は威信に従います。",
+  fcStateFaith: "国教",
   fcReligions: "宗教",
   fcCultures: "文化",
   fcPeople: "偉人",

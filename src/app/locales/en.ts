@@ -890,6 +890,7 @@ export const EN_MESSAGES = {
   recHint: "Click the title to expand or collapse.",
   fcTitle: "Faith and culture",
   fcHint: "Click the title to expand or collapse. Religions spread district by district; cultures follow prestige.",
+  fcStateFaith: "State religion",
   fcReligions: "Religions",
   fcCultures: "Cultures",
   fcPeople: "Great people",

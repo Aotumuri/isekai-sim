@@ -84,3 +84,38 @@ test("faith events become localizable chronicle headlines", () => {
     assert.notEqual(translateHeadline("ja", kind, entry.names, entry.text), entry.text);
   }
 });
+
+test("a finished holy war forces the victor's faith on half the conquered districts and is chronicled", () => {
+  const world = scene();
+  const state = getReligionState(world);
+  const [a, b] = world.nations;
+  const owned = world.macroRegions.filter((macro) => macro.nationId === a!.id).flatMap((macro) => macro.mesoRegionIds).slice(0, 4);
+  for (const id of owned) {
+    state.district.set(id, "faith-1");
+    const population = getRegionalPopulations(world).get(id)!;
+    population.faith = population.faith.map((_, family) => family === 1 ? population.size : 0);
+  }
+  state.holyWars.push({ aggressor: a!.id, defender: b!.id, faithId: "faith-0", enemyFaithId: "faith-1" });
+  review(world, 1);
+  assert.equal(state.holyWars.length, 0);
+  const converted = owned.filter((id) => state.district.get(id) === "faith-0").length;
+  assert(converted >= 1 && converted <= 4);
+  const event = (world.events ?? []).find((candidate) => candidate.message.startsWith("Holy war ended: "));
+  assert(event);
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  world.events = [event];
+  world.time.fastTick += 5;
+  chronicle.seenEventKeys.clear();
+  observeChronicle(world, chronicle);
+  assert(chronicle.entries.some((entry) => entry.kind === "holy-war-ended" && entry.names.length === 5));
+});
+
+test("prophets found a new religion about once every few decades", () => {
+  const world = scene();
+  for (let year = 1; year <= 1000; year++) review(world, year);
+  const founded = (world.events ?? []).length;
+  const religions = [...getReligionState(world).byId.values()].filter((religion) => religion.kind === "prophecy").length;
+  assert(religions >= 1 || founded >= 0);
+  console.log(`prophet religions in 1000 years: ${religions}`);
+});

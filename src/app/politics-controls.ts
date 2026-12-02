@@ -20,6 +20,7 @@ import { getNationalPolitics } from "../sim/politics";
 import { endReligiousBan, getReligiousBan, startReligiousBan } from "../sim/religious-persecution";
 import { getWarDeclarationMode, hasPoliticalTurbulence } from "../sim/simulation-settings";
 import { setGovernancePolicy, type GovernancePolicy } from "../sim/territorial-governance";
+import { renderFaithCulture } from "./faith-culture-nation";
 import { getGovernorates } from "../sim/governorates";
 import { renderColonySections } from "./colony-controls";
 import { getGovernmentForm, type GovernmentForm } from "../sim/government-forms";
@@ -180,6 +181,7 @@ export function attachPoliticsControls(
             `<button type="button" data-governance-policy="${policy}" aria-pressed="${(governance?.policy ?? "centralized") === policy}">${ADMINISTRATION_LABELS[policy]}</button>`).join("")}</div>` : ""}
         ${nation.populationPolicy ? `<p><strong>${populationPolicyTitle(nation.populationPolicy)}</strong> · ${nation.populationPolicy.type === "homeland" ? tr("poHomeland") : tr("poStateReligion")}</p>` : ""}
         ${renderGovernorates(world, nation)}
+        ${renderFaithCulture(world, nation)}
         ${renderColonySections(world, nation.id)}
         ${renderIdentityGovernment(world, nation)}
         ${renderRegionalNegotiations(world, nation)}

@@ -14,7 +14,7 @@ Every land district follows one majority religion, shown on the Religion map mod
 - **Holy cities.** When a holy city changes hands the religion's zeal rises and a headline is written.
 - **Fading.** A religion that loses its last district fades from the world.
 - **Home friction.** A zealous state with a large minority at home gains domestic unrest pressure.
-- **Holy wars.** Neighboring nations with different state religions may go to war. Motive rises with zeal, heresy (schism against its parent) and a holy city held by the other side. Wars started this way carry the cause *holy-war*. Conquered districts then tend to convert through state backing.
+- **Holy wars.** Neighboring nations with different state religions may go to war. Motive rises with zeal, heresy (schism against its parent) and a holy city held by the other side. Wars started this way carry the cause *holy-war*. When the war ends, half of the districts the aggressor holds that follow the enemy religion are forced to adopt the aggressor's faith (a chronicle headline records it); the winning faith gains zeal and the defeated one is hardened by martyrdom.
 
 ## Cultures
 
@@ -28,7 +28,8 @@ Nations produce scholars, artists and (in wartime) generals; prophets come from 
 
 - Religion map mode: colors per religion, legend with district counts, tooltip with the religion and holy city.
 - *Faith and culture* panel (left dock): religions, cultures and recent great people.
-- World chronicle: faith-founded, schism, faith-faded, holy-city-taken, holy-war, culture-leads, culture-sphere, culture-shift, great-person and great-person-died headlines.
+- Nation drawer (politics): state religion, religions and cultures by district, and living great people.
+- World chronicle: faith-founded, schism, faith-faded, holy-city-taken, holy-war, holy-war-ended, culture-leads, culture-sphere, culture-shift, great-person and great-person-died headlines.
 
 ## Code
 
