@@ -112,32 +112,51 @@ import {
 
 const MAX_FRAME_MS = 250;
 const MAX_FAST_TICKS_PER_FRAME = 8;
+/** Per-frame simulation budget at normal speeds, leaving room for 60 fps rendering. */
 const FAST_TICK_BUDGET_MS = 8;
+/** Per-frame budget once the viewer asks for fast-forward; frame rate matters less than speed. */
+const FAST_FORWARD_TICK_BUDGET_MS = 16;
+const FAST_FORWARD_SPEED_MULTIPLIER = 8;
 
 export function updateSimulation(world: WorldState, clock: SimClock, deltaMs: number): void {
   if (clock.paused || !Number.isFinite(deltaMs)) return;
   const clampedDelta = Math.min(MAX_FRAME_MS, Math.max(0, deltaMs));
-  const scaledMs = clampedDelta * getSpeedMultiplier(clock);
+  const speedMultiplier = getSpeedMultiplier(clock);
+  const scaledMs = clampedDelta * speedMultiplier;
   if (scaledMs <= 0) {
     return;
   }
 
   clock.accumulatorMs += scaledMs;
 
+  const budgetMs =
+    speedMultiplier >= FAST_FORWARD_SPEED_MULTIPLIER
+      ? FAST_FORWARD_TICK_BUDGET_MS
+      : FAST_TICK_BUDGET_MS;
   let processedFastTicks = 0;
   const fastTickBudgetStartedAt =
-    clock.accumulatorMs >= FAST_TICK_MS ? performance.now() : 0;
-  while (
-    clock.accumulatorMs >= FAST_TICK_MS &&
-    processedFastTicks < MAX_FAST_TICKS_PER_FRAME
-  ) {
-    clock.accumulatorMs -= FAST_TICK_MS;
-    stepSimulationDay(world);
-    processedFastTicks += 1;
-    if (performance.now() - fastTickBudgetStartedAt >= FAST_TICK_BUDGET_MS) {
+    clock.accumulatorMs >= FAST_TICK_MS || isSlowTickPending(world)
+      ? performance.now()
+      : 0;
+  while (processedFastTicks < MAX_FAST_TICKS_PER_FRAME) {
+    if (isSlowTickPending(world)) {
+      // Slow ticks are the expensive spikes; they are budgeted as separate steps.
+      stepSlowTick(world, SLOW_TICK_MS);
+    } else if (clock.accumulatorMs >= FAST_TICK_MS) {
+      clock.accumulatorMs -= FAST_TICK_MS;
+      stepFastTick(world, FAST_TICK_MS);
+      processedFastTicks += 1;
+    } else {
+      break;
+    }
+    if (performance.now() - fastTickBudgetStartedAt >= budgetMs) {
       break;
     }
   }
+}
+
+function isSlowTickPending(world: WorldState): boolean {
+  return world.time.slowTick < completedSlowTicks(world.time.fastTick);
 }
 
 export function stepSimulationDay(world: WorldState): void {

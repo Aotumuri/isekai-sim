@@ -65,7 +65,7 @@ test("playback frame batching preserves warfare and society at the same world da
       updateSimulation(world, clock, daysPerFrame * FAST_TICK_MS / speed);
     }
     // A busy frame can defer queued days. Give the loop frames to finish its backlog.
-    for (let frame = 0; frame < days && world.time.fastTick < days; frame++) {
+    for (let frame = 0; frame < days * 2 && (world.time.fastTick < days || world.time.slowTick < Math.floor(days / 10)); frame++) {
       updateSimulation(world, clock, 0.001);
     }
     assert.equal(world.time.fastTick, days);
