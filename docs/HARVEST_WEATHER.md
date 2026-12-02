@@ -22,6 +22,10 @@ In 5% of nation-years (`hasGoldRush`) prospectors strike gold and the treasury g
 
 In 4% of nation-years a locust swarm devours half of the grain reserve (`hasLocustSwarm`, `locust-swarm` headline). In 3% an earthquake kills 2% of the population and costs 60 cash in repairs (`hasEarthquake`, `earthquake` headline).
 
+## Disaster relief
+
+After an earthquake or eruption, up to two land neighbors with opinion of at least 20 and a treasury above 130 each send 30 cash to the victim (`sendDisasterRelief` in `src/sim/disaster-relief.ts`, `disaster-relief` headline).
+
 ## Contagion
 
 If a land neighbor suffered an epidemic the year before, a nation's epidemic chance rises from 4% to 25% (`CONTAGION_EPIDEMIC_PERCENT`), so plagues travel along borders.

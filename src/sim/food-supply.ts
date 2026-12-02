@@ -10,6 +10,7 @@ import { recordSimulationEvent } from "./simulation-settings";
 import { getOwnerByMesoId } from "./world-cache";
 import type { WorldState } from "./world-state";
 import { EPIDEMIC_MORTALITY, getHarvestWeather, getWeatherYear, EARTHQUAKE_MORTALITY, EARTHQUAKE_REPAIR_COST, ERUPTION_MORTALITY, getVolcanicWinterFactor, hasEruption, getWonderHarvestFactor, GOLD_RUSH_CASH, GOLDEN_AGE_CASH, GOLDEN_AGE_UNREST_RELIEF, HARVEST_WEATHER_FACTORS, hasEarthquake, hasEpidemic, hasGoldenAge, hasGoldRush, hasLocustSwarm, LOCUST_STOCK_LOSS } from "./harvest-weather";
+import { sendDisasterRelief } from "./disaster-relief";
 import { daysToSlowTicks, slowTicksToDays } from "./time";
 
 export const FOOD_INTERVAL = daysToSlowTicks(100);
@@ -134,6 +135,7 @@ export function updateFoodSupply(world: WorldState): void {
       world.populationRevision = (world.populationRevision ?? 0) + 1;
       recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
         message: `Volcanic eruption in ${nation.id}: ${Math.round(ERUPTION_MORTALITY * 100)}% of the population dies and ash clouds dim next year's harvests.` });
+      sendDisasterRelief(world, nation.id);
     }
     if (announceWeather && hasLocustSwarm(world, nation.id, year)) {
       food.stock *= 1 - LOCUST_STOCK_LOSS;
@@ -146,6 +148,7 @@ export function updateFoodSupply(world: WorldState): void {
       if (nation.treasury) nation.treasury.balance = Math.max(0, nation.treasury.balance - EARTHQUAKE_REPAIR_COST);
       recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
         message: `Earthquake in ${nation.id}: ${Math.round(EARTHQUAKE_MORTALITY * 100)}% of the population dies and repairs cost ${EARTHQUAKE_REPAIR_COST} cash.` });
+      sendDisasterRelief(world, nation.id);
     }
     food.levy = levies.get(nation.id) ?? 0;
     food.demand = demand;

@@ -22,6 +22,10 @@
 
 国と年の4%でイナゴの大群が穀物備蓄の半分を食い荒らす（`hasLocustSwarm`、見出し `locust-swarm`）。3%で大地震が起き、人口の2%が失われ復興費用として資金60がかかる（`hasEarthquake`、見出し `earthquake`）。
 
+## 災害救援
+
+地震や噴火の後、好感度20以上で国庫が130を超える陸続きの隣国が、最大2か国まで被災国に資金30ずつを送る（`src/sim/disaster-relief.ts` の `sendDisasterRelief`、見出し `disaster-relief`）。
+
 ## 伝染
 
 陸続きの隣国が前の年に疫病に見舞われていると、その国の疫病発生率は4%から25%（`CONTAGION_EPIDEMIC_PERCENT`）に上がり、疫病は国境に沿って広がる。

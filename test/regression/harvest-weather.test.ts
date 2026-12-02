@@ -205,3 +205,17 @@ test("a fallen capital abandons a wonder under construction", async () => {
   assert.equal(nation.wonderProject, undefined);
   assert((world.events ?? []).some((event) => event.message.startsWith("Wonder abandoned in ") && event.nationIds.includes(nation.id)));
 });
+
+test("friendly rich neighbors send relief to a disaster victim", async () => {
+  const { sendDisasterRelief, RELIEF_CASH } = await import("../../src/sim/disaster-relief");
+  const { getAdjacentNationPairs } = await import("../../src/sim/world-cache");
+  const { getRelation } = await import("../../src/sim/diplomacy");
+  const world = scene(true);
+  const [a, b] = getAdjacentNationPairs(world)[0]!;
+  getRelation(world, a, b).opinion = 80;
+  for (const nation of world.nations) nation.treasury!.balance = 500;
+  const before = world.nations.find((nation) => nation.id === a)!.treasury!.balance;
+  const donors = sendDisasterRelief(world, a);
+  assert(donors.includes(b));
+  assert.equal(world.nations.find((nation) => nation.id === a)!.treasury!.balance, before + RELIEF_CASH * donors.length);
+});
