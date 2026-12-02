@@ -2,11 +2,13 @@
 
 /** Japanese templates keyed by chronicle kind. */
 export const FRONTIER_HEADLINES_JA: Readonly<Record<string, string>> = {
-  "land-discovered": "{0}の探検隊が未開の地{1}を発見した。",
-  "expedition-lost": "{0}の探検隊が海で消息を絶った。",
+  "land-discovered": "{0}の船長{1}が未開の地{2}を発見した。",
+  "expedition-lost": "{0}の船長{1}の探検隊が海で消息を絶った。",
   "colony-founded": "{0}が{1}に植民地を築いた。",
   "colony-failed": "{0}の入植者は{1}から追い払われた。",
   "colony-grew": "{1}は{0}の繁栄する州へと成長した。",
+  "colony-rivalry": "{1}が{0}の先に発見していた{2}に入植し、植民地をめぐる対立が生まれた。",
+  "privateers": "{0}の私掠船が{1}の商船を襲った。",
   "colony-unrest": "{1}が{0}の統治に不満を募らせている。",
   "colony-self-rule": "{0}は植民地{1}に広い自治を認めた。",
   "colony-crushed": "{0}の軍艦が{1}の反乱を鎮圧した。",

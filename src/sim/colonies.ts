@@ -157,6 +157,11 @@ export function foundColony(world: WorldState, nationId: NationId, land: Frontie
     relation.opinion = Math.max(-100, relation.opinion - 8);
     relation.tension = Math.min(100, relation.tension + 6);
   }
+  const first = land.discoveredBy[0];
+  if (first && first !== nationId && world.nations.some((nation) => nation.id === first && isNationActive(nation))) {
+    recordSimulationEvent(world, { category: "diplomacy", nationIds: [first, nationId],
+      message: `Colonial rivalry in ${first}: ${nationId} settled ${land.name}, a land first sighted by ${first}.` });
+  }
   const colony: Colony = { id: `colony-${index}`, landId: land.id, name: land.name, ownerId: nationId, regionIds: [...land.regionIds],
     foundedYear: currentYear(world), level: 1, autonomy: 15, loyalty: 75, lastIncome: 0, warned: false };
   frontier.colonies.set(colony.id, colony);

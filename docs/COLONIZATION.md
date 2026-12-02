@@ -24,7 +24,7 @@ flowchart LR
 
 - About once a season, a nation with a port and treasury may fit out one expedition (cost 4) toward the nearest land it has not sighted. Eagerness follows the nation's character (aggression, innovation, spending).
 - The voyage lasts 60 to 600 days by distance. The loss chance grows with distance and pirate havens and shrinks with the sponsor's warships (3–50%).
-- The first nation to sight a land earns a headline; later arrivals only log an event.
+- Each voyage has a named captain. The first nation to sight a land earns a headline; later arrivals only log an event. Settling a land that another nation sighted first records a colonial rivalry.
 
 ## Colonies (`colonies.ts`)
 
@@ -49,5 +49,6 @@ Hooks for other systems: `getColonies`, `findColonyAt`, `foundNationOnProvince`.
 - Each year a haven picks a harbor within half the map. A navy 1.2 times its strength routs it; a thrifty nation pays tribute; otherwise the harbor is plundered (up to 8 treasury) and the haven grows.
 - A haven of strength 6 or more and age 8 years proclaims a **free port**: a new nation named "<Land> Free Port" with two warships.
 - Settling the haven's land removes it.
+- **Privateers**: each year, a nation at war whose fleet is under 70% of its enemy's may license privateers (40% per war), taking up to 6 treasury (8% of the enemy's balance) from the enemy.
 
 Map markers: grey or green rings for unclaimed lands, flags for colonies, small ships with a trail for expeditions and red crosses for pirates. The nation drawer lists sea power, colonies, expeditions and havens.

@@ -5,7 +5,7 @@ import type { NationId } from "../worldgen/nation";
 export const FRONTIER_CHRONICLE_KINDS = [
   "land-discovered", "expedition-lost", "colony-founded", "colony-failed", "colony-grew", "colony-unrest", "colony-self-rule",
   "colony-crushed", "colony-independence", "colony-granted", "naval-supremacy", "naval-supremacy-lost",
-  "pirate-haven", "pirate-raid", "pirate-tribute", "pirate-routed", "pirate-free-port", "sea-battle",
+  "colony-rivalry", "privateers", "pirate-haven", "pirate-raid", "pirate-tribute", "pirate-routed", "pirate-free-port", "sea-battle",
 ] as const;
 
 /** One of the frontier chronicle kinds. */
@@ -29,16 +29,20 @@ interface FrontierRule {
 }
 
 const RULES: readonly FrontierRule[] = [
-  { kind: "land-discovered", pattern: /^Land discovered in .+?: an expedition sighted unclaimed (\w+)\.$/, nations: 1,
-    text: (n) => `${n[0]} sighted the unclaimed land of ${n[1]}.` },
-  { kind: "expedition-lost", pattern: /^Expedition lost in /, nations: 1,
-    text: (n) => `An expedition from ${n[0]} vanished at sea.` },
+  { kind: "land-discovered", pattern: /^Land discovered in .+?: Captain (\w+) sighted unclaimed (\w+)\.$/, nations: 1,
+    text: (n) => `Captain ${n[1]} of ${n[0]} sighted the unclaimed land of ${n[2]}.` },
+  { kind: "expedition-lost", pattern: /^Expedition lost in .+?: Captain (\w+) and /, nations: 1,
+    text: (n) => `Captain ${n[1]} and an expedition from ${n[0]} vanished at sea.` },
   { kind: "colony-founded", pattern: /^Colony founded in .+?: settlers raised an outpost at (\w+)\.$/, nations: 1,
     text: (n) => `${n[0]} founded a colony at ${n[1]}.` },
   { kind: "colony-failed", pattern: /^Colony failed in .+?: settlers were driven from (\w+) by its defenders\.$/, nations: 1,
     text: (n) => `${n[0]}'s settlers were driven from ${n[1]}.` },
   { kind: "colony-grew", pattern: /^Colony grew in .+?: (\w+) became a thriving province\.$/, nations: 1,
     text: (n) => `${n[1]} has grown into a thriving province of ${n[0]}.` },
+  { kind: "colony-rivalry", pattern: /^Colonial rivalry in .+?: .+? settled (\w+), a land first sighted by /, nations: 2,
+    text: (n) => `${n[1]} settled ${n[2]}, which ${n[0]} had sighted first.` },
+  { kind: "privateers", pattern: /^Privateers in .+?: .+? plundered the shipping of /, nations: 2,
+    text: (n) => `${n[0]}'s privateers plundered the shipping of ${n[1]}.` },
   { kind: "colony-unrest", pattern: /^Colonial unrest in .+?: (\w+) grows restless/, nations: 1,
     text: (n) => `${n[1]} grows restless under the rule of ${n[0]}.` },
   { kind: "colony-self-rule", pattern: /^Colonial self-rule in .+?: (\w+) won wide self-rule\.$/, nations: 1,

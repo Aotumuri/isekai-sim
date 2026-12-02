@@ -23,11 +23,13 @@ const status = (value: string) => ({ accepted: "受諾", declined: "拒否", rej
 
 /** Rules tried in order; the first match wins, so specific patterns come before generic ones. */
 export const EVENT_RULES: readonly EventRule[] = [
-  { sample: "Land discovered in A: an expedition sighted unclaimed Aurland.", pattern: /^Land discovered in (.+?): an expedition sighted unclaimed (\w+)\.$/, ja: "$1の探検隊が未開の地$2を発見した。" },
-  { sample: "Expedition arrived in A: its ships reached Aurland, already known to others.", pattern: /^Expedition arrived in (.+?): its ships reached (\w+), already known to others\.$/, ja: "$1の船団が既知の地$2に到達した。" },
-  { sample: "Expedition lost in A: ships bound for the unknown coast vanished at sea.", pattern: /^Expedition lost in (.+?): ships bound for the unknown coast vanished at sea\.$/, ja: "$1の未知の海岸へ向かった船団が海で消息を絶った。" },
+  { sample: "Land discovered in A: Captain Eldor sighted unclaimed Aurland.", pattern: /^Land discovered in (.+?): Captain (\w+) sighted unclaimed (\w+)\.$/, ja: "$1の船長$2が未開の地$3を発見した。" },
+  { sample: "Expedition arrived in A: Captain Eldor reached Aurland, already known to others.", pattern: /^Expedition arrived in (.+?): Captain (\w+) reached (\w+), already known to others\.$/, ja: "$1の船長$2が既知の地$3に到達した。" },
+  { sample: "Expedition lost in A: Captain Eldor and the ships bound for the unknown coast vanished at sea.", pattern: /^Expedition lost in (.+?): Captain (\w+) and the ships bound for the unknown coast vanished at sea\.$/, ja: "$1の船長$2と未知の海岸へ向かった船団が海で消息を絶った。" },
   { sample: "Colony founded in A: settlers raised an outpost at Aurland.", pattern: /^Colony founded in (.+?): settlers raised an outpost at (\w+)\.$/, ja: "$1の入植者が$2に前哨地を築いた。" },
   { sample: "Colony failed in A: settlers were driven from Aurland by its defenders.", pattern: /^Colony failed in (.+?): settlers were driven from (\w+) by its defenders\.$/, ja: "$1の入植者が先住の守り手に$2から追い払われた。" },
+  { sample: "Colonial rivalry in A: B settled Aurland, a land first sighted by A.", pattern: /^Colonial rivalry in (.+?): (.+?) settled (\w+), a land first sighted by .+\.$/, ja: "$2が$1の先に発見していた$3に入植した。" },
+  { sample: "Privateers in A: its privateers plundered the shipping of B.", pattern: /^Privateers in (.+?): its privateers plundered the shipping of (.+)\.$/, ja: "$1の私掠船が$2の商船を襲った。" },
   { sample: "Colony grew in A: Aurland became a thriving province.", pattern: /^Colony grew in (.+?): (\w+) became a (thriving province|colony|settlement)\.$/, ja: "$1の$2が$3に成長した。", map: { 3: (v) => ({ "thriving province": "繁栄する州", colony: "植民地", settlement: "入植地" })[v] ?? v } },
   { sample: "Colonial unrest in A: Aurland grows restless under distant rule.", pattern: /^Colonial unrest in (.+?): (\w+) grows restless under distant rule\.$/, ja: "$1の$2が遠い本国の統治に不満を募らせている。" },
   { sample: "Colonial self-rule in A: Aurland won wide self-rule.", pattern: /^Colonial self-rule in (.+?): (\w+) won wide self-rule\.$/, ja: "$1の$2が広い自治を得た。" },

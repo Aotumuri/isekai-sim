@@ -119,3 +119,25 @@ test("fleets of warring nations meet in a decisive action that sinks ships and m
   observeChronicle(world, chronicle);
   assert(chronicle.entries.some((entry) => entry.kind === "sea-battle" && entry.text.includes("defeated")));
 });
+
+test("a nation outgunned at sea licenses privateers that plunder its enemy", () => {
+  const world = scene();
+  const [a, b] = world.nations;
+  addFleet(world, b!.id, 6);
+  for (const nation of [a!, b!]) nation.treasury = { ...(nation.treasury ?? ({} as never)), balance: 200 } as typeof nation.treasury;
+  declareWar(world.wars, a!.id, b!.id, 0);
+  for (let y = 1; y < 60 && !(world.events ?? []).some((event) => event.message.startsWith("Privateers in ")); y++) { year(world, y); updatePiracy(world); }
+  assert((world.events ?? []).some((event) => event.message.startsWith("Privateers in ")));
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+});
+
+test("settling a land another nation sighted first records a colonial rivalry", async () => {
+  const { foundColony } = await import("../../src/sim/colonies");
+  const world = scene();
+  const land = getFrontierLands(world)[0]!;
+  const [a, b] = world.nations;
+  land.discoveredBy.push(a!.id, b!.id);
+  foundColony(world, b!.id, land);
+  assert((world.events ?? []).some((event) => event.message.startsWith("Colonial rivalry in ")));
+});

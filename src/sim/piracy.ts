@@ -128,6 +128,29 @@ function proclaimFreePort(world: WorldState, haven: PirateHaven, land: FrontierL
     message: `Free port founded in ${nation.id}: the ${haven.crew} proclaimed ${land.name}.` });
 }
 
+/** Treasury a privateering raid can take and the chance (percent) per war and year. */
+export const PRIVATEER_CAP = 6;
+export const PRIVATEER_PERCENT = 40;
+
+// A nation that cannot match its enemy at sea licenses privateers to prey on the enemy's shipping.
+function runPrivateers(world: WorldState, year: number): void {
+  const seed = world.worldSeed ?? 0;
+  for (const war of world.wars) {
+    const [a, b] = [war.nationAId, war.nationBId].map((id) => world.nations.find((nation) => nation.id === id));
+    if (!a || !b || !isNationActive(a) || !isNationActive(b)) continue;
+    const powerA = getNavalPower(world, a.id), powerB = getNavalPower(world, b.id);
+    const [weak, strong] = powerA <= powerB ? [a, b] : [b, a];
+    if (Math.min(powerA, powerB) > Math.max(powerA, powerB) * 0.7 || !getNationPorts(world, weak.id).length || !getNationPorts(world, strong.id).length) continue;
+    if (identityHash(`${seed}:${war.id}:privateers:${year}`) % 100 >= PRIVATEER_PERCENT) continue;
+    const loot = Math.min(PRIVATEER_CAP, (strong.treasury?.balance ?? 0) * RAID_SHARE);
+    if (loot <= 0 || !strong.treasury) continue;
+    strong.treasury.balance -= loot;
+    if (weak.treasury) weak.treasury.balance += loot;
+    recordSimulationEvent(world, { category: "military", nationIds: [weak.id, strong.id],
+      message: `Privateers in ${weak.id}: its privateers plundered the shipping of ${strong.id}.` });
+  }
+}
+
 /**
  * Reviews pirates once per in-world year: new havens appear, each haven raids or is hunted, and the mightiest may found a free port.
  *
@@ -141,6 +164,7 @@ export function updatePiracy(world: WorldState): void {
   state.lastYear = year;
   const seed = world.worldSeed ?? 0;
   const lands = new Map(getFrontierLands(world).map((land) => [land.id, land]));
+  runPrivateers(world, year);
   for (const haven of [...state.havens.values()]) {
     const land = lands.get(haven.landId);
     if (!land || land.settledBy) { state.havens.delete(haven.id); continue; }

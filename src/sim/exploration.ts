@@ -6,6 +6,7 @@ import { isNationActive } from "./nation-active";
 import { getNationCharacter } from "./nation-character";
 import { identityHash } from "./nation-identity";
 import { getNavalPower } from "./naval-power";
+import { drawRulerName } from "./rulers";
 import { recordSimulationEvent } from "./simulation-settings";
 import { spendTreasury } from "./treasury";
 import { getMesoById } from "./world-cache";
@@ -20,6 +21,8 @@ export interface Expedition {
   fromRegionId: MesoRegionId;
   launchedTick: number;
   arrivalTick: number;
+  /** Name of the captain who leads the voyage. */
+  captain: string;
 }
 
 /** Slow ticks between expedition reviews (about a season). */
@@ -121,7 +124,7 @@ function resolveExpedition(world: WorldState, expedition: Expedition, distance: 
   if (!land || land.settledBy) return;
   if (roll < getExpeditionLossPercent(world, expedition.nationId, distance)) {
     recordSimulationEvent(world, { category: "military", nationIds: [expedition.nationId],
-      message: `Expedition lost in ${expedition.nationId}: ships bound for the unknown coast vanished at sea.` });
+      message: `Expedition lost in ${expedition.nationId}: Captain ${expedition.captain} and the ships bound for the unknown coast vanished at sea.` });
     return;
   }
   const first = land.discoveredBy.length === 0;
@@ -129,10 +132,10 @@ function resolveExpedition(world: WorldState, expedition: Expedition, distance: 
   if (first) {
     land.discoveredYear = Math.floor(world.time.fastTick / 365);
     recordSimulationEvent(world, { category: "military", nationIds: [expedition.nationId],
-      message: `Land discovered in ${expedition.nationId}: an expedition sighted unclaimed ${land.name}.` });
+      message: `Land discovered in ${expedition.nationId}: Captain ${expedition.captain} sighted unclaimed ${land.name}.` });
   } else {
     recordSimulationEvent(world, { category: "military", nationIds: [expedition.nationId],
-      message: `Expedition arrived in ${expedition.nationId}: its ships reached ${land.name}, already known to others.` });
+      message: `Expedition arrived in ${expedition.nationId}: Captain ${expedition.captain} reached ${land.name}, already known to others.` });
   }
 }
 
@@ -168,6 +171,7 @@ export function updateExploration(world: WorldState): void {
     if (!target || !spendTreasury(nation.treasury, "construction", EXPEDITION_COST)) continue;
     const id = `expedition-${frontier.nextNumber++}`;
     const days = Math.round(VOYAGE_MIN_DAYS + VOYAGE_SPAN_DAYS * Math.min(1, target.distance));
-    frontier.expeditions.push({ id, nationId: nation.id, landId: target.land.id, fromRegionId: target.portId, launchedTick: now, arrivalTick: now + days });
+    frontier.expeditions.push({ id, nationId: nation.id, landId: target.land.id, fromRegionId: target.portId, launchedTick: now, arrivalTick: now + days,
+      captain: drawRulerName(world, `${nation.id}:captain`, Number(id.slice(11))) });
   }
 }
