@@ -7,6 +7,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 import { getWorldTechEra, TECH_ERAS, type TechEra } from "./tech-era";
 import { findHegemon } from "./hegemon";
+import { getGovernmentForm, HEAD_TITLES, type GovernmentForm } from "./government-forms";
 import { WONDER_KINDS, WONDER_NAMES } from "./great-works";
 import type { WarState } from "./war-state";
 import { RESEARCH_BRANCHES, RESEARCH_BRANCH_NAMES, type ResearchBranch } from "./research";
@@ -305,7 +306,8 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
       // Ruler headlines record the ruler's name (and epithet and reign) after the nation.
       if (names.length === 1 && (notable.kind === "ruler-died" || notable.kind === "ruler-slain" || notable.kind === "doctrine-shift" || notable.kind === "succession" || notable.kind === "succession-dispute")) {
         const parts = /: (\w+)(?: the (\w+) after (\d+) years)?/.exec(event.message);
-        if (parts) names.push(parts[1]!, ...(parts[2] ? [parts[2].toLowerCase(), parts[3]!] : []));
+        const holder = world.nations.find((nation) => nation.id === ids[0]);
+        if (parts) names.push(parts[1]!, ...(parts[2] ? [parts[2].toLowerCase(), parts[3]!] : []), ...(holder ? [getGovernmentForm(world, holder)] : []));
       }
       if (names.length === 1 && notable.kind === "doctrine-shift") {
         const doctrine = /the (\w+) path/.exec(event.message);
@@ -318,11 +320,11 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
         : names.length === 2 && notable.kind === "disaster-relief" ? `${names[0]} sent relief to ${names[1]} after a disaster.`
         : names.length === 2 && notable.kind === "guarantee" ? `${names[0]} and ${names[1]} pledged to defend each other's independence.`
         : names.length === 2 && notable.kind === "espionage" ? `${names[0]}'s spies stole designs from ${names[1]}.`
-        : notable.kind === "ruler-died" && names.length === 4 ? `${names[1]} the ${event.message.match(/the (\w+) after/)![1]} of ${names[0]} died after ${names[3]} years on the throne.`
+        : notable.kind === "ruler-died" && names.length >= 4 ? `${names[4] ? HEAD_TITLES[names[4] as GovernmentForm] + " " : ""}${names[1]} the ${event.message.match(/the (\w+) after/)![1]} of ${names[0]} died after ${names[3]} years in office.`
         : notable.kind === "doctrine-shift" && names.length === 2 ? `${names[0]} turns toward the ${names[1]} path under its new ruler.`
-        : notable.kind === "ruler-slain" && names.length === 2 ? `${names[1]} of ${names[0]} was killed as the capital fell.`
-        : notable.kind === "succession" && names.length === 2 ? `${names[1]} has taken the throne of ${names[0]}.`
-        : notable.kind === "succession-dispute" && names.length === 2 ? `${names[1]} seized the throne of ${names[0]} amid a succession dispute.`
+        : notable.kind === "ruler-slain" && names.length === 2 ? `${names[2] ? HEAD_TITLES[names[2] as GovernmentForm] + " " : ""}${names[1]} of ${names[0]} was killed as the capital fell.`
+        : notable.kind === "succession" && names.length >= 2 ? `${names[1]} has become ${names[2] ? HEAD_TITLES[names[2] as GovernmentForm] : "ruler"} of ${names[0]}.`
+        : notable.kind === "succession-dispute" && names.length >= 2 ? `${names[1]} took power in ${names[0]} amid a disputed succession.`
         : wonder && names.length === 2 ? (notable.kind === "wonder-begun" ? `${names[0]} began raising the ${WONDER_NAMES[wonder]}.` : notable.kind === "wonder-lost" ? `Work on the ${WONDER_NAMES[wonder]} of ${names[0]} was abandoned after the capital fell.` : `${names[0]} completed the ${WONDER_NAMES[wonder]}.`)
         : names.length === 2 && notable.kind === "royal-marriage" ? `The royal houses of ${names[0]} and ${names[1]} are joined in marriage.` : event.message;
       if (notable.kind === "research-pact" && ids.length >= 2) {

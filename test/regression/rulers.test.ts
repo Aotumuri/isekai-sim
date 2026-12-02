@@ -61,8 +61,8 @@ test("the chronicle records the ruler's name and epithet", () => {
   observeChronicle(world, chronicle);
   const died = chronicle.entries.find((entry) => entry.kind === "ruler-died");
   assert(died);
-  assert.equal(died.names.length, 4);
-  assert.match(died.text, /died after \d+ years on the throne/);
+  assert.equal(died.names.length, 5);
+  assert.match(died.text, /died after \d+ years in office/);
 });
 
 test("a ruler can be slain when the capital falls and is replaced at once", () => {
@@ -113,4 +113,21 @@ test("a disputed succession can drag a royal in-law into a war of succession", a
   assert(war);
   assert.equal(war.aggressorId, b);
   assert.equal(war.defenderId, a);
+});
+
+test("the form of government follows politics, faith, size and federation", async () => {
+  const { getGovernmentForm, isElectedForm } = await import("../../src/sim/government-forms");
+  const { getNationalPolitics } = await import("../../src/sim/politics");
+  const world = scene();
+  const nation = world.nations[0]!;
+  const politics = getNationalPolitics(world, nation);
+  nation.identityGovernment = undefined; nation.populationPolicy = undefined;
+  politics.system = "democracy";
+  assert.equal(getGovernmentForm(world, nation), "republic");
+  politics.system = "monarchy";
+  assert(["kingdom", "empire"].includes(getGovernmentForm(world, nation)));
+  nation.populationPolicy = { type: "religious", group: 0 } as never;
+  assert.equal(getGovernmentForm(world, nation), "theocracy");
+  assert.equal(isElectedForm("republic"), true);
+  assert.equal(isElectedForm("kingdom"), false);
 });

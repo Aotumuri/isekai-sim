@@ -1,6 +1,7 @@
 // Gives every nation a named ruler whose reign, epithet and succession become part of the world's story.
 import { relationKey } from "./diplomacy";
 import { startDiplomaticWar } from "./diplomatic-crises";
+import { getGovernmentForm, isElectedForm } from "./government-forms";
 import { identityHash } from "./nation-identity";
 import { isNationActive } from "./nation-active";
 import { getWeatherYear } from "./harvest-weather";
@@ -37,6 +38,13 @@ export interface Ruler {
 export const REIGN_MIN_YEARS = 10;
 export const REIGN_SPAN_YEARS = 30;
 
+/** Term length in years of elected heads of state (republics and federations). */
+export const TERM_MIN_YEARS = 4;
+export const TERM_SPAN_YEARS = 5;
+
+/** Share of elections (percent) that are bitterly contested. */
+export const CONTESTED_ELECTION_PERCENT = 8;
+
 /** Share of successions (percent) that are disputed. */
 export const DISPUTED_SUCCESSION_PERCENT = 15;
 
@@ -64,7 +72,8 @@ function researchTotal(world: WorldState, nation: NationRuntime): number {
 }
 
 function createRuler(world: WorldState, nation: NationRuntime, index: number, year: number): Ruler {
-  const reign = REIGN_MIN_YEARS + identityHash(`${world.worldSeed ?? 0}:${nation.id}:reign:${index}`) % REIGN_SPAN_YEARS;
+  const draw = identityHash(`${world.worldSeed ?? 0}:${nation.id}:reign:${index}`);
+  const reign = isElectedForm(getGovernmentForm(world, nation)) ? TERM_MIN_YEARS + draw % TERM_SPAN_YEARS : REIGN_MIN_YEARS + draw % REIGN_SPAN_YEARS;
   return { name: drawRulerName(world, nation.id, index), enthronedYear: year, diesYear: year + reign, startLand: nation.macroRegionIds.length,
     startWonders: nation.wonders?.length ?? 0, startCapitalFalls: nation.capitalFallCount, startResearch: researchTotal(world, nation) };
 }
@@ -187,6 +196,6 @@ export function updateRulers(world: WorldState): void {
     const reign = Math.max(1, year - ruler.enthronedYear);
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Ruler died in ${nation.id}: ${ruler.name} the ${RULER_EPITHET_NAMES[epithet]} after ${reign} years.` });
-    installHeir(world, nation, year, DISPUTED_SUCCESSION_PERCENT);
+    installHeir(world, nation, year, isElectedForm(getGovernmentForm(world, nation)) ? CONTESTED_ELECTION_PERCENT : DISPUTED_SUCCESSION_PERCENT);
   }
 }

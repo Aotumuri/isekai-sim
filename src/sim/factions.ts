@@ -23,6 +23,8 @@ export interface FactionCharter {
 export interface Faction {
   id: string; name: string; founderId: NationId; leaderId: NationId; memberIds: NationId[];
   charter: FactionCharter; createdAtSlowTick: number;
+  /** Slow tick at which the members federated, when they have. */
+  federalSince?: number;
 }
 export interface FactionState {
   factions: Faction[]; factionByNationId: Map<NationId, Faction>; nextFactionNumber: number;
