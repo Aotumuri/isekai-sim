@@ -27,3 +27,18 @@ test("the hottest front box encloses the links near the densest contact", () => 
   assert.ok(hot.box.maxX >= hot.box.minX);
   assert.equal(findHottestFront([], 100), null);
 });
+
+test("momentum follows who holds more of the enemy's land and maps to a colour ramp", async () => {
+  const { getMomentumColor } = await import("../../src/render/draw/front-pulse");
+  const world = createSocietyWorld();
+  const [a, b] = [...getAdjacentNationPairs(world)][0]!;
+  const war = declareWar(world.wars, a, b, 0)!;
+  assert.equal(listFrontLinks(world)[0]!.momentum, 0);
+  const owned = world.macroRegions.filter((macro) => macro.nationId === war.defenderId).flatMap((macro) => macro.mesoRegionIds);
+  for (const id of owned.slice(0, 3)) world.occupation.mesoById.set(id, war.aggressorId);
+  world.occupation.version += 1;
+  assert.ok(listFrontLinks(world).every((link) => link.momentum > 0));
+  assert.equal(getMomentumColor(0), 0xffb040);
+  assert.equal(getMomentumColor(1), 0xff3b2a);
+  assert.equal(getMomentumColor(-1), 0x4aa8ff);
+});

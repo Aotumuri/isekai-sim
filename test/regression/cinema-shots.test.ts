@@ -8,7 +8,7 @@ import { declareWar } from "../../src/sim/war-state";
 import { getAdjacentNationPairs } from "../../src/sim/world-cache";
 
 test("front links are grouped by distance and ordered by size", () => {
-  const link = (x: number, y: number) => ({ from: { x, y }, to: { x: x + 1, y }, fromNationId: "a" as never, toNationId: "b" as never });
+  const link = (x: number, y: number) => ({ from: { x, y }, to: { x: x + 1, y }, fromNationId: "a" as never, toNationId: "b" as never, momentum: 0 });
   const clusters = clusterFrontLinks([link(0, 0), link(500, 500), link(5, 5), link(8, 0)], 50);
   assert.equal(clusters.length, 2);
   assert.equal(clusters[0]!.count, 3);

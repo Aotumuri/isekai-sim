@@ -10,7 +10,7 @@ Presentation features for watching the world without touching it. None of them c
 
 ## Front-line animation
 
-`listFrontLinks` finds every pair of neighbouring districts held by nations at war (occupation counts as holding) and orients it from the aggressor to the defender. `createFrontPulse` draws a glowing link, dots in the attacker's colour streaming along it and a pulsing ring at each contact on the `FrontPulse` layer. The list is cached until territory, occupation or the war list changes; at most 260 links are animated per frame.
+`listFrontLinks` finds every pair of neighbouring districts held by nations at war (occupation counts as holding) and orients it from the aggressor to the defender. `createFrontPulse` draws a glowing link, dots in the attacker's colour streaming along it and a pulsing ring at each contact on the `FrontPulse` layer. Each link carries a `momentum` from -1 to 1 (districts the aggressor holds of the defender minus the reverse, smoothed), and the glow and rings are tinted blue when the attacker is losing ground, amber when even and red when winning. The list is cached until territory, occupation or the war list changes; at most 260 links are animated per frame.
 
 ## Cinematic camera
 

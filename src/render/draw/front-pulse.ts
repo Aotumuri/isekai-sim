@@ -8,6 +8,23 @@ const FLOW_PERIOD_MS = 1800;
 const PULSE_PERIOD_MS = 1200;
 const DOTS_PER_LINK = 3;
 
+const LOSING_COLOR = 0x4aa8ff;
+const EVEN_COLOR = 0xffb040;
+const WINNING_COLOR = 0xff3b2a;
+
+/**
+ * Colours a contact by how the attacker is doing: blue when losing ground, amber when even, red when winning.
+ *
+ * @param momentum Value from -1 to 1.
+ * @returns The colour as 0xRRGGBB.
+ */
+export function getMomentumColor(momentum: number): number {
+  const t = Math.max(-1, Math.min(1, momentum));
+  const [from, to, mix] = t < 0 ? [EVEN_COLOR, LOSING_COLOR, -t] : [EVEN_COLOR, WINNING_COLOR, t];
+  const channel = (shift: number) => Math.round(((from >> shift) & 255) * (1 - mix) + ((to >> shift) & 255) * mix);
+  return (channel(16) << 16) | (channel(8) << 8) | channel(0);
+}
+
 /** Handle returned by createFrontPulse. */
 export interface FrontPulse {
   /**
@@ -44,10 +61,11 @@ export function createFrontPulse(layer: Container, nationColor: (id: NationId) =
         const midX = (link.from.x + link.to.x) / 2;
         const midY = (link.from.y + link.to.y) / 2;
         const phase = (index * 0.37) % 1;
-        graphics.lineStyle(2.4 * unit, 0xff4a2a, 0.22 + 0.18 * (1 - pulse));
+        const heat = getMomentumColor(link.momentum);
+        graphics.lineStyle(2.4 * unit, heat, 0.22 + 0.18 * (1 - pulse));
         graphics.moveTo(link.from.x, link.from.y);
         graphics.lineTo(link.to.x, link.to.y);
-        graphics.lineStyle(1.6 * unit, 0xff5a3c, 0.7 * (1 - pulse));
+        graphics.lineStyle(1.6 * unit, heat, 0.7 * (1 - pulse));
         graphics.drawCircle(midX, midY, (3 + pulse * 11) * unit);
         graphics.lineStyle(0);
         graphics.beginFill(0xffe2b0, 0.95);

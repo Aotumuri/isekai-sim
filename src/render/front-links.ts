@@ -15,6 +15,8 @@ export interface FrontLink {
   fromNationId: NationId;
   /** Nation holding the `to` district. */
   toNationId: NationId;
+  /** How the war is going for the attacker, from -1 (losing ground) to 1 (winning), judged by occupied districts. */
+  momentum: number;
 }
 
 /** Cache keyed by the world revisions that can change the front. */
@@ -41,6 +43,17 @@ export function listFrontLinks(world: WorldState): readonly FrontLink[] {
   const holderOf = (id: (typeof world.mesoRegions)[number]["id"]) => world.occupation.mesoById.get(id) ?? ownerByMesoId.get(id);
   const regionById = new Map(world.mesoRegions.map((region) => [region.id, region]));
   const links: FrontLink[] = [];
+  // Districts each nation holds in enemy hands, keyed "occupier>owner".
+  const heldCounts = new Map<string, number>();
+  for (const [mesoId, occupier] of world.occupation.mesoById) {
+    const owner = ownerByMesoId.get(mesoId);
+    if (owner && owner !== occupier) heldCounts.set(`${occupier}>${owner}`, (heldCounts.get(`${occupier}>${owner}`) ?? 0) + 1);
+  }
+  const momentumOf = (aggressor: NationId, defender: NationId): number => {
+    const gained = heldCounts.get(`${aggressor}>${defender}`) ?? 0;
+    const lost = heldCounts.get(`${defender}>${aggressor}`) ?? 0;
+    return gained + lost === 0 ? 0 : (gained - lost) / (gained + lost + 2);
+  };
   if (adjacency.size > 0) {
     for (const region of world.mesoRegions) {
       const holder = holderOf(region.id);
@@ -53,8 +66,8 @@ export function listFrontLinks(world: WorldState): readonly FrontLink[] {
         if (!other || !target || !isAtWar(holder, other, adjacency)) continue;
         const aggressorIsHolder = world.wars.some((war) => war.aggressorId === holder && war.defenderId === other);
         links.push(aggressorIsHolder
-          ? { from: region.center, to: target.center, fromNationId: holder, toNationId: other }
-          : { from: target.center, to: region.center, fromNationId: other, toNationId: holder });
+          ? { from: region.center, to: target.center, fromNationId: holder, toNationId: other, momentum: momentumOf(holder, other) }
+          : { from: target.center, to: region.center, fromNationId: other, toNationId: holder, momentum: momentumOf(other, holder) });
       }
     }
   }

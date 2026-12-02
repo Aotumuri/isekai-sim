@@ -127,6 +127,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const frontDebugOverlay = attachFrontDebugOverlay(renderer, world);
   attachImmersiveMode(topBar.element, renderer);
   const cinema = attachCinemaMode(topBar.element, root, renderer, world, updateChronicle.chronicle, Math.min(0.5, overviewScale ?? 0.5));
+  if (import.meta.env.DEV) Object.assign((window as unknown as { __isekai: object }).__isekai, { chronicle: updateChronicle.chronicle });
   const timeline = attachTimelinePanel(topBar.element, root, world, updateChronicle.chronicle);
   const playerMap = attachPlayerMap(renderer, world);
   let selectedDistrict: MesoRegionId | null = null;
