@@ -5,6 +5,9 @@ import type { WorldState } from "../world-state";
 import { selectPeaceDistricts } from "../peace-borders";
 import { getOwnerByMesoId } from "../world-cache";
 import { getWarCampaign } from "./state";
+import { getNationCharacter } from "../nation-character";
+import { identityHash } from "../nation-identity";
+import { getTerritorialValue } from "../territorial-value";
 import { campaignCostLimitReached } from "./policy";
 
 /** Request only occupied military goals that existing border rules can cede.
@@ -14,9 +17,36 @@ export function campaignRecognitionRegions(world: WorldState, nationId: NationId
   const goal = campaign?.objectives.find((item) => item.opponentId === opponentId && item.kind === "limited-occupation");
   if (!goal) return [];
   const owners = getOwnerByMesoId(world);
-  const occupied = goal.regionIds.filter((id) => owners.get(id) === opponentId &&
-    world.occupation.mesoById.get(id) === nationId);
-  return selectPeaceDistricts(world, opponentId, nationId, occupied, occupied.length);
+  const held = [...world.occupation.mesoById].filter(([id, occupier]) => occupier === nationId && owners.get(id) === opponentId).map(([id]) => id);
+  const heldSet = new Set(held);
+  const occupied = goal.regionIds.filter((id) => heldSet.has(id));
+  const extra = getGreedyExtraRegions(world, nationId, opponentId, held.filter((id) => !occupied.includes(id)), occupied.length);
+  const wanted = [...occupied, ...extra];
+  return selectPeaceDistricts(world, opponentId, nationId, wanted, wanted.length);
+}
+
+/** Share of occupied land beyond the opening goal that a victor insists on keeping, from 0 to 1.
+ * Aggressive, war-hungry governments press for most of their conquests; weary or cautious ones settle near their goal.
+ * A per-war hash adds variety so identical rulers still differ from conflict to conflict. */
+export function getPeaceGreed(world: WorldState, nationId: NationId, opponentId: NationId): number {
+  const nation = world.nations.find((item) => item.id === nationId);
+  if (!nation) return 0;
+  const character = getNationCharacter(world, nationId);
+  const jitter = (identityHash(`${world.worldSeed ?? 0}:${nationId}:${opponentId}:greed`) % 100) / 100 - 0.5;
+  const weariness = Math.max(0, 0.4 - nation.warCooperation);
+  const greed = 0.25 + character.aggression * 0.6 - character.cooperation * 0.2 + jitter * 0.5 - weariness * 1.5;
+  return Math.min(1, Math.max(0, greed));
+}
+
+/** The most valuable extra occupied districts, limited by greed, so conquests are not trimmed to a single province. */
+function getGreedyExtraRegions(
+  world: WorldState, nationId: NationId, opponentId: NationId, candidates: MesoRegionId[], goalCount: number,
+): MesoRegionId[] {
+  if (!candidates.length) return [];
+  const count = Math.round(candidates.length * getPeaceGreed(world, nationId, opponentId));
+  if (count <= 0) return [];
+  const ranked = [...candidates].sort((a, b) => getTerritorialValue(world, opponentId, [b]) - getTerritorialValue(world, opponentId, [a]));
+  return ranked.slice(0, Math.max(count, goalCount > 0 ? 0 : 1));
 }
 
 export function campaignCanHoldRecognition(world: WorldState, nationId: NationId): boolean {

@@ -38,3 +38,7 @@ main 側の対照は、同じ検証スクリプトを `51f126fc8f3229925d8f1a15c
 - 実寸マップでの長期戦、首都防衛、最大速度での描画性能は引き続き観察する。
 
 移植元と研究記録は [PR #2](https://github.com/Aotumuri/isekai-sim/pull/2) の `316494fa73e68536e1e10efc493dab4a36bbb118` に固定。採用の経緯、開発シードと再生条件、原データの所在は [引き継ぎ](https://github.com/Aotumuri/isekai-sim/blob/316494fa73e68536e1e10efc493dab4a36bbb118/docs/AI_R2_HANDOFF.md) と [行動検証](https://github.com/Aotumuri/isekai-sim/blob/316494fa73e68536e1e10efc493dab4a36bbb118/docs/AI_BEHAVIOR_VALIDATION.md) を参照。
+
+## Peace greed
+
+When a campaign reaches `consolidate`, the recognition terms (`campaignRecognitionRegions`) no longer stop at the opening goal. A victor also demands a share of the other land it occupies, ranked by territorial value. The share comes from `getPeaceGreed`: it rises with aggression, falls with cooperation and war weariness (`warCooperation`), and carries a per-war hash offset so similar rulers still settle differently. Conquests are therefore kept in part instead of being traded down to a single province.
