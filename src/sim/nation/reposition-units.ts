@@ -1639,6 +1639,32 @@ function isPassable(meso: MesoRegion): boolean {
   return meso.type !== "sea";
 }
 
+interface OwnedMesoIndex {
+  size: number;
+  idsByNationId: Map<NationId, MesoRegionId[]>;
+}
+
+const ownedMesoIndexByOwnerMap = new WeakMap<Map<MesoRegionId, NationId>, OwnedMesoIndex>();
+
+/** Lists a nation's regions in owner-map order, indexed once per owner map. */
+function getOwnedMesoIds(
+  ownerByMesoId: Map<MesoRegionId, NationId>,
+  nationId: NationId,
+): readonly MesoRegionId[] {
+  let index = ownedMesoIndexByOwnerMap.get(ownerByMesoId);
+  if (!index || index.size !== ownerByMesoId.size) {
+    const idsByNationId = new Map<NationId, MesoRegionId[]>();
+    for (const [mesoId, owner] of ownerByMesoId) {
+      const list = idsByNationId.get(owner);
+      if (list) list.push(mesoId);
+      else idsByNationId.set(owner, [mesoId]);
+    }
+    index = { size: ownerByMesoId.size, idsByNationId };
+    ownedMesoIndexByOwnerMap.set(ownerByMesoId, index);
+  }
+  return index.idsByNationId.get(nationId) ?? [];
+}
+
 function collectDefenseTargets(
   nationId: NationId,
   mesoById: Map<MesoRegionId, MesoRegion>,
@@ -1648,7 +1674,7 @@ function collectDefenseTargets(
   const ownedTargets: MesoRegionId[] = [];
   const capitalTargets: MesoRegionId[] = [];
   const cityTargets: MesoRegionId[] = [];
-  for (const mesoId of scope ?? ownerByMesoId.keys()) {
+  for (const mesoId of scope ?? getOwnedMesoIds(ownerByMesoId, nationId)) {
     if (ownerByMesoId.get(mesoId) !== nationId) continue;
     const meso = mesoById.get(mesoId);
     if (!meso || !isPassable(meso)) continue;
@@ -1693,7 +1719,56 @@ function collectIntrusionTargetsByNation(
   return result;
 }
 
+interface OccupationTargetCache {
+  mesoRegions: MesoRegion[];
+  ownerByMesoId: Map<MesoRegionId, NationId>;
+  ownerCount: number;
+  occupationByMesoId: Map<MesoRegionId, NationId>;
+  occupationCount: number;
+  warAdjacency: WarAdjacency;
+  result: Map<NationId, MesoRegionId[]>;
+}
+
+let occupationTargetCache: OccupationTargetCache | null = null;
+
+/** Returns the memoized result while owners, occupation and wars are unchanged. */
 function collectOccupationTargetsByNation(
+  mesoRegions: MesoRegion[],
+  ownerByMesoId: Map<MesoRegionId, NationId>,
+  occupationByMesoId: Map<MesoRegionId, NationId>,
+  warAdjacency: WarAdjacency,
+): Map<NationId, MesoRegionId[]> {
+  const cached = occupationTargetCache;
+  if (
+    cached &&
+    cached.mesoRegions === mesoRegions &&
+    cached.ownerByMesoId === ownerByMesoId &&
+    cached.ownerCount === ownerByMesoId.size &&
+    cached.occupationByMesoId === occupationByMesoId &&
+    cached.occupationCount === occupationByMesoId.size &&
+    cached.warAdjacency === warAdjacency
+  ) {
+    return cached.result;
+  }
+  const result = buildOccupationTargetsByNation(
+    mesoRegions,
+    ownerByMesoId,
+    occupationByMesoId,
+    warAdjacency,
+  );
+  occupationTargetCache = {
+    mesoRegions,
+    ownerByMesoId,
+    ownerCount: ownerByMesoId.size,
+    occupationByMesoId,
+    occupationCount: occupationByMesoId.size,
+    warAdjacency,
+    result,
+  };
+  return result;
+}
+
+function buildOccupationTargetsByNation(
   mesoRegions: MesoRegion[],
   ownerByMesoId: Map<MesoRegionId, NationId>,
   occupationByMesoId: Map<MesoRegionId, NationId>,
