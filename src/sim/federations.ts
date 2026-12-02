@@ -9,11 +9,11 @@ import type { WorldState } from "./world-state";
 /** Slow ticks between federation reviews (one in-world year). */
 export const FEDERATION_REVIEW_INTERVAL = 36;
 
-/** Slow ticks a faction must have existed before it can federate (ten years). */
-export const FEDERATION_MIN_AGE = 360;
+/** Slow ticks a faction must have existed before it can federate (eight years). */
+export const FEDERATION_MIN_AGE = 288;
 
 /** Average opinion and trust a faction needs to federate. */
-export const FEDERATION_MIN_BOND = 55;
+export const FEDERATION_MIN_BOND = 45;
 
 /** Share of eligible factions (percent) that federate in a review. */
 export const FEDERATION_FORMATION_PERCENT = 30;
