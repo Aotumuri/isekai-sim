@@ -16,3 +16,5 @@ The hall of records is a collapsible panel in the left dock. It keeps all-time r
 | Counters | Wars declared and nations fallen since observation began. |
 
 The records are computed by `observeRecords` in `src/sim/records.ts` and rendered by `src/app/records-panel.ts`. The record book lives outside `WorldState`, so simulation signatures are unaffected.
+
+The hall of records also lists the biggest conquest made by treaty: the settlement that moved the most districts to the victor.

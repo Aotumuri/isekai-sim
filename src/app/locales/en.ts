@@ -843,6 +843,7 @@ export const EN_MESSAGES = {
   recMostWars: "Most wars at once: {0} ({1})",
   recAllianceOngoing: "Longest alliance: {0} and {1}, {2} days and counting",
   recAlliance: "Longest alliance: {0} and {1}, {2} days",
+  recSpoils: "Biggest conquest by treaty: {0} took {2} districts from {1}",
   recTreaties: "Most treaties held: {0} ({1})",
   recNations: "Most nations at once: {0} ({1})",
   recCounts: "Wars declared: {0} · Nations fallen: {1}",

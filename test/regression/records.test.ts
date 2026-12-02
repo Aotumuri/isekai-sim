@@ -6,6 +6,7 @@ import { createSocietyWorld } from "../helpers/society-world";
 import { getRelation } from "../../src/sim/diplomacy";
 import { declareWar } from "../../src/sim/war-state";
 import { emptyResearchLevels, getResearchPortfolio, getResearchState } from "../../src/sim/research";
+import { getWarNegotiationState, whitePeaceTerms } from "../../src/sim/war-negotiations";
 import { createRecordBook, observeRecords } from "../../src/sim/records";
 
 test("records the greatest power and most nations on the first observation", () => {
@@ -111,4 +112,16 @@ test("records the nation with the most active treaties", () => {
   observeRecords(world, book);
   assert.equal(book.mostTreaties?.nationId, a!.id);
   assert.equal(book.mostTreaties?.count, 2);
+});
+
+test("records the largest territorial transfer made by a negotiated peace", () => {
+  const world = createFixedSocietyWorld();
+  const book = createRecordBook();
+  const [a, b] = world.nations;
+  const regions = world.mesoRegions.slice(0, 3).map((region) => region.id);
+  const settlements = getWarNegotiationState(world).settlements;
+  settlements.push({ a: b!.id, b: a!.id, proposerId: a!.id, atSlowTick: 1, terms: { ...whitePeaceTerms(), demandedRegionIds: regions } });
+  settlements.push({ a: b!.id, b: a!.id, proposerId: a!.id, atSlowTick: 2, terms: { ...whitePeaceTerms(), demandedRegionIds: regions.slice(0, 1) } });
+  observeRecords(world, book);
+  assert.equal(book.biggestSpoils?.districts, 3);
 });

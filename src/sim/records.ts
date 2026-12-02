@@ -46,6 +46,10 @@ export interface RecordBook {
   allianceSince: Map<string, number>;
   /** Nation that has held the most active treaties at once. */
   mostTreaties: { nationId: NationId; name: string; count: number } | null;
+  /** Largest territorial transfer made in one negotiated peace. */
+  biggestSpoils: { takerName: string; loserName: string; districts: number } | null;
+  /** Settlement keys already considered for the spoils record. */
+  seenSettlements: Set<string>;
   /** Most wars fought at the same time. */
   mostWars: { count: number; fastTick: number } | null;
   /** Highest total research level any nation has reached. */
@@ -64,7 +68,7 @@ export interface RecordBook {
  * @returns A book without records.
  */
 export function createRecordBook(): RecordBook {
-  return { greatestPower: null, longestWar: null, mostNations: null, longestPeace: null, topResearch: null, mostWars: null, mostTreaties: null, longestAlliance: null, allianceSince: new Map(), oldestNation: null, firstSeenTick: new Map(), peaceSinceFastTick: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), activeNationIds: null };
+  return { greatestPower: null, longestWar: null, mostNations: null, longestPeace: null, topResearch: null, mostWars: null, mostTreaties: null, biggestSpoils: null, seenSettlements: new Set(), longestAlliance: null, allianceSince: new Map(), oldestNation: null, firstSeenTick: new Map(), peaceSinceFastTick: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), activeNationIds: null };
 }
 
 /**
@@ -107,6 +111,7 @@ export function observeRecords(world: WorldState, book: RecordBook): boolean {
   changed = observePeace(world, book) || changed;
   changed = observeAlliances(world, book) || changed;
   changed = observeTreatyCounts(world, book) || changed;
+  changed = observeSpoils(world, book) || changed;
   const concurrentWars = world.wars.filter((war) => !war.isTest).length;
   if (concurrentWars > 1 && (!book.mostWars || concurrentWars > book.mostWars.count)) {
     book.mostWars = { count: concurrentWars, fastTick: world.time.fastTick };
@@ -216,4 +221,19 @@ function observeTreatyCounts(world: WorldState, book: RecordBook): boolean {
   if (!top || top[1] < 2 || (book.mostTreaties && top[1] <= book.mostTreaties.count)) return false;
   book.mostTreaties = { nationId: top[0], name: getNationName(world, top[0], "short"), count: top[1] };
   return true;
+}
+
+function observeSpoils(world: WorldState, book: RecordBook): boolean {
+  let changed = false;
+  for (const settlement of world.warNegotiations?.settlements ?? []) {
+    const key = `${settlement.proposerId}:${settlement.a}:${settlement.b}:${settlement.atSlowTick}`;
+    if (book.seenSettlements.has(key)) continue;
+    book.seenSettlements.add(key);
+    const districts = settlement.terms.demandedRegionIds.length;
+    if (districts < 1 || (book.biggestSpoils && districts <= book.biggestSpoils.districts)) continue;
+    const loserId = settlement.a === settlement.proposerId ? settlement.b : settlement.a;
+    book.biggestSpoils = { takerName: getNationName(world, settlement.proposerId, "short"), loserName: getNationName(world, loserId, "short"), districts };
+    changed = true;
+  }
+  return changed;
 }
