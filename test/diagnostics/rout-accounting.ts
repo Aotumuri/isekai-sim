@@ -1,6 +1,7 @@
 // Reports defeated-formation manpower accounting after forced wars in a small world.
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { stepSimulationDay } from "../../src/sim/update";
+import { isNationActive } from "../../src/sim/nation-active";
 import { declareWar } from "../../src/sim/war-state";
 import { getAdjacentNationPairs } from "../../src/sim/world-cache";
 import { createSeededWorld } from "../helpers/seeded-world";
@@ -14,6 +15,16 @@ for (const [a, b] of getAdjacentNationPairs(world)) {
   if (used.has(a) || used.has(b)) continue;
   if (declareWar(world.wars, a, b, world.time.fastTick)) { used.add(a); used.add(b); }
 }
+const displacements: unknown[] = [];
+const events = world.events ??= [];
+const originalPush = events.push.bind(events);
+events.push = (...items) => {
+  for (const item of items) if (item.message.includes("without a surviving government")) {
+    const home = world.nations.find((nation) => nation.id === item.nationIds[1]);
+    displacements.push({ day: world.time.fastTick, home: item.nationIds[1], homeActive: home ? isNationActive(home) : null, homeExiled: world.exileGovernments?.byNationId.get(item.nationIds[1] as never)?.status ?? null });
+  }
+  return originalPush(...items);
+};
 const info = console.info; console.info = () => undefined;
 const rows: unknown[] = [];
 try {
@@ -28,4 +39,4 @@ try {
     }
   }
 } finally { console.info = info; }
-console.log(JSON.stringify({ seed, rows }));
+console.log(JSON.stringify({ seed, displacements, rows }));
