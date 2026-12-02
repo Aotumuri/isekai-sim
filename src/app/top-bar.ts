@@ -1,6 +1,7 @@
 // Renders the fixed top bar: world date, pause and speed controls, drawer launcher, help and immersive toggle.
 import { decreaseSpeed, getSpeedMultiplier, increaseSpeed, type SimClock, type SimTime } from "../sim/time";
 import type { WorldTension } from "../sim/world-tension";
+import type { TechEra } from "../sim/tech-era";
 import { formatLocalizedDate, getHudKeyLines, getUiLanguage, tr } from "./i18n";
 
 /** Handles returned by the top bar. */
@@ -11,6 +12,8 @@ export interface TopBar {
   update: (time: SimTime, clock: SimClock) => void;
   /** Refreshes the world tension gauge. */
   setTension: (tension: WorldTension) => void;
+  /** Refreshes the technological age badge. */
+  setTechEra: (era: TechEra) => void;
 }
 
 /**
@@ -49,9 +52,11 @@ export function attachTopBar(root: HTMLElement, clock: SimClock, toggleDrawer: (
   const tensionFill = Object.assign(document.createElement("i"), { className: "top-bar-tension-fill" });
   const tensionLabel = document.createElement("span");
   tension.append(tensionFill, tensionLabel);
-  bar.append(date, pause, group, tension, spacer, drawer, help, helpPanel);
+  const techEra = Object.assign(document.createElement("span"), { className: "top-bar-tech-era" });
+  bar.append(date, pause, group, tension, techEra, spacer, drawer, help, helpPanel);
   root.append(bar);
   const BAND_KEYS = { calm: "tenCalm", uneasy: "tenUneasy", warring: "tenWarring", "world-war": "tenWorldWar" } as const;
+  const ERA_KEYS = { dawn: "teDawn", early: "teEarly", industrial: "teIndustrial", mechanized: "teMechanized", modern: "teModern" } as const;
   let lastKey = "";
   let dateText = "";
   let bandText = "";
@@ -67,6 +72,10 @@ export function attachTopBar(root: HTMLElement, clock: SimClock, toggleDrawer: (
       tensionLabel.textContent = tr(BAND_KEYS[band]);
       bandText = tensionLabel.textContent;
       refreshTitle();
+    },
+    setTechEra: (era) => {
+      techEra.textContent = tr("techEraBadge", tr(ERA_KEYS[era]));
+      techEra.title = tr("techEraTitle");
     },
     update: (time, state) => {
       const key = `${time.fastTick}|${state.paused}|${state.speedIndex}`;

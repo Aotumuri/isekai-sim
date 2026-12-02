@@ -367,3 +367,21 @@ test("chronicle announces a technological edge once per war", () => {
   assert.equal(edges()[0]!.nationId, a!.id);
   assert.match(translateHeadline("ja", "tech-edge", edges()[0]!.names, "x"), /優位/);
 });
+
+test("chronicle announces each new technological age once", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const nation = world.nations[0]!;
+  const portfolio = { ...getResearchPortfolio(world, nation.id), levels: { ...emptyResearchLevels(), firepower: 7 } };
+  getResearchState(world).byNationId.set(nation.id, portfolio);
+  observeChronicle(world, chronicle);
+  observeChronicle(world, chronicle);
+  const eras = () => chronicle.entries.filter((entry) => entry.kind === "tech-era");
+  assert.equal(eras().length, 1);
+  assert.equal(eras()[0]!.names[0], "early");
+  assert.match(translateHeadline("ja", "tech-era", eras()[0]!.names, "x"), /黎明/);
+  portfolio.levels.armor = 9;
+  observeChronicle(world, chronicle);
+  assert.equal(eras()[1]!.names[0], "industrial");
+});

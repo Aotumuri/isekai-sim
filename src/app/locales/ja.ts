@@ -857,5 +857,12 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   tenUneasy: "不穏",
   tenWarring: "戦乱",
   tenWorldWar: "大戦",
+  techEraBadge: "時代: {0}",
+  techEraTitle: "最も進んだ国で決まる世界の技術時代",
+  teDawn: "夜明け",
+  teEarly: "黎明",
+  teIndustrial: "工業",
+  teMechanized: "機械化",
+  teModern: "近代",
   chimeLabel: "重大な見出しを音で知らせる",
 };

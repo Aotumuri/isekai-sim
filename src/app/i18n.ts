@@ -46,6 +46,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "bumper-harvest": "{0}は豊作に恵まれた。",
     "tech-leader": "{0}が研究で世界の先頭に立った。",
     "tech-edge": "{0}は優れた技術で{1}に対し優位に立った。",
+    "tech-era": "世界は技術の「{0}」時代に入った。",
     espionage: "{0}の密偵が{1}の設計を盗み出した。",
     "research-first": "{0}が世界で初めて{1}の研究をレベル{2}に到達させた。",
   },
@@ -55,6 +56,8 @@ const RESEARCH_BRANCH_MESSAGE_KEYS: Readonly<Record<string, MessageKey>> = {
   firepower: "brFirepower", reliability: "brReliability", materials: "brMaterials", fuel: "brFuel", logistics: "brLogistics",
   production: "brProduction", armor: "brArmor", mobility: "brMobility", handling: "brHandling", capacity: "brCapacity",
 };
+
+const TECH_ERA_NAMES_JA: Readonly<Record<string, string>> = { dawn: "夜明け", early: "黎明", industrial: "工業", mechanized: "機械化", modern: "近代" };
 
 const WAR_CAUSES: Record<UiLanguage, Partial<Record<string, string>>> = {
   en: {},
@@ -81,6 +84,7 @@ export function translateHeadline(language: UiLanguage, kind: string, names: rea
   const template = HEADLINES[language][`${kind}:${names.length}`] ?? HEADLINES[language][kind];
   if (!template || names.length === 0) return fallback;
   // The third name of a war headline is a cause key with its own localized phrase.
+  if (kind === "tech-era" && names.length === 1) return template.replace("{0}", TECH_ERA_NAMES_JA[names[0]!] ?? names[0]!);
   if (kind === "research-first" && names.length === 3) {
     const branch = RESEARCH_BRANCH_MESSAGE_KEYS[names[1]!];
     return template.replace(/\{(\d)\}/g, (_, index: string) => (index === "1" && branch ? MESSAGES[language][branch] : names[Number(index)] ?? ""));

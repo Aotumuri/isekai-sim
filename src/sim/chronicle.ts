@@ -5,12 +5,13 @@ import { DAYS_PER_YEAR, fastTicksToDays } from "./time";
 import { isNationActive } from "./nation-active";
 import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
+import { getWorldTechEra, TECH_ERAS, type TechEra } from "./tech-era";
 import { findHegemon } from "./hegemon";
 import type { WarState } from "./war-state";
 import { RESEARCH_BRANCHES, RESEARCH_BRANCH_NAMES, type ResearchBranch } from "./research";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "research-first", "world-war", "hegemon", "tech-edge", "espionage"] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era"] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -65,6 +66,8 @@ export interface Chronicle {
   hegemonId: NationId | null;
   /** Ids of wars whose technological edge was already announced. */
   techEdgeWarIds: Set<string>;
+  /** Technological age already announced. */
+  techEra: TechEra;
 }
 
 /** Minimum simultaneous wars and belligerent nations for a world war headline. */
@@ -108,7 +111,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map(), techLeaderId: null, researchMilestone: 0, branchRecords: new Map(), worldWarActive: false, hegemonId: null, techEdgeWarIds: new Set() };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map(), techLeaderId: null, researchMilestone: 0, branchRecords: new Map(), worldWarActive: false, hegemonId: null, techEdgeWarIds: new Set(), techEra: "dawn" };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationIds: NationId[], names: string[] = []): void {
@@ -226,6 +229,11 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     if (hegemon && !baseline) append(chronicle, tick, "hegemon", `${name(hegemon)} has grown into a hegemon; the lesser powers eye it warily.`, [hegemon], [name(hegemon)]);
   }
   observeBranchFirsts(world, chronicle, baseline, name);
+  const era = getWorldTechEra(world);
+  if (TECH_ERAS.indexOf(era) > TECH_ERAS.indexOf(chronicle.techEra)) {
+    chronicle.techEra = era;
+    if (!baseline) append(chronicle, world.time.fastTick, "tech-era", `The world enters the ${era} age of technology.`, [], [era]);
+  }
   const alliances = new Map<string, [NationId, NationId]>();
   for (const [key, relation] of world.diplomacy?.relations ?? []) {
     if (relation.treaties.some((treaty) => treaty.type === "alliance" && treaty.expiresAtSlowTick > world.time.slowTick)) alliances.set(key, [relation.nationAId, relation.nationBId]);

@@ -105,3 +105,7 @@ When at least three wars involve at least five nations at once, a `world-war` he
 ## Hegemon
 
 When one nation first holds at least 30% of all active land (with four or more nations alive), a `hegemon` headline names it. The headline repeats only after another nation, or the same one after losing the status, takes the position.
+
+## Technological ages
+
+The world's age (dawn, early arms, industrial, mechanized, modern) follows the leading national research total, with thresholds 0, 6, 15, 30 and 55 (`src/sim/tech-era.ts`). The top bar shows the current age, and each new age adds a `tech-era` headline once.

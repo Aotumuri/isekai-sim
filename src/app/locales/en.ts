@@ -856,6 +856,13 @@ export const EN_MESSAGES = {
   tenUneasy: "Uneasy",
   tenWarring: "Warring",
   tenWorldWar: "World war",
+  techEraBadge: "Age: {0}",
+  techEraTitle: "World technological age, set by the most advanced nation",
+  teDawn: "Dawn",
+  teEarly: "Early arms",
+  teIndustrial: "Industrial",
+  teMechanized: "Mechanized",
+  teModern: "Modern",
   chimeLabel: "Chime on major headlines",
 } as const;
 

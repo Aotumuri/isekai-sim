@@ -1,3 +1,4 @@
+import { getWorldTechEra } from "../sim/tech-era";
 import type { MesoRegionId } from "../worldgen/meso-region";
 import { attachPlayerControls } from "./player-controls";
 import { attachMapControls } from "./map-controls";
@@ -166,6 +167,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     }
     topBar.update(world.time, clock);
     topBar.setTension(getWorldTension(world));
+    topBar.setTechEra(getWorldTechEra(world));
     if (societyDrawer) yieldDocksToDrawer(societyDrawer, rightDocks());
     // On narrow screens the right docks win the space over the left column.
     if (!document.body.classList.contains("drawer-open")) yieldDockToDocks(leftColumn, rightDocks());
