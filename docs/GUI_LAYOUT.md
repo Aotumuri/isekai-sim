@@ -5,7 +5,7 @@ The interface is arranged in fixed regions so panels never overlap.
 | Region | Content | Source |
 | --- | --- | --- |
 | Top bar | World date, pause, speed − / +, Diplomacy & Research drawer button, help, panel hide toggle | `src/app/top-bar.ts` |
-| Left dock | Largest-nations ranking, ongoing wars | `src/app/ranking-panel.ts`, `src/app/war-panel.ts` |
+| Left dock | Largest-nations ranking, power history chart (appears after two samples, 30 days apart), ongoing wars | `src/app/ranking-panel.ts`, `src/app/power-history-panel.ts`, `src/app/war-panel.ts` |
 | Right top | Map mode buttons, display settings, legend | `src/app/map-controls.ts` |
 | Right bottom | World chronicle | `src/app/chronicle-panel.ts` |
 | Right edge | Nation sidebar (canvas); DOM docks shift left via `--ui-right` | `src/render/nation-info-bar.ts` |

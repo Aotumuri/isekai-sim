@@ -853,4 +853,6 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   startJapanDesc: "日本ほどの広さで、変化に富んだ海岸線と地形を持つ地域。",
   startWorld: "世界スケール",
   startWorldDesc: "大陸、海盆、長い山脈。",
+  powerTitle: "勢力の推移",
+  powerSpan: "{0} 〜 {1}",
 };

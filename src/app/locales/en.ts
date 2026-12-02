@@ -852,6 +852,8 @@ export const EN_MESSAGES = {
   startJapanDesc: "A region about the size of Japan, with varied coastlines and terrain.",
   startWorld: "World scale",
   startWorldDesc: "Continents, ocean basins and long mountain belts.",
+  powerTitle: "Rise and fall of powers",
+  powerSpan: "{0} – {1}",
 } as const;
 
 /** Key of a UI message. */

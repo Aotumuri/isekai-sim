@@ -5,6 +5,7 @@ import { attachPlayerMap } from "../render/player-map";
 import { attachSocietyPanel } from "./society-panel";
 import { attachChroniclePanel } from "./chronicle-panel";
 import { attachRankingPanel } from "./ranking-panel";
+import { attachPowerHistoryPanel } from "./power-history-panel";
 import { createDefaultWorldConfig, createWorldConfig, type WorldMapPreset } from "../data/world-config";
 import { drawCityCapitalIcons } from "../render/draw/city-capital-icons";
 import { drawMesoBorders } from "../render/draw/meso-borders";
@@ -96,6 +97,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const leftColumn = Object.assign(document.createElement("div"), { className: "left-column" });
   root.append(leftColumn);
   const updateRanking = attachRankingPanel(leftColumn, world);
+  const updatePower = attachPowerHistoryPanel(leftColumn, world);
   const updateWars = attachWarPanel(leftColumn, world);
   const topBar = attachTopBar(root, clock, societyPanel.toggle);
   const societyDrawer = root.querySelector<HTMLElement>("#society-panel");
@@ -166,6 +168,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     societyPanel.update();
     updateChronicle();
     updateRanking();
+    updatePower();
     updateWars();
     nationInfoBar.update();
     frontDebugOverlay.update();
