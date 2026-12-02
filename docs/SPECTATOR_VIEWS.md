@@ -49,6 +49,6 @@ Extras in the overlay: "Compare" shows a split view of the chosen moment (left o
 
 ## Which moments count
 
-`src/app/spectator-kinds.ts` lists the headline kinds: the cinematic camera interrupts for the banner kinds plus holy wars, holy cities taken, schisms, hub captures, blockades, colonial self-rule and independence, naval supremacy, governorate independence, federation secession or dissolution; the timeline lists the major ones as turning points (also ticked on the share chart) and takes an extra territory snapshot for map-changing ones such as colonial independence and federations.
+`src/app/spectator-kinds.ts` lists the headline kinds: the cinematic camera interrupts for the banner kinds plus holy wars, holy cities taken, schisms, eruptions, earthquakes, comets, epidemics, locusts, golden ages, great people, hub captures, blockades, colonial self-rule and independence, naval supremacy, governorate independence, federation secession or dissolution; the timeline lists the major ones as turning points (also ticked on the share chart) and takes an extra territory snapshot for map-changing ones such as colonial independence and federations.
 
 The area outside the map is filled with a sea-matching colour (`VOID_COLOR`), so the camera can drift past the world edge without showing black.

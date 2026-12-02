@@ -2,10 +2,11 @@
 import type { ChronicleEntryKind } from "../sim/chronicle";
 import { MAJOR_KINDS } from "./chronicle-panel";
 
-/** Moments of religion, commerce, colonies and government that deserve a shot beyond the banner kinds. */
+/** Moments of religion, commerce, colonies, government, nature and culture that deserve a shot beyond the banner kinds. */
 const EXTRA_CINEMA_KINDS: readonly ChronicleEntryKind[] = [
   "holy-war", "holy-city-taken", "faith-schism", "hub-captured", "blockade-began", "colony-independence", "colony-self-rule", "colony-crushed",
   "naval-supremacy", "pirate-haven", "governorate-independence", "federation-secession", "federation-dissolved", "mediation", "cold-war-ended",
+  "eruption", "earthquake", "comet", "epidemic", "locust-swarm", "golden-age", "great-person", "culture-leads", "gold-rush",
 ];
 
 /** Headline kinds the cinematic camera interrupts the tour for. */
