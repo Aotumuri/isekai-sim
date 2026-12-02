@@ -13,6 +13,8 @@ type Arm = "natural" | TheaterCommander["preference"];
 const [rawSeeds, rawDays] = process.argv.slice(2);
 const seeds = (rawSeeds ?? "1,2,3").split(",").map(Number);
 const days = Number(rawDays ?? 720);
+/** Pass `natural` as the third argument to let wars arise on their own instead of forcing them. */
+const isNaturalWars = process.argv[4] === "natural";
 
 /** Appoints commanders exactly like decideTheaterLaunch does, but with the arm's preference. */
 function forcePreference(world: WorldState, arm: Arm): void {
@@ -31,7 +33,7 @@ function runArm(seed: number, arm: Arm) {
   const world = withMutedSimulationLogs(() => createSeededWorld({ seed, quick: true,
     config: { systems: createSimulationSettings({ warCampaignEnabled: true }) } }));
   const used = new Set<string>();
-  for (const [a, b] of getAdjacentNationPairs(world)) {
+  for (const [a, b] of isNaturalWars ? [] : getAdjacentNationPairs(world)) {
     if (used.has(a) || used.has(b)) continue;
     if (declareWar(world.wars, a, b, world.time.fastTick)) { used.add(a); used.add(b); }
   }
