@@ -3,6 +3,7 @@ import test from "node:test";
 import { createChronicle, filterChronicleByNation, formatChronicleText, observeChronicle } from "../../src/sim/chronicle";
 import { getRelation } from "../../src/sim/diplomacy";
 import { declareWar } from "../../src/sim/war-state";
+import { emptyResearchLevels, getResearchPortfolio, getResearchState } from "../../src/sim/research";
 import { createSocietyWorld } from "../helpers/society-world";
 
 test("chronicle records war declarations and endings after the baseline", () => {
@@ -205,4 +206,23 @@ test("a war that ends with territorial gains names the gainer", () => {
   assert.equal(ended!.names.length, 4);
   assert.equal(ended!.names[3], "1");
   assert.match(ended!.text, /gained 1 region\./);
+});
+
+test("chronicle names a new technology leader only on a strict overtaking", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const [a, b] = world.nations;
+  const research = getResearchState(world);
+  research.byNationId.set(a!.id, { ...getResearchPortfolio(world, a!.id), levels: { ...emptyResearchLevels(), firepower: 6 } });
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.filter((entry) => entry.kind === "tech-leader").length, 1);
+  research.byNationId.set(b!.id, { ...getResearchPortfolio(world, b!.id), levels: { ...emptyResearchLevels(), firepower: 6 } });
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.filter((entry) => entry.kind === "tech-leader").length, 1);
+  research.byNationId.get(b!.id)!.levels.armor = 1;
+  observeChronicle(world, chronicle);
+  const leaders = chronicle.entries.filter((entry) => entry.kind === "tech-leader");
+  assert.equal(leaders.length, 2);
+  assert.equal(leaders[1]!.nationId, b!.id);
 });

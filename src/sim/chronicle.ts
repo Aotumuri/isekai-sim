@@ -7,7 +7,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry"] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader"] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -50,6 +50,8 @@ export interface Chronicle {
   firstSeenTick: Map<NationId, number>;
   /** Land (macro region count) of both sides when each war was first observed. */
   warStartLand: Map<string, [number, number]>;
+  /** Nation holding the highest national research total once the lead was announced. */
+  techLeaderId: NationId | null;
 }
 
 /** Days a nation must stay the largest before an era is named after it. */
@@ -57,6 +59,9 @@ export const ERA_LEAD_DAYS = 365;
 
 /** Wars between the same two nations before they are called rivals. */
 export const RIVALRY_MIN_WARS = 2;
+
+/** Total research levels a nation needs before it can be named the technology leader. */
+export const TECH_LEAD_MIN_LEVELS = 6;
 
 /** Maximum retained headlines. */
 export const CHRONICLE_LIMIT = 200;
@@ -67,7 +72,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map() };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map(), techLeaderId: null };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationIds: NationId[], names: string[] = []): void {
@@ -159,6 +164,7 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     if (!baseline) append(chronicle, tick, "era-began", `The Age of ${name(streak.nationId)} has begun.`, [streak.nationId], [name(streak.nationId)]);
     chronicle.eraNationId = streak.nationId;
   }
+  observeTechLeader(world, chronicle, baseline, name);
   const alliances = new Map<string, [NationId, NationId]>();
   for (const [key, relation] of world.diplomacy?.relations ?? []) {
     if (relation.treaties.some((treaty) => treaty.type === "alliance" && treaty.expiresAtSlowTick > world.time.slowTick)) alliances.set(key, [relation.nationAId, relation.nationBId]);
@@ -201,6 +207,29 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
   for (const id of active) if (!chronicle.firstSeenTick.has(id)) chronicle.firstSeenTick.set(id, tick);
   chronicle.knownWarIds = wars;
   chronicle.activeNationIds = active;
+}
+
+/**
+ * Announces when a nation strictly overtakes the national research total of the incumbent leader.
+ *
+ * @param world World to read.
+ * @param chronicle Chronicle to update.
+ * @param baseline True on the first observation, which only records the incumbent.
+ * @param name Resolves a nation id to its display name.
+ */
+function observeTechLeader(world: WorldState, chronicle: Chronicle, baseline: boolean, name: (id: NationId) => string): void {
+  const totals = new Map<NationId, number>();
+  for (const nation of world.nations) {
+    if (!isNationActive(nation)) continue;
+    const levels = world.research?.byNationId.get(nation.id)?.levels;
+    if (levels) totals.set(nation.id, Object.values(levels).reduce((sum, level) => sum + level, 0));
+  }
+  const incumbentTotal = chronicle.techLeaderId === null ? 0 : (totals.get(chronicle.techLeaderId) ?? 0);
+  let best: NationId | null = null, bestTotal = Math.max(incumbentTotal, TECH_LEAD_MIN_LEVELS - 1);
+  for (const [id, total] of totals) if (total > bestTotal) { best = id; bestTotal = total; }
+  if (best === null) return;
+  if (!baseline) append(chronicle, world.time.fastTick, "tech-leader", `${name(best)} now leads the world in research.`, [best], [name(best)]);
+  chronicle.techLeaderId = best;
 }
 
 /**
