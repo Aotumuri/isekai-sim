@@ -233,7 +233,7 @@ canvas {
 .chronicle-panel li { padding: 3px 0; border-top: 1px solid #243750; }
 .chronicle-war-declared { color: #ff9b8a; }
 .chronicle-capital-fell, .chronicle-nation-fell { color: #f2c46d; }
-.chronicle-alliance-formed, .chronicle-new-leader, .chronicle-nation-risen { color: #8fd6a0; }
+.chronicle-exile-began, .chronicle-alliance-formed, .chronicle-new-leader, .chronicle-nation-risen { color: #8fd6a0; }
 
 .ranking-panel { position: fixed; top: 12px; left: 12px; width: 220px; z-index: 15; padding: 8px 12px; border: 1px solid #3a506d; border-radius: 8px; background: rgba(15, 26, 40, 0.85); color: #e7edf6; font: 12px/1.4 "Noto Sans", system-ui, sans-serif; }
 .ranking-panel h3 { margin: 0 0 6px; font-size: 13px; }

@@ -5,7 +5,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
 /** Kinds of headline the chronicle can record. */
-export type ChronicleEntryKind = "war-declared" | "war-ended" | "nation-fell" | "nation-risen" | "capital-fell" | "new-leader" | "alliance-formed" | "alliance-ended";
+export type ChronicleEntryKind = "war-declared" | "war-ended" | "nation-fell" | "nation-risen" | "capital-fell" | "new-leader" | "alliance-formed" | "alliance-ended" | "exile-began" | "exile-ended";
 
 /** One headline in the world chronicle. */
 export interface ChronicleEntry {
@@ -27,6 +27,7 @@ export interface Chronicle {
   capitalFallCounts: Map<NationId, number>;
   leaderId: NationId | null;
   alliances: Map<string, [NationId, NationId]>;
+  exiledNationIds: Set<NationId>;
 }
 
 /** Maximum retained headlines. */
@@ -38,7 +39,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map() };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set() };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationId?: NationId): void {
@@ -97,6 +98,13 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     for (const [key, [a, b]] of chronicle.alliances) if (!alliances.has(key)) append(chronicle, tick, "alliance-ended", `The alliance between ${name(a)} and ${name(b)} has ended.`, a);
   }
   chronicle.alliances = alliances;
+  const exiled = new Set<NationId>();
+  for (const [id, record] of world.exileGovernments?.byNationId ?? []) if (record.status === "exiled") exiled.add(id);
+  if (!baseline) {
+    for (const id of exiled) if (!chronicle.exiledNationIds.has(id)) append(chronicle, tick, "exile-began", `The government of ${name(id)} has fled into exile.`, id);
+    for (const id of chronicle.exiledNationIds) if (!exiled.has(id)) append(chronicle, tick, "exile-ended", `The exiled government of ${name(id)} is no more.`, id);
+  }
+  chronicle.exiledNationIds = exiled;
   chronicle.knownWarIds = wars;
   chronicle.activeNationIds = active;
 }

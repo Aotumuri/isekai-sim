@@ -67,3 +67,17 @@ test("chronicle reports alliances forming and ending", () => {
   observeChronicle(world, chronicle);
   assert.equal(chronicle.entries.at(-1)?.kind, "alliance-ended");
 });
+
+test("chronicle reports exile governments beginning and ending", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const id = world.nations[0]!.id;
+  const record = { status: "exiled" } as unknown as NonNullable<typeof world.exileGovernments>["byNationId"] extends Map<unknown, infer V> ? V : never;
+  world.exileGovernments = { byNationId: new Map([[id, record]]), version: 1 };
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.at(-1)?.kind, "exile-began");
+  world.exileGovernments.byNationId.get(id)!.status = "dissolved";
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.at(-1)?.kind, "exile-ended");
+});
