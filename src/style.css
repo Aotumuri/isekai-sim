@@ -235,7 +235,9 @@ canvas {
 .chronicle-capital-fell, .chronicle-nation-fell { color: #f2c46d; }
 .chronicle-exile-began, .chronicle-alliance-formed, .chronicle-new-leader, .chronicle-nation-risen { color: #8fd6a0; }
 
-.ranking-panel { position: fixed; top: 150px; left: 12px; width: 220px; z-index: 15; padding: 8px 12px; border: 1px solid #3a506d; border-radius: 8px; background: rgba(15, 26, 40, 0.85); color: #e7edf6; font: 12px/1.4 "Noto Sans", system-ui, sans-serif; }
+.left-column { position: fixed; top: 150px; left: 12px; width: 244px; z-index: 15; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.left-column > * { pointer-events: auto; }
+.ranking-panel { width: 220px; padding: 8px 12px; border: 1px solid #3a506d; border-radius: 8px; background: rgba(15, 26, 40, 0.85); color: #e7edf6; font: 12px/1.4 "Noto Sans", system-ui, sans-serif; }
 .ranking-panel h3 { margin: 0 0 6px; font-size: 13px; }
 .ranking-panel ol { margin: 0; padding: 0; list-style: none; }
 .ranking-panel li { position: relative; height: 20px; margin-bottom: 3px; border-radius: 3px; background: #1a2b40; cursor: pointer; overflow: hidden; }
@@ -254,3 +256,8 @@ canvas {
 .chronicle-title::after { content: " ▾"; color: #8aa0bd; }
 .chronicle-collapsed .chronicle-title::after { content: " ▸"; }
 .chronicle-collapsed > :not(.chronicle-title):not(ol) { display: none; }
+.war-panel { width: 220px; padding: 8px 12px; border: 1px solid #3a506d; border-radius: 8px; background: rgba(15, 26, 40, 0.85); color: #e7edf6; font: 12px/1.4 "Noto Sans", system-ui, sans-serif; }
+.war-panel h3 { margin: 0 0 6px; font-size: 13px; }
+.war-panel ol { margin: 0; padding: 0; list-style: none; }
+.war-panel li { padding: 2px 0; color: #ff9b8a; cursor: pointer; }
+.war-panel li:hover { background: #1c2f47; }

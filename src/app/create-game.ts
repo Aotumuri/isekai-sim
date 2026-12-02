@@ -24,6 +24,7 @@ import { createWorld } from "../sim/create-world";
 import { leavePlayerNation } from "../sim/player-nation";
 import { createSimClock, getSpeedMultiplier } from "../sim/time";
 import { updateSimulation } from "../sim/update";
+import { attachWarPanel } from "./war-panel";
 import { attachTimeControls } from "./time-controls";
 import type { WorldState } from "../sim/world-state";
 
@@ -89,7 +90,11 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const societyPanel = attachSocietyPanel(root, world, clock);
   attachTimeControls(clock);
   const updateChronicle = attachChroniclePanel(root, world, clock);
-  const updateRanking = attachRankingPanel(root, world);
+  // Left-column panels stack in one container so they never overlap each other.
+  const leftColumn = Object.assign(document.createElement("div"), { className: "left-column" });
+  root.append(leftColumn);
+  const updateRanking = attachRankingPanel(leftColumn, world);
+  const updateWars = attachWarPanel(leftColumn, world);
   const timeHud = attachTimeHud(renderer);
   const frontDebugOverlay = attachFrontDebugOverlay(renderer, world);
   const playerMap = attachPlayerMap(renderer, world);
@@ -152,6 +157,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     societyPanel.update();
     updateChronicle();
     updateRanking();
+    updateWars();
     nationInfoBar.update();
     frontDebugOverlay.update();
     drawUnits(
