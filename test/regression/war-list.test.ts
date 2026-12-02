@@ -14,6 +14,7 @@ test("war list reports ongoing wars with their duration", () => {
   const list = getWarList(world, 5);
   assert.equal(list.length, 1);
   assert.equal(list[0]!.durationDays, 30);
+  assert.equal(list[0]!.aggressorHoldings, 0);
   assert.equal(list[0]!.cause, undefined);
   world.wars[0]!.cause = "revanche";
   assert.equal(getWarList(world, 5)[0]!.cause, "revanche");

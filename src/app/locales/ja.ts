@@ -17,6 +17,7 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   rankingTitle: "最大国ランキング",
   warsTitle: "進行中の戦争",
   warsEmpty: "今のところ平和です。",
+  warHoldingsHint: "占領中の地区：侵攻側が{0}、防衛側が{1}",
   daysSuffix: "日",
   rankingHint: "全陸地に占める割合。行をクリックでその国を選択。",
   chronicleEmpty: "まだ出来事はありません。歴史が動くとここに見出しが出ます。",

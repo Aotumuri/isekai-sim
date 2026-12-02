@@ -1,5 +1,5 @@
 // Lists ongoing wars so conflicts are visible without reading the chronicle.
-import { detectUiLanguage, translateMessage, translateWarCause } from "./i18n";
+import { detectUiLanguage, tr, translateMessage, translateWarCause } from "./i18n";
 import { getWarList } from "../sim/war-list";
 import { selectMapNation } from "../render/map-view-state";
 import type { WorldState } from "../sim/world-state";
@@ -30,9 +30,10 @@ export function attachWarPanel(root: HTMLElement, world: WorldState): () => void
     empty.hidden = entries.length > 0;
     list.replaceChildren(...entries.map((entry) => {
       const item = document.createElement("li");
-      item.textContent = `${entry.aggressorName} ⚔ ${entry.defenderName} · ${entry.durationDays}${translateMessage(language, "daysSuffix")}`;
+      item.textContent = `${entry.aggressorName} ⚔ ${entry.defenderName} · ${entry.durationDays}${translateMessage(language, "daysSuffix")}${entry.aggressorHoldings || entry.defenderHoldings ? ` · +${entry.aggressorHoldings}/−${entry.defenderHoldings}` : ""}`;
       const cause = entry.cause ? translateWarCause(language, entry.cause) : undefined;
-      if (cause) item.title = cause;
+      const hint = entry.aggressorHoldings || entry.defenderHoldings ? tr("warHoldingsHint", entry.aggressorHoldings, entry.defenderHoldings) : "";
+      item.title = [cause, hint].filter(Boolean).join("\n");
       item.addEventListener("click", () => selectMapNation(world, entry.aggressorId));
       return item;
     }));

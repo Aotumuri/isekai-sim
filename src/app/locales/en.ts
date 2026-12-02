@@ -17,6 +17,7 @@ export const EN_MESSAGES = {
   warsTitle: "Ongoing Wars",
   warsEmpty: "At peace for now.",
   daysSuffix: " days",
+  warHoldingsHint: "Occupied districts: {0} held by the aggressor, {1} by the defender",
   rankingHint: "Share of all land. Click a row to select the nation.",
   chronicleEmpty: "No news yet. Headlines appear here as history unfolds.",
   chronicleHint: "Click the title to fold or unfold.",

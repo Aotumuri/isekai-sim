@@ -4,4 +4,4 @@ An observation-only panel at the top left of the map lists the five largest acti
 
 ## Ongoing wars panel
 
-`src/app/war-panel.ts` lists up to four ongoing wars below the ranking (`getWarList` in `src/sim/war-list.ts`, longest-running first, test wars excluded). Each row shows the aggressor, the defender, and the war's duration in days; clicking a row selects the aggressor, and hovering shows why the war began when a cause is recorded. Both panels live in one `.left-column` container so they never overlap.
+`src/app/war-panel.ts` lists up to four ongoing wars below the ranking (`getWarList` in `src/sim/war-list.ts`, longest-running first, test wars excluded). Each row shows the aggressor, the defender, and the war's duration in days; clicking a row selects the aggressor, hovering shows why the war began when a cause is recorded, and each row ends with `+A/−D`, the districts each side occupies. Both panels live in one `.left-column` container so they never overlap.
