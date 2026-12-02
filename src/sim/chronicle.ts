@@ -5,7 +5,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
 /** Kinds of headline the chronicle can record. */
-export type ChronicleEntryKind = "war-declared" | "war-ended" | "nation-fell" | "nation-risen" | "capital-fell" | "new-leader";
+export type ChronicleEntryKind = "war-declared" | "war-ended" | "nation-fell" | "nation-risen" | "capital-fell" | "new-leader" | "alliance-formed" | "alliance-ended";
 
 /** One headline in the world chronicle. */
 export interface ChronicleEntry {
@@ -26,6 +26,7 @@ export interface Chronicle {
   activeNationIds: Set<NationId> | null;
   capitalFallCounts: Map<NationId, number>;
   leaderId: NationId | null;
+  alliances: Map<string, [NationId, NationId]>;
 }
 
 /** Maximum retained headlines. */
@@ -37,7 +38,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map() };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationId?: NationId): void {
@@ -87,6 +88,15 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     append(chronicle, tick, "new-leader", `${name(leader.id)} is now the largest nation.`, leader.id);
     chronicle.leaderId = leaderId;
   } else if (!chronicle.leaderId || (incumbent && !overtaken && !isNationActive(incumbent))) chronicle.leaderId = leaderId;
+  const alliances = new Map<string, [NationId, NationId]>();
+  for (const [key, relation] of world.diplomacy?.relations ?? []) {
+    if (relation.treaties.some((treaty) => treaty.type === "alliance" && treaty.expiresAtSlowTick > world.time.slowTick)) alliances.set(key, [relation.nationAId, relation.nationBId]);
+  }
+  if (!baseline) {
+    for (const [key, [a, b]] of alliances) if (!chronicle.alliances.has(key)) append(chronicle, tick, "alliance-formed", `${name(a)} and ${name(b)} formed an alliance.`, a);
+    for (const [key, [a, b]] of chronicle.alliances) if (!alliances.has(key)) append(chronicle, tick, "alliance-ended", `The alliance between ${name(a)} and ${name(b)} has ended.`, a);
+  }
+  chronicle.alliances = alliances;
   chronicle.knownWarIds = wars;
   chronicle.activeNationIds = active;
 }

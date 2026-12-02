@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createChronicle, observeChronicle } from "../../src/sim/chronicle";
+import { getRelation } from "../../src/sim/diplomacy";
 import { declareWar } from "../../src/sim/war-state";
 import { createSocietyWorld } from "../helpers/society-world";
 
@@ -51,4 +52,18 @@ test("chronicle reports a new largest nation only after strict overtaking", () =
   other!.macroRegionIds = [...leader!.macroRegionIds, ...other!.macroRegionIds, "extra" as never];
   observeChronicle(world, chronicle);
   assert.equal(chronicle.entries.at(-1)?.kind, "new-leader");
+});
+
+test("chronicle reports alliances forming and ending", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const [a, b] = world.nations;
+  const relation = getRelation(world, a!.id, b!.id);
+  relation.treaties.push({ type: "alliance", expiresAtSlowTick: world.time.slowTick + 50 });
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.at(-1)?.kind, "alliance-formed");
+  relation.treaties.length = 0;
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.at(-1)?.kind, "alliance-ended");
 });
