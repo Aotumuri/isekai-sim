@@ -31,7 +31,9 @@ export function updateOccupation(world: WorldState): void {
   const dirtyMesoIds = new Set<MesoRegionId>();
   let mesoChanged = false;
 
-  for (const meso of world.mesoRegions) {
+  // Only regions holding units or an existing occupation can change state.
+  const candidates = collectCandidateMesos(world, unitsByMesoId, mesoOccupation);
+  for (const meso of candidates) {
     if (!isPassable(meso)) {
       if (mesoOccupation.delete(meso.id)) {
         dirtyMesoIds.add(meso.id);
@@ -72,13 +74,24 @@ export function updateOccupation(world: WorldState): void {
     }
   }
 
-  const macroOccupation = computeMacroOccupation(
-    world.macroRegions,
-    mesoOccupation,
-    WORLD_BALANCE.war.macroOccupationRatio,
-  );
+  // Macro occupation depends only on meso occupation and macro ownership.
+  const lastSignature = macroSignatureByOccupation.get(world.occupation);
+  const needsMacroRecompute =
+    mesoChanged ||
+    lastSignature === undefined ||
+    lastSignature.mesoById !== world.occupation.mesoById ||
+    lastSignature.mesoCount !== world.occupation.mesoById.size ||
+    lastSignature.territoryVersion !== world.territoryVersion;
+  const macroOccupation = needsMacroRecompute
+    ? computeMacroOccupation(
+        world.macroRegions,
+        mesoOccupation,
+        WORLD_BALANCE.war.macroOccupationRatio,
+      )
+    : world.occupation.macroById;
 
-  const macroChanged = !mapsEqual(macroOccupation, world.occupation.macroById);
+  const macroChanged =
+    needsMacroRecompute && !mapsEqual(macroOccupation, world.occupation.macroById);
   if (mesoChanged || macroChanged) {
     if (macroChanged) {
       markChangedMacroMesosDirty(
@@ -95,6 +108,42 @@ export function updateOccupation(world: WorldState): void {
     world.occupation.macroById = macroOccupation;
     world.occupation.version += 1;
   }
+  macroSignatureByOccupation.set(world.occupation, {
+    mesoById: world.occupation.mesoById,
+    mesoCount: world.occupation.mesoById.size,
+    territoryVersion: world.territoryVersion,
+  });
+}
+
+interface MacroSignature {
+  mesoById: Map<MesoRegionId, NationId>;
+  mesoCount: number;
+  territoryVersion: number;
+}
+
+const macroSignatureByOccupation = new WeakMap<OccupationState, MacroSignature>();
+const mesoIndexByRegions = new WeakMap<MesoRegion[], Map<MesoRegionId, number>>();
+
+/** Lists regions that hold units or an occupation, in world region order. */
+function collectCandidateMesos(
+  world: WorldState,
+  unitsByMesoId: Map<MesoRegionId, UnitState[]>,
+  mesoOccupation: Map<MesoRegionId, NationId>,
+): MesoRegion[] {
+  let indexById = mesoIndexByRegions.get(world.mesoRegions);
+  if (!indexById || indexById.size !== world.mesoRegions.length) {
+    indexById = new Map(world.mesoRegions.map((meso, index) => [meso.id, index]));
+    mesoIndexByRegions.set(world.mesoRegions, indexById);
+  }
+  const ids = new Set<MesoRegionId>(unitsByMesoId.keys());
+  for (const id of mesoOccupation.keys()) ids.add(id);
+  const indices: number[] = [];
+  for (const id of ids) {
+    const index = indexById.get(id);
+    if (index !== undefined) indices.push(index);
+  }
+  indices.sort((a, b) => a - b);
+  return indices.map((index) => world.mesoRegions[index]);
 }
 
 function markChangedMacroMesosDirty(
