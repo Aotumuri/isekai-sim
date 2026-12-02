@@ -290,7 +290,7 @@ export function updateDiplomaticRelations(world: WorldState): void {
       ({ alliance: 22, "non-aggression": 8, trade: 8, research: 8, dynastic: 14, cultural: 6, truce: 2 }[treaty.type]), 0);
     // Evidence of cooperation can overcome ideological friction. Personality alone cannot drift every pair to +100.
     const targetOpinion = clamp((cooperation - 0.5) * 45 + affinity * 30 + (relation.trust - 40) * 0.45 +
-      treatyGoodwill + (commonEnemy ? 25 : 0) + (hegemonId && a !== hegemonId && b !== hegemonId ? HEGEMON_FEAR_OPINION : 0) - relation.grievance * 0.5 - outrage * 0.65, -100, 100);
+      treatyGoodwill + (commonEnemy ? 25 : 0) + (hegemonId ? (a === hegemonId || b === hegemonId ? -HEGEMON_FEAR_OPINION : HEGEMON_FEAR_OPINION) : 0) - relation.grievance * 0.5 - outrage * 0.65, -100, 100);
     relation.opinion = clamp(relation.opinion + clamp((targetOpinion - relation.opinion) * 0.04, -2, 2), -100, 100);
     const distrust = Math.max(0, -affinity);
     const treatyTrust = relation.treaties.length ? 0.8 * (1 - distrust * 0.25) : 0.1 * (1 - distrust * 0.65);

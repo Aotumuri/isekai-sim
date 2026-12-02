@@ -55,4 +55,4 @@ The loser of a settlement that cedes land also gains domestic unrest pressure (4
 
 ## Hegemon fear
 
-When one nation holds at least 30% of all active land (and at least four nations exist), every other pair of nations gains +10 to their opinion target (`findHegemon`), so lesser powers drift together against the leader.
+When one nation holds at least 30% of all active land (and at least four nations exist), every other pair of nations gains +10 to their opinion target (`findHegemon`), while the hegemon's own relations lose 10, so lesser powers drift together against the leader.
