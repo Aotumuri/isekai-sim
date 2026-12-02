@@ -160,3 +160,17 @@ test("a research pact raises national science output by a fifth", async () => {
   assert(base > 0);
   assert(Math.abs(getNationalResearchSummary(pact.world, pact.nation.id).lastScience / base - 1.2) < 1e-9);
 });
+
+test("technology diffusion boosts only nations that trail the research leader", async () => {
+  const { getDiffusionBonus, DIFFUSION_BONUS_LIMIT } = await import("../../src/sim/research");
+  const { world, nation } = scene();
+  const other = world.nations[1]!;
+  getResearchPortfolio(world, other.id).levels.firepower = 10;
+  getResearchPortfolio(world, nation.id).levels.firepower = 7;
+  world.research!.leaderLevelTotal = 10;
+  assert(Math.abs(getDiffusionBonus(world, nation.id) - 0.06) < 1e-9);
+  assert.equal(getDiffusionBonus(world, other.id), 0);
+  getResearchPortfolio(world, nation.id).levels.firepower = 0;
+  world.research!.leaderLevelTotal = 100;
+  assert.equal(getDiffusionBonus(world, nation.id), DIFFUSION_BONUS_LIMIT);
+});

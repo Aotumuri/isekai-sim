@@ -43,6 +43,8 @@ export interface ResearchState {
   byNationId: Map<NationId, ResearchPortfolio>; lastSlowTick: number; lastRetrofitSlowTick: number;
   weaponsSpent: number; steelSpent: number; retrofits: number; refitAnnouncedGenerationByNationId: Map<string, number>;
   licensesShared: number; lastLicenseSlowTick: number; licenseCooldowns: Map<string, number>;
+  /** Highest national research total seen in the latest accounting cycle, used for technology diffusion. */
+  leaderLevelTotal?: number;
 }
 export interface WeaponDesign {
   family?: EquipmentFamily;
@@ -190,6 +192,26 @@ function allocateResearch(nation: NationRuntime, allocation: ResearchAllocation,
   return science;
 }
 
+/** Extra science output per research level a nation trails the world leader by. */
+export const DIFFUSION_BONUS_PER_LEVEL = 0.02;
+/** Largest science bonus technology diffusion can give. */
+export const DIFFUSION_BONUS_LIMIT = 0.3;
+
+/**
+ * Computes the free science bonus a lagging nation gets from knowledge spreading from the leader.
+ *
+ * @param world World to read.
+ * @param nationId Nation receiving the bonus.
+ * @returns A multiplier increment from 0 to DIFFUSION_BONUS_LIMIT.
+ */
+export function getDiffusionBonus(world: WorldState, nationId: NationId): number {
+  const leader = world.research?.leaderLevelTotal ?? 0;
+  const levels = world.research?.byNationId.get(nationId)?.levels;
+  if (!levels) return 0;
+  const own = Object.values(levels).reduce((sum, level) => sum + level, 0);
+  return Math.min(DIFFUSION_BONUS_LIMIT, Math.max(0, leader - own) * DIFFUSION_BONUS_PER_LEVEL);
+}
+
 /** Science output bonus per research pact partner. */
 export const RESEARCH_PACT_BONUS = 0.2;
 /** Number of research pact partners that still add to the bonus. */
@@ -204,7 +226,7 @@ function advanceResearch(world: WorldState, nationId: NationId, { family, progra
   const branches = FAMILY_RESEARCH_BRANCHES[family];
   program.primaryBranch = [...branches].sort((a, b) => priorities[b] - priorities[a])[0]!;
   // Each research pact adds a fifth to the nation's output, up to three partners.
-  science *= 1 + RESEARCH_PACT_BONUS * Math.min(RESEARCH_PACT_PARTNER_LIMIT, countResearchPartners(world, nationId));
+  science *= 1 + RESEARCH_PACT_BONUS * Math.min(RESEARCH_PACT_PARTNER_LIMIT, countResearchPartners(world, nationId)) + getDiffusionBonus(world, nationId);
   program.lastScience = science;
   program.totalScience += science;
   program.status = "researching";
@@ -231,6 +253,9 @@ export function updateResearch(world: WorldState): void {
     state.byNationId.delete(id);
     for (const key of state.refitAnnouncedGenerationByNationId.keys()) if (key === id || key.startsWith(`${id}|`)) state.refitAnnouncedGenerationByNationId.delete(key);
   }
+  let leaderTotal = 0;
+  for (const portfolio of state.byNationId.values()) leaderTotal = Math.max(leaderTotal, Object.values(portfolio.levels).reduce((sum, level) => sum + level, 0));
+  state.leaderLevelTotal = leaderTotal;
   const cities = getCityTargetsByNation(world);
   const wars = buildWarAdjacency(world.wars);
   const manualGovernment = getManualGovernmentId(world);
