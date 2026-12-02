@@ -226,6 +226,8 @@ export const EN_MESSAGES = {
   inStock: "{0} {1} ({2} in stock)",
   allocationLine: "{0}% allocation",
   programLine: "{0} projects · last cycle {1}",
+  researchSpecialtyLine: "Research specialty: {0} ({1}) at level {2}.",
+  researchNoSpecialty: "No research specialty yet: no branch has reached level 3.",
   researchStatusLine: "{0} · {1} focus: {2} · Science per {3} days: program {4} / nation {5} · Completed {6} projects",
   researchPausedStatus: "Research paused",
   rsResearching: "Researching",

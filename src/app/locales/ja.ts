@@ -227,6 +227,8 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   inStock: "{0} {1}（在庫 {2}）",
   allocationLine: "配分{0}%",
   programLine: "{0}件完了 · 直近の周期 {1}",
+  researchSpecialtyLine: "研究の得意分野: {0}（{1}）レベル{2}。",
+  researchNoSpecialty: "得意分野はまだない: レベル3に達した分野がない。",
   researchStatusLine: "{0} · {1}の重点: {2} · {3}日あたりの科学: プログラム {4} / 国全体 {5} · 完了 {6}件",
   researchPausedStatus: "研究停止中",
   rsResearching: "研究中",

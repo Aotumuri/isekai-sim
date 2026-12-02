@@ -29,7 +29,7 @@ import { offerPeace } from "../sim/diplomatic-peace";
 import { sendArmsAid } from "../sim/arms-aid";
 import { refitUnit } from "../sim/equipment-development";
 import { proposeResourceTrade, TRADE_RESOURCE_VALUES, type TradeResource } from "../sim/international-trade";
-import { getNationalDesign, getResearchCost, getResearchPortfolio, getEquipmentResearchPriorities, getNationalResearchSummary, EQUIPMENT_FAMILIES, FAMILY_RESEARCH_BRANCHES, type EquipmentFamily, type ResearchPriority,
+import { getNationalDesign, getResearchCost, getResearchPortfolio, getEquipmentResearchPriorities, getNationalResearchSummary, getResearchSpecialty, EQUIPMENT_FAMILIES, FAMILY_RESEARCH_BRANCHES, type EquipmentFamily, type ResearchPriority,
   type ResearchBranch, type ResearchPortfolio } from "../sim/research";
 import { createSimulationSettings, getWarDeclarationMode } from "../sim/simulation-settings";
 import { licenseTechnology } from "../sim/technology-exchange";
@@ -93,7 +93,7 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
         <div class="society-selectors"><label>${tr("equipmentProgram")}<select data-control="research-family" aria-label="${tr("equipmentProgramAria")}">${familyOptions}</select></label>
         <label>${tr("priority")}<select data-control="research-priority" aria-label="${tr("priorityAria")}"><option value="auto">${tr("optAuto")}</option><option value="paused">${tr("optPaused")}</option><option value="low">${tr("optLow")}</option><option value="normal">${tr("optNormal")}</option><option value="high">${tr("optHigh")}</option></select></label></div>
         <div class="society-selectors"><label>${tr("researchFocus")}<select data-control="focus" aria-label="${tr("researchFocus")}"><option value="auto">${tr("optAuto")}</option>${branchOptions}</select></label><label>${tr("researchBudget")}<select data-control="investment" aria-label="${tr("researchBudget")}"><option value="economy">${tr("budgetEconomy")}</option><option value="balanced">${tr("budgetBalanced")}</option><option value="ambitious">${tr("budgetAmbitious")}</option></select></label></div>
-        <p class="society-note" data-view="research-status"></p><p class="society-note" data-view="prototype-materials"></p><div data-view="research"></div>
+        <p class="society-note" data-view="research-status"></p><p class="society-note" data-view="research-specialty"></p><p class="society-note" data-view="prototype-materials"></p><div data-view="research"></div>
         <p class="society-note" data-view="program-description"></p><h2 data-view="design-title">${tr("latestDesign")}</h2><div class="society-design" data-view="design"></div><p class="society-note">${tr("designNote")}</p>
         <div class="society-actions"><button type="button" data-action="refit">${tr("actRefit")}</button></div>
         <h2>${tr("techLicensing")}</h2><div class="society-trade-form"><label>${tr("techToLicense")}<select data-control="license" aria-label="${tr("licensedTechAria")}">${branchOptions}</select></label><button type="button" data-action="license">${tr("actLicense")}</button></div><p class="society-note">${tr("licenseNote")}</p>
@@ -234,6 +234,8 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
       return `<button type="button" data-research-family="${type}" aria-pressed="${type === family}"><strong>${EQUIPMENT_NAMES[type]}</strong><span>${priorityLabel(program.priority ?? "auto")} · ${tr("allocationLine", share)}</span><small>${tr("programLine", program.completedProjects, program.lastScience.toFixed(2))}</small></button>`;
     }).join("");
     setText("research-status", tr("researchStatusLine", settings.researchEnabled ? tr(RESEARCH_STATUS_KEYS[portfolio.status]) : tr("researchPausedStatus"), EQUIPMENT_NAMES[family], BRANCH_NAMES[portfolio.focus === "auto" ? portfolio.primaryBranch : portfolio.focus], DAYS_PER_SLOW_TICK, portfolio.lastScience.toFixed(2), summary.lastScience.toFixed(2), summary.completedProjects));
+    const specialty = getResearchSpecialty(world, a);
+    setText("research-specialty", specialty ? tr("researchSpecialtyLine", BRANCH_NAMES[specialty.branch], EQUIPMENT_NAMES[specialty.family], specialty.level) : tr("researchNoSpecialty"));
     view("research").innerHTML = FAMILY_RESEARCH_BRANCHES[family].map((branch) => {
       const cost = getResearchCost(portfolio, branch), percent = Math.min(100, portfolio.progress[branch] / cost * 100);
       return `<div class="society-research-row"><span>${BRANCH_NAMES[branch]}</span><b>Lv.${portfolio.levels[branch]}</b><progress aria-label="${tr("researchProgressAria", BRANCH_NAMES[branch])}" max="100" value="${percent}"></progress><small>${Math.floor(percent)}%</small></div>`;

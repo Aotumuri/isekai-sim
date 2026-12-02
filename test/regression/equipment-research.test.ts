@@ -174,3 +174,15 @@ test("technology diffusion boosts only nations that trail the research leader", 
   world.research!.leaderLevelTotal = 100;
   assert.equal(getDiffusionBonus(world, nation.id), DIFFUSION_BONUS_LIMIT);
 });
+
+test("a nation's research specialty is its strongest branch of at least level 3", async () => {
+  const { getResearchSpecialty } = await import("../../src/sim/research");
+  const world = createSocietyWorld();
+  const id = world.nations[0]!.id;
+  assert.equal(getResearchSpecialty(world, id), null);
+  const root = getResearchPortfolio(world, id);
+  root.levels.firepower = 2;
+  assert.equal(getResearchSpecialty(world, id), null);
+  root.levels.handling = 4;
+  assert.deepEqual(getResearchSpecialty(world, id), { branch: "handling", family: "Infantry", level: 4 });
+});

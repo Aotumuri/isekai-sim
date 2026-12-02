@@ -179,6 +179,29 @@ export function getNationalResearchSummary(world: WorldState, nationId: NationId
   return { lastScience: programs.reduce((sum, program) => sum + program.lastScience, 0), totalScience: programs.reduce((sum, program) => sum + program.totalScience, 0),
     completedProjects: programs.reduce((sum, program) => sum + program.completedProjects, 0) };
 }
+/** Lowest branch level that counts as a national research specialty. */
+export const SPECIALTY_MIN_LEVEL = 3;
+
+/**
+ * Finds the research branch a nation has pushed furthest across all its equipment programs.
+ *
+ * @param world World to read.
+ * @param nationId Nation to inspect.
+ * @returns The strongest branch with its level and family, or null while no branch reaches SPECIALTY_MIN_LEVEL.
+ */
+export function getResearchSpecialty(world: WorldState, nationId: NationId): { branch: ResearchBranch; family: EquipmentFamily; level: number } | null {
+  if (!world.research?.byNationId.has(nationId)) return null;
+  let best: { branch: ResearchBranch; family: EquipmentFamily; level: number } | null = null;
+  for (const family of EQUIPMENT_FAMILIES) {
+    const program = getResearchPortfolio(world, nationId, family);
+    for (const branch of FAMILY_RESEARCH_BRANCHES[family]) {
+      const level = program.levels[branch];
+      if (level >= SPECIALTY_MIN_LEVEL && level > (best?.level ?? 0)) best = { branch, family, level };
+    }
+  }
+  return best;
+}
+
 interface ResearchAllocation {
   family: EquipmentFamily;
   program: ResearchPortfolio;
