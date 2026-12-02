@@ -6,6 +6,7 @@ import { tr, type MessageKey } from "./i18n";
 import { TERRAIN_COLORS } from "../render/terrain-color";
 import { AGRICULTURE_COLORS } from "../render/agriculture-overlay";
 import { getPopulationLabel, isPopulationMode } from "../render/population-map";
+import { countReligionDistricts, getReligionColor } from "../sim/religions";
 import { POPULATION_DIMENSIONS, POPULATION_GROUPS, populationColor } from "../sim/regional-population";
 import type { NationId } from "../worldgen/nation";
 import { getNationFaction } from "../sim/factions";
@@ -115,7 +116,7 @@ export function attachMapControls(root: HTMLElement, renderer: Renderer, world: 
     if (!force && performance.now() - lastRender < 500) return;
     lastRender = performance.now();
     const claims = state.mode === "claims" && state.selectedNationId ? getMapClaims(world, state.selectedNationId) : [];
-    const contentKey = JSON.stringify([world.populationPolicyRevision ?? 0, world.exileGovernments?.version ?? 0, claims, state.mode, state.revision, world.factions?.version ?? 0,
+    const contentKey = JSON.stringify([world.religions?.version ?? 0, world.populationPolicyRevision ?? 0, world.exileGovernments?.version ?? 0, claims, state.mode, state.revision, world.factions?.version ?? 0,
       active.map((nation) => [nation.id, nation.name, nation.ideologyId]), world.occupation.version, world.territoryVersion, world.militaryAccess?.version ?? 0,
       state.diplomaticFocusId && state.targetNationId ? getDiplomaticStatus(world, state.diplomaticFocusId, state.targetNationId) : null]);
     if (contentKey === lastContentKey) return;
@@ -138,7 +139,11 @@ export function attachMapControls(root: HTMLElement, renderer: Renderer, world: 
         ${[...owners].map(([id, count]) => `<span class="map-legend-item">${tr("districtCount", esc(getNationName(world, id)), count)}</span>`).join("")}
         <p>${tr("claimsHelp")}</p>`;
     } else if (isPopulationMode(state.mode)) {
-      view("legend").innerHTML = `<h2>${tr("popByDistrict", getPopulationLabel(state.mode))}</h2>${POPULATION_GROUPS[state.mode].map((name, index) => `<span class="map-legend-item"><i style="background:${color(populationColor(index))}"></i>${name}</span>`).join("")}<p>${tr("popHelp")}</p>`;
+      const religions = state.mode === "faith" ? world.religions : undefined;
+      if (religions) {
+        const counts = countReligionDistricts(religions);
+        view("legend").innerHTML = `<h2>${tr("popByDistrict", getPopulationLabel(state.mode))}</h2>${[...religions.byId.values()].filter((religion) => counts.has(religion.id)).sort((a, b) => counts.get(b.id)! - counts.get(a.id)!).map((religion) => `<span class="map-legend-item"><i style="background:${color(getReligionColor(religions, religion))}"></i>${esc(religion.name)} · ${counts.get(religion.id)}</span>`).join("")}<p>${tr("fcFaithLegendHelp")}</p><p>${tr("popHelp")}</p>`;
+      } else view("legend").innerHTML = `<h2>${tr("popByDistrict", getPopulationLabel(state.mode))}</h2>${POPULATION_GROUPS[state.mode].map((name, index) => `<span class="map-legend-item"><i style="background:${color(populationColor(index))}"></i>${name}</span>`).join("")}<p>${tr("popHelp")}</p>`;
     } else if (state.mode === "government") {
       const counts = new Map<GovernmentForm, number>();
       for (const nation of active) counts.set(getGovernmentForm(world, nation), (counts.get(getGovernmentForm(world, nation)) ?? 0) + 1);

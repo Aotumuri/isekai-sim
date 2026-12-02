@@ -11,6 +11,7 @@ import { attachTradeHubMarkers } from "../render/draw/trade-hub-markers";
 import { attachPowerHistoryPanel } from "./power-history-panel";
 import { getWorldTension } from "../sim/world-tension";
 import { attachRecordsPanel } from "./records-panel";
+import { attachFaithCulturePanel } from "./faith-culture-panel";
 import { createDefaultWorldConfig, createWorldConfig, type WorldMapPreset } from "../data/world-config";
 import { drawCityCapitalIcons } from "../render/draw/city-capital-icons";
 import { createFrontierMarkers } from "../render/draw/frontier-markers";
@@ -122,6 +123,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const updateRecords = attachRecordsPanel(leftColumn, world);
   const updateCommerce = attachCommercePanel(leftColumn, world);
   const updateHubMarkers = attachTradeHubMarkers(renderer.worldLayers.layers.TradeHubs, world);
+  const updateFaithCulture = attachFaithCulturePanel(leftColumn, world);
   const topBar = attachTopBar(root, clock, societyPanel.toggle);
   const societyDrawer = root.querySelector<HTMLElement>("#society-panel");
   if (societyDrawer) bindDrawerState(societyDrawer);
@@ -216,6 +218,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     updateRecords();
     updateCommerce();
     updateHubMarkers();
+    updateFaithCulture();
     frontDebugOverlay.update();
     frontierMarkers.update(world, nationColor);
     frontPulse.update(document.body.classList.contains(FRONT_PULSE_OFF_CLASS) ? [] : listFrontLinks(world), performance.now(), renderer.worldContainer.scale.x);

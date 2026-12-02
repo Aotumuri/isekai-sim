@@ -244,6 +244,8 @@ canvas {
 .records-list { margin: 0; padding: 0; list-style: none; }
 .records-list li { margin-bottom: 3px; }
 .records-collapsed .records-list { display: none; }
+.faith-panel.records-collapsed .faith-body { display: none; }
+.faith-body h4 { margin: 6px 0 3px; font-size: 12px; opacity: 0.8; }
 .power-chart { display: block; border-radius: 4px; background: #101c2b; }
 .power-legend { display: flex; flex-wrap: wrap; gap: 2px 8px; margin: 4px 0 2px; }
 .power-legend-entry { padding-left: 4px; border-left: 8px solid; color: #c4d2e6; }
