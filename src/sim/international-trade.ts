@@ -18,6 +18,8 @@ import { getUnitCombatStrength } from "./unit-strength";
 import type { WorldState } from "./world-state";
 import { INDUSTRIAL_RESOURCES, type IndustrialResource } from "./resource-planning";
 import { updateIndustrialProcurement } from "./industrial-procurement";
+import { getTradeValue } from "./market-prices";
+import { recordTradeDelivery } from "./trade-hubs";
 
 export const TRADE_RESOURCES = [...INDUSTRIAL_RESOURCES, "food", "cash"] as const;
 export type TradeResource = typeof TRADE_RESOURCES[number];
@@ -181,7 +183,7 @@ function dispatchTrade(world: WorldState, sellerId: NationId, buyerId: NationId,
     (!humanitarian && !purchase && requestedAmount <= 0)) return false;
   if (!hasTradeAgreement(world, sellerId, buyerId) || isTradeEmbargoed(world, sellerId, buyerId)) return false;
   if (!humanitarian && !purchase) {
-    const ratio = offeredAmount * TRADE_RESOURCE_VALUES[offeredResource] / (requestedAmount * TRADE_RESOURCE_VALUES[requestedResource]);
+    const ratio = offeredAmount * getTradeValue(world, offeredResource) / (requestedAmount * getTradeValue(world, requestedResource));
     if (ratio < 0.8 || ratio > 1.25) return false;
   }
   const state = getInternationalTradeState(world);
@@ -204,8 +206,8 @@ function dispatchTrade(world: WorldState, sellerId: NationId, buyerId: NationId,
       observeCharterFuel(world, seller, false, shippingFuel, 0);
       return false;
     }
-    const costPerUnit = TRADE_RESOURCE_VALUES[offeredResource] * purchase.markup;
-    const freight = shippingFuel * TRADE_RESOURCE_VALUES.fuel * purchase.markup;
+    const costPerUnit = getTradeValue(world, offeredResource) * purchase.markup;
+    const freight = shippingFuel * getTradeValue(world, "fuel") * purchase.markup;
     const cash = getTradeStock(buyer, "cash") - Math.max(resourceReserve(buyer, "cash"), purchase.cashReserve);
     const reserveAndFreight = offeredResource === "fuel" && shippingFuel > 0
       ? Math.max(exportFloor, fuelReserve) + shippingFuel : exportFloor;
@@ -317,6 +319,7 @@ export function updateInternationalTrade(world: WorldState): void {
           const from = deal.route.regionIds[0], to = deal.route.regionIds.at(-1);
           if (from && to) exchangePortPopulation(world, from, to);
         }
+        recordTradeDelivery(world, deal);
         deal.status = "delivered"; state.delivered += 1; getDiplomacyState(world).tradeDeliveries += 1;
         if (deal.industrialPurchase && state.procurement) {
           const resource = deal.offeredResource as IndustrialResource;
@@ -350,7 +353,7 @@ export function updateInternationalTrade(world: WorldState): void {
     const requested = INDUSTRIAL_RESOURCES.find((resource) => resource !== offered && surplus(b, resource) > 1.5 && surplus(a, resource) < surplus(b, resource) * 0.6);
     if (!offered || !requested) continue;
     const amount = Math.min(12, (getTradeStock(a, offered) - resourceReserve(a, offered)) * 0.15,
-      (getTradeStock(b, requested) - resourceReserve(b, requested)) * TRADE_RESOURCE_VALUES[requested] / TRADE_RESOURCE_VALUES[offered] * 0.15);
-    if (amount >= 1) proposeResourceTrade(world, a.id, b.id, offered, amount, requested, amount * TRADE_RESOURCE_VALUES[offered] / TRADE_RESOURCE_VALUES[requested]);
+      (getTradeStock(b, requested) - resourceReserve(b, requested)) * getTradeValue(world, requested) / getTradeValue(world, offered) * 0.15);
+    if (amount >= 1) proposeResourceTrade(world, a.id, b.id, offered, amount, requested, amount * getTradeValue(world, offered) / getTradeValue(world, requested));
   }
 }

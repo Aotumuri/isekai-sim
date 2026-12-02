@@ -28,7 +28,8 @@ import { findWar } from "../sim/war-state";
 import { offerPeace } from "../sim/diplomatic-peace";
 import { sendArmsAid } from "../sim/arms-aid";
 import { refitUnit } from "../sim/equipment-development";
-import { proposeResourceTrade, TRADE_RESOURCE_VALUES, type TradeResource } from "../sim/international-trade";
+import { getTradeValue } from "../sim/market-prices";
+import { proposeResourceTrade, type TradeResource } from "../sim/international-trade";
 import { getNationalDesign, getResearchCost, getResearchPortfolio, getEquipmentResearchPriorities, getNationalResearchSummary, getResearchSpecialty, hasDoctrineAffinity, EQUIPMENT_FAMILIES, FAMILY_RESEARCH_BRANCHES, type EquipmentFamily, type ResearchPriority,
   type ResearchBranch, type ResearchPortfolio } from "../sim/research";
 import { createSimulationSettings, getWarDeclarationMode } from "../sim/simulation-settings";
@@ -206,7 +207,7 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
     const amount = Number(control("amount").value);
     setText("materials", STRATEGIC_RESOURCES.filter((resource) => nation?.resources[resource] !== undefined)
       .map((resource) => `${RESOURCE_NAMES[resource]}: ${Math.floor(nation!.resources[resource] ?? 0)}`).join(" · "));
-    setText("exchange", tr("exchangeLine", Number.isFinite(amount) ? amount : 0, RESOURCE_NAMES[offered], (Number.isFinite(amount) ? amount * TRADE_RESOURCE_VALUES[offered] / TRADE_RESOURCE_VALUES[requested] : 0).toFixed(1), RESOURCE_NAMES[requested]));
+    setText("exchange", tr("exchangeLine", Number.isFinite(amount) ? amount : 0, RESOURCE_NAMES[offered], (Number.isFinite(amount) ? amount * getTradeValue(world, offered) / getTradeValue(world, requested) : 0).toFixed(1), RESOURCE_NAMES[requested]));
     const trades = (world.internationalTrade?.deals ?? []).filter((deal) => deal.sellerId === a || deal.buyerId === a).slice(-4);
     const aid = (world.armsAid?.shipments ?? []).filter((shipment) => shipment.donorId === a || shipment.recipientId === a).slice(-3);
     const statusName = { "in-transit": tr("statusInTransit"), delivered: tr("statusDelivered"), returned: tr("statusReturned") };
@@ -333,7 +334,7 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
     else if (action === "break-trade") success = breakTreaty(world, a, b, "trade");
     else if (action === "exchange") {
       const offered = control("export").value as TradeResource, requested = control("import").value as TradeResource, amount = Number(control("amount").value);
-      success = proposeResourceTrade(world, a, b, offered, amount, requested, amount * TRADE_RESOURCE_VALUES[offered] / TRADE_RESOURCE_VALUES[requested]);
+      success = proposeResourceTrade(world, a, b, offered, amount, requested, amount * getTradeValue(world, offered) / getTradeValue(world, requested));
     } else if (action === "license") success = licenseTechnology(world, a, b, control("license").value as ResearchBranch, control("research-family").value as EquipmentFamily);
     else if (action === "refit") {
       let count = 0;

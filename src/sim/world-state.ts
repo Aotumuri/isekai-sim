@@ -88,6 +88,8 @@ export interface WorldState {
   research?: ResearchState;
   tradeEmbargoes?: Map<NationId, Set<NationId>>;
   internationalTrade?: InternationalTradeState;
+  /** Market prices, trade hubs, economic cycles, guilds and mercenaries. */
+  commerce?: import("./commerce-state").CommerceState;
   lastTaxCollectionTick?: number;
   publicWorks?: Map<MesoRegionId, PublicWork>;
   recentAcquisitions?: Map<MesoRegionId, RecentAcquisition>;

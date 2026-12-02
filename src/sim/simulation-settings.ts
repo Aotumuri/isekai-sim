@@ -39,6 +39,8 @@ export interface SimulationEvent {
   category: "diplomacy" | "research" | "aid" | "trade" | "military" | "politics";
   nationIds: string[];
   message: string;
+  /** Structured chronicle headline: its kind and the display names that fill its template. */
+  headline?: { kind: string; names: string[] };
 }
 
 export function hasPoliticalTurbulence(world: WorldState): boolean {

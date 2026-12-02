@@ -1,7 +1,8 @@
 import { hasTreaty, proposeTreaty, relationKey } from "./diplomacy";
 import { areFactionPartners } from "./factions";
 import { FAMINE_THRESHOLD, FOOD_INTERVAL } from "./food-supply";
-import { findTradeRoute, hasTradeAgreement, proposeResourceTrade, resourceReserve, sendGrainAid, TRADE_RESOURCE_VALUES } from "./international-trade";
+import { getTradeValue } from "./market-prices";
+import { findTradeRoute, hasTradeAgreement, proposeResourceTrade, resourceReserve, sendGrainAid } from "./international-trade";
 import { isNationActive } from "./nation-active";
 import type { NationRuntime } from "./nation-runtime";
 import { getManualGovernmentId } from "./player-nation";
@@ -46,7 +47,7 @@ export function updateFoodTrade(world: WorldState): void {
       shipment.buyerId === buyer.id && shipment.offeredResource === "food" ? sum + shipment.offeredAmount :
       shipment.sellerId === buyer.id && shipment.requestedResource === "food" ? sum + shipment.requestedAmount : sum, 0);
     const needed = food.demand * 7 - food.stock - incoming;
-    const affordable = Math.max(0, ((buyer.treasury?.balance ?? 0) - resourceReserve(buyer, "cash")) / TRADE_RESOURCE_VALUES.food);
+    const affordable = Math.max(0, ((buyer.treasury?.balance ?? 0) - resourceReserve(buyer, "cash")) / getTradeValue(world, "food"));
     // Cover a famine warning window at the current ration and harvest rates.
     const ration = RATION_POLICIES[food.rationPolicy ?? "normal"];
     const deficit = food.demand * ration - food.harvest - (food.levy ?? 0);
@@ -63,7 +64,7 @@ export function updateFoodTrade(world: WorldState): void {
         if (!relation || relation.crisis || relation.opinion < 10 || relation.trust < 30 ||
           !findTradeRoute(world, seller.id, buyer.id) || !proposeTreaty(world, buyer.id, seller.id, "trade")) continue;
       }
-      if (proposeResourceTrade(world, seller.id, buyer.id, "food", amount, "cash", amount * TRADE_RESOURCE_VALUES.food)) break;
+      if (proposeResourceTrade(world, seller.id, buyer.id, "food", amount, "cash", amount * getTradeValue(world, "food"))) break;
     }
   }
 }

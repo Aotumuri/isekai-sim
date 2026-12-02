@@ -5,7 +5,8 @@ import { canIrrigate, installIrrigation, IRRIGATION_COST } from "../sim/irrigati
 import type { MesoRegionId } from "../worldgen/meso-region";
 import { RATION_POLICIES, setFoodAsylum, setGrainExportProtection, setRationPolicy, type RationPolicy } from "../sim/ration-policy";
 import { FAMINE_THRESHOLD, FOOD_INTERVAL, foodReserveDays, foodStorageLimit } from "../sim/food-supply";
-import { hasTradeAgreement, proposeResourceTrade, resourceReserve, sendGrainAid, TRADE_RESOURCE_VALUES } from "../sim/international-trade";
+import { getTradeValue } from "../sim/market-prices";
+import { hasTradeAgreement, proposeResourceTrade, resourceReserve, sendGrainAid } from "../sim/international-trade";
 import { isNationActive } from "../sim/nation-active";
 import type { NationRuntime } from "../sim/nation-runtime";
 import { getWarDeclarationMode } from "../sim/simulation-settings";
@@ -54,7 +55,7 @@ export function attachFoodControls(root: HTMLElement, world: WorldState, selecte
   const asylum = root.querySelector<HTMLInputElement>('[data-food-control="asylum"]')!;
   const storage = root.querySelector<HTMLButtonElement>('[data-food-action="storage"]')!;
   const protection = root.querySelector<HTMLInputElement>('[data-food-control="export-protection"]')!;
-  const price = () => Number(amount.value) * TRADE_RESOURCE_VALUES.food;
+  const price = () => Number(amount.value) * getTradeValue(world, "food");
 
   function update(nation: NationRuntime): void {
     const target = world.nations.find((item) => item.id === partner()), food = nation.food;
