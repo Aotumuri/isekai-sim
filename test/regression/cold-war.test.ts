@@ -4,10 +4,11 @@ import test from "node:test";
 import { createChronicle, observeChronicle } from "../../src/sim/chronicle";
 import { getRelation } from "../../src/sim/diplomacy";
 import { getFactionState, type Faction } from "../../src/sim/factions";
+import type { NationId } from "../../src/worldgen/nation";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { createSeededWorld } from "../helpers/seeded-world";
 
-function faction(id: string, name: string, memberIds: string[]): Faction {
+function faction(id: string, name: string, memberIds: NationId[]): Faction {
   return { id, name, founderId: memberIds[0]!, leaderId: memberIds[0]!, memberIds, createdAtSlowTick: 0,
     charter: { allowedIdeologyIds: [], defensiveObligation: "voluntary", offensiveObligation: "none", considerPersonality: false } };
 }

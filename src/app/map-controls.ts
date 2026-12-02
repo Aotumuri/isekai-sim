@@ -16,10 +16,13 @@ import { getOwnerByMesoId } from "../sim/world-cache";
 import type { WorldState } from "../sim/world-state";
 import { getMapView, selectMapNation, setMapMode, type MapMode } from "../render/map-view-state";
 import { CLAIM_COLORS, getMapClaims } from "../render/claim-map-data";
-import { DIPLOMATIC_COLORS, getDiplomaticStatus, getFactionColor, getOccupationSummary, getPoliticalFill, SUBJECT_MAP_MARKER } from "../render/political-map-data";
+import { GOVERNMENT_FORMS, getGovernmentForm, type GovernmentForm } from "../sim/government-forms";
+import { GOVERNMENT_COLORS, DIPLOMATIC_COLORS, getDiplomaticStatus, getFactionColor, getOccupationSummary, getPoliticalFill, SUBJECT_MAP_MARKER } from "../render/political-map-data";
 import { buildRegionBounds, findRegion } from "../render/region/hit-test";
 import type { Renderer } from "../render/renderer";
 import type { FrontDebugOverlay } from "../render/front-debug-overlay";
+const GOVERNMENT_FORM_KEYS = { kingdom: "govKingdomCount", empire: "govEmpireCount", republic: "govRepublicCount", theocracy: "govTheocracyCount", federation: "govFederationCount" } as const;
+
 const esc = (value: unknown) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]!));
 const POPULATION_KEYS = ["Q", "W", "R"] as const;
 const color = (value: number) => `#${value.toString(16).padStart(6, "0")}`;
@@ -39,7 +42,7 @@ const FARM_KEYS: readonly MessageKey[] = ["farmLimited", "farmWorkable", "farmPr
 export function attachMapControls(root: HTMLElement, renderer: Renderer, world: WorldState,
   debug: FrontDebugOverlay, society: { openDiplomacy: () => void; openFactions: () => void; close: () => void }, onRegionSelected?: (id: MesoRegionId | null) => void): { update: () => void } {
   const controls = document.createElement("section"); controls.className = "map-controls"; controls.setAttribute("aria-label", tr("mapDisplayLabel"));
-  controls.innerHTML = `<nav class="map-mode-buttons" aria-label="${tr("mapModesLabel")}"><button type="button" data-map-mode="political">${tr("modePolitical")}</button><button type="button" data-map-mode="terrain">${tr("modeTerrain")}</button><button type="button" data-map-mode="diplomacy">${tr("modeDiplomacy")} <kbd>E</kbd></button><button type="button" data-map-mode="factions">${tr("modeFactions")}</button><button type="button" data-map-mode="claims">${tr("modeClaims")} <kbd>C</kbd></button>${POPULATION_DIMENSIONS.map((mode, index) => `<button type="button" data-map-mode="${mode}">${getPopulationLabel(mode)} <kbd>${POPULATION_KEYS[index]}</kbd></button>`).join("")}<button type="button" data-map-mode="debug">${tr("modeDebug")} <kbd>F</kbd></button></nav>
+  controls.innerHTML = `<nav class="map-mode-buttons" aria-label="${tr("mapModesLabel")}"><button type="button" data-map-mode="political">${tr("modePolitical")}</button><button type="button" data-map-mode="terrain">${tr("modeTerrain")}</button><button type="button" data-map-mode="diplomacy">${tr("modeDiplomacy")} <kbd>E</kbd></button><button type="button" data-map-mode="factions">${tr("modeFactions")}</button><button type="button" data-map-mode="government">${tr("modeGovernment")}</button><button type="button" data-map-mode="claims">${tr("modeClaims")} <kbd>C</kbd></button>${POPULATION_DIMENSIONS.map((mode, index) => `<button type="button" data-map-mode="${mode}">${getPopulationLabel(mode)} <kbd>${POPULATION_KEYS[index]}</kbd></button>`).join("")}<button type="button" data-map-mode="debug">${tr("modeDebug")} <kbd>F</kbd></button></nav>
     <details class="map-display-options"><summary>${tr("displaySettings")}</summary><label><input type="checkbox" data-map-option="provinceBorders" checked>${tr("optProvinceBorders")}</label><label><input type="checkbox" data-map-option="districtBorders">${tr("optDistrictGrid")}</label><label><input type="checkbox" data-map-option="labels" checked>${tr("optCountryNames")}</label><label><input type="checkbox" data-map-option="occupations" checked>${tr("optOccupation")}</label><label><input type="checkbox" data-map-option="farmland">${tr("optFarmland")}</label><label><input type="checkbox" data-era-tint checked>${tr("optEraTint")}</label></details>
     <div class="map-selection" data-map-view="selection"></div><div class="map-legend" data-map-view="legend"></div><p class="map-message" role="status" data-map-view="message"></p>`;
   root.appendChild(controls);
@@ -136,6 +139,10 @@ export function attachMapControls(root: HTMLElement, renderer: Renderer, world: 
         <p>${tr("claimsHelp")}</p>`;
     } else if (isPopulationMode(state.mode)) {
       view("legend").innerHTML = `<h2>${tr("popByDistrict", getPopulationLabel(state.mode))}</h2>${POPULATION_GROUPS[state.mode].map((name, index) => `<span class="map-legend-item"><i style="background:${color(populationColor(index))}"></i>${name}</span>`).join("")}<p>${tr("popHelp")}</p>`;
+    } else if (state.mode === "government") {
+      const counts = new Map<GovernmentForm, number>();
+      for (const nation of active) counts.set(getGovernmentForm(world, nation), (counts.get(getGovernmentForm(world, nation)) ?? 0) + 1);
+      view("legend").innerHTML = `<h2>${tr("governmentColors")}</h2>${GOVERNMENT_FORMS.map((form) => `<span class="map-legend-item"><i style="background:${color(GOVERNMENT_COLORS[form])}"></i>${tr(GOVERNMENT_FORM_KEYS[form], counts.get(form) ?? 0)}</span>`).join("")}`;
     } else if (state.mode === "factions") {
       const factions = (world.factions?.factions ?? []).filter((faction) => faction.memberIds.some((id) => active.some((nation) => nation.id === id)));
       const nonAligned = active.filter((nation) => !getNationFaction(world, nation.id)).length;

@@ -1,6 +1,7 @@
 import { getSubjectOverlord } from "../sim/subject-governments";
 import { hasExileConflict, relationKey } from "../sim/diplomacy";
 import { areFactionPartners, getNationFaction } from "../sim/factions";
+import { getGovernmentForm, type GovernmentForm } from "../sim/government-forms";
 import { identityHash } from "../sim/nation-identity";
 import { findWar } from "../sim/war-state";
 import { getMesoById, getOwnerByMesoId } from "../sim/world-cache";
@@ -24,11 +25,19 @@ export function getDiplomaticStatus(world: WorldState, focus: NationId, other: N
   return relation && relation.opinion >= 25 ? "friendly" : "neutral";
 }
 const FACTION_PALETTE = [0x6ba7df, 0xe5a364, 0xb295d9, 0x72c3aa, 0xe28fba, 0xc4cb72, 0x79c7d6, 0xd77c70];
+/** Map fill of each form of government. */
+export const GOVERNMENT_COLORS: Record<GovernmentForm, number> = {
+  kingdom: 0xb28ad8, empire: 0xe3b84f, republic: 0x6aa8e0, theocracy: 0xe8e4d2, federation: 0x6cc79a,
+};
 export function getFactionColor(id: string): number { return FACTION_PALETTE[identityHash(id) % FACTION_PALETTE.length]!; }
 export function getPoliticalFill(world: WorldState, nationId: NationId): number {
   const view = world.mapView;
   if (view?.mode === "diplomacy" && view.diplomaticFocusId) return DIPLOMATIC_COLORS[getDiplomaticStatus(world, view.diplomaticFocusId, nationId)];
   if (view?.mode === "claims") return nationId === view.selectedNationId ? CLAIM_COLORS.home : CLAIM_COLORS.other;
+  if (view?.mode === "government") {
+    const nation = world.nations.find((item) => item.id === nationId);
+    return nation ? GOVERNMENT_COLORS[getGovernmentForm(world, nation)] : 0x7b8899;
+  }
   if (view?.mode === "factions") {
     const faction = getNationFaction(world, nationId);
     return faction ? getFactionColor(faction.id) : 0x7b8899;

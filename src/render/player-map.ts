@@ -13,9 +13,19 @@ import { clearLayer } from "./clear-layer";
 import { findSharedSegments, type Segment } from "./meso-border-geometry";
 import { getNationColor } from "./nation-color";
 import { CLAIM_COLORS, getClaimColor, getMapClaims } from "./claim-map-data";
+import { tr } from "../app/i18n";
+import { getGovernmentForm } from "../sim/government-forms";
 import { getMapView } from "./map-view-state";
 import { classifyPoliticalBoundary, getNationLabelAnchors, getPoliticalFill, getPlayerOccupations, SUBJECT_MAP_MARKER } from "./political-map-data";
 import type { Renderer } from "./renderer";
+
+const GOVERNMENT_LABEL_KEYS = { kingdom: "poFormKingdom", empire: "poFormEmpire", republic: "poFormRepublic", theocracy: "poFormTheocracy", federation: "poFormFederation" } as const;
+
+/** Localized form of government shown under a nation's name in the government map mode. */
+function governmentLabel(world: WorldState, nationId: NationId): string {
+  const nation = world.nations.find((item) => item.id === nationId);
+  return nation ? tr(GOVERNMENT_LABEL_KEYS[getGovernmentForm(world, nation)]) : "";
+}
 
 export function attachPlayerMap(renderer: Renderer, world: WorldState): { update: () => void } {
   const layer = renderer.worldLayers.layers.PlayerMap;
@@ -232,7 +242,7 @@ export function attachPlayerMap(renderer: Renderer, world: WorldState): { update
         const faction = getNationFaction(world, anchor.nationId);
         const subject = getSubjectOverlord(world, anchor.nationId);
         const name = getNationName(world, anchor.nationId, "short");
-        const text = (subject ? `${SUBJECT_MAP_MARKER} ${name}` : name) + (view.mode === "factions" ? `\n${faction?.name ?? "Non-aligned"}` : "");
+        const text = (subject ? `${SUBJECT_MAP_MARKER} ${name}` : name) + (view.mode === "factions" ? `\n${faction?.name ?? "Non-aligned"}` : view.mode === "government" ? `\n${governmentLabel(world, anchor.nationId)}` : "");
         const label = new Text(text, new TextStyle({ fontFamily: "Georgia, serif", fontSize: anchor.primary ? Math.min(22, 13 + Math.sqrt(anchor.regionCount) * 0.8) : 12,
           fontWeight: "600", fill: 0xf4f5ee, align: "center", stroke: 0x132237, strokeThickness: 3, letterSpacing: 0.7, dropShadow: true, dropShadowAlpha: 0.35, dropShadowDistance: 1 }));
         label.anchor.set(0.5);

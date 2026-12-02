@@ -25,6 +25,8 @@ When a capital falls, the ruler is killed in 35% of cases (`ruler-slain` headlin
 
 **Regime change.** When a disputed succession leaves unrest pressure at 65 or more, there is a 40% chance that the regime changes (`changeGovernmentAfterCrisis`): a monarchy falls and a republic is proclaimed (`regime-republic`), or, if the republic's character has aggression of 0.5 or more, a strongman seizes the crown (`regime-crown`). `convertGovernmentSystem` in `src/sim/politics.ts` resets the seats, coalition and next mandate, and unrest eases by 30.
 
+The **Government** map mode colors every nation by its form (kingdoms purple, empires gold, republics blue, theocracies ivory, federations green), labels each with its form, and lists how many nations hold each form.
+
 The chronicle records `ruler-died` (with name, epithet and years of reign), `succession` and `succession-dispute` headlines, localized in Japanese with the epithet translated.
 
 The politics drawer shows the reigning ruler and the years on the throne.
