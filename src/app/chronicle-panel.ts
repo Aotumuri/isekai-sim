@@ -16,7 +16,12 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState): () =
   const panel = document.createElement("aside");
   panel.className = "chronicle-panel";
   const list = document.createElement("ol");
-  panel.append(Object.assign(document.createElement("h3"), { textContent: "World Chronicle" }), list);
+  const followLabel = document.createElement("label");
+  followLabel.className = "chronicle-follow";
+  const followBox = document.createElement("input");
+  followBox.type = "checkbox";
+  followLabel.append(followBox, " Auto-follow headlines");
+  panel.append(Object.assign(document.createElement("h3"), { textContent: "World Chronicle" }), followLabel, list);
   root.append(panel);
   let renderedVersion = -1;
   let lastObservedTick = -1;
@@ -27,6 +32,9 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState): () =
     }
     if (chronicle.version === renderedVersion) return;
     renderedVersion = chronicle.version;
+    // The newest headline about a nation directs the map when auto-follow is on.
+    const newest = chronicle.entries.at(-1);
+    if (followBox.checked && newest?.nationId) selectMapNation(world, newest.nationId);
     list.replaceChildren(...chronicle.entries.slice(-12).reverse().map((entry) => {
       const item = document.createElement("li");
       item.className = `chronicle-${entry.kind}`;
