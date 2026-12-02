@@ -4,17 +4,10 @@ import type { NationId } from "../worldgen/nation";
 import { isNationActive } from "./nation-active";
 import { getNationCharacter } from "./nation-character";
 import { identityHash } from "./nation-identity";
-import { WORLD_BALANCE } from "../data/balance";
-import { createNationId } from "../worldgen/nation";
-import { createDefaultUnit } from "./create-units";
 import { getRelation } from "./diplomacy";
-import { splitFoodSupply } from "./food-supply";
-import { createNationResourceFlow, createNationResources, type NationRuntime } from "./nation-runtime";
+import { foundBreakawayNation } from "./nation-founding";
+import type { NationRuntime } from "./nation-runtime";
 import { establishRevolutionaryGovernment } from "./politics";
-import { nextScheduledTickRange } from "./schedule";
-import { splitTreasury } from "./treasury";
-import { transferTerritories } from "./territory-transfer";
-import { createUnitId } from "./unit";
 import { declareWar } from "./war-state";
 import { getMesoById } from "./world-cache";
 import { drawRulerName } from "./rulers";
@@ -131,30 +124,9 @@ function foundGovernorates(world: WorldState, year: number): void {
 function declareGovernorateIndependence(world: WorldState, governorate: Governorate, owner: NationRuntime): boolean {
   const regions = getMesoById(world);
   const land = governorate.regionIds.filter((id) => regions.get(id)?.type === "land");
-  if (!land.length || land.includes(owner.capitalMesoId)) return false;
-  const capitalId = land.find((id) => regions.get(id)?.building === "city") ?? land[0]!;
-  const newId = createNationId(world.nations.length);
-  const ownerLand = world.mesoRegions.filter((region) => region.type !== "sea" && world.macroRegions.some((macro) => macro.nationId === owner.id && macro.mesoRegionIds.includes(region.id))).length;
-  const share = Math.max(0.05, Math.min(0.4, land.length / Math.max(1, ownerLand)));
-  const unitRange = WORLD_BALANCE.production.unitSlowTickRange, declareRange = WORLD_BALANCE.war.declare.slowTickRange;
-  const resources = createNationResources();
-  for (const key of ["steel", "fuel", "manpower", "weapons"] as const) {
-    const taken = Math.floor(owner.resources[key] * share);
-    owner.resources[key] = Math.max(0, owner.resources[key] - taken);
-    resources[key] = taken;
-  }
-  const nation: NationRuntime = {
-    id: newId, capitalMesoId: capitalId, macroRegionIds: [],
-    unitRoles: { defenseUnitIds: [], occupationUnitIds: [] }, capitalFallCount: 0, surrenderScore: 0, initialUnitCount: 2,
-    initialCityCount: 1, warCooperation: WORLD_BALANCE.war.cooperation.max, warCooperationBoost: 0,
-    resources, treasury: splitTreasury(owner.treasury, share), food: splitFoodSupply(owner.food, share),
-    resourceFlow: createNationResourceFlow(),
-    nextUnitProductionTick: unitRange.min > 0 && unitRange.max > 0 ? nextScheduledTickRange(world.time.slowTick, unitRange.min, unitRange.max, world.simRng) : Number.POSITIVE_INFINITY,
-    nextWarDeclarationTick: declareRange.min > 0 && declareRange.max > 0 ? nextScheduledTickRange(world.time.slowTick, declareRange.min, declareRange.max, world.simRng) : Number.POSITIVE_INFINITY,
-  };
-  if (!transferTerritories(world, [{ from: owner.id, to: newId, regionIds: land }], "unilateral", { nation, occupationSponsor: owner.id })) return false;
-  for (let i = 0; i < 2; i++) world.units.push(createDefaultUnit(createUnitId(world.unitIdCounter++), newId, capitalId));
-  for (const id of land) world.annexations?.delete(id);
+  const nation = foundBreakawayNation(world, owner, land);
+  if (!nation) return false;
+  const newId = nation.id;
   world.governorates!.delete(governorate.id);
   establishRevolutionaryGovernment(world, owner, nation);
   const peaceful = getNationCharacter(world, owner.id).cooperation >= 0.5;

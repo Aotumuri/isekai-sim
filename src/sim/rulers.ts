@@ -1,4 +1,5 @@
 // Gives every nation a named ruler whose reign, epithet and succession become part of the world's story.
+import { fragmentEmpire } from "./imperial-fragmentation";
 import { getRelation, proposeTreaty, relationKey } from "./diplomacy";
 import { startDiplomaticWar } from "./diplomatic-crises";
 import { getGovernmentForm, isElectedForm } from "./government-forms";
@@ -258,7 +259,7 @@ function installHeir(world: WorldState, nation: NationRuntime, year: number, dis
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Succession dispute in ${nation.id}: ${heir.name} claims the throne amid unrest.` });
     pressSuccessionClaims(world, nation);
-    changeGovernmentAfterCrisis(world, nation, unrest?.pressure ?? 0);
+    if (!fragmentEmpire(world, nation)) changeGovernmentAfterCrisis(world, nation, unrest?.pressure ?? 0);
   } else {
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Succession in ${nation.id}: ${heir.name} takes the throne.` });
