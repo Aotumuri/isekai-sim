@@ -163,6 +163,8 @@ export function proposeTreaty(world: WorldState, proposerId: NationId, partnerId
   const trustNeeded = requiredTreatyTrust(type, proposer, partner, world.time.slowTick);
   if (relation.crisis || relation.opinion < threshold || relation.trust < trustNeeded ||
     !spendInfluence(world, proposerId, cost)) return false;
+  // An expired treaty of the same type may not have been pruned yet; replace it instead of duplicating.
+  relation.treaties = relation.treaties.filter((treaty) => treaty.type !== type || treaty.expiresAtSlowTick > world.time.slowTick);
   relation.treaties.push({ type, expiresAtSlowTick: world.time.slowTick + TREATY_DURATION_SLOW_TICKS[type] });
   relation.trust = clamp(relation.trust + 5, 0, 100);
   relation.tension = Math.max(0, relation.tension - 15);

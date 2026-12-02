@@ -302,12 +302,16 @@ function reviewFactionCohesion(world: WorldState): void {
 export function updateFactions(world: WorldState): void {
   if (getWarDeclarationMode(world) !== "diplomacy") return;
   const state = getFactionState(world);
+  // Eligibility is enforced every cycle so a changed ideology never leaves a member outside its charter.
+  if (state.factions.length) {
+    const present = new Set(world.nations.filter((nation) => isNationPresent(world, nation)).map((nation) => nation.id));
+    for (const faction of [...state.factions]) for (const id of [...faction.memberIds]) {
+      if (!present.has(id) || !faction.charter.allowedIdeologyIds.includes(getNationIdeology(world, id).id)) leaveFaction(world, id, "membership no longer eligible");
+    }
+  }
   if (world.time.slowTick - state.lastAISlowTick < 30) return;
   state.lastAISlowTick = world.time.slowTick;
-  const active = world.nations.filter(isNationActive).sort((a, b) => a.id.localeCompare(b.id)), activeIds = new Set(world.nations.filter((nation) => isNationPresent(world, nation)).map((nation) => nation.id));
-  for (const faction of [...state.factions]) for (const id of [...faction.memberIds]) {
-    if (!activeIds.has(id) || !faction.charter.allowedIdeologyIds.includes(getNationIdeology(world, id).id)) leaveFaction(world, id, "membership no longer eligible");
-  }
+  const active = world.nations.filter(isNationActive).sort((a, b) => a.id.localeCompare(b.id));
   for (const faction of state.factions) ensureFactionLeadership(world, faction);
   reviewFactionCohesion(world);
   const player = getManualGovernmentId(world);

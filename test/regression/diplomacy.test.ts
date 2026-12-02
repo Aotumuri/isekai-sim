@@ -93,3 +93,11 @@ test("a research pact counts as a partner until it expires", () => {
   world.time.slowTick = relation.treaties[0]!.expiresAtSlowTick;
   assert.equal(countResearchPartners(world, a), 0);
 });
+
+test("re-signing a treaty after it expired never duplicates the treaty type", () => {
+  const { world, a, b, relation } = friendlyWorld();
+  assert(proposeTreaty(world, a, b, "trade"));
+  world.time.slowTick = relation.treaties[0]!.expiresAtSlowTick;
+  assert(proposeTreaty(world, a, b, "trade"));
+  assert.equal(relation.treaties.filter((treaty) => treaty.type === "trade").length, 1);
+});
