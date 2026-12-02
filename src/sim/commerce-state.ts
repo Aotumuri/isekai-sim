@@ -129,6 +129,12 @@ export interface CommerceState {
   nextGuild: number;
   nextCompany: number;
   lastPriceTick: number;
+  /** Slow tick of the latest headline of each kind, for cooldowns. */
+  headlineTicks: Map<string, number>;
+  /** Slow tick of the latest price headline. */
+  lastPriceHeadlineTick: number;
+  /** Slow tick of the latest dispute embargo of each ordered pair ("payer>owner"). */
+  embargoHistory: Map<string, number>;
   lastYearTick: number;
   /** World-wide economic mood already announced. */
   worldMood: "normal" | "boom" | "depression";
@@ -156,7 +162,7 @@ export function getCommerceState(world: WorldState): CommerceState {
   for (const resource of PRICED_RESOURCES) prices[resource] = { multiplier: 1, history: [1] };
   return world.commerce = { prices, tradeFlow: {}, traffic: new Map(), partnerVolume: new Map(), hubs: new Map(), tollLedger: new Map(),
     disputeEmbargoes: new Map(), customsUnions: new Set(), economies: new Map(), guilds: [], companies: [], loans: [], nextLoan: 0, raidLosses: 0, nextGuild: 0, nextCompany: 0,
-    lastPriceTick: -1, lastYearTick: -1, worldMood: "normal" };
+    headlineTicks: new Map(), lastPriceTick: -1, lastPriceHeadlineTick: -1000, embargoHistory: new Map(), lastYearTick: -1, worldMood: "normal" };
 }
 
 /**
@@ -196,6 +202,9 @@ export function createPlaceName(world: WorldState, regionId: MesoRegionId): stri
   return `${SYLLABLE_START[h % SYLLABLE_START.length]}${SYLLABLE_END[Math.floor(h / 16) % SYLLABLE_END.length]}`;
 }
 
+/** Slow ticks that must pass between two headlines of a frequent kind, so the feed stays readable. */
+export const HEADLINE_COOLDOWNS: Readonly<Record<string, number>> = { "mercenary-hired": 36, "shipment-raided": 36, "trade-embargo": 18, "trade-fair": 36, "economic-boom": 18, "customs-union": 18, "hub-captured": 9 };
+
 /**
  * Records a commerce event that the chronicle shows as a structured headline.
  *
@@ -206,6 +215,10 @@ export function createPlaceName(world: WorldState, regionId: MesoRegionId): stri
  * @param message Plain English log message.
  */
 export function recordCommerceHeadline(world: WorldState, kind: string, nationIds: NationId[], names: string[], message: string): void {
+  const state = getCommerceState(world);
+  const cooldown = HEADLINE_COOLDOWNS[kind] ?? 0;
+  if (cooldown > 0 && world.time.slowTick - (state.headlineTicks.get(kind) ?? -cooldown) < cooldown) return;
+  state.headlineTicks.set(kind, world.time.slowTick);
   recordSimulationEvent(world, { category: "trade", nationIds, message,
     headline: { kind, names: [...nationIds.map((id) => getNationName(world, id, "short")), ...names] } });
 }

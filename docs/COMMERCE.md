@@ -37,7 +37,7 @@ Tolls and blockades raise grievance. A trader whose grievance reaches 25 embargo
 
 ## Economic cycles
 
-Each nation has a health score that mixes harvest weather, hubs, blockades, wars and the health of its trade partners, plus a seed-based random term. Its phase (boom, stable, recession, depression) scales tax revenue (x1.2, x1, x0.85, x0.65) and moves domestic unrest. At most two boom or depression headlines appear per year, and when a quarter of all nations slump or boom together the world gets a `world-depression` or `world-boom` headline.
+Each nation has a health score that mixes harvest weather, hubs, blockades, wars and the health of its trade partners, plus a seed-based random term. Its phase (boom, stable, recession, depression) scales tax revenue (x1.2, x1, x0.85, x0.65) and moves domestic unrest. At most one boom or depression headline appears per year, and when 30% of all nations slump or boom together the world gets a `world-depression` or `world-boom` headline.
 
 ## Merchant guilds
 
@@ -57,7 +57,7 @@ Every year, a nation at war with a treasury below 30 can borrow from a rich peac
 
 ## Trade fairs
 
-A busy hub (traffic 120 or more, not blockaded) hosts a fair with an 8% yearly chance (`trade-fair`): the host gains 20 cash and 30 traffic, and every trade partner gains 5 opinion toward it.
+A busy hub (traffic 120 or more, not blockaded) hosts a fair with a 5% yearly chance (`trade-fair`): the host gains 20 cash and 30 traffic, and every trade partner gains 5 opinion toward it.
 
 ## Price drag
 
@@ -74,3 +74,7 @@ Every quarter, each maritime shipment in transit has a 1% chance per sea region 
 ## UI
 
 Shipments in transit appear on the map as faint route lines with a moving dot (blue at sea, tan on land). The **Markets & Commerce** panel in the left dock shows price sparklines, hubs (click to select the owner), guilds, free companies and the economic mood. All text is localized in English and Japanese; nation and company names stay alphabetic.
+
+## Tuning
+
+`test/diagnostics/commerce-frequency.ts <seed> <years> [full]` counts commerce headlines per kind. Frequent kinds have cooldowns (`HEADLINE_COOLDOWNS`, price headlines two years, a pair's dispute embargo eight years) so the feed shows commerce a few times a year without flooding it.

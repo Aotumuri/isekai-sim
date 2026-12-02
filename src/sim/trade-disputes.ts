@@ -22,6 +22,9 @@ export const TRADE_WAR_CHANCE = 0.25;
 /** Slow ticks after which a dispute embargo is lifted (four years). */
 export const DISPUTE_EMBARGO_DURATION = COMMERCE_YEAR * 4;
 
+/** Slow ticks before the same pair may be embargoed again (eight years). */
+export const EMBARGO_COOLDOWN = COMMERCE_YEAR * 8;
+
 /** Grievance below which an embargo is lifted early. */
 const DISPUTE_CALM_GRIEVANCE = 12;
 
@@ -47,8 +50,10 @@ export function updateTradeDisputes(world: WorldState): void {
     if (!active.has(payerId) || !active.has(ownerId) || findWar(world.wars, payerId, ownerId)) continue;
     const relation = getRelation(world, payerId, ownerId);
     relation.grievance = Math.min(100, relation.grievance + Math.min(15, entry.paid / 8));
-    if (relation.grievance >= EMBARGO_GRIEVANCE && !hasTradeEmbargo(world, payerId, ownerId) && setTradeEmbargo(world, payerId, ownerId, true)) {
+    if (relation.grievance >= EMBARGO_GRIEVANCE && !hasTradeEmbargo(world, payerId, ownerId) &&
+      world.time.slowTick - (state.embargoHistory.get(key) ?? -EMBARGO_COOLDOWN) >= EMBARGO_COOLDOWN && setTradeEmbargo(world, payerId, ownerId, true)) {
       state.disputeEmbargoes.set(key, world.time.slowTick);
+      state.embargoHistory.set(key, world.time.slowTick);
       recordCommerceHeadline(world, "trade-embargo", [payerId, ownerId], [], `${payerId} embargoed ${ownerId} over tolls and blockades.`);
       continue;
     }

@@ -15,7 +15,10 @@ export const CRASH_LEVEL = 0.65;
 export const PRICE_HISTORY = 24;
 
 /** Chance per quarter and commodity that a supply shock begins. */
-const SHOCK_CHANCE = 0.03;
+const SHOCK_CHANCE = 0.015;
+
+/** Slow ticks between two price headlines, so market news stays an occasional event (two years). */
+export const PRICE_HEADLINE_COOLDOWN = 72;
 
 /**
  * Returns the current market multiplier of a resource.
@@ -88,12 +91,15 @@ export function updateMarketPrices(world: WorldState): void {
     price.multiplier = Math.min(3.5, Math.max(0.35, price.multiplier + (target - price.multiplier) * 0.3 + noise));
     price.history.push(price.multiplier);
     if (price.history.length > PRICE_HISTORY) price.history.shift();
+    const quiet = world.time.slowTick - state.lastPriceHeadlineTick >= PRICE_HEADLINE_COOLDOWN;
     if (!price.alert && price.multiplier >= SURGE_LEVEL) {
       price.alert = "surge";
-      recordCommerceHeadline(world, "price-surge", [], [resource, price.multiplier.toFixed(1)], `Prices surged: ${resource} now costs ${price.multiplier.toFixed(1)}x.`);
+      if (quiet) state.lastPriceHeadlineTick = world.time.slowTick;
+      if (quiet) recordCommerceHeadline(world, "price-surge", [], [resource, price.multiplier.toFixed(1)], `Prices surged: ${resource} now costs ${price.multiplier.toFixed(1)}x.`);
     } else if (!price.alert && price.multiplier <= CRASH_LEVEL) {
       price.alert = "crash";
-      recordCommerceHeadline(world, "price-crash", [], [resource, price.multiplier.toFixed(1)], `Prices crashed: ${resource} now costs ${price.multiplier.toFixed(1)}x.`);
+      if (quiet) state.lastPriceHeadlineTick = world.time.slowTick;
+      if (quiet) recordCommerceHeadline(world, "price-crash", [], [resource, price.multiplier.toFixed(1)], `Prices crashed: ${resource} now costs ${price.multiplier.toFixed(1)}x.`);
     } else if ((price.alert === "surge" && price.multiplier < 1.3) || (price.alert === "crash" && price.multiplier > 0.85)) delete price.alert;
   }
 }

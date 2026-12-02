@@ -17,10 +17,10 @@ export const PHASE_UNREST: Readonly<Record<EconomicPhase, number>> = { boom: -3,
 export const MIN_PHASE_YEARS = 2;
 
 /** Largest number of economic headlines per year, so booms and busts do not flood the feed. */
-export const MAX_ECONOMY_HEADLINES = 2;
+export const MAX_ECONOMY_HEADLINES = 1;
 
 /** Share of nations in one mood that makes the whole world boom or slump. */
-export const WORLD_MOOD_SHARE = 0.25;
+export const WORLD_MOOD_SHARE = 0.3;
 
 /** Treasury balance below which a nation counts as broke, years of that before bankruptcy, and the bankruptcy toll. */
 export const BROKE_BALANCE = 3;

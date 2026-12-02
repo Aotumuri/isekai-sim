@@ -4,7 +4,7 @@ import { getRelation } from "./diplomacy";
 import type { WorldState } from "./world-state";
 
 /** Yearly chance (fraction) that a hub hosts a fair, and the traffic a hub needs. */
-export const FAIR_CHANCE = 0.08;
+export const FAIR_CHANCE = 0.05;
 export const FAIR_MIN_TRAFFIC = 120;
 
 /** Cash and traffic the host gains, and the opinion each partner gains. */
