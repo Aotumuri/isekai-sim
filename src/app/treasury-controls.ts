@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { slowTicksToDays } from "../sim/time";
 import { getManualGovernmentId } from "../sim/player-nation";
 import { FINANCIAL_AID, getFinancialAidIssue, sendFinancialAid } from "../sim/financial-aid";
@@ -13,29 +14,29 @@ import type { WorldState } from "../sim/world-state";
 import type { MesoRegionId } from "../worldgen/meso-region";
 import type { NationId } from "../worldgen/nation";
 
-const districtName = (id: MesoRegionId): string => `District ${id.replace("meso-", "")}`;
+const districtName = (id: MesoRegionId): string => tr("tyDistrictName", id.replace("meso-", ""));
 const cash = (value: number): string => value.toFixed(1);
 
 export function attachTreasuryControls(root: HTMLElement, world: WorldState, selected: () => NationId, partner: () => NationId,
   feedback: (message: string) => void) {
   root.innerHTML = `
-    <h2>National treasury</h2><p data-finance-view="balance"></p><p class="society-note" data-finance-view="revenue"></p>
-    <div class="society-selectors"><label>Tax rate <select data-finance-control="tax">${TAX_RATES.map((rate) => `<option value="${rate}">${rate}%</option>`).join("")}</select></label>
-    <label><input type="checkbox" data-finance-policy="automaticBudget"> Let the government manage the budget</label></div>
+    <h2>${tr("tyTitle")}</h2><p data-finance-view="balance"></p><p class="society-note" data-finance-view="revenue"></p>
+    <div class="society-selectors"><label>${tr("tyTaxRate")}<select data-finance-control="tax">${TAX_RATES.map((rate) => `<option value="${rate}">${rate}%</option>`).join("")}</select></label>
+    <label><input type="checkbox" data-finance-policy="automaticBudget">${tr("tyAuto")}</label></div>
     <p class="society-note" data-finance-view="pressure"></p>
-    <h2>Public spending</h2>
-    <label><input type="checkbox" data-finance-policy="researchFunding"> Fund research grants</label>
-    <p class="society-note">Pay 2 cash per additional science, up to 60% more research capacity while materials are available.</p>
-    <label><input type="checkbox" data-finance-policy="militaryFunding"> Fund military expansion</label>
+    <h2>${tr("tySpending")}</h2>
+    <label><input type="checkbox" data-finance-policy="researchFunding">${tr("tyResearchGrant")}</label>
+    <p class="society-note">${tr("tyResearchNote")}</p>
+    <label><input type="checkbox" data-finance-policy="militaryFunding">${tr("tyMilitaryFund")}</label>
     <p class="society-note" data-finance-view="military"></p>
-    <button type="button" data-finance-action="relief">Distribute emergency relief</button>
+    <button type="button" data-finance-action="relief">${tr("tyRelief")}</button>
     <p class="society-note" data-finance-view="relief"></p>
-    <button type="button" data-finance-action="aid">Send financial aid · ${FINANCIAL_AID} cash</button>
+    <button type="button" data-finance-action="aid">${tr("tyAid", FINANCIAL_AID)}</button>
     <p class="society-note" data-finance-view="aid"></p>
-    <h2>Public works</h2>
-    <div class="society-selectors"><label>Project <select data-finance-control="kind"><option value="city">City</option><option value="port">Port</option></select></label>
-    <label>District <select data-finance-control="district"></select></label></div>
-    <button type="button" data-finance-action="build">Commission project</button>
+    <h2>${tr("tyWorks")}</h2>
+    <div class="society-selectors"><label>${tr("tyProject")}<select data-finance-control="kind"><option value="city">${tr("tyCity")}</option><option value="port">${tr("tyPort")}</option></select></label>
+    <label>${tr("tyDistrictLabel")}<select data-finance-control="district"></select></label></div>
+    <button type="button" data-finance-action="build">${tr("tyCommission")}</button>
     <p class="society-note" data-finance-view="construction"></p>
     <p class="society-note" data-finance-view="spending"></p>`;
   const control = (name: string) => root.querySelector<HTMLSelectElement>(`[data-finance-control="${name}"]`)!;
@@ -59,7 +60,7 @@ export function attachTreasuryControls(root: HTMLElement, world: WorldState, sel
 
   function update(nation: NationRuntime): void {
     const treasury = nation.treasury, active = isNationActive(nation);
-    view("balance").textContent = treasury ? `Cash reserves: ${cash(treasury.balance)}` : "Treasury unavailable.";
+    view("balance").textContent = treasury ? tr("tyBalance", cash(treasury.balance)) : tr("tyUnavailable");
     const delegated = isBudgetDelegated(world, nation.id, treasury);
     for (const input of policies) {
       const policy = input.dataset.financePolicy as "automaticBudget" | "researchFunding" | "militaryFunding";
@@ -72,26 +73,26 @@ export function attachTreasuryControls(root: HTMLElement, world: WorldState, sel
     action("build").disabled = action("relief").disabled = true;
     const aidIssue = getFinancialAidIssue(world, nation.id, partner());
     action("aid").disabled = !!aidIssue;
-    view("aid").textContent = aidIssue ?? "Transfer cash to the selected partner and improve trust.";
+    view("aid").textContent = aidIssue ?? tr("tyAidHint");
     if (!treasury || !active) {
       for (const name of ["revenue", "pressure", "military", "relief", "construction", "spending"]) view(name).textContent = "";
       return;
     }
     const unrest = getDomesticUnrest(world, nation.id), cooldown = Math.max(0, (treasury.nextReliefTick ?? 0) - world.time.slowTick);
-    view("revenue").textContent = `Population ${cash(treasury.population)} · Taxable ${cash(treasury.taxablePopulation)} · Last collection +${cash(treasury.lastRevenue)} · Next estimate +${cash(treasury.taxablePopulation * treasury.taxRate / 100)} every ${slowTicksToDays(TAX_COLLECTION_INTERVAL)} days.`;
-    view("pressure").textContent = `Domestic unrest ${Math.round(unrest.pressure)}/100. Low taxes ease unrest. High taxes can fuel unrest even in peacetime.`;
-    view("military").textContent = `${militaryFundingCost(treasury)} cash every ${slowTicksToDays(TAX_COLLECTION_INTERVAL)} days · Larger standing force (+25%, rounded up, within the mobilization limit) and shorter recruitment cycles. ${isMilitaryFunded(world, treasury) ? "Currently funded." : "Currently unfunded."}`;
-    view("relief").textContent = `${reliefCost(treasury)} cash · Reduces unrest by up to 22 points${cooldown ? ` · Available in ${slowTicksToDays(cooldown)} days` : ""}.`;
+    view("revenue").textContent = tr("tyRevenue", cash(treasury.population), cash(treasury.taxablePopulation), cash(treasury.lastRevenue), cash(treasury.taxablePopulation * treasury.taxRate / 100), slowTicksToDays(TAX_COLLECTION_INTERVAL));
+    view("pressure").textContent = tr("tyPressure", Math.round(unrest.pressure));
+    view("military").textContent = tr("tyMilitaryLine", militaryFundingCost(treasury), slowTicksToDays(TAX_COLLECTION_INTERVAL), isMilitaryFunded(world, treasury) ? tr("tyFunded") : tr("tyUnfunded"));
+    view("relief").textContent = tr("tyReliefLine", reliefCost(treasury), cooldown ? tr("tyReliefCooldown", slowTicksToDays(cooldown)) : "");
     action("relief").disabled = unrest.pressure <= 0 || cooldown > 0 || treasury.balance < reliefCost(treasury);
     updateSites(nation.id);
     const project = [...(world.publicWorks ?? [])].find(([, item]) => item.nationId === nation.id);
     const cost = PUBLIC_WORKS[kind()];
-    const issue = project ? null : district() ? getPublicWorkIssue(world, nation.id, district(), kind()) : "No empty district available.";
+    const issue = project ? null : district() ? getPublicWorkIssue(world, nation.id, district(), kind()) : tr("tyNoSite");
     action("build").disabled = !!project || !!issue;
     view("construction").textContent = project
-      ? `${districtName(project[0])} · ${project[1].kind} · ${slowTicksToDays(project[1].remaining)} days left${project[1].paused ? " · Paused for safety or supply" : ""}.`
-      : `${cost.cash} cash + ${cost.steel} steel + ${cost.fuel} fuel · ${slowTicksToDays(cost.duration)} days.${issue ? ` ${issue}` : ""}`;
-    view("spending").textContent = `Total spent · Research ${cash(treasury.spent.research)} · Military ${cash(treasury.spent.military)} · Relief ${cash(treasury.spent.relief)} · Construction ${cash(treasury.spent.construction)} · Aid ${cash(treasury.spent.aid ?? 0)}.`;
+      ? tr("tyProjectLine", districtName(project[0]), project[1].kind === "city" ? tr("tyCity") : tr("tyPort"), slowTicksToDays(project[1].remaining), project[1].paused ? tr("tyPausedSafety") : "")
+      : tr("tyCostLine", cost.cash, cost.steel, cost.fuel, slowTicksToDays(cost.duration), issue ? ` ${issue}` : "");
+    view("spending").textContent = tr("tySpentLine", cash(treasury.spent.research), cash(treasury.spent.military), cash(treasury.spent.relief), cash(treasury.spent.construction), cash(treasury.spent.aid ?? 0));
   }
 
   root.addEventListener("change", (event) => {
@@ -110,13 +111,13 @@ export function attachTreasuryControls(root: HTMLElement, world: WorldState, sel
     const id = selected(), relief = button.dataset.financeAction === "relief";
     if (button.dataset.financeAction === "aid") {
       const sent = sendFinancialAid(world, id, partner());
-      feedback(sent ? "Financial aid sent." : getFinancialAidIssue(world, id, partner()) ?? "Financial aid unavailable.");
+      feedback(sent ? tr("tyFbAid") : getFinancialAidIssue(world, id, partner()) ?? tr("tyFbAidNone"));
       const nation = world.nations.find((item) => item.id === id);
       if (nation) update(nation);
       return;
     }
     const success = relief ? distributePublicRelief(world, id) : commissionPublicWork(world, id, district(), kind());
-    feedback(success ? relief ? "Emergency relief distributed." : "Construction commissioned." : "The current conditions no longer allow this spending.");
+    feedback(success ? relief ? tr("tyFbRelief") : tr("tyFbBuilt") : tr("tyFbNo"));
     const nation = world.nations.find((item) => item.id === id);
     if (nation) update(nation);
   });
