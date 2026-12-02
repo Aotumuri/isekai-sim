@@ -391,4 +391,10 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   ttShoreSupport: "沿岸支援: {0} {1}",
   ttShoreBonus: "組織度圧力 +{0}%",
   ttShoreOff: "未配置／係争中",
+  tbSlower: "遅く",
+  tbFaster: "速く",
+  tbSpeed: "速度",
+  tbHelp: "ヘルプ",
+  tbHelpTitle: "キーボード操作",
+  tbDrawer: "外交・研究",
 };

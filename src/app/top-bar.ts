@@ -1,0 +1,60 @@
+// Renders the fixed top bar: world date, pause and speed controls, drawer launcher, help and immersive toggle.
+import { decreaseSpeed, getSpeedMultiplier, increaseSpeed, type SimClock, type SimTime } from "../sim/time";
+import { formatLocalizedDate, getHudKeyLines, getUiLanguage, tr } from "./i18n";
+
+/** Handles returned by the top bar. */
+export interface TopBar {
+  /** Element that hosts extra controls, such as the immersive toggle. */
+  element: HTMLElement;
+  /** Refreshes the date, pause and speed readouts. */
+  update: (time: SimTime, clock: SimClock) => void;
+}
+
+/**
+ * Builds the top bar and attaches it to the page.
+ *
+ * @param root Element that receives the bar.
+ * @param clock Clock the pause and speed buttons control.
+ * @param toggleDrawer Opens or closes the diplomacy and research drawer.
+ * @returns The bar element and its per-frame updater.
+ */
+export function attachTopBar(root: HTMLElement, clock: SimClock, toggleDrawer: () => void): TopBar {
+  const bar = document.createElement("header");
+  bar.className = "top-bar";
+  const date = Object.assign(document.createElement("strong"), { className: "top-bar-date" });
+  const pause = document.createElement("button");
+  pause.type = "button";
+  const slower = Object.assign(document.createElement("button"), { type: "button", textContent: "−", title: tr("tbSlower") });
+  const faster = Object.assign(document.createElement("button"), { type: "button", textContent: "+", title: tr("tbFaster") });
+  const speed = Object.assign(document.createElement("span"), { className: "top-bar-speed", title: tr("tbSpeed") });
+  const group = document.createElement("div");
+  group.className = "top-bar-group";
+  group.append(slower, speed, faster);
+  const spacer = Object.assign(document.createElement("span"), { className: "top-bar-spacer" });
+  const drawer = Object.assign(document.createElement("button"), { type: "button", className: "top-bar-drawer", innerHTML: `${tr("tbDrawer")} <kbd>I</kbd>` });
+  drawer.addEventListener("click", toggleDrawer);
+  const helpPanel = document.createElement("div");
+  helpPanel.className = "top-bar-help";
+  helpPanel.hidden = true;
+  helpPanel.append(Object.assign(document.createElement("h3"), { textContent: tr("tbHelpTitle") }), ...getHudKeyLines(getUiLanguage()).map((line) => Object.assign(document.createElement("p"), { textContent: line })));
+  const help = Object.assign(document.createElement("button"), { type: "button", textContent: "?", title: tr("tbHelp") });
+  help.addEventListener("click", () => { helpPanel.hidden = !helpPanel.hidden; });
+  pause.addEventListener("click", () => { clock.paused = !clock.paused; });
+  slower.addEventListener("click", () => { decreaseSpeed(clock); });
+  faster.addEventListener("click", () => { increaseSpeed(clock); });
+  bar.append(date, pause, group, spacer, drawer, help, helpPanel);
+  root.append(bar);
+  let lastKey = "";
+  return {
+    element: bar,
+    update: (time, state) => {
+      const key = `${time.fastTick}|${state.paused}|${state.speedIndex}`;
+      if (key === lastKey) return;
+      lastKey = key;
+      date.textContent = formatLocalizedDate(getUiLanguage(), time.fastTick);
+      pause.innerHTML = `${state.paused ? tr("resume") : tr("pause")} <kbd>P</kbd>`;
+      pause.classList.toggle("top-bar-paused", Boolean(state.paused));
+      speed.textContent = `×${getSpeedMultiplier(state)}`;
+    },
+  };
+}

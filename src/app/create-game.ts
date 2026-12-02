@@ -14,7 +14,8 @@ import { drawTerritoryEffects, setTerritoryEffectsRenderer } from "../render/dra
 import { drawUnits } from "../render/draw/units";
 import { attachRegionHoverUI } from "../render/region/hover-ui";
 import { createRenderer } from "../render/renderer";
-import { attachTimeHud } from "../render/time-hud";
+import { attachTopBar } from "./top-bar";
+import { bindDrawerState } from "./layout";
 import { attachViewControls } from "../render/view/controls";
 import { attachNationInfoBar } from "../render/nation-info-bar";
 import { getNationColor } from "../render/nation-color";
@@ -96,9 +97,11 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   root.append(leftColumn);
   const updateRanking = attachRankingPanel(leftColumn, world);
   const updateWars = attachWarPanel(leftColumn, world);
-  const timeHud = attachTimeHud(renderer);
+  const topBar = attachTopBar(root, clock, societyPanel.toggle);
+  const societyDrawer = root.querySelector<HTMLElement>("#society-panel");
+  if (societyDrawer) bindDrawerState(societyDrawer);
   const frontDebugOverlay = attachFrontDebugOverlay(renderer, world);
-  attachImmersiveMode(root, renderer);
+  attachImmersiveMode(topBar.element, renderer);
   const playerMap = attachPlayerMap(renderer, world);
   let selectedDistrict: MesoRegionId | null = null;
   const mapControls = attachMapControls(root, renderer, world, frontDebugOverlay, societyPanel,
@@ -154,7 +157,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
         world.mesoRegions,
       );
     }
-    timeHud.update(world.time, clock);
+    topBar.update(world.time, clock);
     mapControls.update();
     updatePlayerControls?.();
     playerMap.update();

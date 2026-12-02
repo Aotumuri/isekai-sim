@@ -1,0 +1,18 @@
+# GUI Layout
+
+The interface is arranged in fixed regions so panels never overlap.
+
+| Region | Content | Source |
+| --- | --- | --- |
+| Top bar | World date, pause, speed − / +, Diplomacy & Research drawer button, help, panel hide toggle | `src/app/top-bar.ts` |
+| Left dock | Largest-nations ranking, ongoing wars | `src/app/ranking-panel.ts`, `src/app/war-panel.ts` |
+| Right top | Map mode buttons, display settings, legend | `src/app/map-controls.ts` |
+| Right bottom | World chronicle | `src/app/chronicle-panel.ts` |
+| Right edge | Nation sidebar (canvas); DOM docks shift left via `--ui-right` | `src/render/nation-info-bar.ts` |
+| Left drawer | Diplomacy & Research (one drawer at a time) | `src/app/society-panel.ts` |
+
+Rules (`src/app/layout.ts`, `src/style.css`):
+
+- Opening the drawer sets `body.drawer-open`. The left dock hides, so the drawer replaces it. On windows narrower than 1180 px the right docks hide as well.
+- Immersive mode (button or H key) hides everything except a faint toggle so the map can be viewed undisturbed.
+- Keyboard hints live in the help popover (`?`) instead of a permanent overlay.

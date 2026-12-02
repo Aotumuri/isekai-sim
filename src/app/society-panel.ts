@@ -47,13 +47,12 @@ const PRIORITY_KEYS = { auto: "optAuto", paused: "optPaused", low: "optLow", nor
 const priorityLabel = (priority: ResearchPriority): string => tr(PRIORITY_KEYS[priority]);
 const esc = (value: unknown) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]!));
 
-export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: SimClock): { update: () => void; openDiplomacy: () => void; openFactions: () => void; openNegotiations: () => void; setEmbedded: (host: HTMLElement | null) => void; close: () => void } {
+export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: SimClock): { update: () => void; openDiplomacy: () => void; openFactions: () => void; openNegotiations: () => void; setEmbedded: (host: HTMLElement | null) => void; close: () => void; toggle: () => void } {
   const wrapper = document.createElement("div"); wrapper.className = "society-ui";
   const branchOptions = FAMILY_RESEARCH_BRANCHES.Infantry.map((branch) => `<option value="${branch}">${BRANCH_NAMES[branch]}</option>`).join("");
   const familyOptions = EQUIPMENT_FAMILIES.map((family) => `<option value="${family}">${getFamilyName(family)}</option>`).join("");
   const resourceOptions = (["steel", "fuel", "weapons", "food", "cash", ...STRATEGIC_RESOURCES] as TradeResource[]).map((value) => `<option value="${value}">${getResourceName(value)}</option>`).join("");
   wrapper.innerHTML = `
-    <div class="society-launch"><button type="button" data-action="toggle" aria-expanded="false" aria-controls="society-panel">${tr("socTitle")} <kbd>I</kbd></button><button type="button" data-action="pause" aria-label="${tr("pause")}">${tr("pause")} <kbd>P</kbd></button></div>
     <section id="society-panel" class="society-panel" aria-label="${tr("socAria")}" hidden>
       <header><div><span class="society-eyebrow">${tr("socEyebrow")}</span><h1>${tr("socTitle")}</h1></div><button type="button" data-action="close" aria-label="${tr("socCloseAria")}">${tr("socClose")}</button></header>
       <details class="society-settings"><summary>${tr("socSettings")}</summary>
@@ -134,25 +133,17 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
   const militaryCooperation = attachMilitaryCooperationControls(wrapper.querySelector<HTMLElement>("[data-military-cooperation-ui]")!, world, getActor, () => partnerSelect.value as NationId, (message) => { feedback.textContent = message; update(true); });
   let visible = false, lastRender = -Infinity, cachedNationIds = "";
   let researchOptionFamily = "";
-  let lastPaused: boolean | undefined;
-  let lastSelected: NationId | null = null, lastTarget: NationId | null = null;
+    let lastSelected: NationId | null = null, lastTarget: NationId | null = null;
   let embeddedHost: HTMLElement | null = null;
   const setVisible = (next: boolean) => {
     if (embeddedHost) return;
     visible = next; panel.hidden = !next;
     if (!next) territories.clearPreview();
-    wrapper.querySelector("[data-action=toggle]")!.setAttribute("aria-expanded", String(next));
     if (next) update(true);
   };
   const setText = (name: string, text: string) => { view(name).textContent = text; };
 
   const update = (force = false) => {
-    const pause = wrapper.querySelector<HTMLElement>("[data-action=pause]")!;
-    if (lastPaused !== Boolean(clock.paused)) {
-      lastPaused = Boolean(clock.paused);
-      pause.innerHTML = `${clock.paused ? tr("resume") : tr("pause")} <kbd>P</kbd>`;
-      pause.setAttribute("aria-label", clock.paused ? tr("resume") : tr("pause"));
-    }
     if ((!visible && !embeddedHost) || (!force && performance.now() - lastRender < 750)) return;
     lastRender = performance.now();
     const active = world.nations.filter((nation) => isNationPresent(world, nation)), ids = active.map((nation) => `${n(nation.id)}:${nation.id}:${world.exileGovernments?.byNationId.get(nation.id)?.status ?? "home"}`).join("|");
@@ -383,7 +374,6 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
       openPane("research");
     } else {
       territories.clearPreview();
-      wrapper.querySelector("[data-action=toggle]")!.setAttribute("aria-expanded", "false");
     }
   };
   const openNegotiations = () => {
@@ -394,5 +384,5 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
       negotiation.scrollIntoView({ block: "start" });
     }
   };
-  return { update: () => update(), openNegotiations, openDiplomacy: () => openPane("diplomacy"), openFactions: () => openPane("factions"), setEmbedded, close: () => setVisible(false) };
+  return { update: () => update(), openNegotiations, openDiplomacy: () => openPane("diplomacy"), openFactions: () => openPane("factions"), setEmbedded, close: () => setVisible(false), toggle: () => setVisible(!visible) };
 }

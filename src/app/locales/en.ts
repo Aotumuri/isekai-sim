@@ -390,6 +390,12 @@ export const EN_MESSAGES = {
   ttShoreSupport: "Shore support: {0} {1}",
   ttShoreBonus: "+{0}% organization pressure",
   ttShoreOff: "not on station / contested",
+  tbSlower: "Slower",
+  tbFaster: "Faster",
+  tbSpeed: "Speed",
+  tbHelp: "Help",
+  tbHelpTitle: "Keyboard shortcuts",
+  tbDrawer: "Diplomacy & Research",
 } as const;
 
 /** Key of a UI message. */

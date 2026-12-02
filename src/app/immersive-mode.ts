@@ -7,11 +7,11 @@ const IMMERSIVE_CLASS = "immersive";
 /**
  * Attaches a toggle (button and H key) that hides all panels, controls, and the pixi HUD.
  *
- * @param root Element that receives the toggle button.
+ * @param host Element that receives the toggle button.
  * @param renderer Renderer whose HUD layer is hidden with the panels.
  * @returns A function that reports whether immersive mode is on.
  */
-export function attachImmersiveMode(root: HTMLElement, renderer: Renderer): () => boolean {
+export function attachImmersiveMode(host: HTMLElement, renderer: Renderer): () => boolean {
   const language = detectUiLanguage(typeof navigator === "undefined" ? undefined : navigator.language);
   const button = document.createElement("button");
   button.type = "button";
@@ -29,7 +29,7 @@ export function attachImmersiveMode(root: HTMLElement, renderer: Renderer): () =
     isImmersive = !isImmersive;
     apply();
   });
-  root.append(button);
+  host.append(button);
   apply();
   return () => isImmersive;
 }

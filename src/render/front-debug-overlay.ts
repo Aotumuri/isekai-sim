@@ -569,13 +569,16 @@ function toggleDebugConfigPanel(renderer: Renderer): void {
   if (content) content.visible = !content.visible;
 }
 
+/** Keeps the debug panel below the DOM top bar. */
+const DEBUG_PANEL_TOP = 60;
+
 function positionDebugConfigPanel(renderer: Renderer, root: Container): void {
   const timeHud = renderer.uiContainer.getChildByName("TimeHud");
   const hudBounds = timeHud?.getLocalBounds();
   const x = timeHud && hudBounds
     ? timeHud.position.x + hudBounds.width + 6
     : CONFIG_MARGIN;
-  const y = timeHud?.position.y ?? CONFIG_MARGIN;
+  const y = timeHud?.position.y ?? DEBUG_PANEL_TOP;
   root.position.set(x, y);
 }
 
