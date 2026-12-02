@@ -100,3 +100,15 @@
 | 270〜360 日窓の合計 | 27.5 秒 | 30.1 秒 |
 
 判定: 署名は一致したが、固定費は減らなかった（誤差の範囲で悪化）。仮説は棄却し、変更は取り消した。固定費の呼び出し元は `updateWarNegotiations` ではなく、`updateWarCampaigns` から呼ばれる `war-campaign/forecast.ts`（88 行付近）と `settlement-readiness.ts`（35 行付近）の `assessPeaceOffer` である可能性が高い。次の手順は、これらの呼び出し回数を `war-negotiations` 側でカウンタ計測し、1 回の評価での `assessPeaceOffer` 呼び出し数と `PeaceAssessmentContext` のキャッシュ命中率を測ること。
+
+### 呼び出し回数の計測（一時プローブ、コミットなし）
+
+`assessPeaceOffer` の呼び出し数（全期間 10,514 回、うち `PeaceAssessmentContext` なし 2,783 回）:
+
+| 日 | 110 | 210 | 300 | 310 | 320〜360（各） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 呼び出し数（当日） | 759 | 747 | 117 | 2,546 | 1,269 |
+
+- 310 日目以降の呼び出し数は約 1.7 倍（750 → 1,269）に増えただけだが、評価時間は約 17 倍（約 0.25 秒 → 約 4.4 秒）になった。呼び出し数の増加では説明できず、**1 回あたりの費用が約 10 倍**になっている（約 0.3 ms → 約 3.5 ms）。
+- 推定: 310 日目以降に、戦場・占領の状況が変わって `assessPeaceOffer` 内部の分岐（`campaignContinuationPressure` や領土価値の計算など、戦域規模に依存する処理）が重い経路に入った。ただし内訳は未計測。
+- 次の手順: `assessPeaceOffer` 内の各因子（`getWarAdvantage`、`campaignContinuationPressure`、`getNationalTerritorialValue`、`competingWarPressure`）の呼び出し別の累積時間を一時計測し、310 日目以降に増える因子を特定する。#11 は開いたままにする。
