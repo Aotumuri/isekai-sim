@@ -18,8 +18,17 @@ const world = createWorld(config);
 const startedAt = performance.now();
 let windowStartedAt = startedAt;
 const rows: string[] = [];
+const warStartTick = new Map<string, number>();
+const warDurations: number[] = [];
 for (let tick = 1; tick <= ticks; tick += 1) {
   stepSimulationDay(world);
+  const openKeys = new Set(world.wars.map((war) => `${war.nationAId}|${war.nationBId}`));
+  for (const key of openKeys) if (!warStartTick.has(key)) warStartTick.set(key, tick);
+  for (const [key, startedTick] of warStartTick) {
+    if (openKeys.has(key)) continue;
+    warDurations.push(tick - startedTick);
+    warStartTick.delete(key);
+  }
   if (tick % reportEvery === 0) {
     const now = performance.now();
     rows.push(
@@ -32,4 +41,8 @@ for (let tick = 1; tick <= ticks; tick += 1) {
 console.log = originalLog;
 console.log(`Preset: ${preset}  seed: ${seed}  ticks: ${ticks}`);
 for (const row of rows) console.log(row);
+const sortedDurations = [...warDurations].sort((a, b) => a - b);
+console.log(
+  `wars: ended ${warDurations.length}  still open ${warStartTick.size}  mean length ${(warDurations.reduce((a, b) => a + b, 0) / Math.max(1, warDurations.length)).toFixed(0)}  median ${sortedDurations[sortedDurations.length >> 1] ?? 0}`,
+);
 console.log(`average ${((performance.now() - startedAt) / ticks).toFixed(2)} ms/tick`);
