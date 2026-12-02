@@ -55,12 +55,40 @@ export function whitePeaceTerms(): PeaceTerms { return { demandedRegionIds: [], 
 export function getWarNegotiationState(world: WorldState): WarNegotiationState {
   return world.warNegotiations ??= { active: new Map(), settlements: [], lastAISlowTick: -10 };
 }
+const powerCacheByWorld = new WeakMap<WorldState, { key: string; powerByNationId: Map<NationId, number> }>();
+/** Combat strength per nation, computed once per fast tick for all callers. */
 function nationalPower(world: WorldState, id: NationId): number {
-  return allFieldUnits(world).reduce((sum, unit) => sum + (unit.nationId === id ? getUnitCombatStrength(unit) * (unit.type === "TransportShip" ? 0.1 : 1) : 0), 0);
+  const key = `${world.time.fastTick}:${world.units.length}:${world.unitIdCounter}`;
+  let cache = powerCacheByWorld.get(world);
+  if (!cache || cache.key !== key) {
+    const powerByNationId = new Map<NationId, number>();
+    for (const unit of allFieldUnits(world)) {
+      const strength = getUnitCombatStrength(unit) * (unit.type === "TransportShip" ? 0.1 : 1);
+      powerByNationId.set(unit.nationId, (powerByNationId.get(unit.nationId) ?? 0) + strength);
+    }
+    cache = { key, powerByNationId };
+    powerCacheByWorld.set(world, cache);
+  }
+  return cache.powerByNationId.get(id) ?? 0;
 }
+const ownedLandCache = new WeakMap<Map<MesoRegionId, NationId>, Map<NationId, MesoRegionId[]>>();
+/** Lists a nation's land regions, indexed once per owner map. */
 function ownedLand(world: WorldState, id: NationId): MesoRegionId[] {
   const owners = getOwnerByMesoId(world);
-  return world.mesoRegions.filter((region) => region.type !== "sea" && owners.get(region.id) === id).map((region) => region.id);
+  let byNation = ownedLandCache.get(owners);
+  if (!byNation) {
+    byNation = new Map();
+    for (const region of world.mesoRegions) {
+      if (region.type === "sea") continue;
+      const owner = owners.get(region.id);
+      if (!owner) continue;
+      const list = byNation.get(owner);
+      if (list) list.push(region.id);
+      else byNation.set(owner, [region.id]);
+    }
+    ownedLandCache.set(owners, byNation);
+  }
+  return byNation.get(id) ?? [];
 }
 function occupationRatio(world: WorldState, id: NationId, enemy: NationId): number {
   const land = ownedLand(world, id); return land.filter((region) => world.occupation.mesoById.get(region) === enemy).length / Math.max(1, land.length);
