@@ -150,3 +150,22 @@ function canReachPreferredReadinessAtNextReview(
     return expected >= required;
   });
 }
+
+/** Recovery length multiplier of a deliberate commander, who regroups thoroughly. */
+const DELIBERATE_RECOVERY_SCALE = 1.5;
+/** Recovery length multiplier of a prompt commander, who returns to the front quickly. */
+const PROMPT_RECOVERY_SCALE = 0.5;
+
+/**
+ * Ticks an operation's front stays reserved for regrouping before the nation may open its next operation there.
+ *
+ * Args:
+ *   world: The simulated world.
+ *   operation: The operation that just ended.
+ *   baseTicks: The ordinary recovery length.
+ */
+export function getTheaterRecoveryTicks(world: WorldState, operation: OffensiveOperation, baseTicks: number): number {
+  const commander = getTheaterCommander(world, operation.nationId);
+  if (!commander) return baseTicks;
+  return Math.round(baseTicks * (commander.preference === "deliberate" ? DELIBERATE_RECOVERY_SCALE : PROMPT_RECOVERY_SCALE));
+}

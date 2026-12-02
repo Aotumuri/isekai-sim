@@ -1,4 +1,4 @@
-import { decideTheaterLaunch, getTheaterBreakOffRatio, getTheaterCommander, type TheaterCommander, getTheaterStagingRequirement, type TheaterLaunchDecision } from "./theater-command";
+import { decideTheaterLaunch, getTheaterBreakOffRatio, getTheaterCommander, getTheaterRecoveryTicks, type TheaterCommander, getTheaterStagingRequirement, type TheaterLaunchDecision } from "./theater-command";
 import { campaignShouldStandDown } from "./war-campaign/peace-guidance";
 import { campaignCostLimitReached } from "./war-campaign/policy";
 import { getWarCampaign } from "./war-campaign/state";
@@ -2878,8 +2878,8 @@ function finishOperation(
   }
   operation.phase = "recovering";
   operation.phaseStartedAtTick = now;
-  operation.expiresAtTick =
-    now + WORLD_BALANCE.war.landFront.offensiveOperation.recoveryTicks;
+  operation.expiresAtTick = now + getTheaterRecoveryTicks(
+    world, operation, WORLD_BALANCE.war.landFront.offensiveOperation.recoveryTicks);
   operation.outcome = outcome;
   operation.completionReason = completionReason;
   operation.completedAtTick = now;
