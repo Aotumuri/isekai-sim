@@ -1,7 +1,8 @@
 import type { MicroRegion } from "../worldgen/micro-region";
 
-/** Colour of open water, also used for the void around the map so the world edge fades into the ocean. */
-export const SEA_COLOR = 0x24465b;
+const SEA_COLOR = 0x24465b;
+/** Colour of the void around the map; it matches the sea as drawn on screen so the world edge fades into the ocean. */
+export const VOID_COLOR = 0x152d44;
 const RIVER_COLOR = 0x668eb3;
 export const TERRAIN_COLORS = {
   plains: 0x80aa69,

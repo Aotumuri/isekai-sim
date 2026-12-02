@@ -1,5 +1,5 @@
 import { Application, Container } from "pixi.js";
-import { SEA_COLOR } from "./terrain-color";
+import { VOID_COLOR } from "./terrain-color";
 import { createWorldLayers } from "./layers/world-layers";
 
 export interface Renderer {
@@ -12,7 +12,7 @@ export interface Renderer {
 export function createRenderer(root: HTMLElement): Renderer {
   const app = new Application({
     resizeTo: window,
-    background: SEA_COLOR,
+    background: VOID_COLOR,
     antialias: true,
     autoDensity: true,
     resolution: window.devicePixelRatio || 1,
