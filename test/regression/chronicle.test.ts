@@ -126,3 +126,16 @@ test("chronicle text lists one dated headline per line", () => {
   assert.equal(formatChronicleText(entries, (tick) => `Day ${tick}`), "Day 1 — A went to war.\nDay 2 — B ended.");
   assert.equal(formatChronicleText([], () => ""), "");
 });
+
+test("chronicle adds a digest when a world year ends", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  world.time.fastTick += 400;
+  observeChronicle(world, chronicle);
+  const digests = chronicle.entries.filter((entry) => entry.kind === "year-summary");
+  assert.equal(digests.length, 1);
+  assert.equal(digests[0]!.names.length, 5);
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.filter((entry) => entry.kind === "year-summary").length, 1);
+});

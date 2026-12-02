@@ -22,6 +22,10 @@ The "Copy history" button copies every retained headline to the clipboard as pla
 
 Panel labels follow the browser language (`src/app/i18n.ts`): Japanese for `ja*` tags, English otherwise. Headlines for wars, alliances, capitals, nations, exile, the largest nation, revolutions, ultimatums, puppet governments, peace treaties and domestic unrest are rendered from Japanese templates when the language is Japanese; other imported political event text (elections, independence of subjects) stays in English.
 
+## Yearly digest
+
+When an in-world year ends the chronicle adds one digest line: number of nations, ongoing wars and the largest nation with its land share. It gives idle watching a steady rhythm.
+
 ## Layout
 
 The date/speed HUD and chronicle dates also follow the UI language ("第3年 12日目" in Japanese).

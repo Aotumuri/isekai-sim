@@ -58,6 +58,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     ultimatum: "{0}が{1}に最後通牒を突きつけた。",
     puppet: "{0}が{1}に傀儡政権を樹立した。",
     "peace-signed": "{0}と{1}が講和した。",
+    "year-summary": "{0}年が終わった。国は{1}か国、戦争は{2}件、最大国は{3}（{4}%）。",
     unrest: "{0}で国内の不満が高まっている。",
     "exile-began": "{0}の政府が亡命した。",
     "exile-ended": "{0}の亡命政府が消滅した。",

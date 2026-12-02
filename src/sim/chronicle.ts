@@ -1,11 +1,13 @@
 // Derives a bounded, human-readable world chronicle by diffing observable world state each tick.
 import { getNationName } from "./nation-identity";
+import { getLandRanking } from "./land-ranking";
+import { DAYS_PER_YEAR, fastTicksToDays } from "./time";
 import { isNationActive } from "./nation-active";
 import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
 /** Kinds of headline the chronicle can record. */
-export type ChronicleEntryKind = "war-declared" | "war-ended" | "nation-fell" | "nation-risen" | "capital-fell" | "new-leader" | "alliance-formed" | "alliance-ended" | "exile-began" | "exile-ended" | "politics" | "diplomacy" | "revolution" | "ultimatum" | "puppet" | "peace-signed" | "unrest";
+export type ChronicleEntryKind = "war-declared" | "war-ended" | "nation-fell" | "nation-risen" | "capital-fell" | "new-leader" | "alliance-formed" | "alliance-ended" | "exile-began" | "exile-ended" | "politics" | "diplomacy" | "revolution" | "ultimatum" | "puppet" | "peace-signed" | "unrest" | "year-summary";
 
 /** One headline in the world chronicle. */
 export interface ChronicleEntry {
@@ -33,6 +35,8 @@ export interface Chronicle {
   alliances: Map<string, [NationId, NationId]>;
   exiledNationIds: Set<NationId>;
   seenEventKeys: Set<string>;
+  /** In-world year (0-based) of the latest year-end summary. */
+  summarizedYear: number;
 }
 
 /** Maximum retained headlines. */
@@ -44,7 +48,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set() };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0 };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationIds: NationId[], names: string[] = []): void {
@@ -139,6 +143,14 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
   }
   // Keep only keys still present in the rolling log so memory stays bounded.
   chronicle.seenEventKeys = recentKeys;
+  // A yearly digest gives idle watching a steady rhythm.
+  const year = Math.floor(fastTicksToDays(tick) / DAYS_PER_YEAR);
+  if (baseline) chronicle.summarizedYear = year;
+  else if (year > chronicle.summarizedYear) {
+    chronicle.summarizedYear = year;
+    const top = getLandRanking(world, 1)[0];
+    if (top) append(chronicle, tick, "year-summary", `Year ${year} ended: ${active.size} nations, ${wars.size} wars, largest is ${top.name} (${Math.round(top.share * 100)}%).`, [top.nationId], [String(year), String(active.size), String(wars.size), top.name, String(Math.round(top.share * 100))]);
+  }
   chronicle.knownWarIds = wars;
   chronicle.activeNationIds = active;
 }
