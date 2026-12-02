@@ -1,25 +1,25 @@
-import type { MicroRegion } from "./micro-region";
-import { createMicroRegionEdgeKey, type MicroRegionEdge } from "./micro-region-edge";
+import type { MicroRegion, MicroRegionId } from "./micro-region";
+import type { MicroRegionEdge } from "./micro-region-edge";
 
+/**
+ * Builds one undirected edge for every neighbor pair of the micro regions.
+ *
+ * @param microRegions Regions whose neighbor lists define the edges.
+ * @returns Edges ordered by the first region that lists them, with that region as `a`.
+ */
 export function createMicroRegionEdges(microRegions: MicroRegion[]): MicroRegionEdge[] {
   const edges: MicroRegionEdge[] = [];
-  const seen = new Set<string>();
+  const indexById = new Map<MicroRegionId, number>();
+  microRegions.forEach((region, index) => indexById.set(region.id, index));
 
-  for (const region of microRegions) {
+  microRegions.forEach((region, index) => {
     for (const neighborId of region.neighbors) {
-      const key = createMicroRegionEdgeKey(region.id, neighborId);
-      if (seen.has(key)) {
-        continue;
-      }
-
-      seen.add(key);
-      edges.push({
-        a: region.id,
-        b: neighborId,
-        hasRiver: false,
-      });
+      const neighborIndex = indexById.get(neighborId);
+      // A pair is emitted by the earlier region; a one-sided listing is emitted by its only lister.
+      if (neighborIndex !== undefined && neighborIndex < index && microRegions[neighborIndex]!.neighbors.includes(region.id)) continue;
+      edges.push({ a: region.id, b: neighborId, hasRiver: false });
     }
-  }
+  });
 
   return edges;
 }
