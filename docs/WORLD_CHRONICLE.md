@@ -43,3 +43,7 @@ Headlines recorded by the chronicle use templates in `src/app/i18n.ts`. Free-tex
 ## Eras
 
 When one nation stays the largest for 365 consecutive days, the chronicle announces "The Age of X has begun" (kind `era-began`, also shown as a banner). A new era is announced only when a different nation later holds the lead for a full year.
+
+## Rivalries
+
+When the same two nations go to war a second time (or more), the chronicle adds a `rivalry` headline stating how many wars they have fought.

@@ -157,3 +157,20 @@ test("chronicle names an era after a nation that leads for a full year", () => {
   assert.equal(chronicle.entries.filter((entry) => entry.kind === "era-began").length, 1);
   assert.ok(chronicle.entries.length >= count);
 });
+
+test("chronicle calls a repeated pairing a rivalry", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const [a, b] = world.nations;
+  const first = declareWar(world.wars, a!.id, b!.id, world.time.fastTick)!;
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.some((entry) => entry.kind === "rivalry"), false);
+  world.wars.splice(world.wars.indexOf(first), 1);
+  observeChronicle(world, chronicle);
+  declareWar(world.wars, b!.id, a!.id, world.time.fastTick);
+  observeChronicle(world, chronicle);
+  const rivalry = chronicle.entries.find((entry) => entry.kind === "rivalry");
+  assert.ok(rivalry);
+  assert.equal(rivalry!.names[2], "2");
+});

@@ -7,7 +7,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began"] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry"] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -44,10 +44,15 @@ export interface Chronicle {
   leaderStreak: { nationId: NationId; since: number } | null;
   /** Nation whose era was last announced. */
   eraNationId: NationId | null;
+  /** Number of wars declared between each unordered nation pair. */
+  warCountsByPair: Map<string, number>;
 }
 
 /** Days a nation must stay the largest before an era is named after it. */
 export const ERA_LEAD_DAYS = 365;
+
+/** Wars between the same two nations before they are called rivals. */
+export const RIVALRY_MIN_WARS = 2;
 
 /** Maximum retained headlines. */
 export const CHRONICLE_LIMIT = 200;
@@ -58,7 +63,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map() };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationIds: NationId[], names: string[] = []): void {
@@ -98,6 +103,11 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
   for (const [id, [aggressor, defender]] of wars) {
     if (chronicle.knownWarIds.has(id)) continue;
     if (!baseline) append(chronicle, tick, "war-declared", `${name(aggressor)} went to war against ${name(defender)}.`, [aggressor, defender], [name(aggressor), name(defender)]);
+    const pairKey = [aggressor, defender].sort().join("|");
+    const wagedWars = (chronicle.warCountsByPair.get(pairKey) ?? 0) + 1;
+    chronicle.warCountsByPair.set(pairKey, wagedWars);
+    // A repeated pairing becomes a named rivalry.
+    if (!baseline && wagedWars >= RIVALRY_MIN_WARS) append(chronicle, tick, "rivalry", `${name(aggressor)} and ${name(defender)} are bitter rivals: war number ${wagedWars} between them.`, [aggressor, defender], [name(aggressor), name(defender), String(wagedWars)]);
   }
   for (const [id, [aggressor, defender]] of chronicle.knownWarIds) {
     if (!wars.has(id)) append(chronicle, tick, "war-ended", `The war between ${name(aggressor)} and ${name(defender)} has ended.`, [aggressor, defender], [name(aggressor), name(defender)]);

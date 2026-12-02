@@ -267,6 +267,7 @@ canvas {
 .war-panel ol { margin: 0; padding: 0; list-style: none; }
 .war-panel li { padding: 2px 0; color: #ff9b8a; cursor: pointer; }
 .war-panel li:hover { background: #1c2f47; }
+.chronicle-rivalry { color: #ffb08a; }
 .chronicle-era-began { color: #ffd98a; font-weight: 600; }
 .chronicle-year-summary { color: #b8c4d6; font-style: italic; }
 /* Layout: a fixed top bar, a left dock, right docks, and one exclusive left drawer. */
