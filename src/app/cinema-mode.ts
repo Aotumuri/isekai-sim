@@ -3,9 +3,10 @@ import type { Chronicle, ChronicleEntry } from "../sim/chronicle";
 import type { WorldState } from "../sim/world-state";
 import { chooseTourShot, createShotHistory, rememberShot, type CinemaShot } from "../render/cinema-shots";
 import { createCameraMover, getNationBounds, type NationBounds } from "../render/view/camera-focus";
+import { getLandRanking } from "../sim/land-ranking";
 import { getNationName } from "../sim/nation-identity";
 import type { Renderer } from "../render/renderer";
-import { CARD_SLOW_OFF_CLASS, TITLE_CARDS_OFF_CLASS } from "./spectator-options";
+import { CARD_SLOW_OFF_CLASS, IDLE_IMMERSIVE_CLASS, TITLE_CARDS_OFF_CLASS } from "./spectator-options";
 import { CINEMA_HEADLINE_KINDS } from "./spectator-kinds";
 import { translateEventMessage } from "./event-translation";
 import { setSpeedIndex, type SimClock } from "../sim/time";
@@ -107,8 +108,10 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
   let seenVersion = chronicle.version;
   let pendingHeadline: ChronicleEntry | null = null;
   let startedByIdle = false;
+  let enteredImmersive = false;
   let lastInputAt = performance.now();
 
+  const toggleImmersive = (): void => { document.querySelector<HTMLButtonElement>(".immersive-toggle")?.click(); };
   const apply = (): void => {
     document.body.classList.toggle("cinema-on", active);
     button.classList.toggle("cinema-active", active);
@@ -131,11 +134,25 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
   // Any input ends a tour that started on its own, and restarts the idle timer.
   const noteInput = (): void => {
     lastInputAt = performance.now();
-    if (startedByIdle) { startedByIdle = false; active = false; apply(); }
+    if (startedByIdle) {
+      startedByIdle = false;
+      active = false;
+      apply();
+      if (enteredImmersive) { enteredImmersive = false; toggleImmersive(); }
+    }
   };
-  window.addEventListener("pointerdown", noteInput);
+  window.addEventListener("pointerdown", (event) => {
+    // A press on the panel toggle itself already decides the panel state.
+    if (event.target instanceof HTMLElement && event.target.closest(".immersive-toggle")) enteredImmersive = false;
+    noteInput();
+  });
   window.addEventListener("wheel", noteInput, { passive: true });
-  window.addEventListener("keydown", (event) => { if (event.code !== "KeyV") noteInput(); });
+  window.addEventListener("keydown", (event) => {
+    if (event.code === "KeyH") enteredImmersive = false;
+    if (event.code !== "KeyV") noteInput();
+    // N skips to the next shot.
+    if (event.code === "KeyN" && active && !event.repeat && !(event.target instanceof HTMLElement && event.target.closest("input,select,textarea"))) { nextShotAt = 0; pausedUntil = 0; }
+  });
   view.addEventListener("pointerdown", takeOver);
   view.addEventListener("wheel", takeOver, { passive: true });
   apply();
@@ -159,9 +176,17 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
       default: return tr("cinemaOverview");
     }
   };
+  /** A second line about the nation in focus: its share of the world's land and its rank. */
+  const describeStats = (shot: CinemaShot): string => {
+    if (shot.kind !== "giant" && shot.kind !== "spotlight") return "";
+    const ranking = getLandRanking(world, world.nations.length);
+    const index = ranking.findIndex((row) => row.nationId === shot.nationIds[0]);
+    return index < 0 ? "" : tr("cinemaStats", Math.round(ranking[index]!.share * 100), index + 1);
+  };
   const show = (shot: CinemaShot, nowMs: number, dwellMs: number, entry?: ChronicleEntry): void => {
     move(shot.box, { durationMs: GLIDE_MS, maxScale: SHOT_MAX_SCALE });
-    caption.textContent = describe(shot, entry);
+    const stats = describeStats(shot);
+    caption.replaceChildren(Object.assign(document.createElement("span"), { textContent: describe(shot, entry) }), ...(stats ? [Object.assign(document.createElement("small"), { className: "cinema-caption-stats", textContent: stats })] : []));
     caption.dataset.kind = shot.kind;
     caption.classList.add("cinema-caption-visible");
     shotStartedAt = nowMs;
@@ -188,7 +213,13 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
     isActive: () => active,
     update: (nowMs) => {
       // With nobody touching the screen for a while, the show starts by itself.
-      if (!active && document.body.classList.contains("idle-cinema-on") && nowMs - lastInputAt > IDLE_START_MS) { active = true; startedByIdle = true; apply(); }
+      if (!active && document.body.classList.contains("idle-cinema-on") && nowMs - lastInputAt > IDLE_START_MS) {
+        active = true;
+        startedByIdle = true;
+        apply();
+        // The idle show also tucks the panels away, and the next input brings them back.
+        if (document.body.classList.contains(IDLE_IMMERSIVE_CLASS) && !document.body.classList.contains("immersive")) { enteredImmersive = true; toggleImmersive(); }
+      }
       if (!active) return;
       // Remember the newest major headline; it is shown once the current shot has had its minimum time.
       if (chronicle.version !== seenVersion) {

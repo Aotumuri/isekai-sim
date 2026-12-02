@@ -75,9 +75,10 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
   const speedButtons = REPLAY_SPEEDS.map((value) => Object.assign(document.createElement("button"), { type: "button", textContent: `×${value}` }));
   speedGroup.append(...speedButtons);
   const liveButton = Object.assign(document.createElement("button"), { type: "button", textContent: tr("timelineLive") });
+  const compareButton = Object.assign(document.createElement("button"), { type: "button", textContent: tr("timelineCompare"), title: tr("timelineCompareHint") });
   const saveButton = Object.assign(document.createElement("button"), { type: "button", textContent: tr("timelineSave") });
   const controls = Object.assign(document.createElement("div"), { className: "timeline-controls" });
-  controls.append(playButton, slider, speedGroup, liveButton, saveButton);
+  controls.append(playButton, slider, speedGroup, liveButton, compareButton, saveButton);
   const legend = Object.assign(document.createElement("ol"), { className: "timeline-legend" });
   const legendTitle = Object.assign(document.createElement("h3"), { textContent: tr("timelinePowers") });
   const milestonesTitle = Object.assign(document.createElement("h3"), { textContent: tr("timelineMilestones") });
@@ -104,6 +105,16 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
   let renderedMilestoneVersion = -1;
   let seenVersion = chronicle.version;
   let highlighted: NationId | null = null;
+  let comparing = false;
+  let splitRatio = 0.5;
+  const compareBuffers: HTMLCanvasElement[] = [];
+  /** Returns an offscreen canvas of the map size, created on first use. */
+  const compareBuffer = (slot: number): HTMLCanvasElement => {
+    const buffer = (compareBuffers[slot] ??= document.createElement("canvas"));
+    buffer.width = renderer!.width;
+    buffer.height = renderer!.height;
+    return buffer;
+  };
   const thumbnails = new Map<number, HTMLCanvasElement>();
   let renderedEraKey = "";
   let chartVersion = -1;
@@ -113,6 +124,7 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
     playButton.textContent = isPlaying ? `⏸ ${tr("timelinePause")}` : `▶ ${tr("timelinePlay")}`;
     speedButtons.forEach((item, index) => item.classList.toggle("timeline-speed-active", REPLAY_SPEEDS[index] === speed));
     liveButton.classList.toggle("timeline-speed-active", followsLatest);
+    compareButton.classList.toggle("timeline-speed-active", comparing);
   };
   const renderMilestones = (): void => {
     renderedMilestoneVersion = chronicle.version;
@@ -217,7 +229,7 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
     if (!history.snapshots.length) return;
     selected = Math.max(0, Math.min(history.snapshots.length - 1, index));
     const snapshot = history.snapshots[selected]!;
-    const key = `${history.version}|${selected}|${highlighted}`;
+    const key = `${history.version}|${selected}|${highlighted}|${comparing}|${comparing ? Math.round(splitRatio * 100) : 0}`;
     slider.max = String(history.snapshots.length - 1);
     slider.value = String(selected);
     if (key === drawnKey) return;
@@ -228,7 +240,20 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
     canvas.height = renderer.height;
     const context = canvas.getContext("2d");
     if (!context) return;
-    renderer.draw(context, history, snapshot, highlighted);
+    const latest = history.snapshots[history.snapshots.length - 1]!;
+    const isSplit = comparing && latest !== snapshot;
+    if (isSplit) {
+      // Split view: the chosen moment on the left of the divider, the latest world on the right.
+      const left = compareBuffer(0);
+      const right = compareBuffer(1);
+      renderer.draw(left.getContext("2d")!, history, snapshot, highlighted);
+      renderer.draw(right.getContext("2d")!, history, latest, highlighted);
+      const splitX = Math.round(splitRatio * renderer.width);
+      context.drawImage(right, 0, 0);
+      context.drawImage(left, 0, 0, splitX, renderer.height, 0, 0, splitX, renderer.height);
+      context.fillStyle = "#ffffff";
+      context.fillRect(splitX - 1, 0, 2, renderer.height);
+    } else renderer.draw(context, history, snapshot, highlighted);
     const rows = tallySnapshot(history, snapshot);
     const date = formatLocalizedDate(language, snapshot.fastTick);
     // The date is stamped into the picture so a saved image is self-explanatory.
@@ -239,6 +264,13 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
     context.fillStyle = "#f3f7ff";
     context.strokeText(date, 10, renderer.height - 8);
     context.fillText(date, 10, renderer.height - 8);
+    if (isSplit) {
+      const latestDate = formatLocalizedDate(language, latest.fastTick);
+      context.textAlign = "right";
+      context.strokeText(latestDate, renderer.width - 10, renderer.height - 8);
+      context.fillText(latestDate, renderer.width - 10, renderer.height - 8);
+      context.textAlign = "left";
+    }
     frameLabel.textContent = tr("timelineFrame", date, rows.length);
     // Turning points since a few snapshots ago appear as a subtitle over the map.
     const windowStart = history.snapshots[Math.max(0, selected - SUBTITLE_WINDOW)]!.fastTick;
@@ -297,6 +329,14 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
   saveButton.addEventListener("click", () => {
     const link = Object.assign(document.createElement("a"), { download: `isekai-sim-${String(history.snapshots[selected]?.fastTick ?? 0).padStart(6, "0")}.png`, href: canvas.toDataURL("image/png") });
     link.click();
+  });
+  compareButton.addEventListener("click", () => { comparing = !comparing; refreshButtons(); drawnKey = ""; show(selected); });
+  // In split view the divider follows the pointer across the map.
+  canvas.addEventListener("pointermove", (event) => {
+    if (!comparing) return;
+    const rect = canvas.getBoundingClientRect();
+    splitRatio = Math.max(0.02, Math.min(0.98, (event.clientX - rect.left) / rect.width));
+    show(selected);
   });
   refreshButtons();
 

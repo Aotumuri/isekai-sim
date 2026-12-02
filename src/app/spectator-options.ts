@@ -10,6 +10,9 @@ export const TITLE_CARDS_OFF_CLASS = "title-cards-off";
 /** Body class present while the slowdown during title cards is switched off. */
 export const CARD_SLOW_OFF_CLASS = "card-slow-off";
 
+/** Body class present while the idle show may hide the panels. */
+export const IDLE_IMMERSIVE_CLASS = "idle-immersive-on";
+
 /** Body class present while the idle auto-start of the cinematic camera is allowed. */
 export const IDLE_CINEMA_CLASS = "idle-cinema-on";
 
@@ -44,5 +47,6 @@ export function attachSpectatorOptions(controls: HTMLElement): void {
   addBodyClassSwitch(details, "frontPulse", "optFrontPulse", FRONT_PULSE_OFF_CLASS);
   addBodyClassSwitch(details, "titleCards", "optTitleCards", TITLE_CARDS_OFF_CLASS);
   addBodyClassSwitch(details, "cardSlow", "optCardSlow", CARD_SLOW_OFF_CLASS);
+  addBodyClassSwitch(details, "idleImmersive", "optIdleImmersive", IDLE_IMMERSIVE_CLASS, true, true);
   addBodyClassSwitch(details, "idleCinema", "optIdleCinema", IDLE_CINEMA_CLASS, true, true);
 }
