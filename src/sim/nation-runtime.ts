@@ -66,6 +66,12 @@ export function createNationResourceFlow(): NationResourceFlow {
 export type NationRuntime = Nation & {
   treatyCredibility?: { risk: number; lastIncidentAt: number };
   food?: NationalFoodSupply;
+  /** The reigning ruler. */
+  ruler?: import("./rulers").Ruler;
+  /** Rulers this nation has had, counting the current one. */
+  rulerCount?: number;
+  /** In-world year of the last ruler check. */
+  rulerCheckYear?: number;
   /** Wonders this nation has completed, in order. */
   wonders?: string[];
   /** The wonder currently being raised. */

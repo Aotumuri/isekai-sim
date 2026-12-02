@@ -45,6 +45,9 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "wonder-begun": "{0}が{1}の建設に着手した。",
     "disaster-relief": "{0}は災害に見舞われた{1}に救援金を送った。",
     comet: "{0}年、彗星が空を横切り、どの国も不安に包まれた。",
+    "ruler-died": "{0}の{1}（{2}）が{3}年の治世を終えて世を去った。",
+    succession: "{0}で{1}が王位に就いた。",
+    "succession-dispute": "{0}で{1}が継承争いの末に王位に就き、国内に不満が広がっている。",
     "wonder-lost": "{0}の首都陥落で{1}の建設が中止された。",
     "wonder-built": "{0}が{1}を完成させた。",
     eruption: "{0}で火山が噴火し、降り注いだ灰が来年の収穫に影を落とす。",
@@ -70,6 +73,8 @@ const RESEARCH_BRANCH_MESSAGE_KEYS: Readonly<Record<string, MessageKey>> = {
 };
 
 const WONDER_NAMES_JA: Readonly<Record<string, string>> = { "great-library": "大図書館", "grand-canal": "大運河", "sky-temple": "天空の神殿", colossus: "巨像", "great-wall": "万里の長城", "royal-observatory": "王立天文台" };
+
+const RULER_EPITHETS_JA: Readonly<Record<string, string>> = { unlucky: "不運王", conqueror: "征服王", hapless: "失地王", builder: "建設王", wise: "賢王", steady: "堅実王" };
 
 const TECH_ERA_NAMES_JA: Readonly<Record<string, string>> = { dawn: "夜明け", early: "黎明", industrial: "工業", mechanized: "機械化", modern: "近代" };
 
@@ -100,6 +105,7 @@ export function translateHeadline(language: UiLanguage, kind: string, names: rea
   // The third name of a war headline is a cause key with its own localized phrase.
   if (kind === "tech-era" && names.length === 1) return template.replace("{0}", TECH_ERA_NAMES_JA[names[0]!] ?? names[0]!);
   if ((kind === "wonder-begun" || kind === "wonder-built" || kind === "wonder-lost") && names.length === 2) return template.replace("{0}", names[0]!).replace("{1}", WONDER_NAMES_JA[names[1]!] ?? names[1]!);
+  if (kind === "ruler-died" && names.length === 4) return template.replace("{0}", names[0]!).replace("{1}", names[1]!).replace("{2}", RULER_EPITHETS_JA[names[2]!] ?? names[2]!).replace("{3}", names[3]!);
   if (kind === "research-first" && names.length === 3) {
     const branch = RESEARCH_BRANCH_MESSAGE_KEYS[names[1]!];
     return template.replace(/\{(\d)\}/g, (_, index: string) => (index === "1" && branch ? MESSAGES[language][branch] : names[Number(index)] ?? ""));

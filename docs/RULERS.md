@@ -1,0 +1,12 @@
+# Rulers and succession
+
+[日本語](RULERS.ja.md)
+
+Every active nation has a named ruler (`nation.ruler`, `src/sim/rulers.ts`). The system runs only when political turbulence is enabled and is checked once per in-world year.
+
+- **Names** are drawn deterministically from the world seed (`drawRulerName`) and stay in the Latin alphabet.
+- **Reigns** last 10 to 39 years. Rulers already on the throne when the world starts have reigned for up to nine years.
+- **Epithets** are awarded when a ruler dies (`judgeReign`), from the nation's record during the reign, in priority order: *Unlucky* (the capital fell), *Conqueror* (land grew 30% or more), *Hapless* (land shrank 30% or more), *Builder* (a wonder was completed), *Wise* (research total grew by 4 or more), otherwise *Steady*.
+- **Succession** follows at once. In 15% of successions the throne is disputed, which adds 30 to the nation's domestic unrest pressure.
+
+The chronicle records `ruler-died` (with name, epithet and years of reign), `succession` and `succession-dispute` headlines, localized in Japanese with the epithet translated.

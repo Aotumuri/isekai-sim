@@ -1,0 +1,124 @@
+// Gives every nation a named ruler whose reign, epithet and succession become part of the world's story.
+import { identityHash } from "./nation-identity";
+import { isNationActive } from "./nation-active";
+import { getWeatherYear } from "./harvest-weather";
+import { hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
+import type { NationRuntime } from "./nation-runtime";
+import type { WorldState } from "./world-state";
+
+/** Epithets a ruler can earn, from the reign's record. */
+export const RULER_EPITHETS = ["unlucky", "conqueror", "hapless", "builder", "wise", "steady"] as const;
+
+/** One epithet key. */
+export type RulerEpithet = (typeof RULER_EPITHETS)[number];
+
+/** English display text of each epithet. */
+export const RULER_EPITHET_NAMES: Readonly<Record<RulerEpithet, string>> = {
+  unlucky: "Unlucky", conqueror: "Conqueror", hapless: "Hapless", builder: "Builder", wise: "Wise", steady: "Steady",
+};
+
+/** A ruler and the state of the nation when the reign began. */
+export interface Ruler {
+  name: string;
+  enthronedYear: number;
+  diesYear: number;
+  startLand: number;
+  startWonders: number;
+  startCapitalFalls: number;
+  startResearch: number;
+}
+
+/** Shortest and longest reign length in years is MIN + a draw below SPAN. */
+export const REIGN_MIN_YEARS = 10;
+export const REIGN_SPAN_YEARS = 30;
+
+/** Share of successions (percent) that are disputed. */
+export const DISPUTED_SUCCESSION_PERCENT = 15;
+
+/** Domestic unrest pressure a disputed succession adds. */
+export const DISPUTED_SUCCESSION_UNREST = 30;
+
+const FIRST_PARTS = ["Al", "Bel", "Cor", "Dar", "Eld", "Fen", "Gar", "Hal", "Ith", "Jor", "Kes", "Lor", "Mar", "Nor", "Ors", "Per", "Quin", "Ron", "Sar", "Tor", "Ul", "Vel", "Wyn", "Yar", "Zan"];
+const SECOND_PARTS = ["an", "ric", "wen", "dis", "mund", "ra", "vik", "len", "gar", "thos", "mir", "sel"];
+
+/**
+ * Draws a ruler name deterministically.
+ *
+ * @param world World whose seed drives the draw.
+ * @param nationId Nation the ruler serves.
+ * @param index Ordinal of the ruler within the nation.
+ * @returns A Latin-alphabet name.
+ */
+export function drawRulerName(world: WorldState, nationId: string, index: number): string {
+  const hash = identityHash(`${world.worldSeed ?? 0}:${nationId}:ruler:${index}`);
+  return `${FIRST_PARTS[hash % FIRST_PARTS.length]}${SECOND_PARTS[(hash >>> 8) % SECOND_PARTS.length]}`;
+}
+
+function researchTotal(world: WorldState, nation: NationRuntime): number {
+  return Object.values(world.research?.byNationId.get(nation.id)?.levels ?? {}).reduce((sum, level) => sum + level, 0);
+}
+
+function createRuler(world: WorldState, nation: NationRuntime, index: number, year: number): Ruler {
+  const reign = REIGN_MIN_YEARS + identityHash(`${world.worldSeed ?? 0}:${nation.id}:reign:${index}`) % REIGN_SPAN_YEARS;
+  return { name: drawRulerName(world, nation.id, index), enthronedYear: year, diesYear: year + reign, startLand: nation.macroRegionIds.length,
+    startWonders: nation.wonders?.length ?? 0, startCapitalFalls: nation.capitalFallCount, startResearch: researchTotal(world, nation) };
+}
+
+/**
+ * Judges a finished reign and names the epithet it earned.
+ *
+ * @param world World to read.
+ * @param nation Nation that was ruled.
+ * @param ruler The ruler whose reign ended.
+ * @returns The epithet that best matches the record.
+ */
+export function judgeReign(world: WorldState, nation: NationRuntime, ruler: Ruler): RulerEpithet {
+  const land = nation.macroRegionIds.length;
+  if (nation.capitalFallCount > ruler.startCapitalFalls) return "unlucky";
+  if (land >= ruler.startLand * 1.3) return "conqueror";
+  if (land <= ruler.startLand * 0.7) return "hapless";
+  if ((nation.wonders?.length ?? 0) > ruler.startWonders) return "builder";
+  if (researchTotal(world, nation) >= ruler.startResearch + 4) return "wise";
+  return "steady";
+}
+
+/**
+ * Ages every nation's ruler once a year: the old ruler dies with an epithet and an heir takes the throne, sometimes in dispute.
+ *
+ * @param world World to update.
+ */
+export function updateRulers(world: WorldState): void {
+  if (!hasPoliticalTurbulence(world) || world.time.slowTick === 0) return;
+  const year = getWeatherYear(world);
+  for (const nation of world.nations) {
+    if (!isNationActive(nation) || nation.rulerCheckYear === year) continue;
+    nation.rulerCheckYear = year;
+    const ruler = nation.ruler;
+    if (!ruler) {
+      // Rulers already on the throne at the start have reigned for some years.
+      const served = identityHash(`${world.worldSeed ?? 0}:${nation.id}:served`) % REIGN_MIN_YEARS;
+      nation.ruler = createRuler(world, nation, 0, year);
+      nation.ruler.enthronedYear = year - served;
+      nation.ruler.diesYear -= served;
+      nation.rulerCount = 1;
+      continue;
+    }
+    if (year < ruler.diesYear) continue;
+    const epithet = judgeReign(world, nation, ruler);
+    const reign = Math.max(1, year - ruler.enthronedYear);
+    recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+      message: `Ruler died in ${nation.id}: ${ruler.name} the ${RULER_EPITHET_NAMES[epithet]} after ${reign} years.` });
+    const heir = createRuler(world, nation, nation.rulerCount ?? 1, year);
+    nation.rulerCount = (nation.rulerCount ?? 1) + 1;
+    nation.ruler = heir;
+    if (identityHash(`${world.worldSeed ?? 0}:${nation.id}:dispute:${year}`) % 100 < DISPUTED_SUCCESSION_PERCENT) {
+      const unrest = world.domesticUnrest?.byNationId.get(nation.id);
+      if (unrest) unrest.pressure = Math.min(100, unrest.pressure + DISPUTED_SUCCESSION_UNREST);
+      recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+        message: `Succession dispute in ${nation.id}: ${heir.name} claims the throne amid unrest.` });
+    } else {
+      recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+        message: `Succession in ${nation.id}: ${heir.name} takes the throne.` });
+    }
+  }
+}

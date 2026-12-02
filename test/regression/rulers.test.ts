@@ -1,0 +1,66 @@
+// Verifies that rulers age, die with an epithet and are succeeded, once per year and deterministically.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { drawRulerName, judgeReign, updateRulers } from "../../src/sim/rulers";
+import { createSimulationSettings } from "../../src/sim/simulation-settings";
+import { createSeededWorld } from "../helpers/seeded-world";
+import { createChronicle, observeChronicle } from "../../src/sim/chronicle";
+
+function scene() {
+  const world = createSeededWorld({ quick: true });
+  world.settings = createSimulationSettings({ politicalTurbulenceEnabled: true, diplomacyEnabled: true });
+  return world;
+}
+
+function advance(world: ReturnType<typeof scene>, year: number) {
+  world.time.fastTick = year * 365 + 100;
+  world.time.slowTick = year * 36 + 10;
+  updateRulers(world);
+}
+
+test("ruler names are deterministic Latin-alphabet names", () => {
+  const world = scene();
+  assert.equal(drawRulerName(world, "nation-0", 3), drawRulerName(world, "nation-0", 3));
+  assert.match(drawRulerName(world, "nation-0", 3), /^[A-Za-z]+$/);
+});
+
+test("rulers are installed once and later die with an epithet and an heir", () => {
+  const world = scene();
+  const nation = world.nations[0]!;
+  advance(world, 1);
+  const first = nation.ruler!;
+  assert(first);
+  assert.equal(nation.rulerCount, 1);
+  advance(world, 1);
+  assert.equal(nation.ruler, first);
+  advance(world, first.diesYear + 1);
+  assert.notEqual(nation.ruler, first);
+  assert.equal(nation.rulerCount, 2);
+  const messages = (world.events ?? []).filter((event) => event.nationIds.includes(nation.id)).map((event) => event.message);
+  assert(messages.some((message) => /^Ruler died in .+: \w+ the \w+ after \d+ years\.$/.test(message)));
+  assert(messages.some((message) => message.startsWith("Succession")));
+});
+
+test("a reign's record decides the epithet", () => {
+  const world = scene();
+  const nation = world.nations[0]!;
+  advance(world, 1);
+  const ruler = { ...nation.ruler! };
+  assert.equal(judgeReign(world, nation, { ...ruler, startLand: Math.ceil(nation.macroRegionIds.length / 1.5) }), "conqueror");
+  assert.equal(judgeReign(world, nation, { ...ruler, startLand: nation.macroRegionIds.length * 2 }), "hapless");
+  assert.equal(judgeReign(world, nation, { ...ruler, startCapitalFalls: nation.capitalFallCount - 1 }), "unlucky");
+  assert.equal(judgeReign(world, nation, { ...ruler, startLand: nation.macroRegionIds.length }), "steady");
+});
+
+test("the chronicle records the ruler's name and epithet", () => {
+  const world = scene();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  advance(world, 1);
+  advance(world, world.nations[0]!.ruler!.diesYear + 1);
+  observeChronicle(world, chronicle);
+  const died = chronicle.entries.find((entry) => entry.kind === "ruler-died");
+  assert(died);
+  assert.equal(died.names.length, 4);
+  assert.match(died.text, /died after \d+ years on the throne/);
+});
