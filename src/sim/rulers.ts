@@ -1,4 +1,5 @@
 // Gives every nation a named ruler whose reign, epithet and succession become part of the world's story.
+import { holdCoronation } from "./coronation";
 import { fragmentEmpire, reviewRealmUnrest } from "./imperial-fragmentation";
 import { getRelation, proposeTreaty, relationKey } from "./diplomacy";
 import { startDiplomaticWar } from "./diplomatic-crises";
@@ -283,6 +284,7 @@ function installHeir(world: WorldState, nation: NationRuntime, year: number, dis
   } else {
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Succession in ${nation.id}: ${heir.name} takes the throne.` });
+    holdCoronation(world, nation);
     if (!formPersonalUnion(world, nation) && !isElectedForm(getGovernmentForm(world, nation))) beginRegency(world, nation, heir, year);
   }
 }
@@ -292,6 +294,26 @@ export const RULER_SLAIN_PERCENT = 35;
 
 /** Share of successions (percent) disputed after a ruler is slain. */
 export const SLAIN_DISPUTE_PERCENT = 60;
+
+/** Years on the throne that earn a jubilee, and the unrest it soothes. */
+export const JUBILEE_YEARS = 20;
+export const JUBILEE_RELIEF = 10;
+
+/**
+ * Celebrates a ruler's jubilee, which calms the realm for a while.
+ *
+ * @param world World to update.
+ * @param nation Nation whose ruler may reach the milestone.
+ * @param ruler The reigning ruler.
+ * @param year Current in-world year.
+ */
+function celebrateJubilee(world: WorldState, nation: NationRuntime, ruler: Ruler, year: number): void {
+  if (year - ruler.enthronedYear !== JUBILEE_YEARS) return;
+  const unrest = world.domesticUnrest?.byNationId.get(nation.id);
+  if (unrest) unrest.pressure = Math.max(0, unrest.pressure - JUBILEE_RELIEF);
+  recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+    message: `Jubilee in ${nation.id}: ${ruler.name} marks ${JUBILEE_YEARS} years on the throne.` });
+}
 
 /**
  * Lets a ruler die when the capital falls, which a war can do between the yearly checks.
@@ -419,6 +441,7 @@ export function updateRulers(world: WorldState): void {
       delete ruler.regent;
     }
     if (year < ruler.diesYear) {
+      celebrateJubilee(world, nation, ruler, year);
       if (!checkAssassination(world, nation, ruler, year) && !checkAbdication(world, nation, ruler, year)) reviewRealmUnrest(world, nation);
       continue;
     }

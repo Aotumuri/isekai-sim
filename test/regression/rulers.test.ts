@@ -266,3 +266,16 @@ test("a conqueror's heir who shifts doctrine turns to expansion or pragmatism", 
   }
   assert(shifts > 0);
 });
+
+test("a ruler celebrates a jubilee after twenty years on the throne", () => {
+  const world = scene();
+  const nation = world.nations[0]!;
+  advance(world, 1);
+  const ruler = nation.ruler!;
+  ruler.enthronedYear = 5;
+  ruler.diesYear = 100;
+  advance(world, 24);
+  assert(!(world.events ?? []).some((event) => event.message.startsWith("Jubilee in ")));
+  advance(world, 25);
+  assert(world.events?.some((event) => event.message.startsWith("Jubilee in ") && event.message.includes(`${ruler.name} marks 20 years`)));
+});
