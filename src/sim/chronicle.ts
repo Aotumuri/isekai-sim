@@ -48,6 +48,8 @@ export interface Chronicle {
   warCountsByPair: Map<string, number>;
   /** Fast tick at which each nation was first observed active. */
   firstSeenTick: Map<NationId, number>;
+  /** Land (macro region count) of both sides when each war was first observed. */
+  warStartLand: Map<string, [number, number]>;
 }
 
 /** Days a nation must stay the largest before an era is named after it. */
@@ -65,7 +67,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map() };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map() };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationIds: NationId[], names: string[] = []): void {
@@ -98,12 +100,14 @@ const NOTABLE_EVENTS: { pattern: RegExp; kind: ChronicleEntryKind }[] = [
 export function observeChronicle(world: WorldState, chronicle: Chronicle): void {
   const tick = world.time.fastTick;
   const name = (id: NationId) => getNationName(world, id, "short");
+  const landOf = (id: NationId) => world.nations.find((nation) => nation.id === id)?.macroRegionIds.length ?? 0;
   const active = new Set(world.nations.filter(isNationActive).map((nation) => nation.id));
   const baseline = chronicle.activeNationIds === null;
   const wars = new Map(world.wars.filter((war) => !war.isTest).map((war) => [String(war.id), [war.aggressorId, war.defenderId] as [NationId, NationId]]));
 
   for (const [id, [aggressor, defender]] of wars) {
     if (chronicle.knownWarIds.has(id)) continue;
+    chronicle.warStartLand.set(id, [landOf(aggressor), landOf(defender)]);
     if (!baseline) append(chronicle, tick, "war-declared", `${name(aggressor)} went to war against ${name(defender)}.`, [aggressor, defender], [name(aggressor), name(defender)]);
     const pairKey = [aggressor, defender].sort().join("|");
     const wagedWars = (chronicle.warCountsByPair.get(pairKey) ?? 0) + 1;
@@ -112,7 +116,18 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     if (!baseline && wagedWars >= RIVALRY_MIN_WARS) append(chronicle, tick, "rivalry", `${name(aggressor)} and ${name(defender)} are bitter rivals: war number ${wagedWars} between them.`, [aggressor, defender], [name(aggressor), name(defender), String(wagedWars)]);
   }
   for (const [id, [aggressor, defender]] of chronicle.knownWarIds) {
-    if (!wars.has(id)) append(chronicle, tick, "war-ended", `The war between ${name(aggressor)} and ${name(defender)} has ended.`, [aggressor, defender], [name(aggressor), name(defender)]);
+    if (!wars.has(id)) {
+      // The side whose land grew the most over the war is named as the gainer.
+      const start = chronicle.warStartLand.get(id);
+      const gainA = start ? landOf(aggressor) - start[0] : 0, gainB = start ? landOf(defender) - start[1] : 0;
+      const gainerIsA = gainA >= gainB;
+      const gain = gainerIsA ? gainA : gainB;
+      if (gain > 0) {
+        const gainer = gainerIsA ? aggressor : defender;
+        append(chronicle, tick, "war-ended", `The war between ${name(aggressor)} and ${name(defender)} has ended; ${name(gainer)} gained ${gain} ${gain === 1 ? "region" : "regions"}.`, [aggressor, defender], [name(aggressor), name(defender), name(gainer), String(gain)]);
+      } else append(chronicle, tick, "war-ended", `The war between ${name(aggressor)} and ${name(defender)} has ended.`, [aggressor, defender], [name(aggressor), name(defender)]);
+      chronicle.warStartLand.delete(id);
+    }
   }
   if (chronicle.activeNationIds) {
     for (const id of chronicle.activeNationIds) if (!active.has(id)) {

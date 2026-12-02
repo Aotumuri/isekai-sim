@@ -13,6 +13,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
   ja: {
     "war-declared": "{0}が{1}に宣戦した。",
     "war-ended": "{0}と{1}の戦争が終結した。",
+    "war-ended:4": "{0}と{1}の戦争が終結した。{2}が{3}州の領土を得た。",
     "nation-fell": "{0}が地図から消えた。",
     "nation-fell:2": "{0}が建国から{1}年で地図から消えた。",
     "nation-risen": "新国家{0}が誕生した。",

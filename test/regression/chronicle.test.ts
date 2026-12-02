@@ -188,3 +188,21 @@ test("a nation that vanishes after years reports its lifespan", () => {
   assert.equal(fell!.names[1], "2");
   assert.match(fell!.text, /after 2 years/);
 });
+
+test("a war that ends with territorial gains names the gainer", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const [a, b] = world.nations;
+  const war = declareWar(world.wars, a!.id, b!.id, world.time.fastTick)!;
+  observeChronicle(world, chronicle);
+  const moved = b!.macroRegionIds.pop()!;
+  a!.macroRegionIds.push(moved);
+  world.wars.splice(world.wars.indexOf(war), 1);
+  observeChronicle(world, chronicle);
+  const ended = chronicle.entries.find((entry) => entry.kind === "war-ended");
+  assert.ok(ended);
+  assert.equal(ended!.names.length, 4);
+  assert.equal(ended!.names[3], "1");
+  assert.match(ended!.text, /gained 1 region\./);
+});
