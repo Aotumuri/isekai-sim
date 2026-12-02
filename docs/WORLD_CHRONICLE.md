@@ -9,3 +9,7 @@ The "Auto-pace" checkbox adjusts the simulation speed for idle watching. A new h
 ## Per-nation history
 
 The "Selected nation only" checkbox keeps only the headlines that involve the nation currently selected on the map (for wars and alliances, either party). Combine it with the ranking panel or a headline click to follow one nation's history. The filter is the pure function `filterChronicleByNation`.
+
+## Toast banner
+
+Major headlines (war declared, capital fallen, nation vanished or arisen, new largest nation) also appear as a short banner at the bottom center for six seconds. When several arrive at once, only the newest major one is shown.

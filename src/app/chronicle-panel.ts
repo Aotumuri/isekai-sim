@@ -1,10 +1,13 @@
 // Renders the world chronicle as a live headline feed for passive observation.
-import { createChronicle, filterChronicleByNation, observeChronicle } from "../sim/chronicle";
+import { createChronicle, type ChronicleEntryKind, filterChronicleByNation, observeChronicle } from "../sim/chronicle";
 import { chooseAutoPaceIndex } from "../sim/auto-pace";
 import { setSpeedIndex, type SimClock } from "../sim/time";
 import { getMapView, selectMapNation } from "../render/map-view-state";
 import { formatWorldDate } from "../sim/time";
 import type { WorldState } from "../sim/world-state";
+
+const TOAST_DURATION_MS = 6000;
+const MAJOR_KINDS: ReadonlySet<ChronicleEntryKind> = new Set(["war-declared", "capital-fell", "nation-fell", "nation-risen", "new-leader"]);
 
 /**
  * Attaches a headline feed to the page and returns its per-frame updater.
@@ -36,6 +39,17 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
   filterLabel.append(filterBox, " Selected nation only");
   panel.append(Object.assign(document.createElement("h3"), { textContent: "World Chronicle" }), followLabel, paceLabel, filterLabel, list);
   root.append(panel);
+  const toast = document.createElement("div");
+  toast.className = "chronicle-toast";
+  root.append(toast);
+  let toastTimer: number | undefined;
+  let toastedVersion = 0;
+  const showToast = (text: string) => {
+    toast.textContent = text;
+    toast.classList.add("chronicle-toast-visible");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.remove("chronicle-toast-visible"), TOAST_DURATION_MS);
+  };
   let renderedVersion = -1;
   let lastObservedTick = -1;
   let lastPacedVersion = 0;
@@ -54,6 +68,13 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
     } else lastPacedVersion = chronicle.version;
     const filterNationId = filterBox.checked ? getMapView(world).selectedNationId ?? null : null;
     const filterKey = `${filterBox.checked}|${filterNationId}`;
+    if (chronicle.version !== toastedVersion) {
+      // Only the newest major headline is announced so a burst never queues banners.
+      const fresh = chronicle.entries.slice(-(chronicle.version - toastedVersion)).filter((entry) => MAJOR_KINDS.has(entry.kind));
+      toastedVersion = chronicle.version;
+      const major = fresh.at(-1);
+      if (major) showToast(major.text);
+    }
     if (chronicle.version === renderedVersion && filterKey === renderedFilterKey) return;
     renderedVersion = chronicle.version;
     renderedFilterKey = filterKey;
