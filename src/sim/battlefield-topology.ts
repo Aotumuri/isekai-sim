@@ -203,6 +203,8 @@ export interface BattlefieldTopologyState {
   version: number;
   rebuildCount: number;
   cacheHitCount: number;
+  /** Fast tick of the last dynamic re-evaluation. */
+  lastEvaluationFastTick: number;
   enemyComponentCount: number;
   articulationPointCount: number;
   zeroExitComponentCount: number;
@@ -240,7 +242,7 @@ export function createBattlefieldTopologyState(): BattlefieldTopologyState {
   return {
     assessments: [], assessmentsByPair: new Map(), structuralByPair: new Map(),
     territoryVersion: -1, occupationVersion: -1, landFrontVersion: -1, version: 0,
-    rebuildCount: 0, cacheHitCount: 0, enemyComponentCount: 0,
+    rebuildCount: 0, cacheHitCount: 0, lastEvaluationFastTick: Number.NEGATIVE_INFINITY, enemyComponentCount: 0,
     articulationPointCount: 0, zeroExitComponentCount: 0, oneExitComponentCount: 0,
     collapseOpportunityCount: 0, ignoredCollapseOpportunityCount: 0,
     ignoredCollapseOpportunityKeys: new Set(),
@@ -340,12 +342,20 @@ export function getPocketClosureOpportunities(
   );
 }
 
+const DYNAMIC_REFRESH_TICKS = 3;
+
 export function updateBattlefieldTopology(world: WorldState): void {
   const state = world.battlefieldTopology;
   const startedAt = world.instrumentation ? performance.now() : 0;
   const structuralChanged = state.territoryVersion !== world.territoryVersion ||
     state.occupationVersion !== world.occupation.version ||
     state.landFrontVersion !== world.landFronts.version;
+  // Without a structural change, enemy-strength updates are refreshed every few ticks only.
+  if (!structuralChanged && world.time.fastTick - state.lastEvaluationFastTick < DYNAMIC_REFRESH_TICKS) {
+    state.cacheHitCount += 1;
+    return;
+  }
+  state.lastEvaluationFastTick = world.time.fastTick;
   if (structuralChanged) {
     const structuralStartedAt = world.instrumentation ? performance.now() : 0;
     rebuildStructure(world, state);
