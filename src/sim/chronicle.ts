@@ -13,10 +13,11 @@ import { WONDER_KINDS, WONDER_NAMES } from "./great-works";
 import type { WarState } from "./war-state";
 import { COMMERCE_HEADLINE_KINDS, formatCommerceHeadline, isCommerceHeadlineKind } from "./commerce-headlines";
 import { FRONTIER_CHRONICLE_KINDS, matchFrontierEvent } from "./frontier-chronicle";
+import { describeFaithEvent, FAITH_CHRONICLE_KINDS, FAITH_NOTABLE_EVENTS, isFaithKind } from "./chronicle-faith";
 import { RESEARCH_BRANCHES, RESEARCH_BRANCH_NAMES, type ResearchBranch } from "./research";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "eruption", "golden-age", "wonder-begun", "wonder-built", "wonder-lost", "disaster-relief", "comet", "ruler-died", "ruler-slain", "cold-war", "cold-war-ended", "mediation", "personal-union", "ruler-friendship", "ruler-feud", "world-congress", "regime-republic", "regime-crown", "governorate-founded", "governorate-revolt", "governorate-self-rule", "governorate-crackdown", "governorate-integrated", "governorate-independence", "federation-formed", "federation-secession", "federation-dissolved", "doctrine-shift", "succession", "succession-dispute", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "guarantee", ...FRONTIER_CHRONICLE_KINDS, ...COMMERCE_HEADLINE_KINDS] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "eruption", "golden-age", "wonder-begun", "wonder-built", "wonder-lost", "disaster-relief", "comet", "ruler-died", "ruler-slain", "cold-war", "cold-war-ended", "mediation", "personal-union", "ruler-friendship", "ruler-feud", "world-congress", "regime-republic", "regime-crown", "governorate-founded", "governorate-revolt", "governorate-self-rule", "governorate-crackdown", "governorate-integrated", "governorate-independence", "federation-formed", "federation-secession", "federation-dissolved", "doctrine-shift", "succession", "succession-dispute", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "guarantee", ...FRONTIER_CHRONICLE_KINDS, ...COMMERCE_HEADLINE_KINDS, ...FAITH_CHRONICLE_KINDS] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -116,6 +117,7 @@ export const WAR_CAUSE_PHRASES: Readonly<Partial<Record<NonNullable<WarState["ca
   succession: "to press a claim to the throne",
   "colonial-independence": "in a colonial war of independence",
   "trade-dispute": "over tolls and blockades",
+  "holy-war": "in a holy war",
 };
 
 /** Days a nation must wait between commander headlines. */
@@ -336,7 +338,7 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
       append(chronicle, event.tick, event.headline.kind, formatCommerceHeadline(event.headline.kind, event.headline.names), event.nationIds as NationId[], event.headline.names);
       continue;
     }
-    const notable = NOTABLE_EVENTS.find(({ pattern }) => pattern.test(event.message));
+    const notable = [...NOTABLE_EVENTS, ...FAITH_NOTABLE_EVENTS].find(({ pattern }) => pattern.test(event.message));
     if (notable) {
       const ids = event.nationIds as NationId[];
       // Revolutions name the parent and the new nation so they can be localized.
@@ -373,8 +375,11 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
       if (notable.kind === "world-congress") { const m = /Congress of (.+) ends in (\w+) among (\d+)/.exec(event.message); if (m) names.push(m[1]!, m[2]!, m[3]!); }
       // A comet belongs to no nation; its year is the only name.
       if (notable.kind === "comet") names.push(/year (\d+)/.exec(event.message)![1]!);
+      // Faith, culture and great-person events parse their own names.
+      const faithText = isFaithKind(notable.kind) ? describeFaithEvent(notable.kind, event.message, ids.map(name)) : undefined;
+      if (faithText) names.push(...faithText.names);
       // Treaty events carry raw nation ids, so the English text is rebuilt from display names.
-      const text = names.length === 2 && notable.kind === "research-pact" ? `${names[0]} and ${names[1]} signed a research pact.`
+      const baseText = names.length === 2 && notable.kind === "research-pact" ? `${names[0]} and ${names[1]} signed a research pact.`
         : names.length === 2 && notable.kind === "disaster-relief" ? `${names[0]} sent relief to ${names[1]} after a disaster.`
         : names.length === 2 && notable.kind === "guarantee" ? `${names[0]} and ${names[1]} pledged to defend each other's independence.`
         : names.length === 2 && notable.kind === "espionage" ? `${names[0]}'s spies stole designs from ${names[1]}.`
@@ -400,6 +405,7 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
         : notable.kind === "succession-dispute" && names.length >= 2 ? `${names[1]} took power in ${names[0]} amid a disputed succession.`
         : wonder && names.length === 2 ? (notable.kind === "wonder-begun" ? `${names[0]} began raising the ${WONDER_NAMES[wonder]}.` : notable.kind === "wonder-lost" ? `Work on the ${WONDER_NAMES[wonder]} of ${names[0]} was abandoned after the capital fell.` : `${names[0]} completed the ${WONDER_NAMES[wonder]}.`)
         : names.length === 2 && notable.kind === "royal-marriage" ? `The royal houses of ${names[0]} and ${names[1]} are joined in marriage.` : event.message;
+      const text = faithText?.text ?? baseText;
       if (notable.kind === "research-pact" && ids.length >= 2) {
         const recent = ids.slice(0, 2).some((id) => { const last = chronicle.pactHeadlineTicks.get(id); return last !== undefined && fastTicksToDays(event.tick - last) < PACT_HEADLINE_COOLDOWN_DAYS; });
         if (recent) continue;

@@ -4,6 +4,7 @@ import { JA_MESSAGES } from "./locales/ja";
 import { formatWorldDate, fastTicksToDays, DAYS_PER_YEAR } from "../sim/time";
 import { WAR_CAUSE_PHRASES } from "../sim/chronicle";
 import { FRONTIER_HEADLINES_JA } from "./frontier-headlines-ja";
+import { FAITH_HEADLINES_JA, localizeFaithNames } from "./faith-headlines-ja";
 
 /** Supported UI languages. */
 export type UiLanguage = "en" | "ja";
@@ -14,6 +15,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
   en: {},
   ja: {
     ...FRONTIER_HEADLINES_JA,
+    ...FAITH_HEADLINES_JA,
     "war-declared": "{0}が{1}に宣戦した。",
     "war-declared:3": "{0}が{1}に宣戦した（{2}）。",
     "war-ended": "{0}と{1}の戦争が終結した。",
@@ -145,6 +147,7 @@ const WAR_CAUSES: Record<UiLanguage, Partial<Record<string, string>>> = {
     succession: "王位継承権を主張して",
     "colonial-independence": "植民地の独立戦争として",
     "trade-dispute": "通行料と封鎖をめぐって",
+    "holy-war": "聖戦として",
   },
 };
 
@@ -158,6 +161,7 @@ const WAR_CAUSES: Record<UiLanguage, Partial<Record<string, string>>> = {
  * @returns The localized headline.
  */
 export function translateHeadline(language: UiLanguage, kind: string, names: readonly string[], fallback: string): string {
+  if (language === "ja") names = localizeFaithNames(kind, names);
   const template = HEADLINES[language][`${kind}:${names.length}`] ?? HEADLINES[language][kind];
   if (!template || names.length === 0) return fallback;
   // The third name of a war headline is a cause key with its own localized phrase.
