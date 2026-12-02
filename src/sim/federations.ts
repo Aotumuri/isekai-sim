@@ -1,6 +1,7 @@
 // Lets long-standing, close factions federate into a union with a common market, and lets strained members secede.
 import { getRelation } from "./diplomacy";
 import { getFactionCohesion, getFactionState, leaveFaction, type Faction } from "./factions";
+import type { NationRuntime } from "./nation-runtime";
 import { isNationActive } from "./nation-active";
 import { getNationName, identityHash } from "./nation-identity";
 import { getWarDeclarationMode, recordSimulationEvent } from "./simulation-settings";
@@ -30,6 +31,38 @@ export const SECESSION_PERCENT = 20;
 
 /** Years between rotations of a federation's presidency. */
 export const PRESIDENCY_TERM_YEARS = 4;
+
+/** Unrest pressure at which the richest peer may bail a member out, the cash it sends and the unrest it relieves. */
+export const BAILOUT_UNREST = 50;
+export const BAILOUT_CASH = 30;
+export const BAILOUT_RELIEF = 20;
+/** Cash a peer must hold beyond the bailout to be able to give. */
+export const BAILOUT_RESERVE = 100;
+
+/**
+ * Lets the richest federal peer steady a restless member with cash before it secedes.
+ *
+ * @param world World to update.
+ * @param members Active members of the federation.
+ * @returns Ids of the members that were bailed out.
+ */
+function bailOutRestlessMembers(world: WorldState, members: NationRuntime[]): string[] {
+  const rescued: string[] = [];
+  for (const member of members) {
+    const unrest = world.domesticUnrest?.byNationId.get(member.id);
+    if (!unrest || unrest.pressure < BAILOUT_UNREST) continue;
+    const donor = members.filter((peer) => peer.id !== member.id && peer.treasury && peer.treasury.balance >= BAILOUT_CASH + BAILOUT_RESERVE)
+      .sort((a, b) => b.treasury!.balance - a.treasury!.balance || a.id.localeCompare(b.id))[0];
+    if (!donor || !member.treasury) continue;
+    donor.treasury!.balance -= BAILOUT_CASH;
+    member.treasury.balance += BAILOUT_CASH;
+    unrest.pressure = Math.max(0, unrest.pressure - BAILOUT_RELIEF);
+    recordSimulationEvent(world, { category: "politics", nationIds: [donor.id, member.id],
+      message: `Federal bailout: ${donor.id} steadies ${member.id} with ${BAILOUT_CASH} cash.` });
+    rescued.push(member.id);
+  }
+  return rescued;
+}
 
 /**
  * Tells whether a faction has federated.
@@ -97,6 +130,7 @@ export function updateFederations(world: WorldState): void {
     for (const member of members) {
       if (member.treasury) member.treasury.balance += COMMON_MARKET_CASH * (members.length - 1);
     }
+    bailOutRestlessMembers(world, members);
     for (const member of members) {
       const unrest = world.domesticUnrest?.byNationId.get(member.id);
       if (!unrest || unrest.pressure < SECESSION_UNREST || faction.memberIds.length < 2) continue;

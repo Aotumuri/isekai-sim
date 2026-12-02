@@ -9,3 +9,4 @@ A faction (`src/sim/factions.ts`) whose members stay close for a long time feder
 - **Common market.** Each member earns 6 cash per year for every other member.
 - **Secession.** A member whose domestic unrest pressure is 60 or more leaves with a 20% chance per review (`federation-secession`). When fewer than two members remain, the federation dissolves (`federation-dissolved`) and the survivors remain an ordinary faction.
 - **Rotating presidency.** Every four years the faction's leader passes to the next member in id order (`federal-presidency` headline), so the chair of the federation changes hands.
+- **Bailout.** A member with 50 or more unrest pressure is steadied each review by the richest peer holding at least 130 cash: 30 cash moves over and the unrest drops by 20 (`federal-bailout` headline), so many strains never reach the secession threshold.

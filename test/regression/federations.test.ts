@@ -74,3 +74,18 @@ test("the federal presidency rotates between members every term", () => {
   assert.equal(faction.leaderId, expected);
   assert(chronicle.entries.some((entry) => entry.kind === "federal-presidency" && entry.names.length === 2));
 });
+
+test("a rich federal peer bails out a restless member before it secedes", () => {
+  const { world, faction, a, b } = scene();
+  faction.federalSince = 0;
+  a.treasury!.balance = 1000;
+  b.treasury!.balance = 0;
+  world.domesticUnrest = { byNationId: new Map([[b.id, { pressure: 55, lowSupportSlowTicks: 0, lastSlowTick: 0, cooldownUntilSlowTick: 0, phase: "crisis", revolutions: 0 }]]) };
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  review(world, 36);
+  observeChronicle(world, chronicle);
+  assert(world.domesticUnrest.byNationId.get(b.id)!.pressure < 55);
+  assert(b.treasury!.balance >= 30);
+  assert(chronicle.entries.some((entry) => entry.kind === "federal-bailout" && entry.names.length === 2));
+});
