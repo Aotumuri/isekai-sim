@@ -12,3 +12,4 @@ __pycache__/
 
 # Local ADF state protected by Codex workspace permissions
 /.codex/adf/
+.claude/State/
