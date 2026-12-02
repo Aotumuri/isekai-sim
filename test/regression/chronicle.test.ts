@@ -253,3 +253,20 @@ test("chronicle reports a royal marriage with display names", () => {
   assert.ok(entry);
   assert.ok(entry!.text.includes("joined in marriage"));
 });
+
+test("chronicle celebrates each ten levels of the leading research total once", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const nation = world.nations[0]!;
+  const portfolio = { ...getResearchPortfolio(world, nation.id), levels: { ...emptyResearchLevels(), firepower: 12 } };
+  getResearchState(world).byNationId.set(nation.id, portfolio);
+  observeChronicle(world, chronicle);
+  observeChronicle(world, chronicle);
+  const milestones = chronicle.entries.filter((entry) => entry.kind === "research-milestone");
+  assert.equal(milestones.length, 1);
+  assert.equal(milestones[0]!.names[1], "10");
+  portfolio.levels.armor = 9;
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.filter((entry) => entry.kind === "research-milestone").length, 2);
+});

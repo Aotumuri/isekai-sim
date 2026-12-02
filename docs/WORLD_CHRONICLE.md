@@ -77,3 +77,7 @@ Signing a pact adds a `research-pact` headline to the chronicle.
 ## Royal marriages
 
 Two monarchies with opinion of at least 30 can sign a `dynastic` treaty (eight years, 15 influence). While it lasts, the pair's tension falls an extra point per cycle and the chronicle adds a `royal-marriage` headline. Democracies never sign one.
+
+## Research milestones
+
+Each time the leading national research total passes a multiple of ten levels, the chronicle adds a `research-milestone` headline naming the nation and the level.

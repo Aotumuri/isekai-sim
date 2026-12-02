@@ -7,7 +7,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-pact", "royal-marriage"] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage"] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -52,6 +52,8 @@ export interface Chronicle {
   warStartLand: Map<string, [number, number]>;
   /** Nation holding the highest national research total once the lead was announced. */
   techLeaderId: NationId | null;
+  /** Highest research total already celebrated as a milestone. */
+  researchMilestone: number;
 }
 
 /** Days a nation must stay the largest before an era is named after it. */
@@ -63,6 +65,9 @@ export const RIVALRY_MIN_WARS = 2;
 /** Total research levels a nation needs before it can be named the technology leader. */
 export const TECH_LEAD_MIN_LEVELS = 6;
 
+/** Research total step at which the leading nation gets a milestone headline. */
+export const RESEARCH_MILESTONE_STEP = 10;
+
 /** Maximum retained headlines. */
 export const CHRONICLE_LIMIT = 200;
 
@@ -72,7 +77,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map(), techLeaderId: null };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map(), techLeaderId: null, researchMilestone: 0 };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationIds: NationId[], names: string[] = []): void {
@@ -232,6 +237,13 @@ function observeTechLeader(world: WorldState, chronicle: Chronicle, baseline: bo
   const incumbentTotal = chronicle.techLeaderId === null ? 0 : (totals.get(chronicle.techLeaderId) ?? 0);
   let best: NationId | null = null, bestTotal = Math.max(incumbentTotal, TECH_LEAD_MIN_LEVELS - 1);
   for (const [id, total] of totals) if (total > bestTotal) { best = id; bestTotal = total; }
+  const topTotal = Math.max(0, ...totals.values());
+  const milestone = Math.floor(topTotal / RESEARCH_MILESTONE_STEP) * RESEARCH_MILESTONE_STEP;
+  if (milestone > chronicle.researchMilestone) {
+    const holder = [...totals].find(([, total]) => total === topTotal)![0];
+    if (!baseline) append(chronicle, world.time.fastTick, "research-milestone", `${name(holder)} has pushed research to level ${milestone}.`, [holder], [name(holder), String(milestone)]);
+    chronicle.researchMilestone = milestone;
+  }
   if (best === null) return;
   if (!baseline) append(chronicle, world.time.fastTick, "tech-leader", `${name(best)} now leads the world in research.`, [best], [name(best)]);
   chronicle.techLeaderId = best;
