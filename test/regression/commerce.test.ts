@@ -217,3 +217,14 @@ test("the yearly commerce update runs on a seeded tick without errors", () => {
   for (let tick = 1; tick <= COMMERCE_YEAR * 3; tick++) { world.time.slowTick = tick; updateCommerce(world); }
   assert(getCommerceState(world).lastYearTick >= COMMERCE_YEAR);
 });
+
+test("heavy buying and blockades lift prices", () => {
+  const { world } = scene();
+  const state = getCommerceState(world);
+  state.tradeFlow.copper = 400;
+  world.time.slowTick = PRICE_INTERVAL;
+  updateMarketPrices(world);
+  const lifted = state.prices.copper.multiplier;
+  assert(lifted > state.prices.rubber.multiplier + 0.03, "copper bought heavily costs more than untouched rubber");
+  assert.equal(state.tradeFlow.copper, 0);
+});

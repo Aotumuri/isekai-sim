@@ -94,6 +94,8 @@ export interface MercenaryCompany {
 /** Everything the commerce systems remember about the world. */
 export interface CommerceState {
   prices: Record<PricedResource, CommodityPrice>;
+  /** Units of each resource delivered since the last price update. */
+  tradeFlow: Partial<Record<PricedResource, number>>;
   /** Decaying value of goods handled by each port or city region. */
   traffic: Map<MesoRegionId, number>;
   /** Decaying trade volume of each unordered nation pair. */
@@ -134,7 +136,7 @@ export function getCommerceState(world: WorldState): CommerceState {
   if (world.commerce) return world.commerce;
   const prices = {} as Record<PricedResource, CommodityPrice>;
   for (const resource of PRICED_RESOURCES) prices[resource] = { multiplier: 1, history: [1] };
-  return world.commerce = { prices, traffic: new Map(), partnerVolume: new Map(), hubs: new Map(), tollLedger: new Map(),
+  return world.commerce = { prices, tradeFlow: {}, traffic: new Map(), partnerVolume: new Map(), hubs: new Map(), tollLedger: new Map(),
     disputeEmbargoes: new Map(), economies: new Map(), guilds: [], companies: [], nextGuild: 0, nextCompany: 0,
     lastPriceTick: -1, lastYearTick: -1, worldMood: "normal" };
 }

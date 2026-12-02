@@ -23,7 +23,7 @@ flowchart LR
 
 ## Market prices
 
-Seven commodities (steel, fuel, weapons, copper, rubber, tungsten, food) have a price multiplier that moves every quarter toward a target set by the world: wars raise weapons, fuel and steel, droughts raise food, and a random supply shock (3% per quarter and commodity) can double or halve a price for six quarters. Trade deals, grain sales and industrial purchases use `getTradeValue`, so prices change what trade costs. A price that reaches 1.6x or falls to 0.65x is announced once as a `price-surge` or `price-crash` headline.
+Seven commodities (steel, fuel, weapons, copper, rubber, tungsten, food) have a price multiplier that moves every quarter toward a target set by the world: wars raise weapons, fuel and steel, droughts raise food, and heavy buying of a resource (up to +0.3) and each blockaded hub (+0.1, up to +0.4) lift prices, and a random supply shock (3% per quarter and commodity) can double or halve a price for six quarters. Trade deals, grain sales and industrial purchases use `getTradeValue`, so prices change what trade costs. A price that reaches 1.6x or falls to 0.65x is announced once as a `price-surge` or `price-crash` headline.
 
 ## Trade hubs, tolls and blockades
 

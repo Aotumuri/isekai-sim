@@ -40,6 +40,14 @@ export function getTradeValue(world: WorldState, resource: TradeResource): numbe
   return TRADE_RESOURCE_VALUES[resource] * getPriceMultiplier(world, resource);
 }
 
+/** Units delivered in a quarter that lift a price by one tenth, and the ceiling of that lift. */
+const FLOW_PER_TENTH = 40;
+const FLOW_CEILING = 0.3;
+
+/** Price lift per blockaded hub, and its ceiling. */
+const BLOCKADE_LIFT = 0.1;
+const BLOCKADE_CEILING = 0.4;
+
 function getDemandPressure(world: WorldState, resource: PricedResource, wars: number, droughtShare: number): number {
   switch (resource) {
     case "weapons": return Math.min(0.8, wars * 0.06);
@@ -64,13 +72,18 @@ export function updateMarketPrices(world: WorldState): void {
   const year = getWeatherYear(world);
   const droughts = active.filter((nation) => getHarvestWeather(world, nation.id, year) === "drought").length;
   const droughtShare = active.length ? droughts / active.length : 0;
+  const blockaded = [...state.hubs.values()].filter((hub) => hub.blockadedBy).length;
+  const blockadeLift = Math.min(BLOCKADE_CEILING, blockaded * BLOCKADE_LIFT);
   for (const resource of PRICED_RESOURCES) {
     const price = state.prices[resource];
+    // Heavy buying lifts a price; blockades squeeze every supply.
+    const demandLift = Math.min(FLOW_CEILING, (state.tradeFlow[resource] ?? 0) / FLOW_PER_TENTH * 0.1);
+    state.tradeFlow[resource] = 0;
     if (price.shock && --price.shock.quartersLeft <= 0) delete price.shock;
     if (!price.shock && drawUnit(world, `shock:${resource}:${world.time.slowTick}`) < SHOCK_CHANCE) {
       price.shock = { delta: drawUnit(world, `shockdir:${resource}:${world.time.slowTick}`) < 0.5 ? 0.9 : -0.45, quartersLeft: 6 };
     }
-    const target = 1 + getDemandPressure(world, resource, world.wars.length, droughtShare) + (price.shock?.delta ?? 0);
+    const target = 1 + getDemandPressure(world, resource, world.wars.length, droughtShare) + (price.shock?.delta ?? 0) + demandLift + blockadeLift;
     const noise = (drawUnit(world, `noise:${resource}:${world.time.slowTick}`) - 0.5) * 0.08;
     price.multiplier = Math.min(3.5, Math.max(0.35, price.multiplier + (target - price.multiplier) * 0.3 + noise));
     price.history.push(price.multiplier);

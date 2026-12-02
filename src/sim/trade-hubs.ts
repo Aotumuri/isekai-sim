@@ -52,6 +52,7 @@ export function recordTradeDelivery(world: WorldState, deal: TradeDeal): void {
   const value = Math.min(250, deal.offeredAmount * getTradeValue(world, deal.offeredResource));
   const ends: [MesoRegionId | undefined, NationId, NationId][] = [
     [deal.route.regionIds[0], deal.sellerId, deal.buyerId], [deal.route.regionIds.at(-1), deal.buyerId, deal.sellerId]];
+  if (deal.offeredResource !== "cash") state.tradeFlow[deal.offeredResource] = (state.tradeFlow[deal.offeredResource] ?? 0) + deal.offeredAmount;
   state.partnerVolume.set(pairKey(deal.sellerId, deal.buyerId), (state.partnerVolume.get(pairKey(deal.sellerId, deal.buyerId)) ?? 0) + value);
   for (const [regionId, ownerId, payerId] of ends) {
     if (!regionId) continue;
