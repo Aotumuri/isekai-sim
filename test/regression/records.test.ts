@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createFixedSocietyWorld } from "../helpers/fixed-society-world";
 import { createSocietyWorld } from "../helpers/society-world";
+import { getRelation } from "../../src/sim/diplomacy";
 import { declareWar } from "../../src/sim/war-state";
 import { emptyResearchLevels, getResearchPortfolio, getResearchState } from "../../src/sim/research";
 import { createRecordBook, observeRecords } from "../../src/sim/records";
@@ -82,4 +83,21 @@ test("records the most wars fought at once", () => {
   world.wars.length = 0;
   observeRecords(world, book);
   assert.equal((book as { mostWars: { count: number } | null }).mostWars?.count, 2);
+});
+
+test("records the longest alliance and marks it finished when the treaty ends", () => {
+  const world = createSocietyWorld();
+  const book = createRecordBook();
+  const [a, b] = world.nations;
+  const relation = getRelation(world, a!.id, b!.id);
+  relation.treaties.push({ type: "alliance", expiresAtSlowTick: world.time.slowTick + 100_000 });
+  observeRecords(world, book);
+  world.time.fastTick += 50;
+  observeRecords(world, book);
+  assert.equal(book.longestAlliance?.days, 50);
+  assert.equal(book.longestAlliance?.ongoing, true);
+  relation.treaties.length = 0;
+  observeRecords(world, book);
+  assert.equal(book.longestAlliance?.days, 50);
+  assert.equal((book as { longestAlliance: { ongoing: boolean } | null }).longestAlliance?.ongoing, false);
 });

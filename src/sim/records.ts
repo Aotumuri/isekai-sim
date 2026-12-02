@@ -40,6 +40,10 @@ export interface RecordBook {
   oldestNation: { nationId: NationId; name: string; days: number } | null;
   /** Fast tick at which each nation was first observed active. */
   firstSeenTick: Map<NationId, number>;
+  /** Longest-standing alliance seen so far. */
+  longestAlliance: { aName: string; bName: string; days: number; ongoing: boolean } | null;
+  /** Fast tick at which each currently observed alliance was first seen, keyed by pair. */
+  allianceSince: Map<string, number>;
   /** Most wars fought at the same time. */
   mostWars: { count: number; fastTick: number } | null;
   /** Highest total research level any nation has reached. */
@@ -58,7 +62,7 @@ export interface RecordBook {
  * @returns A book without records.
  */
 export function createRecordBook(): RecordBook {
-  return { greatestPower: null, longestWar: null, mostNations: null, longestPeace: null, topResearch: null, mostWars: null, oldestNation: null, firstSeenTick: new Map(), peaceSinceFastTick: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), activeNationIds: null };
+  return { greatestPower: null, longestWar: null, mostNations: null, longestPeace: null, topResearch: null, mostWars: null, longestAlliance: null, allianceSince: new Map(), oldestNation: null, firstSeenTick: new Map(), peaceSinceFastTick: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), activeNationIds: null };
 }
 
 /**
@@ -99,6 +103,7 @@ export function observeRecords(world: WorldState, book: RecordBook): boolean {
     }
   }
   changed = observePeace(world, book) || changed;
+  changed = observeAlliances(world, book) || changed;
   const concurrentWars = world.wars.filter((war) => !war.isTest).length;
   if (concurrentWars > 1 && (!book.mostWars || concurrentWars > book.mostWars.count)) {
     book.mostWars = { count: concurrentWars, fastTick: world.time.fastTick };
@@ -152,4 +157,39 @@ function observePeace(world: WorldState, book: RecordBook): boolean {
     return changed;
   }
   return false;
+}
+
+/**
+ * Tracks the longest-standing alliance by following each active alliance pair.
+ *
+ * @param world World to read.
+ * @param book Record book to update.
+ * @returns True when the displayed alliance record changed.
+ */
+function observeAlliances(world: WorldState, book: RecordBook): boolean {
+  let changed = false;
+  const now = world.time.fastTick;
+  const live = new Map<string, [NationId, NationId]>();
+  for (const [key, relation] of world.diplomacy?.relations ?? []) {
+    if (relation.treaties.some((treaty) => treaty.type === "alliance" && treaty.expiresAtSlowTick > world.time.slowTick)) live.set(key, [relation.nationAId, relation.nationBId]);
+  }
+  for (const key of [...book.allianceSince.keys()]) if (!live.has(key)) book.allianceSince.delete(key);
+  let best: { key: string; days: number } | null = null;
+  for (const key of live.keys()) {
+    if (!book.allianceSince.has(key)) book.allianceSince.set(key, now);
+    const days = Math.floor(fastTicksToDays(now - book.allianceSince.get(key)!));
+    if (!best || days > best.days) best = { key, days };
+  }
+  if (best && best.days > 0 && (!book.longestAlliance || best.days >= book.longestAlliance.days)) {
+    const [a, b] = live.get(best.key)!;
+    const next = { aName: getNationName(world, a, "short"), bName: getNationName(world, b, "short"), days: best.days, ongoing: true };
+    const previous = book.longestAlliance;
+    if (!previous || previous.days !== next.days || previous.aName !== next.aName || previous.bName !== next.bName || !previous.ongoing) changed = true;
+    book.longestAlliance = next;
+  } else if (book.longestAlliance?.ongoing && (!best || book.longestAlliance.days > best.days)) {
+    // The record holder is only ongoing while a live alliance matches its length.
+    book.longestAlliance.ongoing = false;
+    changed = true;
+  }
+  return changed;
 }

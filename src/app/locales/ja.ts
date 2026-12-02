@@ -867,6 +867,8 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   recResearch: "最先端の研究: {0}（合計Lv{1}）",
   recOldest: "最古の現存国: {0}（{1}日）",
   recMostWars: "最多の同時戦争: {0}件（{1}）",
+  recAllianceOngoing: "最長の同盟: {0}と{1}・{2}日（継続中）",
+  recAlliance: "最長の同盟: {0}と{1}・{2}日",
   recNations: "国の最多数: {0}か国（{1}）",
   recCounts: "宣戦された戦争: {0}件・滅亡した国: {1}か国",
   tenTitle: "世界の緊張度: {0}/100",
