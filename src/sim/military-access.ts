@@ -75,16 +75,17 @@ const routeMaps = new WeakMap<WorldState, { key: string; maps: Map<NationId, Map
 /** A navigation-only view: actual legal ownership is never changed by access. */
 export function getMilitaryRoutingOwners(world: WorldState, nationId: NationId): Map<MesoRegionId, NationId> {
   const owners = getOwnerByMesoId(world);
+  // Access grants and relations change on slow ticks, so the answer is shared within one.
+  const key = `${world.territoryVersion}:${world.occupation.version}:${world.militaryAccess?.version}:${world.time.slowTick}`;
+  let cache = routeMaps.get(world);
+  if (!cache || cache.key !== key) { cache = { key, maps: new Map() }; routeMaps.set(world, cache); }
+  const old = cache.maps.get(nationId); if (old) return old;
   const candidates = (world.militaryAccess?.grants ?? []).filter((grant) => grant.guestId === nationId).map((grant) => grant.hostId);
   const overlord = world.nations.find((item) => item.id === nationId)?.subjectGovernment?.overlordId;
   if (overlord) candidates.push(overlord);
   for (const nation of world.nations) if (nation.subjectGovernment?.overlordId === nationId) candidates.push(nation.id);
   const hosts = [...new Set(candidates)].filter((host) => hasMilitaryAccess(world, nationId, host)).sort();
-  if (!hosts.length) return owners;
-  const key = `${world.territoryVersion}:${world.occupation.version}:${world.militaryAccess?.version}:${world.time.slowTick}`;
-  let cache = routeMaps.get(world);
-  if (!cache || cache.key !== key) { cache = { key, maps: new Map() }; routeMaps.set(world, cache); }
-  const old = cache.maps.get(nationId); if (old) return old;
+  if (!hosts.length) { cache.maps.set(nationId, owners); return owners; }
   const map = new Map(owners), allowed = new Set(hosts);
   for (const [id, owner] of owners) if (allowed.has(owner) && (!world.occupation.mesoById.has(id) || world.occupation.mesoById.get(id) === owner)) map.set(id, nationId);
   cache.maps.set(nationId, map); return map;

@@ -451,15 +451,21 @@ function propagateMaritimeSupply(
     world.instrumentation?.incrementCounter("maritimeLogistics.candidateCacheHits");
   }
 
+  // One pass over the map instead of one scan per nation.
+  const portsByNationId = new Map<NationId, MesoRegionId[]>();
+  if (rebuildCandidates) {
+    for (const region of world.mesoRegions) {
+      if (region.type === "sea" || region.building !== "port") continue;
+      const owner = ownerByRegionId.get(region.id);
+      if (!owner) continue;
+      const list = portsByNationId.get(owner);
+      if (list) list.push(region.id);
+      else portsByNationId.set(owner, [region.id]);
+    }
+    for (const list of portsByNationId.values()) list.sort(compareIds);
+  }
   for (const assessment of rebuildCandidates ? state.assessments : []) {
-    const ports = world.mesoRegions
-      .filter((region) =>
-        region.type !== "sea" &&
-        region.building === "port" &&
-        ownerByRegionId.get(region.id) === assessment.nationId
-      )
-      .map((region) => region.id)
-      .sort(compareIds);
+    const ports = portsByNationId.get(assessment.nationId) ?? [];
     for (const sourcePortId of ports) {
       for (const destinationPortId of ports) {
         if (sourcePortId === destinationPortId) continue;
