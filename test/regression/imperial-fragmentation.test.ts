@@ -41,10 +41,10 @@ test("a disputed succession in an empire tears its farthest province away", () =
   assert(world.wars.some((war) => war.cause === "succession"));
 });
 
-test("a small kingdom never fragments", () => {
+test("a small nation never fragments", () => {
   const world = createSeededWorld({ quick: true });
   world.settings = createSimulationSettings({ politicalTurbulenceEnabled: true, diplomacyEnabled: true });
-  const nation = world.nations[0]!;
+  const nation = [...world.nations].sort((a, b) => a.macroRegionIds.length - b.macroRegionIds.length)[0]!;
   for (let year = 1; year < 100; year++) {
     world.time.fastTick = year * 365 + 100;
     world.time.slowTick = year * 36;

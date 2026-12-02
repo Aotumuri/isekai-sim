@@ -1,5 +1,5 @@
 // Gives every nation a named ruler whose reign, epithet and succession become part of the world's story.
-import { fragmentEmpire } from "./imperial-fragmentation";
+import { fragmentEmpire, reviewRealmUnrest } from "./imperial-fragmentation";
 import { getRelation, proposeTreaty, relationKey } from "./diplomacy";
 import { startDiplomaticWar } from "./diplomatic-crises";
 import { getGovernmentForm, isElectedForm } from "./government-forms";
@@ -399,7 +399,7 @@ export function updateRulers(world: WorldState): void {
       delete ruler.regent;
     }
     if (year < ruler.diesYear) {
-      if (!checkAssassination(world, nation, ruler, year)) checkAbdication(world, nation, ruler, year);
+      if (!checkAssassination(world, nation, ruler, year) && !checkAbdication(world, nation, ruler, year)) reviewRealmUnrest(world, nation);
       continue;
     }
     const epithet = judgeReign(world, nation, ruler);

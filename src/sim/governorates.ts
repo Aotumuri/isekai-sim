@@ -42,16 +42,17 @@ export const GOVERNORATE_RELIEF = 0.06;
 
 /** Loyalty below which a governorate may revolt, and the yearly chance (percent). */
 export const REVOLT_LOYALTY = 30;
-export const REVOLT_PERCENT = 35;
+export const REVOLT_PERCENT = 60;
 
 /** Resistance a revolt adds back to the governorate's districts. */
 export const REVOLT_RESISTANCE = 0.25;
 
-/** Revolts after which a governorate with wide self-rule, or any governorate, breaks away. */
-export const INDEPENDENCE_REVOLTS_AUTONOMOUS = 2;
-export const INDEPENDENCE_REVOLTS_ANY = 3;
-/** Autonomy at which the shorter path to independence opens. */
-export const INDEPENDENCE_AUTONOMY = 60;
+/** Revolts after which a governorate breaks away. */
+export const INDEPENDENCE_REVOLTS = 2;
+
+/** Yearly chance (percent) of a nationalist surge that cuts loyalty, and the loyalty it costs. */
+export const AGITATION_PERCENT = 40;
+export const AGITATION_LOYALTY_LOSS = 60;
 
 /** Domestic unrest pressure a revolt adds to the owner. */
 export const REVOLT_UNREST = 25;
@@ -162,6 +163,10 @@ function reviewGovernorate(world: WorldState, governorate: Governorate): void {
   const unrest = world.domesticUnrest?.byNationId.get(owner.id)?.pressure ?? 0;
   const target = 100 * (1 - resistance) + (governorate.autonomy >= 50 ? 10 : 0) - unrest * 0.4;
   governorate.loyalty = Math.max(0, Math.min(100, governorate.loyalty + Math.sign(target - governorate.loyalty) * Math.min(12, Math.abs(target - governorate.loyalty))));
+  // Nationalist agitators sometimes rouse a governorate whatever its settled loyalty.
+  if (identityHash(`${world.worldSeed ?? 0}:${governorate.id}:agitation:${getWeatherYear(world)}`) % 100 < AGITATION_PERCENT) {
+    governorate.loyalty = Math.max(0, governorate.loyalty - AGITATION_LOYALTY_LOSS);
+  }
   if (governorate.loyalty >= REVOLT_LOYALTY ||
     identityHash(`${world.worldSeed ?? 0}:${governorate.id}:revolt:${getWeatherYear(world)}`) % 100 >= REVOLT_PERCENT) return;
   governorate.revolts += 1;
@@ -173,9 +178,7 @@ function reviewGovernorate(world: WorldState, governorate: Governorate): void {
   }
   recordSimulationEvent(world, { category: "politics", nationIds: [governorate.ownerId],
     message: `Governorate revolt in ${governorate.ownerId}: ${governorate.name} rises against governor ${governorate.governor}.` });
-  const wantsIndependence = governorate.revolts >= INDEPENDENCE_REVOLTS_ANY ||
-    (governorate.revolts >= INDEPENDENCE_REVOLTS_AUTONOMOUS && governorate.autonomy >= INDEPENDENCE_AUTONOMY);
-  if (wantsIndependence && declareGovernorateIndependence(world, governorate, owner)) return;
+  if (governorate.revolts >= INDEPENDENCE_REVOLTS && declareGovernorateIndependence(world, governorate, owner)) return;
   // Cooperative owners concede self-rule; others crack down and appoint a new governor.
   if (getNationCharacter(world, owner.id).cooperation >= 0.5) {
     governorate.autonomy = Math.min(100, governorate.autonomy + 30);
