@@ -22,6 +22,8 @@ npm run dev
 
 `http://localhost:5173/?map=world-map`（または `?map=japan-scale`）を開きます。速度は `[` と `]` で変更し、数字キーで速度を選べます。
 
+開発モードでは、URL に `&scenario=war`（例: `?map=japan-scale&scenario=war`）を付けると、読み込みの数秒後に 4 つの戦争が始まります。戦争表示や年代記の見出しの確認に便利です。
+
 ## 主な CLI
 
 | コマンド | 用途 |

@@ -36,7 +36,7 @@ import type { WorldState } from "../sim/world-state";
 const MAX_UNIT_ANIMATION_SPEED = 4;
 const NATION_PLAY_ENABLED = false;
 
-export function createGame(root: HTMLElement, setup: { world?: WorldState; paused?: boolean; preset?: WorldMapPreset } = {}): void {
+export function createGame(root: HTMLElement, setup: { world?: WorldState; paused?: boolean; preset?: WorldMapPreset; onWorldReady?: (world: WorldState) => void } = {}): void {
   const config = setup.world
     ? createWorldConfig(setup.world.width, setup.world.height)
     : createDefaultWorldConfig(setup.preset);
@@ -46,6 +46,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   setTerritoryEffectsRenderer(renderer.app.renderer);
   const world = setup.world ?? createWorld(config);
   if (!NATION_PLAY_ENABLED) leavePlayerNation(world);
+  setup.onWorldReady?.(world);
   const nationColor = (id: NationId) => getNationColor(id, world);
   drawMicroRegions(renderer.worldLayers.layers.MicroTerrain, world.microRegions);
   drawMesoBorders(renderer.worldLayers.layers.MesoBorder, world.microRegions);

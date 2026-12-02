@@ -22,6 +22,8 @@ npm run dev
 
 Open `http://localhost:5173/?map=world-map` (or `?map=japan-scale`). Speed keys: `[` and `]` change speed, number keys select a speed.
 
+In development mode, add `&scenario=war` (for example `?map=japan-scale&scenario=war`) to start four wars a few seconds after load, which is handy for checking war displays and chronicle headlines.
+
 ## Important CLIs
 
 | Command | Purpose |
