@@ -74,6 +74,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "empire-fragmented": "{0}帝国が分裂し、{1}が離脱した。",
     "ruler-assassinated": "{0}で{2}{1}が暗殺された。",
     "assassination-blamed": "{0}は君主暗殺の黒幕として{1}を非難した。",
+    "famine-relief": "{0}は飢饉に苦しむ{1}へ穀物を送った。",
     "federal-bailout": "{0}が連邦の資金で不穏な{1}を支えた。",
     "federal-presidency": "{0}が{1}の議長国を引き継いだ。",
     "abdication": "{0}の{1}が国内の不満を受けて退位した。",

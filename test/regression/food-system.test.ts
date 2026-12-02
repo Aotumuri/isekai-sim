@@ -154,7 +154,7 @@ test("AI relief sustains rations in a cashless ally and conserves dispatched gra
 });
 
 test("AI relief respects a protected grain reserve, embargoes and manual donor control", () => {
-  for (const restriction of ["protected reserve", "embargo", "manual", "trade only"] as const) {
+  for (const restriction of ["protected reserve", "embargo", "manual", "hostile"] as const) {
     const { world, seller, buyer } = reliefScene();
     if (restriction === "protected reserve") {
       seller.food!.protectGrainExports = true;
@@ -164,7 +164,7 @@ test("AI relief respects a protected grain reserve, embargoes and manual donor c
     else {
       const relation = getRelation(world, seller.id, buyer.id);
       relation.treaties = relation.treaties.filter((treaty) => treaty.type !== "alliance");
-      relation.opinion = 25;
+      relation.opinion = -60;
     }
     const stock = seller.food!.stock;
     world.time.slowTick = FOOD_INTERVAL;
@@ -172,6 +172,23 @@ test("AI relief respects a protected grain reserve, embargoes and manual donor c
     assert.equal(seller.food!.stock, stock, restriction);
     assert(!world.internationalTrade?.deals.some((deal) => deal.humanitarian && deal.sellerId === seller.id), restriction);
   }
+});
+
+test("a starving nation with cool relations and no treaty still receives marked famine relief", () => {
+  const { world, seller, buyer } = reliefScene();
+  const relation = getRelation(world, seller.id, buyer.id);
+  relation.treaties = [];
+  relation.opinion = -20;
+  const opinion = relation.opinion;
+  world.time.slowTick = FOOD_INTERVAL;
+  updateFoodTrade(world);
+  const deal = world.internationalTrade?.deals.find((item) => item.buyerId === buyer.id);
+  assert(deal?.humanitarian && deal.emergency);
+  assert(world.events?.some((event) => event.message.startsWith("Famine relief: ")));
+  world.time.slowTick = deal.arrivesAtSlowTick;
+  updateInternationalTrade(world);
+  assert.equal(deal.status, "delivered");
+  assert(relation.opinion > opinion + 5);
 });
 
 test("subject requisitions transfer a share of the harvest and stop under embargo", () => {

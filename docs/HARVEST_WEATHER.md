@@ -26,6 +26,10 @@ In 4% of nation-years a locust swarm devours half of the grain reserve (`hasLocu
 
 After an earthquake or eruption, up to two land neighbors with opinion of at least 20 and a treasury above 130 each send 30 cash to the victim (`sendDisasterRelief` in `src/sim/disaster-relief.ts`, `disaster-relief` headline).
 
+## Famine relief
+
+When a food-deficit nation is about to starve, `dispatchGrainRelief` in `src/sim/food-trade.ts` sends surplus grain as a gift. Partners (treaty plus faction, alliance or opinion 40 / trust 55) always qualify. Any other non-embargoed, non-crisis neighbor with a trade route and opinion of at least -40 also qualifies as an emergency shipment (`sendGrainAid(..., emergency)`), which needs no trade agreement. The relief arrives as a `famine-relief` headline and raises the recipient's opinion of the donor by 10 (trust by 5) on delivery. A buyer that has cash but cannot buy (no treaty, cool relations) falls back to the same relief.
+
 ## Comets
 
 In 3% of years a comet crosses the sky (`hasComet`, `updateWorldOmens` in `src/sim/world-omens.ts`): every active nation's domestic unrest pressure rises by 10 and a `comet` headline names the year.

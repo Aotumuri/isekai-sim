@@ -13,16 +13,20 @@ import type { WorldState } from "./world-state";
 
 const surplus = (nation: NationRuntime): number => nation.food ? nation.food.stock - Math.max(nation.food.demand * 5, resourceReserve(nation, "food")) : 0;
 
+/** Lowest opinion at which a donor still feeds a starving neighbour. */
+const EMERGENCY_MIN_OPINION = -40;
+
 function dispatchGrainRelief(world: WorldState, buyer: NationRuntime, exporters: NationRuntime[], needed: number): boolean {
   for (const donor of exporters) {
-    if (donor === buyer || !hasTradeAgreement(world, donor.id, buyer.id)) continue;
+    if (donor === buyer) continue;
     const relation = world.diplomacy?.relations.get(relationKey(donor.id, buyer.id));
     if (relation?.crisis) continue;
-    const partner = areFactionPartners(world, donor.id, buyer.id) || hasTreaty(world, donor.id, buyer.id, "alliance") ||
-      (relation && relation.opinion >= 40 && relation.trust >= 55);
-    if (!partner) continue;
+    const partner = hasTradeAgreement(world, donor.id, buyer.id) && (areFactionPartners(world, donor.id, buyer.id) ||
+      hasTreaty(world, donor.id, buyer.id, "alliance") || (relation && relation.opinion >= 40 && relation.trust >= 55));
+    // Outside a partnership, grain still moves when goodwill is not hostile.
+    if (!partner && (relation?.opinion ?? 0) < EMERGENCY_MIN_OPINION) continue;
     const amount = Math.min(needed, surplus(donor));
-    if (amount >= 1 && sendGrainAid(world, donor.id, buyer.id, amount)) return true;
+    if (amount >= 1 && sendGrainAid(world, donor.id, buyer.id, amount, !partner)) return true;
   }
   return false;
 }
@@ -55,6 +59,7 @@ export function updateFoodTrade(world: WorldState): void {
     if (emergencyNeed >= 1 && affordable < emergencyNeed && dispatchGrainRelief(world, buyer, exporters, emergencyNeed)) continue;
     if (buyer.id === player) continue;
     if (Math.min(needed, affordable) < 1) continue;
+    let purchased = false;
     for (const seller of exporters) {
       if (seller === buyer || !seller.treasury || isTradeEmbargoed(world, buyer.id, seller.id)) continue;
       const amount = Math.min(needed, affordable, surplus(seller));
@@ -64,7 +69,9 @@ export function updateFoodTrade(world: WorldState): void {
         if (!relation || relation.crisis || relation.opinion < 10 || relation.trust < 30 ||
           !findTradeRoute(world, seller.id, buyer.id) || !proposeTreaty(world, buyer.id, seller.id, "trade")) continue;
       }
-      if (proposeResourceTrade(world, seller.id, buyer.id, "food", amount, "cash", amount * getTradeValue(world, "food"))) break;
+      if (proposeResourceTrade(world, seller.id, buyer.id, "food", amount, "cash", amount * getTradeValue(world, "food"))) { purchased = true; break; }
     }
+    // A wealthy but friendless buyer that could not buy still receives relief.
+    if (!purchased && emergencyNeed >= 1) dispatchGrainRelief(world, buyer, exporters, emergencyNeed);
   }
 }

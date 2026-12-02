@@ -29,6 +29,8 @@ export interface TradeDeal {
   offeredResource: TradeResource; requestedResource: TradeResource;
   offeredAmount: number; requestedAmount: number; route: TradeRoute;
   humanitarian?: boolean;
+  /** True when starving-nation relief was sent without a trade agreement. */
+  emergency?: boolean;
   industrialPurchase?: true;
   rerouted?: boolean;
   arrivesAtSlowTick: number; status: "in-transit" | "delivered" | "returned";
@@ -144,6 +146,9 @@ export function isTradeRouteOpen(world: WorldState, a: NationId, b: NationId, ro
 
 export const TRADE_RESOURCE_VALUES: Record<TradeResource, number> = { steel: 1, fuel: 1.4, weapons: 2.4, copper: 1.6, rubber: 1.8, tungsten: 2, food: 0.7, cash: 1 };
 
+/** Extra opinion a recipient feels after famine relief arrives. */
+const EMERGENCY_GRATITUDE = 8;
+
 export function hasTradeAgreement(world: WorldState, a: NationId, b: NationId): boolean {
   return areFactionPartners(world, a, b) || hasTreaty(world, a, b, "trade") || hasTreaty(world, a, b, "alliance");
 }
@@ -158,8 +163,13 @@ export function proposeResourceTrade(world: WorldState, sellerId: NationId, buye
   return dispatchTrade(world, sellerId, buyerId, offeredResource, offeredAmount, requestedResource, requestedAmount, false) === true;
 }
 
-export function sendGrainAid(world: WorldState, donor: NationId, recipient: NationId, amount: number): boolean {
-  return dispatchTrade(world, donor, recipient, "food", amount, "cash", 0, true) === true;
+/**
+ * Ships surplus grain as a gift.
+ *
+ * @param emergency When true the shipment needs no trade agreement, because the recipient is starving.
+ */
+export function sendGrainAid(world: WorldState, donor: NationId, recipient: NationId, amount: number, emergency = false): boolean {
+  return dispatchTrade(world, donor, recipient, "food", amount, "cash", 0, true, undefined, emergency) === true;
 }
 
 export interface IndustrialPurchaseTerms {
@@ -176,12 +186,12 @@ export function purchaseIndustrialResource(world: WorldState, seller: NationRunt
 
 function dispatchTrade(world: WorldState, sellerId: NationId, buyerId: NationId,
   offeredResource: TradeResource, offeredAmount: number, requestedResource: TradeResource, requestedAmount: number,
-  humanitarian: boolean, purchase?: IndustrialPurchaseTerms & { seller: NationRuntime; buyer: NationRuntime }): boolean | "no-route" {
+  humanitarian: boolean, purchase?: IndustrialPurchaseTerms & { seller: NationRuntime; buyer: NationRuntime }, emergency = false): boolean | "no-route" {
   if (getWarDeclarationMode(world) !== "diplomacy" || !world.settings?.tradeEnabled || sellerId === buyerId ||
     offeredResource === requestedResource || !TRADE_RESOURCES.includes(offeredResource) || !TRADE_RESOURCES.includes(requestedResource) ||
     !Number.isFinite(offeredAmount) || !Number.isFinite(requestedAmount) || offeredAmount <= 0 ||
     (!humanitarian && !purchase && requestedAmount <= 0)) return false;
-  if (!hasTradeAgreement(world, sellerId, buyerId) || isTradeEmbargoed(world, sellerId, buyerId)) return false;
+  if ((!emergency && !hasTradeAgreement(world, sellerId, buyerId)) || isTradeEmbargoed(world, sellerId, buyerId)) return false;
   if (!humanitarian && !purchase) {
     const ratio = offeredAmount * getTradeValue(world, offeredResource) / (requestedAmount * getTradeValue(world, requestedResource));
     if (ratio < 0.8 || ratio > 1.25) return false;
@@ -224,13 +234,13 @@ function dispatchTrade(world: WorldState, sellerId: NationId, buyerId: NationId,
   changeTradeStock(seller, offeredResource, -offeredAmount); changeTradeStock(buyer, requestedResource, -requestedAmount);
   if (shippingFuel > 0) { changeResource(carrier!, "fuel", -shippingFuel); state.fuelSpent += shippingFuel; }
   const deal: TradeDeal = { id: `trade-${state.nextDealNumber++}`, sellerId, buyerId, offeredResource, offeredAmount,
-    requestedResource, requestedAmount, route, ...(humanitarian ? { humanitarian: true } : {}),
+    requestedResource, requestedAmount, route, ...(humanitarian ? { humanitarian: true } : {}), ...(emergency ? { emergency: true } : {}),
     ...(purchase ? { industrialPurchase: true } : {}),
     arrivesAtSlowTick: world.time.slowTick + transitTicks(route), status: "in-transit" };
   state.deals.push(deal);
   observeIndustrialDeal(world, deal, "dispatched");
   recordSimulationEvent(world, { category: "trade", nationIds: [sellerId, buyerId],
-    message: humanitarian ? `${sellerId} sent ${offeredAmount.toFixed(1)} grain as relief to ${buyerId}.` : `${sellerId} dispatched ${offeredAmount.toFixed(1)} ${offeredResource} for ${requestedAmount.toFixed(1)} ${requestedResource} from ${buyerId}.` });
+    message: emergency ? `Famine relief: ${sellerId} sent ${offeredAmount.toFixed(1)} grain to starving ${buyerId}.` : humanitarian ? `${sellerId} sent ${offeredAmount.toFixed(1)} grain as relief to ${buyerId}.` : `${sellerId} dispatched ${offeredAmount.toFixed(1)} ${offeredResource} for ${requestedAmount.toFixed(1)} ${requestedResource} from ${buyerId}.` });
   return true;
 }
 
@@ -305,7 +315,7 @@ export function updateInternationalTrade(world: WorldState): void {
     state.lastSlowTick = world.time.slowTick;
     for (const deal of state.deals.filter((item) => item.status === "in-transit")) {
       const seller = world.nations.find((nation) => nation.id === deal.sellerId), buyer = world.nations.find((nation) => nation.id === deal.buyerId);
-      const agreement = hasTradeAgreement(world, deal.sellerId, deal.buyerId);
+      const agreement = deal.emergency || hasTradeAgreement(world, deal.sellerId, deal.buyerId);
       const canTrade = world.settings?.diplomacyEnabled && world.settings.tradeEnabled && seller && buyer &&
         isNationActive(seller) && isNationActive(buyer) && agreement && !isTradeEmbargoed(world, deal.sellerId, deal.buyerId) &&
         [seller, buyer].every((nation) => supportsTradeResource(world, nation, deal.offeredResource) && (deal.humanitarian || supportsTradeResource(world, nation, deal.requestedResource)));
@@ -329,7 +339,8 @@ export function updateInternationalTrade(world: WorldState): void {
         }
         observeIndustrialDeal(world, deal, "delivered");
         const relation = getRelation(world, deal.sellerId, deal.buyerId);
-        relation.opinion = Math.min(100, relation.opinion + 2); relation.trust = Math.min(100, relation.trust + 1);
+        const gratitude = deal.emergency ? EMERGENCY_GRATITUDE : 0;
+        relation.opinion = Math.min(100, relation.opinion + 2 + gratitude); relation.trust = Math.min(100, relation.trust + 1 + gratitude / 2);
         recordSimulationEvent(world, { category: "trade", nationIds: [deal.sellerId, deal.buyerId], message: `${deal.id} delivered to ${deal.sellerId} and ${deal.buyerId}.` });
       }
     }
