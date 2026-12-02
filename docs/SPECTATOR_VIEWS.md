@@ -25,7 +25,7 @@ flowchart LR
   CinemaMode --> Caption
 ```
 
-While the camera runs, era changes, world wars, fallen nations and hegemons also get a full title card (5.5 s, hiding the caption meanwhile). The year-end recap gets a card every 10 years. While a card is up the simulation drops to at most speed index 2 and the viewer's speed returns afterwards unless it was changed meanwhile.
+While the camera runs, era changes, world wars, fallen nations and hegemons also get a full title card (5.5 s, hiding the caption meanwhile). Both the cards and the slowdown can be switched off in the display settings. The year-end recap gets a card every 10 years. While a card is up the simulation drops to at most speed index 2 and the viewer's speed returns afterwards unless it was changed meanwhile.
 
 ## Capture pings
 

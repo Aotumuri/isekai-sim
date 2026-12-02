@@ -4,6 +4,8 @@ import type { SPECTATOR_EN } from "./spectator-en";
 /** Japanese spectator message table, merged into the main table. */
 export const SPECTATOR_JA: Record<keyof typeof SPECTATOR_EN, string> = {
   optFrontPulse: "前線アニメーション",
+  optTitleCards: "大きな見出しのタイトルカード",
+  optCardSlow: "タイトルカード中は世界を減速",
   optIdleCinema: "放置したらシネマカメラを自動開始",
   cinemaButton: "シネマ",
   cinemaTitle: "シネマカメラ: 前線・首都・見出しを自動で巡回します (V)",

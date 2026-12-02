@@ -5,6 +5,11 @@ import { tr, type MessageKey } from "./i18n";
 /** Body class present while the front-line animation is switched off. */
 export const FRONT_PULSE_OFF_CLASS = "front-pulse-off";
 
+/** Body class present while title cards are switched off. */
+export const TITLE_CARDS_OFF_CLASS = "title-cards-off";
+/** Body class present while the slowdown during title cards is switched off. */
+export const CARD_SLOW_OFF_CLASS = "card-slow-off";
+
 /** Body class present while the idle auto-start of the cinematic camera is allowed. */
 export const IDLE_CINEMA_CLASS = "idle-cinema-on";
 
@@ -37,5 +42,7 @@ export function attachSpectatorOptions(controls: HTMLElement): void {
   const details = controls.querySelector<HTMLElement>(".map-display-options");
   if (!details) return;
   addBodyClassSwitch(details, "frontPulse", "optFrontPulse", FRONT_PULSE_OFF_CLASS);
+  addBodyClassSwitch(details, "titleCards", "optTitleCards", TITLE_CARDS_OFF_CLASS);
+  addBodyClassSwitch(details, "cardSlow", "optCardSlow", CARD_SLOW_OFF_CLASS);
   addBodyClassSwitch(details, "idleCinema", "optIdleCinema", IDLE_CINEMA_CLASS, true, true);
 }

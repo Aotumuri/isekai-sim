@@ -3,6 +3,8 @@
 /** English spectator message table, merged into the main table. */
 export const SPECTATOR_EN = {
   optFrontPulse: " Front-line animation",
+  optTitleCards: " Title cards for grand headlines",
+  optCardSlow: " Slow the world during title cards",
   optIdleCinema: " Start the cinema camera when idle",
   cinemaButton: "Cinema",
   cinemaTitle: "Cinematic camera: tours fronts, capitals and headlines on its own (V)",

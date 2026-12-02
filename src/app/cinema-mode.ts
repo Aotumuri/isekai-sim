@@ -5,6 +5,7 @@ import { chooseTourShot, createShotHistory, rememberShot, type CinemaShot } from
 import { createCameraMover, getNationBounds, type NationBounds } from "../render/view/camera-focus";
 import { getNationName } from "../sim/nation-identity";
 import type { Renderer } from "../render/renderer";
+import { CARD_SLOW_OFF_CLASS, TITLE_CARDS_OFF_CLASS } from "./spectator-options";
 import { CINEMA_HEADLINE_KINDS } from "./spectator-kinds";
 import { translateEventMessage } from "./event-translation";
 import { setSpeedIndex, type SimClock } from "../sim/time";
@@ -74,13 +75,14 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
   let cardTimer: number | undefined;
   let restoreSpeed: number | null = null;
   const showCard = (entry: ChronicleEntry): void => {
+    if (document.body.classList.contains(TITLE_CARDS_OFF_CLASS)) return;
     card.textContent = translateHeadline(language, entry.kind, entry.names, translateEventMessage(language, entry.text));
     card.dataset.kind = entry.kind;
     card.classList.add("cinema-title-card-visible");
     document.body.classList.add("cinema-card-on");
     window.clearTimeout(cardTimer);
     // Slow the world down for the length of the card, then give the viewer's speed back unless it was changed meanwhile.
-    if (clock && clock.speedIndex > CARD_SPEED_INDEX && restoreSpeed === null) {
+    if (clock && !document.body.classList.contains(CARD_SLOW_OFF_CLASS) && clock.speedIndex > CARD_SPEED_INDEX && restoreSpeed === null) {
       restoreSpeed = clock.speedIndex;
       setSpeedIndex(clock, CARD_SPEED_INDEX);
     }
