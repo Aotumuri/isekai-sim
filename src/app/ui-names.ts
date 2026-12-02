@@ -13,7 +13,7 @@ const BRANCH_KEYS: Readonly<Record<string, MessageKey>> = {
 const DOCTRINE_KEYS: Readonly<Record<string, MessageKey>> = {
   expansionist: "docExpansionist", merchant: "docMercantile", technocrat: "docTechnocratic", guardian: "docDefensive", pragmatist: "docPragmatic", isolationist: "docIsolationist",
 };
-const TREATY_KEYS: Readonly<Record<string, MessageKey>> = { alliance: "treatyAlliance", trade: "treatyTrade", "non-aggression": "treatyNonAggression", truce: "treatyTruce", research: "treatyResearch" };
+const TREATY_KEYS: Readonly<Record<string, MessageKey>> = { alliance: "treatyAlliance", trade: "treatyTrade", "non-aggression": "treatyNonAggression", truce: "treatyTruce", research: "treatyResearch", dynastic: "treatyDynastic" };
 
 const IDEOLOGY_KEYS: Readonly<Record<string, MessageKey>> = { communism: "ideCommunism", capitalism: "ideCapitalism", cohesionism: "ideCohesionism", "avian-supremacy": "ideAvianSupremacy" };
 

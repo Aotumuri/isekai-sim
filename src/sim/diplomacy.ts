@@ -17,7 +17,7 @@ import { getAdjacentNationPairs } from "./world-cache";
 import { buildWarAdjacency, findWar, isAtWar, normalizeWarPair } from "./war-state";
 import type { WorldState } from "./world-state";
 
-export type TreatyType = "non-aggression" | "trade" | "alliance" | "truce" | "research";
+export type TreatyType = "non-aggression" | "trade" | "alliance" | "truce" | "research" | "dynastic";
 export interface Treaty { type: TreatyType; expiresAtSlowTick: number; negotiatedPeace?: boolean }
 export interface DiplomaticCrisis {
   aggressorId: NationId;
@@ -88,6 +88,10 @@ export function countResearchPartners(world: WorldState, nationId: NationId): nu
   return count;
 }
 
+function isMonarchy(nation: NationRuntime): boolean {
+  return nation.politics?.system === "monarchy";
+}
+
 export function relationKey(a: NationId, b: NationId): string { return normalizeWarPair(a, b).join(":"); }
 export function getRelation(world: WorldState, a: NationId, b: NationId, readOnly = false): DiplomaticRelation {
   const state = readOnly ? world.diplomacy : getDiplomacyState(world);
@@ -145,7 +149,7 @@ export function spendInfluence(world: WorldState, nationId: NationId, amount: nu
 
 function requiredTreatyTrust(type: Exclude<TreatyType, "truce">, a: NationRuntime, b: NationRuntime, now: number): number {
   const risk = Math.max(treatyRisk(a, now), treatyRisk(b, now));
-  return type === "alliance" ? 55 + risk / 2 : type === "trade" ? 30 + risk / 4 : type === "research" ? 35 + risk / 4 : 30;
+  return type === "alliance" ? 55 + risk / 2 : type === "trade" ? 30 + risk / 4 : type === "research" ? 35 + risk / 4 : type === "dynastic" ? 40 + risk / 4 : 30;
 }
 
 export function proposeTreaty(world: WorldState, proposerId: NationId, partnerId: NationId,
@@ -155,11 +159,12 @@ export function proposeTreaty(world: WorldState, proposerId: NationId, partnerId
   const partner = world.nations.find(({ id }) => id === partnerId);
   if (!proposer || !partner || !isNationPresent(world, proposer) || !isNationPresent(world, partner)) return false;
   if (isAtWar(proposerId, partnerId, buildWarAdjacency(world.wars)) || hasExileConflict(world, proposerId, partnerId) || hasTreaty(world, proposerId, partnerId, type)) return false;
+  if (type === "dynastic" && !(isMonarchy(proposer) && isMonarchy(partner))) return false;
   if (type === "alliance" && (getSubjectOverlord(world, proposerId) || getSubjectOverlord(world, partnerId))) return false;
   const relation = getRelation(world, proposerId, partnerId);
   if (type !== "non-aggression" && Math.max(getPublicOutrage(world, proposerId, partnerId), getPublicOutrage(world, partnerId, proposerId)) >= 55) return false;
-  const threshold = type === "alliance" ? 55 : type === "research" ? 25 : type === "non-aggression" ? 20 : 10;
-  const cost = type === "alliance" ? 20 : type === "research" ? 10 : type === "non-aggression" ? 12 : 8;
+  const threshold = type === "alliance" ? 55 : type === "research" ? 25 : type === "dynastic" ? 30 : type === "non-aggression" ? 20 : 10;
+  const cost = type === "alliance" ? 20 : type === "research" ? 10 : type === "dynastic" ? 15 : type === "non-aggression" ? 12 : 8;
   const trustNeeded = requiredTreatyTrust(type, proposer, partner, world.time.slowTick);
   if (relation.crisis || relation.opinion < threshold || relation.trust < trustNeeded ||
     !spendInfluence(world, proposerId, cost)) return false;
@@ -277,7 +282,7 @@ export function updateDiplomaticRelations(world: WorldState): void {
     const affinity = getIdeologicalAffinity(world, a, b);
     const outrage = Math.max(getPublicOutrage(world, a, b), getPublicOutrage(world, b, a));
     const treatyGoodwill = relation.treaties.reduce((sum, treaty) => sum +
-      ({ alliance: 22, "non-aggression": 8, trade: 8, research: 8, truce: 2 }[treaty.type]), 0);
+      ({ alliance: 22, "non-aggression": 8, trade: 8, research: 8, dynastic: 14, truce: 2 }[treaty.type]), 0);
     // Evidence of cooperation can overcome ideological friction. Personality alone cannot drift every pair to +100.
     const targetOpinion = clamp((cooperation - 0.5) * 45 + affinity * 30 + (relation.trust - 40) * 0.45 +
       treatyGoodwill + (commonEnemy ? 25 : 0) - relation.grievance * 0.5 - outrage * 0.65, -100, 100);
@@ -288,8 +293,10 @@ export function updateDiplomaticRelations(world: WorldState): void {
     const wartimeTrust = commonEnemy && !relation.crisis ? cooperation * 1.2 : 0;
     relation.trust = clamp(relation.trust + treatyTrust + wartimeTrust, 0, 100);
     relation.grievance = Math.max(0, relation.grievance - 0.2);
+    // A royal marriage calms the tension between the two houses.
+    const marriageCalm = relation.treaties.some((treaty) => treaty.type === "dynastic") ? 1 : 0;
     relation.tension = clamp(relation.tension + (first.aggression + second.aggression - 0.9) * 2 -
-      (relation.opinion > 20 ? 1.5 : 0) + relation.grievance * 0.03 + distrust * 0.35, 0, 100);
+      (relation.opinion > 20 ? 1.5 : 0) - marriageCalm + relation.grievance * 0.03 + distrust * 0.35, 0, 100);
     if (relation.crisis) continue;
     if (a === player || b === player) continue;
     if (relation.opinion >= 55 && relation.trust >= requiredTreatyTrust("alliance", nationA, nationB, now)) {
@@ -302,6 +309,8 @@ export function updateDiplomaticRelations(world: WorldState): void {
       if (!extendTruce(world, a, b)) extendTruce(world, b, a);
     }
     if (world.settings?.tradeEnabled && relation.opinion >= 10) proposeTreaty(world, a, b, "trade");
+    // Monarchies that trust each other seal the bond with a royal marriage.
+    if (relation.opinion >= 30) proposeTreaty(world, a, b, "dynastic");
     // Friendly nations that both run research programs pool their scientists.
     if (relation.opinion >= 25 && world.research?.byNationId.has(a) && world.research.byNationId.has(b)) proposeTreaty(world, a, b, "research");
   }

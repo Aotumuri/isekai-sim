@@ -265,6 +265,7 @@ export const EN_MESSAGES = {
   treatyTrade: "Trade pact",
   treatyNonAggression: "Non-aggression",
   treatyResearch: "Research pact",
+  treatyDynastic: "Royal marriage",
   treatyTruce: "Truce",
   resSteel: "Steel",
   resFuel: "Fuel",

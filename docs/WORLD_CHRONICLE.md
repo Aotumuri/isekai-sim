@@ -73,3 +73,7 @@ When a war ends, the headline names the side whose land grew the most during the
 Friendly nations that both run research programs sign a `research` treaty (five years, 10 influence, opinion ≥ 25). Each active pact raises the nation's science output by 20%, up to three partners.
 
 Signing a pact adds a `research-pact` headline to the chronicle.
+
+## Royal marriages
+
+Two monarchies with opinion of at least 30 can sign a `dynastic` treaty (eight years, 15 influence). While it lasts, the pair's tension falls an extra point per cycle and the chronicle adds a `royal-marriage` headline. Democracies never sign one.

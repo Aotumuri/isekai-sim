@@ -240,3 +240,16 @@ test("chronicle reports a signed research pact with display names", () => {
   assert.equal(entry!.names.length, 2);
   assert.ok(entry!.text.endsWith("signed a research pact."));
 });
+
+test("chronicle reports a royal marriage with display names", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const [a, b] = world.nations;
+  world.events ??= [];
+  world.events.push({ tick: world.time.fastTick, category: "diplomacy", nationIds: [a!.id, b!.id], message: `${a!.id} and ${b!.id} signed dynastic.` } as never);
+  observeChronicle(world, chronicle);
+  const entry = chronicle.entries.find((item) => item.kind === "royal-marriage");
+  assert.ok(entry);
+  assert.ok(entry!.text.includes("joined in marriage"));
+});

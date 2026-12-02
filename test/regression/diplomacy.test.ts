@@ -101,3 +101,16 @@ test("re-signing a treaty after it expired never duplicates the treaty type", ()
   assert(proposeTreaty(world, a, b, "trade"));
   assert.equal(relation.treaties.filter((treaty) => treaty.type === "trade").length, 1);
 });
+
+test("a royal marriage needs two monarchies and calms their tension", () => {
+  const { world, a, b, relation } = friendlyWorld();
+  const [first, second] = [a, b].map((id) => world.nations.find((nation) => nation.id === id)!);
+  assert.equal(proposeTreaty(world, a, b, "dynastic"), false);
+  for (const nation of [first!, second!]) nation.politics = { system: "monarchy" } as never;
+  assert(proposeTreaty(world, a, b, "dynastic"));
+  assert(hasTreaty(world, a, b, "dynastic"));
+  relation.tension = 50;
+  world.time.slowTick += 1;
+  updateDiplomaticRelations(world);
+  assert(relation.tension < 50);
+});
