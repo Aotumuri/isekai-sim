@@ -226,3 +226,17 @@ test("chronicle names a new technology leader only on a strict overtaking", () =
   assert.equal(leaders.length, 2);
   assert.equal(leaders[1]!.nationId, b!.id);
 });
+
+test("chronicle reports a signed research pact with display names", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const [a, b] = world.nations;
+  world.events ??= [];
+  world.events.push({ tick: world.time.fastTick, category: "diplomacy", nationIds: [a!.id, b!.id], message: `${a!.id} and ${b!.id} signed research.` } as never);
+  observeChronicle(world, chronicle);
+  const entry = chronicle.entries.find((item) => item.kind === "research-pact");
+  assert.ok(entry);
+  assert.equal(entry!.names.length, 2);
+  assert.ok(entry!.text.endsWith("signed a research pact."));
+});

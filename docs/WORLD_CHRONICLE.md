@@ -71,3 +71,5 @@ When a war ends, the headline names the side whose land grew the most during the
 ## Research pacts
 
 Friendly nations that both run research programs sign a `research` treaty (five years, 10 influence, opinion ≥ 25). Each active pact raises the nation's science output by 20%, up to three partners.
+
+Signing a pact adds a `research-pact` headline to the chronicle.

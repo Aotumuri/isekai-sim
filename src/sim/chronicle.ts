@@ -7,7 +7,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader"] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-pact"] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -82,7 +82,7 @@ function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind
 }
 
 /** Imported kinds whose nation display names are recorded for localization, by name count. */
-const NAMED_KIND_ARITY: Partial<Record<ChronicleEntryKind, number>> = { revolution: 2, ultimatum: 2, puppet: 2, "peace-signed": 2, unrest: 1 };
+const NAMED_KIND_ARITY: Partial<Record<ChronicleEntryKind, number>> = { revolution: 2, ultimatum: 2, puppet: 2, "peace-signed": 2, "research-pact": 2, unrest: 1 };
 
 const NOTABLE_EVENTS: { pattern: RegExp; kind: ChronicleEntryKind }[] = [
   { pattern: /^Revolution in /, kind: "revolution" },
@@ -93,6 +93,7 @@ const NOTABLE_EVENTS: { pattern: RegExp; kind: ChronicleEntryKind }[] = [
   { pattern: /installed a puppet government/, kind: "puppet" },
   { pattern: /signed peace \(/, kind: "peace-signed" },
   { pattern: / issued an ultimatum to /, kind: "ultimatum" },
+  { pattern: / signed research\.$/, kind: "research-pact" },
 ];
 
 /**
@@ -191,7 +192,9 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
       const ids = event.nationIds as NationId[];
       // Revolutions name the parent and the new nation so they can be localized.
       const names = NAMED_KIND_ARITY[notable.kind] && ids.length >= NAMED_KIND_ARITY[notable.kind]! ? ids.slice(0, NAMED_KIND_ARITY[notable.kind]).map(name) : [];
-      append(chronicle, event.tick, notable.kind, event.message, ids, names);
+      // Treaty events carry raw nation ids, so the English text is rebuilt from display names.
+      const text = notable.kind === "research-pact" && names.length === 2 ? `${names[0]} and ${names[1]} signed a research pact.` : event.message;
+      append(chronicle, event.tick, notable.kind, text, ids, names);
     }
   }
   // Keep only keys still present in the rolling log so memory stays bounded.

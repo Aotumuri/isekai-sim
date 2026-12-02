@@ -31,6 +31,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "exile-ended": "{0}の亡命政府が消滅した。",
     "era-began": "{0}の時代が始まった。",
     rivalry: "{0}と{1}は宿敵となった。両国の戦争はこれで{2}度目だ。",
+    "research-pact": "{0}と{1}が研究協定を結んだ。",
     "tech-leader": "{0}が研究で世界の先頭に立った。",
   },
 };
