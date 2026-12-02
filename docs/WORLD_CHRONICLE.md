@@ -24,4 +24,6 @@ Panel labels follow the browser language (`src/app/i18n.ts`): Japanese for `ja*`
 
 ## Layout
 
+The date/speed HUD and chronicle dates also follow the UI language ("第3年 12日目" in Japanese).
+
 Clicking the panel title folds the controls and empty-state hint away. While no headline exists yet, the panel explains that news will appear. The ranking panel sits below the date and speed HUD at the top left so the two never overlap.

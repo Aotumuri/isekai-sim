@@ -20,3 +20,9 @@ test("headlines render from templates in Japanese and fall back to English text"
   assert.equal(translateHeadline("ja", "politics", ["Aria"], "Revolution!"), "Revolution!");
   assert.equal(translateHeadline("ja", "war-declared", [], "fallback"), "fallback");
 });
+
+test("dates render in the UI language", async () => {
+  const { formatLocalizedDate } = await import("../../src/app/i18n");
+  assert.equal(formatLocalizedDate("en", 0), "Year 1, day 1");
+  assert.equal(formatLocalizedDate("ja", 0), "第1年 1日目");
+});

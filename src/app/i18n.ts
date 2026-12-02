@@ -1,4 +1,5 @@
 // Provides English and Japanese UI labels for the observation panels.
+import { formatWorldDate, fastTicksToDays, DAYS_PER_YEAR } from "../sim/time";
 
 /** Supported UI languages. */
 export type UiLanguage = "en" | "ja";
@@ -12,6 +13,8 @@ const MESSAGES = {
     copyHistory: "Copy history",
     copied: "Copied!",
     copyFailed: "Copy failed",
+    hudPaused: "Paused",
+    hudSpeed: "Speed",
     rankingTitle: "Largest Nations",
     warsTitle: "Ongoing Wars",
     warsEmpty: "At peace for now.",
@@ -28,6 +31,8 @@ const MESSAGES = {
     copyHistory: "年表をコピー",
     copied: "コピーしました",
     copyFailed: "コピーに失敗しました",
+    hudPaused: "一時停止中",
+    hudSpeed: "速度",
     rankingTitle: "最大国ランキング",
     warsTitle: "進行中の戦争",
     warsEmpty: "今のところ平和です。",
@@ -96,4 +101,32 @@ export function detectUiLanguage(tag: string | undefined): UiLanguage {
  */
 export function translateMessage(language: UiLanguage, key: MessageKey): string {
   return MESSAGES[language][key];
+}
+
+/**
+ * Formats a world date in the UI language.
+ *
+ * @param language The UI language.
+ * @param fastTick Fast tick to format.
+ * @returns "Year 3, day 12" in English or "第3年 12日目" in Japanese.
+ */
+export function formatLocalizedDate(language: UiLanguage, fastTick: number): string {
+  if (language === "en" || !Number.isSafeInteger(fastTick) || fastTick < 0) return formatWorldDate(fastTick);
+  const days = fastTicksToDays(fastTick);
+  return `第${Math.floor(days / DAYS_PER_YEAR) + 1}年 ${days % DAYS_PER_YEAR + 1}日目`;
+}
+
+const HUD_KEY_LINES: Record<UiLanguage, readonly string[]> = {
+  en: ["Keys [ ] or 1-8", "Hold Space: Region / naval orders", "E: Diplomacy · C: Claims · F: Debug", "D: Debug settings · P: Pause"],
+  ja: ["キー [ ] または 1-8: 速度", "Space長押し: 地域・海軍の指示", "E: 外交 · C: 領有権 · F: デバッグ", "D: デバッグ設定 · P: 一時停止"],
+};
+
+/**
+ * Lists the keyboard hint lines shown in the time HUD.
+ *
+ * @param language The UI language.
+ * @returns One hint per line.
+ */
+export function getHudKeyLines(language: UiLanguage): readonly string[] {
+  return HUD_KEY_LINES[language];
 }

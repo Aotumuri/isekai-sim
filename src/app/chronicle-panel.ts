@@ -1,10 +1,9 @@
 // Renders the world chronicle as a live headline feed for passive observation.
 import { createChronicle, formatChronicleText, type ChronicleEntryKind, filterChronicleByNation, observeChronicle } from "../sim/chronicle";
-import { detectUiLanguage, translateHeadline, translateMessage, type MessageKey } from "./i18n";
+import { formatLocalizedDate, detectUiLanguage, translateHeadline, translateMessage, type MessageKey } from "./i18n";
 import { chooseAutoPaceIndex } from "../sim/auto-pace";
 import { setSpeedIndex, type SimClock } from "../sim/time";
 import { getMapView, selectMapNation } from "../render/map-view-state";
-import { formatWorldDate } from "../sim/time";
 import type { WorldState } from "../sim/world-state";
 
 const TOAST_DURATION_MS = 6000;
@@ -45,7 +44,7 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
   copyButton.className = "chronicle-copy";
   copyButton.textContent = t("copyHistory");
   copyButton.addEventListener("click", () => {
-    const text = formatChronicleText(chronicle.entries, formatWorldDate);
+    const text = formatChronicleText(chronicle.entries, (tick) => formatLocalizedDate(language, tick));
     void navigator.clipboard?.writeText(text).then(() => { copyButton.textContent = t("copied"); }, () => { copyButton.textContent = t("copyFailed"); })
       .finally(() => window.setTimeout(() => { copyButton.textContent = t("copyHistory"); }, 1500));
   });
@@ -107,7 +106,7 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
         item.classList.add("chronicle-link");
         item.addEventListener("click", () => selectMapNation(world, nationId));
       }
-      item.textContent = `${formatWorldDate(entry.fastTick)} — ${translateHeadline(language, entry.kind, entry.names, entry.text)}`;
+      item.textContent = `${formatLocalizedDate(language, entry.fastTick)} — ${translateHeadline(language, entry.kind, entry.names, entry.text)}`;
       return item;
     }));
   };

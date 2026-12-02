@@ -1,6 +1,7 @@
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
 import type { SimClock, SimTime } from "../sim/time";
-import { formatWorldDate, getSpeedMultiplier } from "../sim/time";
+import { getSpeedMultiplier } from "../sim/time";
+import { detectUiLanguage, formatLocalizedDate, getHudKeyLines, translateMessage } from "../app/i18n";
 import type { Renderer } from "./renderer";
 
 const HUD_BG = 0x0f1826;
@@ -34,16 +35,14 @@ export function attachTimeHud(renderer: Renderer): TimeHud {
   container.addChild(background);
   container.addChild(text);
 
+  const language = detectUiLanguage(typeof navigator === "undefined" ? undefined : navigator.language);
   let lastText = "";
 
   const update = (time: SimTime, clock: SimClock): void => {
     const nextText = [
-      `${formatWorldDate(time.fastTick)}`,
-      clock.paused ? "Paused" : `Speed x${formatSpeed(getSpeedMultiplier(clock))}`,
-      "Keys [ ] or 1-8",
-      "Hold Space: Region / naval orders",
-      "E: Diplomacy · C: Claims · F: Debug",
-      "D: Debug settings · P: Pause",
+      formatLocalizedDate(language, time.fastTick),
+      clock.paused ? translateMessage(language, "hudPaused") : `${translateMessage(language, "hudSpeed")} x${formatSpeed(getSpeedMultiplier(clock))}`,
+      ...getHudKeyLines(language),
     ].join("\n");
     if (nextText === lastText) {
       return;
