@@ -6,6 +6,8 @@ import { updateSeaRaids } from "./sea-raids";
 import { updateMarketPrices } from "./market-prices";
 import { reinforceWithMercenaries, updateMercenaries } from "./mercenaries";
 import { updateMerchantGuilds } from "./merchant-guilds";
+import { updateStateLoans } from "./state-loans";
+import { updateTradeFairs } from "./trade-fairs";
 import { updateTradeDisputes } from "./trade-disputes";
 import { updateBlockades, updateTradeHubs } from "./trade-hubs";
 import type { WorldState } from "./world-state";
@@ -30,5 +32,7 @@ export function updateCommerce(world: WorldState): void {
   updateCustomsUnions(world);
   updateEconomicCycles(world);
   updateMerchantGuilds(world);
+  updateStateLoans(world);
+  updateTradeFairs(world);
   updateMercenaries(world);
 }

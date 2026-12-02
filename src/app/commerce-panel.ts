@@ -86,6 +86,7 @@ export function attachCommercePanel(root: HTMLElement, world: WorldState): () =>
           "commerce-click", company.employerId ? () => selectMapNation(world, company.employerId!) : undefined);
       }
     }
+    addLine(body, tr("commerceTotals", commerce.customsUnions.size, commerce.loans.length, commerce.raidLosses), "commerce-muted");
     const phases = [...commerce.economies.values()];
     if (phases.length) {
       addLine(body, translateMessage(language, "commerceEconomy"), "commerce-heading");

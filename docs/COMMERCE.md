@@ -51,6 +51,18 @@ While wars rage, free companies form (`mercenary-founded`). A nation that is out
 
 Trading partners with a decayed trade volume of 150 or more and opinion of 40 or more form a customs union with a 25% yearly chance (`customs-union`): hub tolls between them are waived. The union ends (`customs-union-ended`) in war, under an embargo or when opinion falls below 0.
 
+## Loans
+
+Every year, a nation at war with a treasury below 30 can borrow from a rich peaceful friend (treasury of 150 or more, opinion 50 or more, and an alliance, trade treaty or faction tie): 30% of the lender's treasury up to 60, repaid with 20% interest from 40% of the borrower's treasury each year (`war-loan`). A loan unpaid after six years is a `loan-default`, with +30 grievance and -30 opinion.
+
+## Trade fairs
+
+A busy hub (traffic 120 or more, not blockaded) hosts a fair with an 8% yearly chance (`trade-fair`): the host gains 20 cash and 30 traffic, and every trade partner gains 5 opinion toward it.
+
+## Price drag
+
+Food above 1.4x drags every economy down by 0.3, and weapons above 1.5x drags nations at war by 0.2.
+
 ## Bankruptcy
 
 A nation whose treasury stays below 3 for three yearly reviews goes bankrupt (`state-bankruptcy`): its land units lose 15% manpower to desertion and domestic unrest rises by 15.

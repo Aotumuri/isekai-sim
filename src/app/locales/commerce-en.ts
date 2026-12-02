@@ -13,6 +13,7 @@ export const COMMERCE_EN_MESSAGES = {
   commerceCompanies: "Free companies",
   commerceCompanyLine: "{0} Company (strength {1}) · {2}",
   commerceCompanyFree: "for hire",
+  commerceTotals: "Customs unions {0} · Loans {1} · Shipments raided {2}",
   commerceEconomy: "Economy",
   commerceEconomyLine: "Booming {0} · Recession {1} · Depression {2}",
 } as const;

@@ -401,3 +401,5 @@ body.cinema-on .chronicle-toast { display: none; }
 .chronicle-shipment-raided { color: #d08070; }
 .chronicle-customs-union { color: #a8e0c0; }
 .chronicle-customs-union-ended, .chronicle-state-bankruptcy { color: #e0a0a0; }
+.chronicle-war-loan, .chronicle-trade-fair { color: #f0d890; }
+.chronicle-loan-default { color: #e0a0a0; }

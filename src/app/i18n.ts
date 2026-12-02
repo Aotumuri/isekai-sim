@@ -115,6 +115,9 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "customs-union": "{0}と{1}は関税同盟を結び、通行料なしで交易するようになった。",
     "customs-union-ended": "{0}と{1}の関税同盟は崩壊した。",
     "state-bankruptcy": "{0}は国家破綻し、給与を受けられない兵が脱走して不満が広がった。",
+    "war-loan": "{0}は戦争を続ける{1}に{2}を貸し付けた。",
+    "loan-default": "{0}は{1}からの借金を踏み倒した。",
+    "trade-fair": "{0}の{1}で大交易市が開かれた。",
     "shipment-raided": "賊が{0}から{1}へ向かう{2}の積み荷を奪った。",
   },
 };

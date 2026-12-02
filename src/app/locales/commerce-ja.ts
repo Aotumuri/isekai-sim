@@ -14,6 +14,7 @@ export const COMMERCE_JA_MESSAGES: Record<keyof typeof COMMERCE_EN_MESSAGES, str
   commerceCompanies: "傭兵団",
   commerceCompanyLine: "傭兵団{0}（戦力{1}）· {2}",
   commerceCompanyFree: "雇い主募集中",
+  commerceTotals: "関税同盟{0} · 国家間の借金{1} · 略奪された積み荷{2}",
   commerceEconomy: "景気",
   commerceEconomyLine: "好景気{0} · 不況{1} · 恐慌{2}",
 };

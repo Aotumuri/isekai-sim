@@ -287,3 +287,35 @@ test("an empty treasury for years ends in bankruptcy", () => {
   assert((world.events ?? []).some((event) => event.headline?.kind === "state-bankruptcy" && event.nationIds.includes(a.id)));
   assert(world.units[0]!.manpower < manpower);
 });
+
+test("rich friends lend to poor nations at war and defaulted loans sour relations", async () => {
+  const { updateStateLoans, STATE_LOAN_DEFAULT_YEARS } = await import("../../src/sim/state-loans");
+  const { proposeTreaty, getDiplomacyState } = await import("../../src/sim/diplomacy");
+  const { world, a, b, c } = scene();
+  a.treasury!.balance = 500; b.treasury!.balance = 5;
+  declareWar(world.wars, b.id, c.id, 0);
+  const relation = getRelation(world, a.id, b.id); relation.opinion = 80; relation.trust = 80;
+  getDiplomacyState(world).influenceByNationId.set(a.id, 100);
+  assert(proposeTreaty(world, a.id, b.id, "trade"));
+  updateStateLoans(world);
+  const state = getCommerceState(world);
+  assert.equal(state.loans.length, 1);
+  assert(b.treasury!.balance > 30 && a.treasury!.balance < 500);
+  b.treasury!.balance = 0;
+  const grievance = relation.grievance;
+  for (let year = 0; year < STATE_LOAN_DEFAULT_YEARS; year++) { b.treasury!.balance = 0; world.wars.length = 0; updateStateLoans(world); }
+  assert.equal(state.loans.length, 0);
+  assert(relation.grievance > grievance);
+});
+
+test("trade fairs warm relations with partners and enrich the host", async () => {
+  const { updateTradeFairs } = await import("../../src/sim/trade-fairs");
+  const { pairKey } = await import("../../src/sim/commerce-state");
+  const { world, a, b } = scene();
+  const { state } = foundHub(world, a.id);
+  state.partnerVolume.set(pairKey(a.id, b.id), 100);
+  const opinion = getRelation(world, a.id, b.id).opinion, cash = a.treasury!.balance;
+  for (let year = 1; year < 400 && a.treasury!.balance === cash; year++) { world.time.slowTick = year * COMMERCE_YEAR; updateTradeFairs(world); }
+  assert(a.treasury!.balance > cash);
+  assert(getRelation(world, a.id, b.id).opinion > opinion);
+});
