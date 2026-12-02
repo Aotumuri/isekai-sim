@@ -12,7 +12,7 @@ import { getSubjectOverlord, installSubjectGovernment } from "./subject-governme
 import { findWar } from "./war-state";
 import { getRulerRapport, NOTABLE_RAPPORT } from "./ruler-rapport";
 import { getAdjacentNationPairs } from "./world-cache";
-import { createDoctrineCharacter, getNationCharacter, NATIONAL_DOCTRINES } from "./nation-character";
+import { createDoctrineCharacter, getNationCharacter, NATIONAL_DOCTRINES, type NationalDoctrine } from "./nation-character";
 import type { NationRuntime } from "./nation-runtime";
 import type { WorldState } from "./world-state";
 
@@ -116,11 +116,31 @@ export function judgeReign(world: WorldState, nation: NationRuntime, ruler: Rule
 /** Share of heirs (percent) who steer the nation toward a new doctrine. */
 export const DOCTRINE_SHIFT_PERCENT = 40;
 
-function maybeShiftDoctrine(world: WorldState, nation: NationRuntime, heirName: string): void {
+/** Share of heirs (percent) who shift doctrine after a remarkable reign, and the doctrines such a legacy favors. */
+export const LEGACY_SHIFT_PERCENT = 65;
+export const LEGACY_DOCTRINES: Partial<Record<RulerEpithet, readonly NationalDoctrine[]>> = {
+  conqueror: ["expansionist", "pragmatist"],
+  hapless: ["guardian", "isolationist"],
+  unlucky: ["guardian", "isolationist"],
+  builder: ["merchant", "technocrat"],
+  wise: ["technocrat", "guardian"],
+};
+
+/**
+ * May steer the nation toward a new doctrine; a remarkable reign makes a shift likelier and pulls it toward the lesson learned.
+ *
+ * @param world World to update.
+ * @param nation Nation with a new heir.
+ * @param heirName Name of the heir.
+ * @param legacy Epithet of the previous ruler, when the reign ended naturally.
+ */
+function maybeShiftDoctrine(world: WorldState, nation: NationRuntime, heirName: string, legacy?: RulerEpithet): void {
   const roll = identityHash(`${world.worldSeed ?? 0}:${nation.id}:doctrine:${nation.rulerCount}`);
-  if (roll % 100 >= DOCTRINE_SHIFT_PERCENT) return;
+  const favored = legacy ? LEGACY_DOCTRINES[legacy] : undefined;
+  if (roll % 100 >= (favored ? LEGACY_SHIFT_PERCENT : DOCTRINE_SHIFT_PERCENT)) return;
   const current = getNationCharacter(world, nation.id).doctrine;
-  const options = NATIONAL_DOCTRINES.filter((doctrine) => doctrine !== current);
+  const lessons = favored?.filter((doctrine) => doctrine !== current) ?? [];
+  const options = lessons.length ? lessons : NATIONAL_DOCTRINES.filter((doctrine) => doctrine !== current);
   const next = options[(roll >>> 8) % options.length]!;
   nation.character = createDoctrineCharacter(next);
   recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
@@ -247,12 +267,12 @@ function beginRegency(world: WorldState, nation: NationRuntime, heir: Ruler, yea
     message: `Regency in ${nation.id}: child ruler ${heir.name} reigns under regent ${heir.regent}.` });
 }
 
-function installHeir(world: WorldState, nation: NationRuntime, year: number, disputePercent: number): void {
+function installHeir(world: WorldState, nation: NationRuntime, year: number, disputePercent: number, legacy?: RulerEpithet): void {
   const heir = createRuler(world, nation, nation.rulerCount ?? 1, year);
   nation.rulerCount = (nation.rulerCount ?? 1) + 1;
   nation.ruler = heir;
   announceRapport(world, nation);
-  maybeShiftDoctrine(world, nation, heir.name);
+  maybeShiftDoctrine(world, nation, heir.name, legacy);
   if (identityHash(`${world.worldSeed ?? 0}:${nation.id}:dispute:${world.time.fastTick}`) % 100 < disputePercent) {
     const unrest = world.domesticUnrest?.byNationId.get(nation.id);
     if (unrest) unrest.pressure = Math.min(100, unrest.pressure + DISPUTED_SUCCESSION_UNREST);
@@ -406,6 +426,6 @@ export function updateRulers(world: WorldState): void {
     const reign = Math.max(1, year - ruler.enthronedYear);
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Ruler died in ${nation.id}: ${ruler.name} the ${RULER_EPITHET_NAMES[epithet]} after ${reign} years.` });
-    installHeir(world, nation, year, isElectedForm(getGovernmentForm(world, nation)) ? CONTESTED_ELECTION_PERCENT : DISPUTED_SUCCESSION_PERCENT);
+    installHeir(world, nation, year, isElectedForm(getGovernmentForm(world, nation)) ? CONTESTED_ELECTION_PERCENT : DISPUTED_SUCCESSION_PERCENT, epithet);
   }
 }

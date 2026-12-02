@@ -9,7 +9,9 @@ Every active nation has a named ruler (`nation.ruler`, `src/sim/rulers.ts`). The
 - **Epithets** are awarded when a ruler dies (`judgeReign`), from the nation's record during the reign, in priority order: *Unlucky* (the capital fell), *Conqueror* (land grew 30% or more), *Hapless* (land shrank 30% or more), *Builder* (a wonder was completed), *Wise* (research total grew by 4 or more), otherwise *Steady*.
 - **Succession** follows at once. In 15% of successions the throne is disputed, which adds 30 to the nation's domestic unrest pressure.
 
-In 40% of successions the heir changes the nation's doctrine (`maybeShiftDoctrine` replaces `nation.character` with another doctrine's profile), so aggression, cooperation, innovation and thrift drift across dynasties. It is announced as a `doctrine-shift` headline.
+After a reign that earned an epithet other than Steady, the heir is likelier (65%) to change doctrine and drawn toward the lesson: a *Conqueror* favors expansionist or pragmatist, *Hapless* and *Unlucky* guardian or isolationist, a *Builder* merchant or technocrat, a *Wise* ruler technocrat or guardian (`LEGACY_DOCTRINES`).
+
+Otherwise, in 40% of successions the heir changes the nation's doctrine (`maybeShiftDoctrine` replaces `nation.character` with another doctrine's profile), so aggression, cooperation, innovation and thrift drift across dynasties. It is announced as a `doctrine-shift` headline.
 
 In a disputed succession, a nation joined to the throne by a royal marriage (a `dynastic` treaty) goes to war with probability 50% to press its claim (war cause `succession`, "to press a claim to the throne" in the war headline).
 

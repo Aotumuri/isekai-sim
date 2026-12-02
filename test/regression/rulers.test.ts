@@ -1,6 +1,7 @@
 // Verifies that rulers age, die with an epithet and are succeeded, once per year and deterministically.
 import assert from "node:assert/strict";
 import test from "node:test";
+import { getNationCharacter } from "../../src/sim/nation-character";
 import { getNationalPolitics } from "../../src/sim/politics";
 import { drawRulerName, judgeReign, updateRulers } from "../../src/sim/rulers";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
@@ -240,4 +241,28 @@ test("a hereditary ruler facing high unrest sometimes abdicates and the unrest e
   }
   assert((world.events ?? []).some((event) => event.message.startsWith("Abdication in ")));
   assert(world.domesticUnrest!.byNationId.get(nation.id)!.pressure <= 70);
+});
+
+test("a conqueror's heir who shifts doctrine turns to expansion or pragmatism", () => {
+  const world = scene();
+  advance(world, 1);
+  let shifts = 0;
+  for (const nation of world.nations.filter((item) => item.macroRegionIds.length >= 3)) {
+    for (let year = 2; year < 60; year++) {
+      const before = getNationCharacter(world, nation.id).doctrine;
+      const seen = new Set(world.events ?? []);
+      nation.ruler!.startLand = Math.max(1, Math.floor(nation.macroRegionIds.length / 3));
+      nation.ruler!.startCapitalFalls = nation.capitalFallCount;
+      nation.ruler!.diesYear = year;
+      world.time.slowTick = year * 36;
+      world.time.fastTick = year * 365 + 100;
+      nation.rulerCheckYear = undefined;
+      updateRulers(world);
+      const fresh = (world.events ?? []).filter((event) => !seen.has(event) && event.nationIds.includes(nation.id));
+      const natural = fresh.some((event) => event.message.startsWith("Ruler died")) && !fresh.some((event) => /^(Ruler assassinated|Abdication|Ruler slain)/.test(event.message));
+      const shift = fresh.map((event) => /toward the (\w+) path/.exec(event.message)).find(Boolean);
+      if (natural && shift) { shifts += 1; assert(["expansionist", "pragmatist"].includes(shift[1]!), `${before} -> ${shift[1]}`); }
+    }
+  }
+  assert(shifts > 0);
 });
