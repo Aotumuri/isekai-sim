@@ -13,6 +13,7 @@ import { getWorldTension } from "../sim/world-tension";
 import { attachRecordsPanel } from "./records-panel";
 import { createDefaultWorldConfig, createWorldConfig, type WorldMapPreset } from "../data/world-config";
 import { drawCityCapitalIcons } from "../render/draw/city-capital-icons";
+import { createFrontierMarkers } from "../render/draw/frontier-markers";
 import { drawMesoBorders } from "../render/draw/meso-borders";
 import { drawMicroRegions } from "../render/draw/micro-regions";
 import { drawNationBorders } from "../render/draw/nation-borders";
@@ -89,6 +90,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     0,
   );
   const capitalFall = createCapitalFallEffect(renderer.worldLayers.layers.FrontPulse);
+  const frontierMarkers = createFrontierMarkers(renderer.worldLayers.layers.FrontierMarkers);
   const frontPulse = createFrontPulse(renderer.worldLayers.layers.FrontPulse, nationColor);
   attachRegionHoverUI(renderer, world);
   // Drop stage listeners left over from a previous game before re-attaching controls.
@@ -215,6 +217,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     updateCommerce();
     updateHubMarkers();
     frontDebugOverlay.update();
+    frontierMarkers.update(world, nationColor);
     frontPulse.update(document.body.classList.contains(FRONT_PULSE_OFF_CLASS) ? [] : listFrontLinks(world), performance.now(), renderer.worldContainer.scale.x);
     drawUnits(
       renderer.worldLayers.layers.Unit,

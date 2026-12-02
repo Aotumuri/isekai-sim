@@ -10,6 +10,7 @@ import { getUnitTransportCapacity } from "../../sim/unit-capabilities";
 import { getMapClaims } from "../claim-map-data";
 import { getOwnerByMesoId } from "../../sim/world-cache";
 import { getNationName, getNationIdeology } from "../../sim/nation-identity";
+import { formatFrontierLines } from "../frontier-status";
 import { getNationFaction } from "../../sim/factions";
 import { formatCoastalSupportStatus, formatNavalUnitStatus } from "../naval-status";
 import type { WorldState } from "../../sim/world-state";
@@ -38,6 +39,7 @@ export function formatRegionTooltip(
         if (land) lines.push(tr("ttArable", Math.round(land.arableShare * 100), land.harvest.toFixed(2)));
       }
       lines.push(tr("ttDistrict", meso.id.replace("meso-", "")));
+      lines.push(...formatFrontierLines(world, meso.id));
       const owner = getOwnerByMesoId(world).get(meso.id), occupier = world.occupation.mesoById.get(meso.id);
       if (world.mapView.mode === "claims" && world.mapView.selectedNationId && meso.type !== "sea") {
         const focus = world.mapView.selectedNationId;

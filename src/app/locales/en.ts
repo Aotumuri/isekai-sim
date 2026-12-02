@@ -1,9 +1,11 @@
 // English UI messages; the key set defines what every other language must provide.
+import { FRONTIER_EN_MESSAGES } from "./frontier-en";
 import { SPECTATOR_EN } from "./spectator-en";
 import { COMMERCE_EN_MESSAGES } from "./commerce-en";
 
 /** English message table. */
 export const EN_MESSAGES = {
+  ...FRONTIER_EN_MESSAGES,
   ...SPECTATOR_EN,
   chronicleTitle: "World Chronicle",
   autoFollow: " Auto-follow headlines",

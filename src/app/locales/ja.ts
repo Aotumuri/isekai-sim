@@ -1,10 +1,12 @@
 // Japanese UI messages; the type forces the same keys as English.
 import { COMMERCE_JA_MESSAGES } from "./commerce-ja";
 import type { MessageKey } from "./en";
+import { FRONTIER_JA_MESSAGES } from "./frontier-ja";
 import { SPECTATOR_JA } from "./spectator-ja";
 
 /** Japanese message table. */
 export const JA_MESSAGES: Record<MessageKey, string> = {
+  ...FRONTIER_JA_MESSAGES,
   ...SPECTATOR_JA,
   chronicleTitle: "世界年代記",
   autoFollow: " 見出しを自動追従",

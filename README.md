@@ -6,6 +6,8 @@
 
 While watching, the screen shows a top bar (date, pause, speed), the map, a **Largest Nations** ranking and an **Ongoing Wars** list (left dock), and a **World Chronicle** headline feed (bottom right) with auto-follow, auto-pace, per-nation filtering, and toast banners. See [GUI Layout](docs/GUI_LAYOUT.md), [World Chronicle](docs/WORLD_CHRONICLE.md) and [Largest Nations Panel](docs/RANKING_PANEL.md). Nations also have named rulers, forms of government, federations and governorates: see [Rulers](docs/RULERS.md), [Federations](docs/FEDERATIONS.md), [Governorates](docs/GOVERNORATES.md) and [Natural events](docs/HARVEST_WEATHER.md). Spectator extras (front-line animation, a cinematic camera on `V`, a timelapse timeline on `T`) are described in [Spectator views](docs/SPECTATOR_VIEWS.md). Trade drives prices, trade hubs, tolls and blockades, booms and depressions, merchant guilds and mercenaries: see [Commerce](docs/COMMERCE.md).
 
+Unclaimed frontier lands, expeditions, colonies, pirates and sea power are described in [Exploration, colonies and sea power](docs/COLONIZATION.md).
+
 ## Setup
 
 ```bash
