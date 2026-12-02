@@ -1583,6 +1583,13 @@ function findSharedNextStep(
   return nextStep;
 }
 
+/** Scratch buffers reused by every path search to avoid per-search allocation. */
+const searchBestCost = new Map<MesoRegionId, number>();
+const searchPrevious = new Map<MesoRegionId, MesoRegionId | null>();
+const searchClosed = new Set<MesoRegionId>();
+const searchHeapIds: MesoRegionId[] = [];
+const searchHeapKeys: number[] = [];
+
 /** Longest centre-to-centre distance between neighbouring regions, per region table. */
 const maxStepLengthByMesoTable = new WeakMap<Map<MesoRegionId, MesoRegion>, number>();
 
@@ -1623,12 +1630,21 @@ function findNextStepAndPopulateCache(
     if (!region || !target) return 0;
     return Math.hypot(region.center.x - target.center.x, region.center.y - target.center.y) / stepLength;
   };
-  const bestCost = new Map<MesoRegionId, number>([[startId, 0]]);
-  const previous = new Map<MesoRegionId, MesoRegionId | null>([[startId, null]]);
+  const bestCost = searchBestCost;
+  const previous = searchPrevious;
+  const closed = searchClosed;
+  const heapIds = searchHeapIds;
+  const heapKeys = searchHeapKeys;
+  bestCost.clear();
+  previous.clear();
+  closed.clear();
+  heapIds.length = 0;
+  heapKeys.length = 0;
+  bestCost.set(startId, 0);
+  previous.set(startId, null);
   // Binary min-heap ordered by estimated total cost, preferring deeper nodes on ties.
-  const heapIds: MesoRegionId[] = [startId];
-  const heapKeys: number[] = [heuristic(startId) * 4096];
-  const closed = new Set<MesoRegionId>();
+  heapIds.push(startId);
+  heapKeys.push(heuristic(startId) * 4096);
   const push = (id: MesoRegionId, key: number): void => {
     let index = heapIds.length;
     heapIds.push(id);
