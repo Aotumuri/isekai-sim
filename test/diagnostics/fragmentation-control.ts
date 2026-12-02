@@ -9,7 +9,7 @@ import { withMutedSimulationLogs } from "../helpers/muted-logs";
 import { observeWorldHistory } from "./world-history-observer";
 
 const [mode, rawSeed, rawDays] = process.argv.slice(2);
-if (mode !== "natural" && mode !== "restricted" && mode !== "famine") throw new Error("Usage: fragmentation-control.ts natural|restricted|famine SEED DAYS");
+if (mode !== "natural" && mode !== "restricted" && mode !== "famine" && mode !== "combined") throw new Error("Usage: fragmentation-control.ts natural|restricted|famine|combined SEED DAYS");
 const seed = Number(rawSeed), days = Number(rawDays);
 const world = withMutedSimulationLogs(() => createSeededWorld({ seed, quick: true, config: { systems: createSimulationSettings({
   warCampaignEnabled: true, politicalTurbulenceEnabled: true, defeatedFormationsEnabled: true }) } }));
@@ -21,11 +21,11 @@ console.info = history.observeLog;
 try {
   while (world.time.fastTick < days) {
     stepSimulationDay(world);
-    if (mode === "famine") {
+    if (mode === "famine" || mode === "combined") {
       // Persistent shock: granaries are emptied every day.
       for (const nation of world.nations) if (nation.food) nation.food.stock = 0;
     }
-    if (mode === "restricted") {
+    if (mode === "restricted" || mode === "combined") {
       // Re-impose after each day so reviews cannot soften the treatment.
       for (const nation of world.nations) {
         const gov = nation.identityGovernment;
