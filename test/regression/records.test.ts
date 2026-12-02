@@ -54,3 +54,16 @@ test("records the highest national research total", () => {
   assert.equal(book.topResearch?.total, 4);
   assert.equal(book.topResearch?.nationId, nation.id);
 });
+
+test("names the oldest standing nation and drops it when it falls", () => {
+  const world = createSocietyWorld();
+  const book = createRecordBook();
+  observeRecords(world, book);
+  world.time.fastTick += 100;
+  observeRecords(world, book);
+  const first = book.oldestNation!;
+  assert.ok(first.days > 0);
+  world.nations.find((nation) => nation.id === first.nationId)!.macroRegionIds = [];
+  observeRecords(world, book);
+  assert.notEqual(book.oldestNation?.nationId, first.nationId);
+});

@@ -1,4 +1,5 @@
 // Tracks all-time records of a world (largest power, longest war, counts) for observation displays.
+import { fastTicksToDays } from "./time";
 import { getNationName } from "./nation-identity";
 import { isNationActive } from "./nation-active";
 import type { NationId } from "../worldgen/nation";
@@ -35,6 +36,10 @@ export interface RecordBook {
   longestWar: WarRecord | null;
   mostNations: { count: number; fastTick: number } | null;
   longestPeace: PeaceRecord | null;
+  /** Active nation that has existed the longest since the observation began. */
+  oldestNation: { nationId: NationId; name: string; days: number } | null;
+  /** Fast tick at which each nation was first observed active. */
+  firstSeenTick: Map<NationId, number>;
   /** Highest total research level any nation has reached. */
   topResearch: { nationId: NationId; name: string; total: number } | null;
   /** Fast tick at which the current world-wide peace began, or null during a war. */
@@ -51,7 +56,7 @@ export interface RecordBook {
  * @returns A book without records.
  */
 export function createRecordBook(): RecordBook {
-  return { greatestPower: null, longestWar: null, mostNations: null, longestPeace: null, topResearch: null, peaceSinceFastTick: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), activeNationIds: null };
+  return { greatestPower: null, longestWar: null, mostNations: null, longestPeace: null, topResearch: null, oldestNation: null, firstSeenTick: new Map(), peaceSinceFastTick: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), activeNationIds: null };
 }
 
 /**
@@ -92,6 +97,16 @@ export function observeRecords(world: WorldState, book: RecordBook): boolean {
     }
   }
   changed = observePeace(world, book) || changed;
+  for (const id of activeIds) if (!book.firstSeenTick.has(id)) book.firstSeenTick.set(id, world.time.fastTick);
+  let oldest: NationId | null = null;
+  for (const id of activeIds) if (oldest === null || book.firstSeenTick.get(id)! < book.firstSeenTick.get(oldest)!) oldest = id;
+  if (oldest !== null) {
+    const days = Math.floor(fastTicksToDays(world.time.fastTick - book.firstSeenTick.get(oldest)!));
+    if (book.oldestNation?.nationId !== oldest || book.oldestNation.days !== days) {
+      book.oldestNation = { nationId: oldest, name: getNationName(world, oldest, "short"), days };
+      changed = true;
+    }
+  }
   for (const nation of active) {
     const levels = world.research?.byNationId.get(nation.id)?.levels;
     const total = levels ? Object.values(levels).reduce((sum, level) => sum + level, 0) : 0;
