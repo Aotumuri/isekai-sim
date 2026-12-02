@@ -28,7 +28,7 @@ export const MAX_TOLL = 25;
 export const TOLL_ALERT = 15;
 
 /** Yearly cash a hub earns its owner per point of traffic. */
-export const HUB_INCOME_RATE = 0.04;
+export const HUB_INCOME_RATE = 0.06;
 
 /** Trade volume with a blockaded hub's owner at which a partner resents the blockade. */
 const BLOCKADE_PARTNER_VOLUME = 30;
@@ -74,6 +74,31 @@ export function recordTradeDelivery(world: WorldState, deal: TradeDeal): void {
   }
 }
 
+/** Yearly local traffic a city, port or capital gains per point of regional population. */
+export const LOCAL_TRADE_PER_POPULATION = 4;
+
+/** Local market multipliers of ports and capitals. */
+export const PORT_MARKET_FACTOR = 1.5;
+export const CAPITAL_MARKET_FACTOR = 1.3;
+
+/**
+ * Adds the everyday trade of towns to their traffic, so hubs emerge even where few shipments are made.
+ *
+ * @param world World to update.
+ */
+export function addLocalMarketTraffic(world: WorldState): void {
+  const state = getCommerceState(world);
+  for (const region of world.mesoRegions) {
+    if (!region.building) continue;
+    const population = world.regionalPopulations?.get(region.id)?.size ?? 0;
+    const owner = ownerOf(world, region.id);
+    if (population <= 0 || !owner || state.hubs.get(region.id)?.blockadedBy) continue;
+    if (!world.nations.some((nation) => nation.id === owner && isNationActive(nation))) continue;
+    const factor = region.building === "port" ? PORT_MARKET_FACTOR : region.building === "capital" ? CAPITAL_MARKET_FACTOR : 1;
+    state.traffic.set(region.id, (state.traffic.get(region.id) ?? 0) + population * LOCAL_TRADE_PER_POPULATION * factor);
+  }
+}
+
 /**
  * Returns the hubs a nation owns.
  *
@@ -92,6 +117,7 @@ export function getNationHubs(world: WorldState, nationId: NationId): TradeHub[]
  */
 export function updateTradeHubs(world: WorldState): void {
   const state = getCommerceState(world);
+  addLocalMarketTraffic(world);
   for (const [id, value] of state.traffic) value * TRAFFIC_DECAY < 1 ? state.traffic.delete(id) : state.traffic.set(id, value * TRAFFIC_DECAY);
   for (const [key, value] of state.partnerVolume) value * TRAFFIC_DECAY < 1 ? state.partnerVolume.delete(key) : state.partnerVolume.set(key, value * TRAFFIC_DECAY);
   state.tollLedger.clear();

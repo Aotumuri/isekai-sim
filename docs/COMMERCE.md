@@ -27,9 +27,11 @@ Seven commodities (steel, fuel, weapons, copper, rubber, tungsten, food) have a 
 
 ## Trade hubs, tolls and blockades
 
-Each delivered deal adds its value to the traffic of both end ports (traffic decays 12% a year). A port or city with enough traffic rises as a **hub** (`hub-rose`, a gold ring on the map), up to one third of the active nations. A hub earns its owner 4% of its traffic each year and charges foreign traders a **toll** (6% to 25%, rising while traffic grows). A toll of 15% or more is announced as `toll-hike`. A hub without traffic fades (`hub-faded`), and a conquered hub changes hands (`hub-captured`).
+Each delivered deal adds its value to the traffic of both end ports (traffic decays 12% a year). A port or city with enough traffic rises as a **hub** (`hub-rose`, a gold ring on the map), up to one third of the active nations. A hub earns its owner 6% of its traffic each year and charges foreign traders a **toll** (6% to 25%, rising while traffic grows). A toll of 15% or more is announced as `toll-hike`. A hub without traffic fades (`hub-faded`), and a conquered hub changes hands (`hub-captured`).
 
 Every quarter, a hub whose owner is at war is **blockaded** when enemy warships in or beside it outgun the owner's by more than 20% (`blockade-began`, a red ring, traffic falls 25% per quarter, `blockade-lifted` when it ends). The hub's trade partners resent the blockader.
+
+Towns trade on their own too: every year each city, port (x1.5) and capital (x1.3) adds 4 traffic per point of regional population, so hubs, guilds and fairs also emerge in small worlds where few shipments are made.
 
 ## Trade disputes
 

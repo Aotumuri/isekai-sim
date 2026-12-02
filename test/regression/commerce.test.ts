@@ -73,6 +73,7 @@ test("an extreme price is announced once as a headline", () => {
 
 test("busy ports rise as hubs, earn income and charge foreign traders tolls", () => {
   const { world, a, b } = scene();
+  world.regionalPopulations = new Map();
   const state = getCommerceState(world);
   const regionId = a.capitalMesoId;
   state.traffic.set(regionId, HUB_FOUND_TRAFFIC + 50);
@@ -318,4 +319,17 @@ test("trade fairs warm relations with partners and enrich the host", async () =>
   for (let year = 1; year < 400 && a.treasury!.balance === cash; year++) { world.time.slowTick = year * COMMERCE_YEAR; updateTradeFairs(world); }
   assert(a.treasury!.balance > cash);
   assert(getRelation(world, a.id, b.id).opinion > opinion);
+});
+
+test("town markets alone make busy cities into hubs even without shipments", async () => {
+  const { addLocalMarketTraffic } = await import("../../src/sim/trade-hubs");
+  const { world, a } = scene();
+  world.regionalPopulations = new Map([[a.capitalMesoId, { size: 8 } as never]]);
+  world.mesoRegions.find((region) => region.id === a.capitalMesoId)!.building = "capital";
+  addLocalMarketTraffic(world);
+  const traffic = getCommerceState(world).traffic.get(a.capitalMesoId)!;
+  assert(traffic > 30);
+  world.time.slowTick = COMMERCE_YEAR;
+  for (let year = 1; year <= 15; year++) { world.time.slowTick = year * COMMERCE_YEAR; updateTradeHubs(world); }
+  assert.equal(getNationHubs(world, a.id).length, 1);
 });
