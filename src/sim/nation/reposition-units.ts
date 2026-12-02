@@ -98,6 +98,9 @@ interface SharedPathContext {
   nationId: NationId;
   pathMode: "owned" | "war";
   sharedPathFields: Map<string, SharedPathField>;
+  mesoById: Map<MesoRegionId, MesoRegion>;
+  /** Region connectivity for war-mode searches, used to reject unreachable targets instantly. */
+  connectivity?: ConnectivityLabels;
   instrumentation?: SimulationInstrumentation;
 }
 
@@ -1217,6 +1220,71 @@ function assignNationTargets(
   );
 }
 
+/** Lazily labels the connected components of regions a nation may enter in war mode. */
+class ConnectivityLabels {
+  private readonly labels = new Map<MesoRegionId, number>();
+  private nextLabel = 0;
+
+  constructor(
+    private readonly isAllowed: (id: MesoRegionId) => boolean,
+    private readonly neighborsById: Map<MesoRegionId, MesoRegionId[]>,
+  ) {}
+
+  /**
+   * Returns the component label of an enterable region, or -1 when the region cannot be entered.
+   *
+   * @param id Region to label.
+   */
+  labelOf(id: MesoRegionId): number {
+    const known = this.labels.get(id);
+    if (known !== undefined) return known;
+    if (!this.isAllowed(id)) return -1;
+    const label = this.nextLabel;
+    this.nextLabel += 1;
+    this.labels.set(id, label);
+    const queue: MesoRegionId[] = [id];
+    for (let head = 0; head < queue.length; head += 1) {
+      for (const neighbor of this.neighborsById.get(queue[head]) ?? []) {
+        if (this.labels.has(neighbor) || !this.isAllowed(neighbor)) continue;
+        this.labels.set(neighbor, label);
+        queue.push(neighbor);
+      }
+    }
+    return label;
+  }
+}
+
+type ConnectivityByNation = Map<NationId, ConnectivityLabels>;
+const connectivityByOwnerMap = new WeakMap<object, WeakMap<object, ConnectivityByNation>>();
+
+function getWarConnectivity(
+  nationId: NationId,
+  ownerByMesoId: Map<MesoRegionId, NationId>,
+  warAdjacency: WarAdjacency,
+  mesoById: Map<MesoRegionId, MesoRegion>,
+  neighborsById: Map<MesoRegionId, MesoRegionId[]>,
+): ConnectivityLabels {
+  let byWar = connectivityByOwnerMap.get(ownerByMesoId);
+  if (!byWar) {
+    byWar = new WeakMap();
+    connectivityByOwnerMap.set(ownerByMesoId, byWar);
+  }
+  let byNation = byWar.get(warAdjacency);
+  if (!byNation) {
+    byNation = new Map();
+    byWar.set(warAdjacency, byNation);
+  }
+  let labels = byNation.get(nationId);
+  if (!labels) {
+    labels = new ConnectivityLabels(
+      (id) => isPassableForNation(id, nationId, mesoById, ownerByMesoId, warAdjacency),
+      neighborsById,
+    );
+    byNation.set(nationId, labels);
+  }
+  return labels;
+}
+
 function progressNationUnits(
   nationId: NationId,
   orderedUnits: UnitState[],
@@ -1262,18 +1330,16 @@ function progressNationUnits(
                 )
               : isOwnedPassable(id, nationId, mesoById, ownerByMesoId),
         isBlockedByEnemy,
-        instrumentation
-          ? {
-              nationId,
-              pathMode: useWarPath ? "war" : "owned",
-              sharedPathFields,
-              instrumentation,
-            }
-          : {
-              nationId,
-              pathMode: useWarPath ? "war" : "owned",
-              sharedPathFields,
-            },
+        {
+          nationId,
+          pathMode: useWarPath ? "war" : "owned",
+          sharedPathFields,
+          mesoById,
+          connectivity: useWarPath
+            ? getWarConnectivity(nationId, ownerByMesoId, warAdjacency, mesoById, neighborsById)
+            : undefined,
+          instrumentation,
+        },
         previousLegs?.get(unit.id),
       ) || orderInvalidated;
   }
@@ -1476,6 +1542,14 @@ function findSharedNextStep(
     return null;
   }
   instrumentation?.incrementCounter("pathfinding.shared.misses");
+  if (context.connectivity && startId !== targetId) {
+    const startLabel = context.connectivity.labelOf(startId);
+    const targetLabel = context.connectivity.labelOf(targetId);
+    if (startLabel >= 0 && targetLabel >= 0 && startLabel !== targetLabel) {
+      // Different components of enterable land: no search can succeed.
+      return null;
+    }
+  }
   if (field && cachedNextStep) {
     field.nextHopByRegion.delete(startId);
   }
@@ -1496,6 +1570,7 @@ function findSharedNextStep(
     isAllowed,
     field,
     instrumentation,
+    context.mesoById,
   );
   context.sharedPathFields.delete(key);
   context.sharedPathFields.set(key, field);
@@ -1508,56 +1583,122 @@ function findSharedNextStep(
   return nextStep;
 }
 
+/** Longest centre-to-centre distance between neighbouring regions, per region table. */
+const maxStepLengthByMesoTable = new WeakMap<Map<MesoRegionId, MesoRegion>, number>();
+
+function getMaxStepLength(mesoById: Map<MesoRegionId, MesoRegion>): number {
+  let longest = maxStepLengthByMesoTable.get(mesoById);
+  if (longest === undefined) {
+    longest = 1e-6;
+    for (const region of mesoById.values()) {
+      for (const neighbor of region.neighbors) {
+        const other = mesoById.get(neighbor.id);
+        if (!other) continue;
+        longest = Math.max(longest, Math.hypot(region.center.x - other.center.x, region.center.y - other.center.y));
+      }
+    }
+    maxStepLengthByMesoTable.set(mesoById, longest);
+  }
+  return longest;
+}
+
+/**
+ * A* over hop count with a straight-line lower bound, so marches across a continent explore a
+ * corridor instead of a disc. Caches the hop of every region on the found path.
+ */
 function findNextStepAndPopulateCache(
   startId: MesoRegionId,
   targetId: MesoRegionId,
   neighborsById: Map<MesoRegionId, MesoRegionId[]>,
   isAllowed: (id: MesoRegionId) => boolean,
   field: SharedPathField,
-  instrumentation?: SimulationInstrumentation,
+  instrumentation: SimulationInstrumentation | undefined,
+  mesoById: Map<MesoRegionId, MesoRegion>,
 ): MesoRegionId | null {
   const startedAt = instrumentation ? performance.now() : 0;
-  const queue: MesoRegionId[] = [startId];
-  const previous = new Map<MesoRegionId, MesoRegionId | null>();
-  previous.set(startId, null);
-  let head = 0;
-  while (head < queue.length) {
-    const current = queue[head];
-    head += 1;
-    const neighbors = neighborsById.get(current) ?? [];
-    for (const neighbor of neighbors) {
-      if (previous.has(neighbor) || !isAllowed(neighbor)) {
-        continue;
+  const target = mesoById.get(targetId);
+  const stepLength = getMaxStepLength(mesoById);
+  const heuristic = (id: MesoRegionId): number => {
+    const region = mesoById.get(id);
+    if (!region || !target) return 0;
+    return Math.hypot(region.center.x - target.center.x, region.center.y - target.center.y) / stepLength;
+  };
+  const bestCost = new Map<MesoRegionId, number>([[startId, 0]]);
+  const previous = new Map<MesoRegionId, MesoRegionId | null>([[startId, null]]);
+  // Binary min-heap ordered by estimated total cost, preferring deeper nodes on ties.
+  const heapIds: MesoRegionId[] = [startId];
+  const heapKeys: number[] = [heuristic(startId) * 4096];
+  const closed = new Set<MesoRegionId>();
+  const push = (id: MesoRegionId, key: number): void => {
+    let index = heapIds.length;
+    heapIds.push(id);
+    heapKeys.push(key);
+    while (index > 0) {
+      const parent = (index - 1) >> 1;
+      if (heapKeys[parent] <= key) break;
+      heapIds[index] = heapIds[parent];
+      heapKeys[index] = heapKeys[parent];
+      index = parent;
+    }
+    heapIds[index] = id;
+    heapKeys[index] = key;
+  };
+  const pop = (): MesoRegionId => {
+    const top = heapIds[0];
+    const lastId = heapIds.pop() as MesoRegionId;
+    const lastKey = heapKeys.pop() as number;
+    if (heapIds.length > 0) {
+      let index = 0;
+      const half = heapIds.length >> 1;
+      while (index < half) {
+        let child = 2 * index + 1;
+        if (child + 1 < heapIds.length && heapKeys[child + 1] < heapKeys[child]) child += 1;
+        if (heapKeys[child] >= lastKey) break;
+        heapIds[index] = heapIds[child];
+        heapKeys[index] = heapKeys[child];
+        index = child;
       }
+      heapIds[index] = lastId;
+      heapKeys[index] = lastKey;
+    }
+    return top;
+  };
+  while (heapIds.length > 0) {
+    const current = pop();
+    if (closed.has(current)) continue;
+    closed.add(current);
+    if (current === targetId) {
+      const path: MesoRegionId[] = [targetId];
+      let pathNode: MesoRegionId | null = previous.get(targetId) ?? null;
+      while (pathNode) {
+        path.push(pathNode);
+        pathNode = previous.get(pathNode) ?? null;
+      }
+      path.reverse();
+      for (let i = 0; i < path.length - 1; i += 1) {
+        field.nextHopByRegion.set(path[i], path[i + 1]);
+      }
+      instrumentation?.incrementCounter(
+        "pathfinding.shared.entriesBuilt",
+        Math.max(0, path.length - 1),
+      );
+      recordPathfindingSearch(instrumentation, startedAt, closed.size, true);
+      return path[1] ?? null;
+    }
+    const cost = (bestCost.get(current) ?? 0) + 1;
+    for (const neighbor of neighborsById.get(current) ?? []) {
+      if (closed.has(neighbor) || !isAllowed(neighbor)) continue;
+      const known = bestCost.get(neighbor);
+      if (known !== undefined && known <= cost) continue;
+      bestCost.set(neighbor, cost);
       previous.set(neighbor, current);
-      if (neighbor === targetId) {
-        const path: MesoRegionId[] = [targetId];
-        let pathNode: MesoRegionId | null = previous.get(targetId) ?? null;
-        while (pathNode) {
-          path.push(pathNode);
-          pathNode = previous.get(pathNode) ?? null;
-        }
-        path.reverse();
-        for (let i = 0; i < path.length - 1; i += 1) {
-          field.nextHopByRegion.set(path[i], path[i + 1]);
-        }
-        instrumentation?.incrementCounter(
-          "pathfinding.shared.entriesBuilt",
-          Math.max(0, path.length - 1),
-        );
-        recordPathfindingSearch(
-          instrumentation,
-          startedAt,
-          previous.size,
-          true,
-        );
-        return path[1] ?? null;
-      }
-      queue.push(neighbor);
+      push(neighbor, (cost + heuristic(neighbor)) * 4096 - Math.min(cost, 4095));
     }
   }
+  // An exhausted search proves the target is unreachable from every region it visited.
+  for (const visitedId of closed) field.unreachableRegions.add(visitedId);
   field.unreachableRegions.add(startId);
-  recordPathfindingSearch(instrumentation, startedAt, previous.size, false);
+  recordPathfindingSearch(instrumentation, startedAt, closed.size, false);
   return null;
 }
 
