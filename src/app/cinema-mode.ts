@@ -28,12 +28,19 @@ const PUSH_IN = 1.1;
 /** Milliseconds without any input after which the tour starts by itself, when allowed. */
 const IDLE_START_MS = 90000;
 
+/** Milliseconds a title card stays on screen. */
+const TITLE_CARD_MS = 5500;
+/** Headline kinds announced with a full title card while the cinematic camera runs. */
+const TITLE_CARD_KINDS: ReadonlySet<string> = new Set(["era-began", "tech-era", "world-war", "nation-fell", "hegemon"]);
+
 /** Handle returned by attachCinemaMode. */
 export interface CinemaMode {
   /** Advances the tour; call once per frame. */
   update: (nowMs: number) => void;
   /** Caption element, so the layout can keep it clear of other docks. */
   caption: HTMLElement;
+  /** Title card element, kept clear of other docks like the caption. */
+  card: HTMLElement;
   /** Tells whether the tour is running. */
   isActive: () => boolean;
 }
@@ -54,7 +61,17 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
   const move = createCameraMover(renderer, minScale);
   const history = createShotHistory();
   const caption = Object.assign(document.createElement("div"), { className: "cinema-caption", role: "status" });
-  root.append(caption);
+  const card = Object.assign(document.createElement("div"), { className: "cinema-title-card", role: "status" });
+  root.append(caption, card);
+  let cardTimer: number | undefined;
+  const showCard = (entry: ChronicleEntry): void => {
+    card.textContent = translateHeadline(language, entry.kind, entry.names, translateEventMessage(language, entry.text));
+    card.dataset.kind = entry.kind;
+    card.classList.add("cinema-title-card-visible");
+    document.body.classList.add("cinema-card-on");
+    window.clearTimeout(cardTimer);
+    cardTimer = window.setTimeout(() => { card.classList.remove("cinema-title-card-visible"); document.body.classList.remove("cinema-card-on"); }, TITLE_CARD_MS);
+  };
   const button = Object.assign(document.createElement("button"), { type: "button", className: "cinema-toggle", title: tr("cinemaTitle"), innerHTML: `${tr("cinemaButton")} <kbd>V</kbd>` });
   host.querySelector(".top-bar-spacer")?.after(button);
   let active = loadPreference("cinema", false);
@@ -72,7 +89,7 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
     document.body.classList.toggle("cinema-on", active);
     button.classList.toggle("cinema-active", active);
     button.setAttribute("aria-pressed", String(active));
-    if (!active) caption.classList.remove("cinema-caption-visible");
+    if (!active) { caption.classList.remove("cinema-caption-visible"); card.classList.remove("cinema-title-card-visible"); document.body.classList.remove("cinema-card-on"); }
     nextShotAt = 0;
     pendingHeadline = null;
     seenVersion = chronicle.version;
@@ -130,6 +147,7 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
 
   return {
     caption,
+    card,
     isActive: () => active,
     update: (nowMs) => {
       // With nobody touching the screen for a while, the show starts by itself.
@@ -140,6 +158,8 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
         const fresh = chronicle.entries.slice(-(chronicle.version - seenVersion)).filter((entry) => CINEMA_HEADLINE_KINDS.has(entry.kind) && entry.nationId);
         seenVersion = chronicle.version;
         pendingHeadline = fresh.at(-1) ?? pendingHeadline;
+        const grand = fresh.filter((entry) => TITLE_CARD_KINDS.has(entry.kind)).at(-1);
+        if (grand) showCard(grand);
       }
       if (nowMs < pausedUntil) { caption.classList.remove("cinema-caption-visible"); nextShotAt = 0; return; }
       // After arriving, push in slowly so the shot never feels frozen.

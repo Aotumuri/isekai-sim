@@ -39,12 +39,15 @@ import { listFrontLinks } from "../render/front-links";
 import { FRONT_PULSE_OFF_CLASS } from "./spectator-options";
 import { attachCinemaMode } from "./cinema-mode";
 import { attachTimelinePanel } from "./timeline-panel";
-import { createCapitalFallEffect } from "../render/draw/capital-fall-effect";
+import { CAPTURE_STYLE, createCapitalFallEffect } from "../render/draw/capital-fall-effect";
+import { getOwnerByMesoId } from "../sim/world-cache";
 import { attachWarPanel } from "./war-panel";
 import { attachTimeControls } from "./time-controls";
 import type { WorldState } from "../sim/world-state";
 
 const MAX_UNIT_ANIMATION_SPEED = 4;
+/** Most capture pings started by one territory change. */
+const MAX_CAPTURE_PINGS = 12;
 const NATION_PLAY_ENABLED = false;
 
 export function createGame(root: HTMLElement, setup: { world?: WorldState; paused?: boolean; preset?: WorldMapPreset; onWorldReady?: (world: WorldState) => void } = {}): void {
@@ -141,6 +144,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     ? attachPlayerControls(root, world, () => selectedDistrict, societyPanel.setEmbedded, societyPanel.openNegotiations)
     : undefined;
   playerMap.update();
+  let previousOwners = new Map(getOwnerByMesoId(world));
   let lastShockwaveVersion = updateChronicle.chronicle.version;
   let lastOccupationVersion = world.occupation.version;
   let lastTerritoryVersion = world.territoryVersion;
@@ -159,6 +163,15 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
       );
       lastTerritoryVersion = world.territoryVersion;
       shouldRedrawIcons = true;
+      // A small ping in the new owner's colour shows where land changed hands.
+      const owners = getOwnerByMesoId(world);
+      let pings = 0;
+      for (const region of world.mesoRegions) {
+        const owner = owners.get(region.id);
+        const before = previousOwners.get(region.id);
+        if (owner && before && owner !== before && pings < MAX_CAPTURE_PINGS) { capitalFall.trigger(region.center, performance.now(), { ...CAPTURE_STYLE, color: nationColor(owner) }); pings += 1; }
+      }
+      previousOwners = new Map(owners);
     }
     if (world.occupation.version !== lastOccupationVersion) {
       drawTerritoryEffects(
@@ -207,6 +220,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     }
     capitalFall.update(performance.now(), renderer.worldContainer.scale.x);
     yieldDockToDocks(cinema.caption, [...rightDocks(), leftColumn]);
+    yieldDockToDocks(cinema.card, [...rightDocks(), leftColumn]);
     mapControls.update();
     updatePlayerControls?.();
     playerMap.update();

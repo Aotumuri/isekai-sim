@@ -25,6 +25,12 @@ flowchart LR
   CinemaMode --> Caption
 ```
 
+While the camera runs, era changes, world wars, fallen nations and hegemons also get a full title card (5.5 s, hiding the caption meanwhile).
+
+## Capture pings
+
+When districts change owner, a small ring in the new owner's colour pings at each (up to 12 per change) using the same effect layer as the capital shockwave, so land changing hands is visible while watching.
+
 ## Timeline and timelapse
 
 `recordTerritoryHistory` stores the owner of every district every 180 days (and immediately on era changes, falls, rises, world wars and hegemons), keeping at most 360 snapshots by thinning the older half. The overlay paints any snapshot onto a canvas (`createTerritoryMapRenderer` maps each pixel to its district once, then recolours in one pass), with a slider, play/pause, 1×/2×/4× replay speed, "Latest", a list of the largest powers at that time and a clickable list of turning points. A stacked share chart of the seven largest powers sits under the map (click or drag to seek). "Save image" downloads the stamped picture, which doubles as a per-era world map snapshot. The overlay is modal: click outside or press `Esc` to close; `Space` plays or pauses and the arrow keys step through snapshots.

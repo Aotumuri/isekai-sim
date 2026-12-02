@@ -403,3 +403,8 @@ body.cinema-on .chronicle-toast { display: none; }
 .chronicle-customs-union-ended, .chronicle-state-bankruptcy { color: #e0a0a0; }
 .chronicle-war-loan, .chronicle-trade-fair { color: #f0d890; }
 .chronicle-loan-default { color: #e0a0a0; }
+/* Title card for the grandest headlines while the cinematic camera runs. */
+.cinema-title-card { position: fixed; top: 38%; left: 50%; transform: translate(-50%, -50%) scale(0.96); max-width: min(760px, calc(100vw - 48px)); padding: 18px 40px; border-top: 2px solid #ffd98a; border-bottom: 2px solid #ffd98a; background: rgba(6, 12, 22, 0.72); color: #fff4d6; font: 600 26px/1.35 "Noto Serif", "Noto Sans", Georgia, serif; letter-spacing: 0.06em; text-align: center; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7); opacity: 0; pointer-events: none; transition: opacity 1.2s, transform 1.6s; z-index: 16; }
+.cinema-title-card-visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.cinema-title-card[data-kind="world-war"], .cinema-title-card[data-kind="nation-fell"] { border-color: #ff8a6a; color: #ffe0d6; }
+body.cinema-card-on .cinema-caption { opacity: 0; }
