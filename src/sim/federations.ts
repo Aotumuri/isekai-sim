@@ -28,6 +28,9 @@ export const COMMON_MARKET_CASH = 6;
 export const SECESSION_UNREST = 60;
 export const SECESSION_PERCENT = 20;
 
+/** Years between rotations of a federation's presidency. */
+export const PRESIDENCY_TERM_YEARS = 4;
+
 /**
  * Tells whether a faction has federated.
  *
@@ -44,6 +47,25 @@ function isEligible(world: WorldState, faction: Faction): boolean {
   if (members.some((nation) => !nation || !isNationActive(nation))) return false;
   const cohesion = getFactionCohesion(world, faction);
   return cohesion.opinion >= FEDERATION_MIN_BOND && cohesion.trust >= FEDERATION_MIN_BOND;
+}
+
+/**
+ * Passes the federal presidency to the next member (in id order) once a term has elapsed.
+ *
+ * @param world World to update.
+ * @param faction A federated faction.
+ */
+function rotatePresidency(world: WorldState, faction: Faction): void {
+  const termSlowTicks = PRESIDENCY_TERM_YEARS * FEDERATION_REVIEW_INTERVAL;
+  if (((world.time.slowTick - faction.federalSince!) / FEDERATION_REVIEW_INTERVAL) % PRESIDENCY_TERM_YEARS !== 0 ||
+    world.time.slowTick - faction.federalSince! < termSlowTicks) return;
+  const order = [...faction.memberIds].sort();
+  const next = order[(order.indexOf(faction.leaderId) + 1) % order.length]!;
+  if (next === faction.leaderId) return;
+  faction.leaderId = next;
+  getFactionState(world).version += 1;
+  recordSimulationEvent(world, { category: "politics", nationIds: [next],
+    message: `Federal presidency: ${next} takes the chair of ${faction.name}.` });
 }
 
 /**
@@ -65,6 +87,7 @@ export function updateFederations(world: WorldState): void {
       continue;
     }
     const members = faction.memberIds.map((id) => world.nations.find((nation) => nation.id === id)!).filter(Boolean);
+    rotatePresidency(world, faction);
     for (let i = 0; i < members.length; i++) for (let j = i + 1; j < members.length; j++) {
       const relation = getRelation(world, members[i]!.id, members[j]!.id);
       relation.opinion = Math.max(relation.opinion, FEDERATION_BOND_FLOOR);

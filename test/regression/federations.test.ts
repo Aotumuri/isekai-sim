@@ -63,3 +63,14 @@ test("a strained member may secede and a two-member federation then dissolves", 
   assert((world.events ?? []).some((event) => event.message.startsWith("Secession from federation: ")));
   assert((world.events ?? []).some((event) => event.message.startsWith("Federation dissolved: ")));
 });
+
+test("the federal presidency rotates between members every term", () => {
+  const { world, faction, a, b } = scene();
+  faction.federalSince = 36;
+  faction.leaderId = a.id;
+  const chronicle = createChronicle();
+  for (let year = 2; year <= 6; year++) { review(world, year * 36); observeChronicle(world, chronicle); }
+  const expected = [a.id, b.id].sort()[([a.id, b.id].sort().indexOf(a.id) + 1) % 2];
+  assert.equal(faction.leaderId, expected);
+  assert(chronicle.entries.some((entry) => entry.kind === "federal-presidency" && entry.names.length === 2));
+});
