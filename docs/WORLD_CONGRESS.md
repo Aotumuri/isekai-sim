@@ -11,3 +11,7 @@ The average opinion between the remaining pairs decides how it ends (`judgeCongr
 - **Deadlock** (0 or less): every pair loses 6 opinion and gains 10 tension.
 
 The chronicle records a `world-congress` headline named after the host (the largest attendee), also shown as a banner.
+
+## World games
+
+Every eighth year `updateWorldGames` (`src/sim/world-games.ts`) holds a friendly tournament among all active nations (at least three). Each nation scores a seeded random roll plus 4 points per macro region, so large nations are favoured but upsets happen. Every pair of entrants not at war gains 2 opinion, and the winner gains 4 more from each rival. A `world-games` headline names the winner and a randomly chosen host.
