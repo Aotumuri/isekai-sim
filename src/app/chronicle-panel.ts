@@ -1,5 +1,5 @@
 // Renders the world chronicle as a live headline feed for passive observation.
-import { createChronicle, formatChronicleText, type ChronicleEntryKind, filterChronicleByNation, observeChronicle } from "../sim/chronicle";
+import { createChronicle, type Chronicle, formatChronicleText, type ChronicleEntryKind, filterChronicleByNation, observeChronicle } from "../sim/chronicle";
 import { tr, formatLocalizedDate, detectUiLanguage, translateHeadline, translateMessage, type MessageKey } from "./i18n";
 import { translateEventMessage } from "./event-translation";
 import { bindCheckboxPreference } from "./ui-preferences";
@@ -11,7 +11,8 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "../sim/world-state";
 
 const TOAST_DURATION_MS = 6000;
-const MAJOR_KINDS: ReadonlySet<ChronicleEntryKind> = new Set(["war-declared", "capital-fell", "nation-fell", "nation-risen", "new-leader", "revolution", "era-began", "tech-era", "research-first", "wonder-built", "ruler-slain", "cold-war", "personal-union", "world-congress", "regime-republic", "regime-crown", "federation-formed", "world-war", "hegemon"]);
+/** Headline kinds important enough for a banner, a chime and a cinematic shot. */
+export const MAJOR_KINDS: ReadonlySet<ChronicleEntryKind> = new Set(["war-declared", "capital-fell", "nation-fell", "nation-risen", "new-leader", "revolution", "era-began", "tech-era", "research-first", "wonder-built", "ruler-slain", "cold-war", "personal-union", "world-congress", "regime-republic", "regime-crown", "federation-formed", "world-war", "hegemon"]);
 
 /**
  * Attaches a headline feed to the page and returns its per-frame updater.
@@ -20,9 +21,9 @@ const MAJOR_KINDS: ReadonlySet<ChronicleEntryKind> = new Set(["war-declared", "c
  * @param world World to observe.
  * @param clock Clock whose speed auto-pace may adjust.
  * @param focusNation Optional camera mover called with the nation of each new headline while auto-follow is on.
- * @returns A function that refreshes the feed from the current world state.
+ * @returns A function that refreshes the feed from the current world state; its `chronicle` property exposes the observed headlines.
  */
-export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock: SimClock, focusNation?: (nationId: NationId) => void): () => void {
+export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock: SimClock, focusNation?: (nationId: NationId) => void): (() => void) & { chronicle: Chronicle } {
   const chronicle = createChronicle();
   const language = detectUiLanguage(typeof navigator === "undefined" ? undefined : navigator.language);
   const t = (key: MessageKey) => translateMessage(language, key);
@@ -84,7 +85,7 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
   let lastPacedVersion = 0;
   let renderedFilterKey = "";
   let lastQuietResetTick = 0;
-  return () => {
+  const update = () => {
     if (world.time.fastTick !== lastObservedTick) {
       lastObservedTick = world.time.fastTick;
       observeChronicle(world, chronicle);
@@ -127,4 +128,5 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
       return item;
     }));
   };
+  return Object.assign(update, { chronicle });
 }

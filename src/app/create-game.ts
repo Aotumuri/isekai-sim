@@ -33,6 +33,7 @@ import { attachImmersiveMode } from "./immersive-mode";
 import { createFrontPulse } from "../render/draw/front-pulse";
 import { listFrontLinks } from "../render/front-links";
 import { FRONT_PULSE_OFF_CLASS } from "./spectator-options";
+import { attachCinemaMode } from "./cinema-mode";
 import { attachWarPanel } from "./war-panel";
 import { attachTimeControls } from "./time-controls";
 import type { WorldState } from "../sim/world-state";
@@ -118,6 +119,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const rightDocks = (): HTMLElement[] => [...root.querySelectorAll<HTMLElement>(".map-controls, .chronicle-panel, .chronicle-toast")];
   const frontDebugOverlay = attachFrontDebugOverlay(renderer, world);
   attachImmersiveMode(topBar.element, renderer);
+  const cinema = attachCinemaMode(topBar.element, root, renderer, world, updateChronicle.chronicle, Math.min(0.5, overviewScale ?? 0.5));
   const playerMap = attachPlayerMap(renderer, world);
   let selectedDistrict: MesoRegionId | null = null;
   const mapControls = attachMapControls(root, renderer, world, frontDebugOverlay, societyPanel,
@@ -177,6 +179,8 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     if (societyDrawer) yieldDocksToDrawer(societyDrawer, rightDocks());
     // On narrow screens the right docks win the space over the left column.
     if (!document.body.classList.contains("drawer-open")) yieldDockToDocks(leftColumn, rightDocks());
+    cinema.update(performance.now());
+    yieldDockToDocks(cinema.caption, [...rightDocks(), leftColumn]);
     mapControls.update();
     updatePlayerControls?.();
     playerMap.update();

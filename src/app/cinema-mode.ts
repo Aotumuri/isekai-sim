@@ -1,0 +1,146 @@
+// Cinematic spectator camera: tours fronts, threatened capitals and fresh headlines on its own, with a caption.
+import type { Chronicle, ChronicleEntry } from "../sim/chronicle";
+import type { WorldState } from "../sim/world-state";
+import { chooseTourShot, createShotHistory, rememberShot, type CinemaShot } from "../render/cinema-shots";
+import { createCameraMover, getNationBounds, type NationBounds } from "../render/view/camera-focus";
+import { getNationName } from "../sim/nation-identity";
+import type { Renderer } from "../render/renderer";
+import { MAJOR_KINDS } from "./chronicle-panel";
+import { translateEventMessage } from "./event-translation";
+import { getUiLanguage, translateHeadline, tr } from "./i18n";
+import { loadPreference, savePreference } from "./ui-preferences";
+
+/** Milliseconds a tour shot stays before the next one. */
+const SHOT_DWELL_MS = 15000;
+/** Milliseconds a headline shot stays. */
+const HEADLINE_DWELL_MS = 12000;
+/** Least time a shot stays before a headline may interrupt it. */
+const MIN_DWELL_MS = 5000;
+/** Milliseconds of the camera glide into a shot. */
+const GLIDE_MS = 3200;
+/** Milliseconds the tour pauses after the viewer moves the map by hand. */
+const MANUAL_PAUSE_MS = 25000;
+/** Largest zoom a cinematic shot may use. */
+const SHOT_MAX_SCALE = 2.2;
+/** Slow push-in applied while a shot is held. */
+const PUSH_IN = 1.1;
+
+/** Handle returned by attachCinemaMode. */
+export interface CinemaMode {
+  /** Advances the tour; call once per frame. */
+  update: (nowMs: number) => void;
+  /** Caption element, so the layout can keep it clear of other docks. */
+  caption: HTMLElement;
+  /** Tells whether the tour is running. */
+  isActive: () => boolean;
+}
+
+/**
+ * Attaches the cinema toggle (button and V key) and the caption.
+ *
+ * @param host Top bar element that receives the toggle button.
+ * @param root Element that receives the caption.
+ * @param renderer Renderer whose camera is moved.
+ * @param world World to read.
+ * @param chronicle Headlines to react to.
+ * @param minScale Smallest scale the camera may use.
+ * @returns The per-frame updater and the caption element.
+ */
+export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer: Renderer, world: WorldState, chronicle: Chronicle, minScale: number): CinemaMode {
+  const language = getUiLanguage();
+  const move = createCameraMover(renderer, minScale);
+  const history = createShotHistory();
+  const caption = Object.assign(document.createElement("div"), { className: "cinema-caption", role: "status" });
+  root.append(caption);
+  const button = Object.assign(document.createElement("button"), { type: "button", className: "cinema-toggle", title: tr("cinemaTitle"), innerHTML: `${tr("cinemaButton")} <kbd>V</kbd>` });
+  host.querySelector(".top-bar-spacer")?.after(button);
+  let active = loadPreference("cinema", false);
+  let nextShotAt = 0;
+  let shotStartedAt = 0;
+  let driftAt = Infinity;
+  let heldBox: NationBounds | null = null;
+  let pausedUntil = 0;
+  let seenVersion = chronicle.version;
+  let pendingHeadline: ChronicleEntry | null = null;
+
+  const apply = (): void => {
+    document.body.classList.toggle("cinema-on", active);
+    button.classList.toggle("cinema-active", active);
+    button.setAttribute("aria-pressed", String(active));
+    if (!active) caption.classList.remove("cinema-caption-visible");
+    nextShotAt = 0;
+    pendingHeadline = null;
+    seenVersion = chronicle.version;
+  };
+  const toggle = (): void => { active = !active; savePreference("cinema", active); apply(); };
+  button.addEventListener("click", toggle);
+  window.addEventListener("keydown", (event) => {
+    if (event.code !== "KeyV" || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest("input,select,textarea"))) return;
+    toggle();
+  });
+  // Moving the map by hand hands control back to the viewer for a while.
+  const view = renderer.app.view as HTMLCanvasElement;
+  const takeOver = (): void => { pausedUntil = performance.now() + MANUAL_PAUSE_MS; };
+  view.addEventListener("pointerdown", takeOver);
+  view.addEventListener("wheel", takeOver, { passive: true });
+  apply();
+
+  const name = (id: ChronicleEntry["nationIds"][number]): string => getNationName(world, id, "short");
+  const describe = (shot: CinemaShot, entry?: ChronicleEntry): string => {
+    switch (shot.kind) {
+      case "headline": return entry ? translateHeadline(language, entry.kind, entry.names, translateEventMessage(language, entry.text)) : "";
+      case "front": return tr("cinemaFront", name(shot.nationIds[0]!), name(shot.nationIds[1]!));
+      case "capital": return tr("cinemaCapital", name(shot.nationIds[0]!));
+      case "giant": return tr("cinemaGiant", name(shot.nationIds[0]!));
+      default: return tr("cinemaOverview");
+    }
+  };
+  const show = (shot: CinemaShot, nowMs: number, dwellMs: number, entry?: ChronicleEntry): void => {
+    move(shot.box, { durationMs: GLIDE_MS, maxScale: SHOT_MAX_SCALE });
+    caption.textContent = describe(shot, entry);
+    caption.dataset.kind = shot.kind;
+    caption.classList.add("cinema-caption-visible");
+    shotStartedAt = nowMs;
+    nextShotAt = nowMs + dwellMs;
+    heldBox = shot.box;
+    driftAt = nowMs + GLIDE_MS;
+    rememberShot(history, shot);
+  };
+  const headlineShot = (entry: ChronicleEntry): CinemaShot | null => {
+    const boxes = entry.nationIds.map((id) => getNationBounds(world, id)).filter((box): box is NationBounds => box !== null);
+    if (!boxes.length) return null;
+    const box = boxes.reduce((sum, next) => ({ minX: Math.min(sum.minX, next.minX), minY: Math.min(sum.minY, next.minY), maxX: Math.max(sum.maxX, next.maxX), maxY: Math.max(sum.maxY, next.maxY) }));
+    return { kind: "headline", box, nationIds: entry.nationIds };
+  };
+
+  return {
+    caption,
+    isActive: () => active,
+    update: (nowMs) => {
+      if (!active) return;
+      // Remember the newest major headline; it is shown once the current shot has had its minimum time.
+      if (chronicle.version !== seenVersion) {
+        const fresh = chronicle.entries.slice(-(chronicle.version - seenVersion)).filter((entry) => MAJOR_KINDS.has(entry.kind) && entry.nationId);
+        seenVersion = chronicle.version;
+        pendingHeadline = fresh.at(-1) ?? pendingHeadline;
+      }
+      if (nowMs < pausedUntil) { caption.classList.remove("cinema-caption-visible"); nextShotAt = 0; return; }
+      // After arriving, push in slowly so the shot never feels frozen.
+      if (heldBox && nowMs >= driftAt) {
+        move(heldBox, { durationMs: Math.max(1000, nextShotAt - nowMs), maxScale: SHOT_MAX_SCALE, zoomFactor: PUSH_IN, linear: true });
+        driftAt = Infinity;
+      }
+      if (pendingHeadline && nowMs - shotStartedAt >= MIN_DWELL_MS) {
+        const entry = pendingHeadline;
+        pendingHeadline = null;
+        const shot = headlineShot(entry);
+        if (shot) { show(shot, nowMs, HEADLINE_DWELL_MS, entry); return; }
+      }
+      if (nowMs < nextShotAt) return;
+      const shot = chooseTourShot(world, history);
+      if (shot) show(shot, nowMs, SHOT_DWELL_MS);
+      else nextShotAt = nowMs + 3000;
+    },
+  };
+}

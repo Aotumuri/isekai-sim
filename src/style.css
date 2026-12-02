@@ -347,3 +347,9 @@ body[data-tech-era="early"]::after { background: radial-gradient(ellipse at cent
 body[data-tech-era="industrial"]::after { background: radial-gradient(ellipse at center, transparent 58%, rgba(90, 100, 110, 0.28)); }
 body[data-tech-era="mechanized"]::after { background: radial-gradient(ellipse at center, transparent 58%, rgba(60, 110, 140, 0.28)); }
 body[data-tech-era="modern"]::after { background: radial-gradient(ellipse at center, transparent 55%, rgba(80, 200, 220, 0.25)); }
+/* Cinematic spectator camera: toggle button and caption. */
+.top-bar .cinema-active { border-color: #7caafa; background: #263f5e; }
+.cinema-caption { position: fixed; bottom: 92px; left: 50%; transform: translate(-50%, 10px); max-width: min(560px, calc(100vw - 48px)); padding: 8px 20px; border-top: 1px solid #7caafa; border-bottom: 1px solid #7caafa; background: rgba(8, 15, 26, 0.78); color: #f3f7ff; font: 600 15px/1.4 "Noto Sans", system-ui, sans-serif; letter-spacing: 0.04em; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.8s, transform 0.8s; z-index: 14; }
+.cinema-caption-visible { opacity: 1; transform: translate(-50%, 0); }
+.cinema-caption[data-kind="front"], .cinema-caption[data-kind="capital"] { border-color: #ff8a6a; }
+body.cinema-on .chronicle-toast { display: none; }

@@ -1,0 +1,31 @@
+// Verifies the shot selection of the cinematic spectator camera.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createSocietyWorld } from "../helpers/society-world";
+import { chooseTourShot, clusterFrontLinks, createShotHistory, getWorldBounds } from "../../src/render/cinema-shots";
+import { listFrontLinks } from "../../src/render/front-links";
+import { declareWar } from "../../src/sim/war-state";
+import { getAdjacentNationPairs } from "../../src/sim/world-cache";
+
+test("front links are grouped by distance and ordered by size", () => {
+  const link = (x: number, y: number) => ({ from: { x, y }, to: { x: x + 1, y }, fromNationId: "a" as never, toNationId: "b" as never });
+  const clusters = clusterFrontLinks([link(0, 0), link(500, 500), link(5, 5), link(8, 0)], 50);
+  assert.equal(clusters.length, 2);
+  assert.equal(clusters[0]!.count, 3);
+  assert.deepEqual(clusterFrontLinks([], 50), []);
+});
+
+test("the tour shows the whole world in peacetime and rotates through fronts during war", () => {
+  const world = createSocietyWorld();
+  const history = createShotHistory();
+  const peace = chooseTourShot(world, history)!;
+  assert.ok(["giant", "overview"].includes(peace.kind));
+  assert.ok(getWorldBounds(world));
+  const [a, b] = [...getAdjacentNationPairs(world)][0]!;
+  declareWar(world.wars, a, b, 0);
+  assert.ok(listFrontLinks(world).length > 0);
+  const kinds = new Set<string>();
+  for (let index = 0; index < 8; index += 1) { const shot = chooseTourShot(world, history); if (shot) kinds.add(shot.kind); }
+  assert.ok(kinds.has("front") || kinds.has("capital"), `kinds: ${[...kinds]}`);
+  assert.ok(history.step >= 8);
+});
