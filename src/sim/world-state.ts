@@ -159,5 +159,7 @@ export interface WorldState {
   simRng: SeededRng;
   cache: WorldCache;
   time: SimTime;
+  /** Unclaimed lands that nations can explore and settle. */
+  frontier?: import("./frontier").FrontierState;
   instrumentation?: SimulationInstrumentation;
 }

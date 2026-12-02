@@ -60,7 +60,7 @@ export function createDefaultWorldConfig(preset: WorldMapPreset = "world-map"): 
     ...createWorldConfig(4096, 2304, preset === "japan-scale" ? 160_000 : 320_000),
     continentalLayout: preset,
     nationBorderStyle: "terrain",
-    systems: { politicalTurbulenceEnabled: true, harvestWeatherEnabled: true, warCampaignEnabled: true, defeatedFormationsEnabled: true },
+    systems: { politicalTurbulenceEnabled: true, harvestWeatherEnabled: true, colonizationEnabled: true, warCampaignEnabled: true, defeatedFormationsEnabled: true },
     nationTargetMacroRegionsPerNation: 6,
   };
 }

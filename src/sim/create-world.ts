@@ -62,6 +62,7 @@ import { createAmphibiousOperationState } from "./amphibious";
 import { createStrategicThreatObservationState } from "./strategic-threat-observation";
 import { createWarIntentState } from "./war-intent";
 import { createCommonThreatCoalitionState } from "./common-threat-coalitions";
+import { createFrontierState, designateFrontier, type FrontierCluster } from "./frontier";
 
 export function createWorld(config: WorldConfig): WorldState {
   const rng = new SeededRng(config.seed);
@@ -80,7 +81,8 @@ export function createWorld(config: WorldConfig): WorldState {
   }
   const mesoRegions = generateMesoRegions(microRegions, config, rng, historical);
   const { macroRegions, nations } = generateNations(mesoRegions, config, rng, microRegions);
-  return createWorldFromMap(config, { microRegions, microRegionEdges, mesoRegions, macroRegions, nations });
+  const frontierClusters = config.systems?.colonizationEnabled ? designateFrontier({ mesoRegions, macroRegions, nations }, config.seed) : undefined;
+  return createWorldFromMap(config, { microRegions, microRegionEdges, mesoRegions, macroRegions, nations, frontierClusters });
 }
 
 type WorldMap = {
@@ -89,10 +91,12 @@ type WorldMap = {
   mesoRegions: MesoRegion[];
   macroRegions: MacroRegion[];
   nations: Nation[];
+  /** Unclaimed clusters left by the generator, when colonization is enabled. */
+  frontierClusters?: FrontierCluster[];
 };
 
 export function createWorldFromMap(config: WorldConfig, map: WorldMap): WorldState {
-  const { microRegions, microRegionEdges, mesoRegions, macroRegions, nations } = map;
+  const { microRegions, microRegionEdges, mesoRegions, macroRegions, nations, frontierClusters } = map;
   const simRng = new SeededRng(config.seed + 1);
   const productionBalance = WORLD_BALANCE.production;
   const unitRange = productionBalance.unitSlowTickRange;
@@ -215,6 +219,7 @@ export function createWorldFromMap(config: WorldConfig, map: WorldMap): WorldSta
     cache,
     time,
   };
+  if (frontierClusters) world.frontier = createFrontierState(frontierClusters, config.seed);
   assignNationIdentities(world);
   getRegionalPopulations(world);
   updateTreasuries(world);

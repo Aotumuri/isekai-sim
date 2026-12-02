@@ -17,6 +17,8 @@ export interface SimulationSettings {
   politicalTurbulenceEnabled?: boolean;
   /** Yearly droughts and bumper harvests; off unless enabled so fixed-harvest worlds stay exact. */
   harvestWeatherEnabled?: boolean;
+  /** Leaves unclaimed frontier lands for nations to explore and settle; off unless enabled so fixed maps stay exact. */
+  colonizationEnabled?: boolean;
 }
 
 export function createSimulationSettings(overrides: Partial<SimulationSettings> = {}): SimulationSettings {
