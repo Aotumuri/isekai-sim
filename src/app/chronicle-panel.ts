@@ -1,8 +1,8 @@
 // Renders the world chronicle as a live headline feed for passive observation.
-import { createChronicle, observeChronicle } from "../sim/chronicle";
+import { createChronicle, filterChronicleByNation, observeChronicle } from "../sim/chronicle";
 import { chooseAutoPaceIndex } from "../sim/auto-pace";
 import { setSpeedIndex, type SimClock } from "../sim/time";
-import { selectMapNation } from "../render/map-view-state";
+import { getMapView, selectMapNation } from "../render/map-view-state";
 import { formatWorldDate } from "../sim/time";
 import type { WorldState } from "../sim/world-state";
 
@@ -29,11 +29,17 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
   const paceBox = document.createElement("input");
   paceBox.type = "checkbox";
   paceLabel.append(paceBox, " Auto-pace (slow for news, speed through quiet)");
-  panel.append(Object.assign(document.createElement("h3"), { textContent: "World Chronicle" }), followLabel, paceLabel, list);
+  const filterLabel = document.createElement("label");
+  filterLabel.className = "chronicle-follow";
+  const filterBox = document.createElement("input");
+  filterBox.type = "checkbox";
+  filterLabel.append(filterBox, " Selected nation only");
+  panel.append(Object.assign(document.createElement("h3"), { textContent: "World Chronicle" }), followLabel, paceLabel, filterLabel, list);
   root.append(panel);
   let renderedVersion = -1;
   let lastObservedTick = -1;
   let lastPacedVersion = 0;
+  let renderedFilterKey = "";
   let lastQuietResetTick = 0;
   return () => {
     if (world.time.fastTick !== lastObservedTick) {
@@ -46,12 +52,15 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
       const next = chooseAutoPaceIndex({ currentIndex: clock.speedIndex, hasNewHeadline, quietTicks: world.time.fastTick - lastQuietResetTick });
       if (next !== clock.speedIndex) { setSpeedIndex(clock, next); lastQuietResetTick = world.time.fastTick; }
     } else lastPacedVersion = chronicle.version;
-    if (chronicle.version === renderedVersion) return;
+    const filterNationId = filterBox.checked ? getMapView(world).selectedNationId ?? null : null;
+    const filterKey = `${filterBox.checked}|${filterNationId}`;
+    if (chronicle.version === renderedVersion && filterKey === renderedFilterKey) return;
     renderedVersion = chronicle.version;
+    renderedFilterKey = filterKey;
     // The newest headline about a nation directs the map when auto-follow is on.
     const newest = chronicle.entries.at(-1);
     if (followBox.checked && newest?.nationId) selectMapNation(world, newest.nationId);
-    list.replaceChildren(...chronicle.entries.slice(-12).reverse().map((entry) => {
+    list.replaceChildren(...filterChronicleByNation(chronicle.entries, filterNationId).slice(-12).reverse().map((entry) => {
       const item = document.createElement("li");
       item.className = `chronicle-${entry.kind}`;
       if (entry.nationId) {

@@ -15,6 +15,8 @@ export interface ChronicleEntry {
   text: string;
   /** Nation the headline is mainly about, for focusing the map. */
   nationId?: NationId;
+  /** Every nation the headline involves, for per-nation filtering. */
+  nationIds: NationId[];
 }
 
 /** Mutable observer state; kept outside WorldState so simulation signatures are unaffected. */
@@ -43,8 +45,8 @@ export function createChronicle(): Chronicle {
   return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set() };
 }
 
-function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationId?: NationId): void {
-  chronicle.entries.push({ fastTick, kind, text, nationId });
+function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationIds: NationId[]): void {
+  chronicle.entries.push({ fastTick, kind, text, nationId: nationIds[0], nationIds });
   if (chronicle.entries.length > CHRONICLE_LIMIT) chronicle.entries.splice(0, chronicle.entries.length - CHRONICLE_LIMIT);
   chronicle.version += 1;
 }
@@ -75,19 +77,19 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
 
   for (const [id, [aggressor, defender]] of wars) {
     if (chronicle.knownWarIds.has(id)) continue;
-    if (!baseline) append(chronicle, tick, "war-declared", `${name(aggressor)} went to war against ${name(defender)}.`, aggressor);
+    if (!baseline) append(chronicle, tick, "war-declared", `${name(aggressor)} went to war against ${name(defender)}.`, [aggressor, defender]);
   }
   for (const [id, [aggressor, defender]] of chronicle.knownWarIds) {
-    if (!wars.has(id)) append(chronicle, tick, "war-ended", `The war between ${name(aggressor)} and ${name(defender)} has ended.`, aggressor);
+    if (!wars.has(id)) append(chronicle, tick, "war-ended", `The war between ${name(aggressor)} and ${name(defender)} has ended.`, [aggressor, defender]);
   }
   if (chronicle.activeNationIds) {
-    for (const id of chronicle.activeNationIds) if (!active.has(id)) append(chronicle, tick, "nation-fell", `${name(id)} has vanished from the map.`, id);
-    for (const id of active) if (!chronicle.activeNationIds.has(id)) append(chronicle, tick, "nation-risen", `A new nation, ${name(id)}, has arisen.`, id);
+    for (const id of chronicle.activeNationIds) if (!active.has(id)) append(chronicle, tick, "nation-fell", `${name(id)} has vanished from the map.`, [id]);
+    for (const id of active) if (!chronicle.activeNationIds.has(id)) append(chronicle, tick, "nation-risen", `A new nation, ${name(id)}, has arisen.`, [id]);
   }
   const fallCounts = new Map(world.nations.map((nation) => [nation.id, nation.capitalFallCount ?? 0] as const));
   if (!baseline) {
     for (const [id, count] of fallCounts) {
-      if (active.has(id) && count > (chronicle.capitalFallCounts.get(id) ?? count)) append(chronicle, tick, "capital-fell", `The capital of ${name(id)} has fallen.`, id);
+      if (active.has(id) && count > (chronicle.capitalFallCounts.get(id) ?? count)) append(chronicle, tick, "capital-fell", `The capital of ${name(id)} has fallen.`, [id]);
     }
   }
   chronicle.capitalFallCounts = fallCounts;
@@ -97,7 +99,7 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
   const incumbent = world.nations.find((nation) => nation.id === chronicle.leaderId);
   const overtaken = leader && incumbent && isNationActive(incumbent) && leader.macroRegionIds.length > incumbent.macroRegionIds.length;
   if (!baseline && leader && (overtaken || (chronicle.leaderId && !incumbent?.macroRegionIds.length))) {
-    append(chronicle, tick, "new-leader", `${name(leader.id)} is now the largest nation.`, leader.id);
+    append(chronicle, tick, "new-leader", `${name(leader.id)} is now the largest nation.`, [leader.id]);
     chronicle.leaderId = leaderId;
   } else if (!chronicle.leaderId || (incumbent && !overtaken && !isNationActive(incumbent))) chronicle.leaderId = leaderId;
   const alliances = new Map<string, [NationId, NationId]>();
@@ -105,15 +107,15 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     if (relation.treaties.some((treaty) => treaty.type === "alliance" && treaty.expiresAtSlowTick > world.time.slowTick)) alliances.set(key, [relation.nationAId, relation.nationBId]);
   }
   if (!baseline) {
-    for (const [key, [a, b]] of alliances) if (!chronicle.alliances.has(key)) append(chronicle, tick, "alliance-formed", `${name(a)} and ${name(b)} formed an alliance.`, a);
-    for (const [key, [a, b]] of chronicle.alliances) if (!alliances.has(key)) append(chronicle, tick, "alliance-ended", `The alliance between ${name(a)} and ${name(b)} has ended.`, a);
+    for (const [key, [a, b]] of alliances) if (!chronicle.alliances.has(key)) append(chronicle, tick, "alliance-formed", `${name(a)} and ${name(b)} formed an alliance.`, [a, b]);
+    for (const [key, [a, b]] of chronicle.alliances) if (!alliances.has(key)) append(chronicle, tick, "alliance-ended", `The alliance between ${name(a)} and ${name(b)} has ended.`, [a, b]);
   }
   chronicle.alliances = alliances;
   const exiled = new Set<NationId>();
   for (const [id, record] of world.exileGovernments?.byNationId ?? []) if (record.status === "exiled") exiled.add(id);
   if (!baseline) {
-    for (const id of exiled) if (!chronicle.exiledNationIds.has(id)) append(chronicle, tick, "exile-began", `The government of ${name(id)} has fled into exile.`, id);
-    for (const id of chronicle.exiledNationIds) if (!exiled.has(id)) append(chronicle, tick, "exile-ended", `The exiled government of ${name(id)} is no more.`, id);
+    for (const id of exiled) if (!chronicle.exiledNationIds.has(id)) append(chronicle, tick, "exile-began", `The government of ${name(id)} has fled into exile.`, [id]);
+    for (const id of chronicle.exiledNationIds) if (!exiled.has(id)) append(chronicle, tick, "exile-ended", `The exiled government of ${name(id)} is no more.`, [id]);
   }
   chronicle.exiledNationIds = exiled;
   const recentKeys = new Set<string>();
@@ -122,10 +124,21 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     recentKeys.add(key);
     if (chronicle.seenEventKeys.has(key) || baseline) continue;
     const notable = NOTABLE_EVENTS.find(({ pattern }) => pattern.test(event.message));
-    if (notable) append(chronicle, event.tick, notable.kind, event.message, event.nationIds[0] as NationId | undefined);
+    if (notable) append(chronicle, event.tick, notable.kind, event.message, event.nationIds as NationId[]);
   }
   // Keep only keys still present in the rolling log so memory stays bounded.
   chronicle.seenEventKeys = recentKeys;
   chronicle.knownWarIds = wars;
   chronicle.activeNationIds = active;
+}
+
+/**
+ * Keeps only the headlines that involve a nation.
+ *
+ * @param entries Headlines in chronological order.
+ * @param nationId Nation to keep, or null to keep everything.
+ * @returns The matching headlines in the same order.
+ */
+export function filterChronicleByNation(entries: readonly ChronicleEntry[], nationId: NationId | null): ChronicleEntry[] {
+  return nationId === null ? [...entries] : entries.filter((entry) => entry.nationIds.includes(nationId));
 }

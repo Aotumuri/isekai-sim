@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createChronicle, observeChronicle } from "../../src/sim/chronicle";
+import { createChronicle, filterChronicleByNation, observeChronicle } from "../../src/sim/chronicle";
 import { getRelation } from "../../src/sim/diplomacy";
 import { declareWar } from "../../src/sim/war-state";
 import { createSocietyWorld } from "../helpers/society-world";
@@ -92,4 +92,16 @@ test("chronicle imports notable simulation events once", () => {
   assert.equal(chronicle.entries.filter((entry) => entry.kind === "politics").length, 1);
   observeChronicle(world, chronicle);
   assert.equal(chronicle.entries.filter((entry) => entry.kind === "politics").length, 1);
+});
+
+test("filtering by nation keeps every headline that involves it", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const [a, b, c] = world.nations;
+  declareWar(world.wars, a!.id, b!.id, world.time.fastTick);
+  observeChronicle(world, chronicle);
+  assert.equal(filterChronicleByNation(chronicle.entries, b!.id).length, 1);
+  if (c) assert.equal(filterChronicleByNation(chronicle.entries, c.id).length, 0);
+  assert.equal(filterChronicleByNation(chronicle.entries, null).length, chronicle.entries.length);
 });

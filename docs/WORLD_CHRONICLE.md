@@ -5,3 +5,7 @@ The chronicle is an observation-only headline feed shown at the bottom right of 
 ## Auto-pace
 
 The "Auto-pace" checkbox adjusts the simulation speed for idle watching. A new headline drops the speed to 1x; every 120 quiet fast ticks (no headline) the speed rises one step, up to 16x. The policy is the pure function `chooseAutoPaceIndex` in `src/sim/auto-pace.ts`. It does nothing while the clock is paused and never changes simulation outcomes, only how fast they are shown.
+
+## Per-nation history
+
+The "Selected nation only" checkbox keeps only the headlines that involve the nation currently selected on the map (for wars and alliances, either party). Combine it with the ranking panel or a headline click to follow one nation's history. The filter is the pure function `filterChronicleByNation`.
