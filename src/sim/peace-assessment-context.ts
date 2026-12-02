@@ -12,13 +12,14 @@ export interface PeaceAssessmentContext {
   competingPressure: Map<string, number>;
   territorialValue: Map<NationId, number>;
   occupied: Map<string, MesoRegionId[]>;
+  occupationRatio: Map<string, number>;
   settlementReady: Map<WarState, boolean>;
   borders?: PeaceBorderContext;
 }
 
 export function createPeaceAssessmentContext(): PeaceAssessmentContext {
   return { power: new Map(), advantage: new Map(), urgency: new Map(),
-    competingPressure: new Map(), territorialValue: new Map(), occupied: new Map(), settlementReady: new Map() };
+    competingPressure: new Map(), territorialValue: new Map(), occupied: new Map(), occupationRatio: new Map(), settlementReady: new Map() };
 }
 
 export function readPeaceAssessmentFact<K, V>(cache: Map<K, V> | undefined, key: K, compute: () => V): V {

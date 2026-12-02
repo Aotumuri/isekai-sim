@@ -264,15 +264,16 @@ export function getWarNegotiation(world: WorldState, war: WarState): WarNegotiat
   }
   return negotiation;
 }
-function competingWarPressure(world: WorldState, nation: NationId, negotiatingWith: NationId): number {
-  const ownPower = Math.max(1, nationalPower(world, nation));
+function competingWarPressure(world: WorldState, nation: NationId, negotiatingWith: NationId, context?: PeaceAssessmentContext): number {
+  const powerOf = (id: NationId) => readPeaceAssessmentFact(context?.power, id, () => nationalPower(world, id));
+  const ownPower = Math.max(1, powerOf(nation));
   let pressure = 0;
   for (const war of world.wars) {
     if (war.nationAId !== nation && war.nationBId !== nation) continue;
     const enemy = war.nationAId === nation ? war.nationBId : war.nationAId;
     if (enemy === negotiatingWith) continue;
-    pressure += Math.min(12, nationalPower(world, enemy) / ownPower * 9) +
-      occupationRatio(world, nation, enemy) * 20;
+    pressure += Math.min(12, powerOf(enemy) / ownPower * 9) +
+      readPeaceAssessmentFact(context?.occupationRatio, `${nation}:${enemy}`, () => occupationRatio(world, nation, enemy)) * 20;
   }
   return Math.min(25, pressure);
 }
@@ -292,7 +293,7 @@ export function assessPeaceOffer(world: WorldState, recipient: NationId, propose
   const domestic = urgency * 42;
   const forecast = campaignContinuationPressure(world, recipient, proposer) ??
     -getWarTrend(negotiation, recipient) * PEACE_OUTLOOK_WEIGHT;
-  const competingWars = readPeaceAssessmentFact(context?.competingPressure, pair, () => competingWarPressure(world, recipient, proposer));
+  const competingWars = readPeaceAssessmentFact(context?.competingPressure, pair, () => competingWarPressure(world, recipient, proposer, context));
   const foodRunway = nation.food ? foodReserveDays(nation.food) : Infinity;
   const foodPressure = nation.food ? Math.max(0, 1 - foodRunway / 900) * 10 +
     (1 - nation.food.rationCoverage) * 10 : 0;
