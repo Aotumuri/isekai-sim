@@ -5,6 +5,7 @@ import { isNationActive } from "./nation-active";
 import { getNationCharacter } from "./nation-character";
 import { identityHash } from "./nation-identity";
 import { getRelation } from "./diplomacy";
+import { recognizeBreakawayState } from "./breakaway-recognition";
 import { foundBreakawayNation } from "./nation-founding";
 import type { NationRuntime } from "./nation-runtime";
 import { establishRevolutionaryGovernment } from "./politics";
@@ -134,6 +135,7 @@ function declareGovernorateIndependence(world: WorldState, governorate: Governor
   recordSimulationEvent(world, { category: "politics", nationIds: [owner.id, newId],
     message: peaceful ? `Governorate independence granted in ${owner.id}: ${governorate.name} left as ${newId} by agreement.`
       : `Governorate independence in ${owner.id}: ${governorate.name} declared itself ${newId}.` });
+  recognizeBreakawayState(world, owner, nation);
   if (peaceful) {
     const relation = getRelation(world, owner.id, newId);
     relation.opinion = Math.min(100, relation.opinion + 30);

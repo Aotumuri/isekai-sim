@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { getGovernmentForm } from "../../src/sim/government-forms";
 import { fragmentEmpire } from "../../src/sim/imperial-fragmentation";
+import { getRelation } from "../../src/sim/diplomacy";
 import { getNationalPolitics } from "../../src/sim/politics";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { createSeededWorld } from "../helpers/seeded-world";
@@ -29,6 +30,8 @@ test("a disputed succession in an empire tears its farthest province away", () =
   const { world, empire } = scene();
   assert.equal(getGovernmentForm(world, empire), "empire");
   const before = world.nations.length;
+  const rival = world.nations.find((nation) => nation.id !== empire.id && nation.macroRegionIds.length)!;
+  getRelation(world, rival.id, empire.id).opinion = -100;
   let fragmented = false;
   for (let year = 1; year < 200 && !fragmented; year++) {
     world.time.fastTick = year * 365 + 100;
@@ -39,6 +42,8 @@ test("a disputed succession in an empire tears its farthest province away", () =
   assert.equal(world.nations.length, before + 1);
   assert((world.events ?? []).some((event) => event.message.startsWith("Empire fragments in ")));
   assert(world.wars.some((war) => war.cause === "succession"));
+  const founded = world.nations[world.nations.length - 1]!;
+  assert((world.events ?? []).some((event) => event.message.startsWith("Recognition: ")));
 });
 
 test("a small nation never fragments", () => {

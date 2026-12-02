@@ -17,7 +17,7 @@ import { describeFaithEvent, FAITH_CHRONICLE_KINDS, FAITH_NOTABLE_EVENTS, isFait
 import { RESEARCH_BRANCHES, RESEARCH_BRANCH_NAMES, type ResearchBranch } from "./research";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "eruption", "golden-age", "wonder-begun", "wonder-built", "wonder-lost", "disaster-relief", "comet", "ruler-died", "ruler-slain", "cold-war", "cold-war-ended", "mediation", "personal-union", "ruler-friendship", "ruler-feud", "world-congress", "regime-republic", "regime-crown", "governorate-founded", "governorate-revolt", "governorate-self-rule", "governorate-crackdown", "governorate-integrated", "governorate-independence", "federation-formed", "federal-presidency", "federation-secession", "federation-dissolved", "doctrine-shift", "succession", "succession-dispute", "regency", "came-of-age", "ruler-assassinated", "assassination-blamed", "abdication", "empire-fragmented", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "guarantee", ...FRONTIER_CHRONICLE_KINDS, ...COMMERCE_HEADLINE_KINDS, ...FAITH_CHRONICLE_KINDS] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "eruption", "golden-age", "wonder-begun", "wonder-built", "wonder-lost", "disaster-relief", "comet", "ruler-died", "ruler-slain", "cold-war", "cold-war-ended", "mediation", "personal-union", "ruler-friendship", "ruler-feud", "world-congress", "regime-republic", "regime-crown", "governorate-founded", "governorate-revolt", "governorate-self-rule", "governorate-crackdown", "governorate-integrated", "governorate-independence", "federation-formed", "federal-presidency", "federation-secession", "federation-dissolved", "doctrine-shift", "succession", "succession-dispute", "regency", "came-of-age", "ruler-assassinated", "assassination-blamed", "recognition", "abdication", "empire-fragmented", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "guarantee", ...FRONTIER_CHRONICLE_KINDS, ...COMMERCE_HEADLINE_KINDS, ...FAITH_CHRONICLE_KINDS] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -145,7 +145,7 @@ function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind
 }
 
 /** Imported kinds whose nation display names are recorded for localization, by name count. */
-const NAMED_KIND_ARITY: Partial<Record<ChronicleEntryKind, number>> = { revolution: 2, ultimatum: 2, puppet: 2, "peace-signed": 2, "research-pact": 2, "royal-marriage": 2, drought: 1, "bumper-harvest": 1, epidemic: 1, breakthrough: 1, "gold-rush": 1, "locust-swarm": 1, "golden-age": 1, "wonder-begun": 1, "wonder-built": 1, "wonder-lost": 1, "ruler-died": 1, "personal-union": 2, mediation: 3, "regime-republic": 1, "regime-crown": 1, "ruler-slain": 1, "doctrine-shift": 1, succession: 1, "succession-dispute": 1, regency: 1, "came-of-age": 1, "ruler-assassinated": 1, abdication: 1, "federal-presidency": 1, "assassination-blamed": 2, "empire-fragmented": 2, "disaster-relief": 2, earthquake: 1, eruption: 1, unrest: 1, spoils: 2, espionage: 2, guarantee: 2 };
+const NAMED_KIND_ARITY: Partial<Record<ChronicleEntryKind, number>> = { revolution: 2, ultimatum: 2, puppet: 2, "peace-signed": 2, "research-pact": 2, "royal-marriage": 2, drought: 1, "bumper-harvest": 1, epidemic: 1, breakthrough: 1, "gold-rush": 1, "locust-swarm": 1, "golden-age": 1, "wonder-begun": 1, "wonder-built": 1, "wonder-lost": 1, "ruler-died": 1, "personal-union": 2, mediation: 3, "regime-republic": 1, "regime-crown": 1, "ruler-slain": 1, "doctrine-shift": 1, succession: 1, "succession-dispute": 1, regency: 1, "came-of-age": 1, "ruler-assassinated": 1, recognition: 3, abdication: 1, "federal-presidency": 1, "assassination-blamed": 2, "empire-fragmented": 2, "disaster-relief": 2, earthquake: 1, eruption: 1, unrest: 1, spoils: 2, espionage: 2, guarantee: 2 };
 
 /** Extracts, for each governorate headline, the names that follow the owning nation. */
 const GOVERNORATE_PATTERNS: Partial<Record<ChronicleEntryKind, RegExp>> = {
@@ -197,6 +197,7 @@ const NOTABLE_EVENTS: { pattern: RegExp; kind: ChronicleEntryKind }[] = [
   { pattern: /^Regency in /, kind: "regency" },
   { pattern: /^Ruler assassinated in /, kind: "ruler-assassinated" },
   { pattern: /^Abdication in /, kind: "abdication" },
+  { pattern: /^Recognition: /, kind: "recognition" },
   { pattern: /^Assassination blamed: /, kind: "assassination-blamed" },
   { pattern: /^Empire fragments in /, kind: "empire-fragmented" },
   { pattern: /^Coming of age in /, kind: "came-of-age" },
@@ -414,6 +415,7 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
         : notable.kind === "federation-dissolved" && names.length === 1 ? `${names[0]} has dissolved.`
         : notable.kind === "doctrine-shift" && names.length === 2 ? `${names[0]} turns toward the ${names[1]} path under its new ruler.`
         : notable.kind === "federal-presidency" && names.length === 2 ? `${names[0]} takes the chair of the ${names[1]}.`
+        : notable.kind === "recognition" && names.length === 3 ? `${names[0]} recognizes the breakaway ${names[1]}, defying ${names[2]}.`
         : notable.kind === "abdication" && names.length >= 2 ? `${names[1]} of ${names[0]} abdicated amid unrest.`
         : notable.kind === "ruler-assassinated" && names.length >= 2 ? `${names[2] ? HEAD_TITLES[names[2] as GovernmentForm] + " " : ""}${names[1]} of ${names[0]} was assassinated.`
         : notable.kind === "assassination-blamed" && names.length === 2 ? `${names[0]} accuses ${names[1]} of murdering its ruler.`

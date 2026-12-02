@@ -76,6 +76,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "assassination-blamed": "{0}は君主暗殺の黒幕として{1}を非難した。",
     "federal-presidency": "{0}が{1}の議長国を引き継いだ。",
     "abdication": "{0}の{1}が国内の不満を受けて退位した。",
+    "recognition": "{0}は{2}に対抗し、離脱した{1}を国家として承認した。",
     "regency": "{0}では幼い君主{1}が即位し、摂政{2}が政務を執ることになった。",
     "came-of-age": "{0}の{1}が成人し、摂政{2}から政務を引き継いだ。",
     "succession-dispute": "{0}で{1}が争いの末に権力を握り、国内に不満が広がっている。",

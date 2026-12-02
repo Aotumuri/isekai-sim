@@ -23,7 +23,7 @@
 
 **摂政。** 世襲の政体で、争いのない継承の20%では後継者が幼君となる（`beginRegency`、`regency`見出し）。摂政が4年間政務を執り、その間は次の宣戦も同じ期間先送りされる。その後、成人する（`came-of-age`見出し）。
 
-**帝国の分裂。** 大国（帝国、または連邦以外で全州の22%以上を持つ国）の継承争いが起きると、45%の確率で（`fragmentEmpire`、`src/sim/imperial-fragmentation.ts`）首都から最も遠い州が新国家として離脱する（`foundBreakawayNation`、`src/sim/nation-founding.ts`。総督府の独立と共通）。帝国は不満圧力が15上がり、新国家とは原因`succession`の戦争になり、年代記に`empire-fragmented`が載る。不満圧力が50以上の大国は、継承争いがなくても毎年25%の確率で分裂しうる。分裂した場合、体制転換の判定は行わない。
+**帝国の分裂。** 大国（帝国、または連邦以外で全州の22%以上を持つ国）の継承争いが起きると、45%の確率で（`fragmentEmpire`、`src/sim/imperial-fragmentation.ts`）首都から最も遠い州が新国家として離脱する（`foundBreakawayNation`、`src/sim/nation-founding.ts`。総督府の独立と共通）。帝国は不満圧力が15上がり、新国家とは原因`succession`の戦争になり、年代記に`empire-fragmented`が載る。帝国を最も嫌う（好感度-10以下の）上位2か国は離脱した新国家を承認し、新国家への好感度が25上がる（`recognizeBreakawayState`、`recognition`見出し）。総督府の独立も同様に承認される。不満圧力が50以上の大国は、継承争いがなくても毎年25%の確率で分裂しうる。分裂した場合、体制転換の判定は行わない。
 
 **暗殺。** 君主は毎年1%の確率で暗殺される（`checkAssassination`、`ruler-assassinated`見出し）。隣国の君主が目立つ敵（相性-10以下）の場合は確率が5倍になり、その隣国を公然と非難する（`assassination-blamed`: 好感度-30、緊張+30）。その後の継承争いは60%で起きる。
 

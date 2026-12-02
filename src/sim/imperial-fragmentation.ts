@@ -1,5 +1,6 @@
 // Lets an empire or other great realm shed its most distant province to a breakaway state when a disputed succession shakes the throne.
 import { getWeatherYear } from "./harvest-weather";
+import { recognizeBreakawayState } from "./breakaway-recognition";
 import { EMPIRE_LAND_SHARE, getGovernmentForm } from "./government-forms";
 import { isNationActive } from "./nation-active";
 import { identityHash } from "./nation-identity";
@@ -87,6 +88,7 @@ export function fragmentEmpire(world: WorldState, empire: NationRuntime, percent
   if (unrest) unrest.pressure = Math.min(100, unrest.pressure + FRAGMENTATION_UNREST);
   recordSimulationEvent(world, { category: "politics", nationIds: [empire.id, nation.id],
     message: `Empire fragments in ${empire.id}: ${districts.length} districts break away as ${nation.id}.` });
+  recognizeBreakawayState(world, empire, nation);
   const war = declareWar(world.wars, nation.id, empire.id, world.time.fastTick);
   if (war) war.cause = "succession";
   return true;
