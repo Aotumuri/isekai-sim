@@ -1,10 +1,21 @@
+import { tr } from "../app/i18n";
 import { dominantGroup, getRegionalPopulations, populationColor, POPULATION_DIMENSIONS, POPULATION_GROUPS, type PopulationDimension } from "../sim/regional-population";
 import type { WorldState } from "../sim/world-state";
 import type { MesoRegionId } from "../worldgen/meso-region";
 
 export const MIXED_POPULATION_THRESHOLD = 0.2;
 
-export const POPULATION_LABELS = { ancestry: "Ancestry", culture: "Culture", faith: "Religion" };
+const POPULATION_LABEL_KEYS = { ancestry: "popAncestry", culture: "popCulture", faith: "popFaith" } as const;
+
+/**
+ * Returns the localized name of a population dimension.
+ *
+ * @param mode The population dimension.
+ * @returns The label in the active UI language.
+ */
+export function getPopulationLabel(mode: PopulationDimension): string {
+  return tr(POPULATION_LABEL_KEYS[mode]);
+}
 
 export function isPopulationMode(mode: string): mode is PopulationDimension {
   return POPULATION_DIMENSIONS.some((dimension) => mode === dimension);
@@ -27,5 +38,5 @@ export function formatPopulationDistrict(world: WorldState, id: MesoRegionId, mo
   const groups = population[mode].map((count, index) => ({
     name: POPULATION_GROUPS[mode][index]!, share: Math.round(100 * count / population.size),
   })).sort((a, b) => b.share - a.share);
-  return [POPULATION_LABELS[mode], ...groups.map(({ name, share }) => `${name} · ${share}%`)];
+  return [getPopulationLabel(mode), ...groups.map(({ name, share }) => `${name} · ${share}%`)];
 }

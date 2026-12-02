@@ -1,8 +1,9 @@
 import { getPlayerNation } from "../sim/player-nation";
 import type { MesoRegionId } from "../worldgen/meso-region";
+import { tr, type MessageKey } from "./i18n";
 import { TERRAIN_COLORS } from "../render/terrain-color";
 import { AGRICULTURE_COLORS } from "../render/agriculture-overlay";
-import { isPopulationMode, POPULATION_LABELS } from "../render/population-map";
+import { getPopulationLabel, isPopulationMode } from "../render/population-map";
 import { POPULATION_DIMENSIONS, POPULATION_GROUPS, populationColor } from "../sim/regional-population";
 import type { NationId } from "../worldgen/nation";
 import { getNationFaction } from "../sim/factions";
@@ -21,31 +22,30 @@ const esc = (value: unknown) => String(value).replace(/[&<>"']/g, (char) => ({ "
 const POPULATION_KEYS = ["Q", "W", "R"] as const;
 const color = (value: number) => `#${value.toString(16).padStart(6, "0")}`;
 
-/** One-line explanations shown as tooltips on the map mode buttons. */
-const MODE_TOOLTIPS: Readonly<Record<string, string>> = {
-  political: "Territory coloured by owning nation",
-  terrain: "Land shape, rivers and vegetation without political colours",
-  diplomacy: "Relations of the selected nation: allies, rivals, enemies",
-  factions: "Political factions inside the selected nation",
-  claims: "Territorial claims of the selected nation",
-  ancestry: "Dominant ancestry of each region",
-  culture: "Dominant culture of each region",
-  faith: "Dominant religion of each region",
-  debug: "Front lines and simulation internals",
+/** Message keys of the one-line tooltips on the map mode buttons. */
+const MODE_TOOLTIP_KEYS: Readonly<Record<string, MessageKey>> = {
+  political: "tipPolitical", terrain: "tipTerrain", diplomacy: "tipDiplomacy", factions: "tipFactions", claims: "tipClaims",
+  ancestry: "tipAncestry", culture: "tipCulture", faith: "tipFaith", debug: "tipDebug",
 };
+
+/** Message keys of terrain legend entries. */
+const TERRAIN_KEYS: Readonly<Record<string, MessageKey>> = { plains: "terrainPlains", highlands: "terrainHighlands", mountains: "terrainMountains" };
+
+/** Message keys of agricultural legend entries. */
+const FARM_KEYS: readonly MessageKey[] = ["farmLimited", "farmWorkable", "farmProductive"];
 
 export function attachMapControls(root: HTMLElement, renderer: Renderer, world: WorldState,
   debug: FrontDebugOverlay, society: { openDiplomacy: () => void; openFactions: () => void; close: () => void }, onRegionSelected?: (id: MesoRegionId | null) => void): { update: () => void } {
-  const controls = document.createElement("section"); controls.className = "map-controls"; controls.setAttribute("aria-label", "Map display");
-  controls.innerHTML = `<nav class="map-mode-buttons" aria-label="Map modes"><button type="button" data-map-mode="political">Political</button><button type="button" data-map-mode="terrain">Terrain</button><button type="button" data-map-mode="diplomacy">Diplomacy <kbd>E</kbd></button><button type="button" data-map-mode="factions">Factions</button><button type="button" data-map-mode="claims">Claims <kbd>C</kbd></button>${POPULATION_DIMENSIONS.map((mode, index) => `<button type="button" data-map-mode="${mode}">${POPULATION_LABELS[mode]} <kbd>${POPULATION_KEYS[index]}</kbd></button>`).join("")}<button type="button" data-map-mode="debug">Debug <kbd>F</kbd></button></nav>
-    <details class="map-display-options"><summary>Display settings</summary><label><input type="checkbox" data-map-option="provinceBorders" checked> Province borders</label><label><input type="checkbox" data-map-option="districtBorders"> District grid</label><label><input type="checkbox" data-map-option="labels" checked> Country names</label><label><input type="checkbox" data-map-option="occupations" checked> Occupation overlay</label><label><input type="checkbox" data-map-option="farmland"> Agricultural land</label></details>
+  const controls = document.createElement("section"); controls.className = "map-controls"; controls.setAttribute("aria-label", tr("mapDisplayLabel"));
+  controls.innerHTML = `<nav class="map-mode-buttons" aria-label="${tr("mapModesLabel")}"><button type="button" data-map-mode="political">${tr("modePolitical")}</button><button type="button" data-map-mode="terrain">${tr("modeTerrain")}</button><button type="button" data-map-mode="diplomacy">${tr("modeDiplomacy")} <kbd>E</kbd></button><button type="button" data-map-mode="factions">${tr("modeFactions")}</button><button type="button" data-map-mode="claims">${tr("modeClaims")} <kbd>C</kbd></button>${POPULATION_DIMENSIONS.map((mode, index) => `<button type="button" data-map-mode="${mode}">${getPopulationLabel(mode)} <kbd>${POPULATION_KEYS[index]}</kbd></button>`).join("")}<button type="button" data-map-mode="debug">${tr("modeDebug")} <kbd>F</kbd></button></nav>
+    <details class="map-display-options"><summary>${tr("displaySettings")}</summary><label><input type="checkbox" data-map-option="provinceBorders" checked>${tr("optProvinceBorders")}</label><label><input type="checkbox" data-map-option="districtBorders">${tr("optDistrictGrid")}</label><label><input type="checkbox" data-map-option="labels" checked>${tr("optCountryNames")}</label><label><input type="checkbox" data-map-option="occupations" checked>${tr("optOccupation")}</label><label><input type="checkbox" data-map-option="farmland">${tr("optFarmland")}</label></details>
     <div class="map-selection" data-map-view="selection"></div><div class="map-legend" data-map-view="legend"></div><p class="map-message" role="status" data-map-view="message"></p>`;
   root.appendChild(controls);
   // Tooltips explain what each map mode colours.
-  for (const [mode, tip] of Object.entries(MODE_TOOLTIPS)) controls.querySelector(`[data-map-mode="${mode}"]`)?.setAttribute("title", tip);
+  for (const [mode, key] of Object.entries(MODE_TOOLTIP_KEYS)) controls.querySelector(`[data-map-mode="${mode}"]`)?.setAttribute("title", tr(key));
   const view = (name: string) => controls.querySelector<HTMLElement>(`[data-map-view="${name}"]`)!;
   const enter = (mode: MapMode) => {
-    if (!setMapMode(world, mode)) { view("message").textContent = "Select a nation on the map first."; return; }
+    if (!setMapMode(world, mode)) { view("message").textContent = tr("selectNationFirst"); return; }
     view("message").textContent = "";
     if (mode === "diplomacy") society.openDiplomacy();
     else society.close();
@@ -114,41 +114,41 @@ export function attachMapControls(root: HTMLElement, renderer: Renderer, world: 
     lastContentKey = contentKey;
     for (const button of controls.querySelectorAll<HTMLElement>("[data-map-mode]")) button.setAttribute("aria-pressed", String(button.dataset.mapMode === state.mode));
     const selected = state.selectedNationId;
-    view("selection").innerHTML = selected ? `<strong>${esc(getNationName(world, selected))}</strong><span>${world.exileGovernments?.byNationId.get(selected)?.status === "exiled" ? `Government in exile · Host: ${esc(getNationName(world, world.exileGovernments.byNationId.get(selected)!.hostId))} · ` : ""}${esc(getNationIdeology(world, selected).name)} · ${esc(getNationFaction(world, selected)?.name ?? "Non-aligned")}</span><button type="button" data-map-action="diplomacy">Open diplomacy · E</button><button type="button" data-map-mode="claims">View territorial claims · C</button>` : '<span>Click a nation to select it. E: Diplomacy · C: Territorial claims.</span>';
+    view("selection").innerHTML = selected ? `<strong>${esc(getNationName(world, selected))}</strong><span>${world.exileGovernments?.byNationId.get(selected)?.status === "exiled" ? tr("govInExile", esc(getNationName(world, world.exileGovernments.byNationId.get(selected)!.hostId))) : ""}${esc(getNationIdeology(world, selected).name)} · ${esc(getNationFaction(world, selected)?.name ?? tr("nonAligned"))}</span><button type="button" data-map-action="diplomacy">${tr("openDiplomacy")}</button><button type="button" data-map-mode="claims">${tr("viewClaims")}</button>` : `<span>${tr("clickNation")}</span>`;
     if (state.mode === "diplomacy" && state.diplomaticFocusId) {
-      const labels = { selected: "Reference nation", friendly: "Friendly", neutral: "Neutral", hostile: "Hostile", war: "At war" };
-      view("legend").innerHTML = `<h2>Relations with ${esc(getNationName(world, state.diplomaticFocusId))}</h2>${Object.entries(DIPLOMATIC_COLORS).map(([status, value]) => `<span class="map-legend-item"><i style="background:${color(value)}"></i>${labels[status as keyof typeof labels]}</span>`).join("")}${state.targetNationId ? `<p>${esc(getNationName(world, state.targetNationId))}: ${labels[getDiplomaticStatus(world, state.diplomaticFocusId, state.targetNationId)]}</p>` : ""}`;
+      const labels = { selected: tr("relSelected"), friendly: tr("relFriendly"), neutral: tr("relNeutral"), hostile: tr("relHostile"), war: tr("relWar") };
+      view("legend").innerHTML = `<h2>${tr("relationsWith", esc(getNationName(world, state.diplomaticFocusId)))}</h2>${Object.entries(DIPLOMATIC_COLORS).map(([status, value]) => `<span class="map-legend-item"><i style="background:${color(value)}"></i>${labels[status as keyof typeof labels]}</span>`).join("")}${state.targetNationId ? `<p>${esc(getNationName(world, state.targetNationId))}: ${labels[getDiplomaticStatus(world, state.diplomaticFocusId, state.targetNationId)]}</p>` : ""}`;
     } else if (state.mode === "claims" && selected) {
       const owners = new Map<NationId, number>();
       for (const claim of claims) owners.set(claim.ownerId, (owners.get(claim.ownerId) ?? 0) + 1);
-      view("legend").innerHTML = `<h2>Territorial claims · ${esc(getNationName(world, selected))}</h2>
-        <span class="map-legend-item"><i style="background:${color(CLAIM_COLORS.home)}"></i>Home territory</span>
-        <span class="map-legend-item"><i style="background:${color(CLAIM_COLORS.weak)}"></i>Interest · 20</span>
-        <span class="map-legend-item"><i style="background:${color(CLAIM_COLORS.strong)}"></i>Strong claim · 100</span>
-        <span class="map-legend-item"><i style="background:transparent;border:2px solid ${color(CLAIM_COLORS.demand)}"></i>Active ultimatum</span>
-        <p>${claims.length ? `${claims.length} claimed districts · ${claims.filter((claim) => claim.demanded).length} formally demanded` : "No foreign territorial claims."}</p>
-        ${[...owners].map(([id, count]) => `<span class="map-legend-item">${esc(getNationName(world, id))} · ${count} ${count === 1 ? "district" : "districts"}</span>`).join("")}
-        <p>Hold Space over a district for details. Click another nation to view its claims. C / Esc: Return.</p>`;
+      view("legend").innerHTML = `<h2>${tr("claimsTitle", esc(getNationName(world, selected)))}</h2>
+        <span class="map-legend-item"><i style="background:${color(CLAIM_COLORS.home)}"></i>${tr("claimHome")}</span>
+        <span class="map-legend-item"><i style="background:${color(CLAIM_COLORS.weak)}"></i>${tr("claimInterest")}</span>
+        <span class="map-legend-item"><i style="background:${color(CLAIM_COLORS.strong)}"></i>${tr("claimStrong")}</span>
+        <span class="map-legend-item"><i style="background:transparent;border:2px solid ${color(CLAIM_COLORS.demand)}"></i>${tr("claimUltimatum")}</span>
+        <p>${claims.length ? tr("claimedDistricts", claims.length, claims.filter((claim) => claim.demanded).length) : tr("noClaims")}</p>
+        ${[...owners].map(([id, count]) => `<span class="map-legend-item">${tr("districtCount", esc(getNationName(world, id)), count)}</span>`).join("")}
+        <p>${tr("claimsHelp")}</p>`;
     } else if (isPopulationMode(state.mode)) {
-      view("legend").innerHTML = `<h2>${POPULATION_LABELS[state.mode]} by district</h2>${POPULATION_GROUPS[state.mode].map((name, index) => `<span class="map-legend-item"><i style="background:${color(populationColor(index))}"></i>${name}</span>`).join("")}<p>Base color shows the largest group. Colored dots show the second-largest group where it makes up at least 20%. Hold Space over a district for all shares.</p>`;
+      view("legend").innerHTML = `<h2>${tr("popByDistrict", getPopulationLabel(state.mode))}</h2>${POPULATION_GROUPS[state.mode].map((name, index) => `<span class="map-legend-item"><i style="background:${color(populationColor(index))}"></i>${name}</span>`).join("")}<p>${tr("popHelp")}</p>`;
     } else if (state.mode === "factions") {
       const factions = (world.factions?.factions ?? []).filter((faction) => faction.memberIds.some((id) => active.some((nation) => nation.id === id)));
       const nonAligned = active.filter((nation) => !getNationFaction(world, nation.id)).length;
-      view("legend").innerHTML = `<h2>Faction colors</h2>${factions.map((faction) => `<span class="map-legend-item"><i style="background:${color(getFactionColor(faction.id))}"></i>${esc(faction.name)} · Leader: ${esc(getNationName(world, faction.leaderId))} · ${faction.memberIds.filter((id) => active.some((nation) => nation.id === id)).length}</span>`).join("")}<span class="map-legend-item"><i style="background:#7b8899"></i>Non-aligned · ${nonAligned}</span><button type="button" data-map-action="factions">Manage factions</button>`;
+      view("legend").innerHTML = `<h2>${tr("factionColors")}</h2>${factions.map((faction) => `<span class="map-legend-item"><i style="background:${color(getFactionColor(faction.id))}"></i>${tr("factionLine", esc(faction.name), esc(getNationName(world, faction.leaderId)), faction.memberIds.filter((id) => active.some((nation) => nation.id === id)).length)}</span>`).join("")}<span class="map-legend-item"><i style="background:#7b8899"></i>${tr("nonAlignedCount", nonAligned)}</span><button type="button" data-map-action="factions">${tr("manageFactions")}</button>`;
     } else if (state.mode === "terrain") {
       view("legend").innerHTML = Object.entries(TERRAIN_COLORS).map(([label, value]) =>
-        `<span class="map-legend-item"><i style="background:${color(value)}"></i>${label[0]!.toUpperCase() + label.slice(1)}</span>`).join("");
-    } else view("legend").innerHTML = state.mode === "debug" ? '<span>Debug view: original district grid, occupation overlays and operational markers.</span>' : "";
+        `<span class="map-legend-item"><i style="background:${color(value)}"></i>${tr(TERRAIN_KEYS[label] ?? "terrainPlains")}</span>`).join("");
+    } else view("legend").innerHTML = state.mode === "debug" ? `<span>${tr("debugViewNote")}</span>` : "";
     if (state.mode !== "debug" && state.labels && active.some(({ id }) => getSubjectOverlord(world, id))) {
-      view("legend").innerHTML += `<span class="map-legend-item">${SUBJECT_MAP_MARKER} Puppet government</span>`;
+      view("legend").innerHTML += `<span class="map-legend-item">${SUBJECT_MAP_MARKER} ${tr("puppetGov")}</span>`;
     }
     if (state.mode !== "debug" && state.mode !== "terrain" && state.farmland) {
-      view("legend").innerHTML += `<h2>Agricultural land</h2>${AGRICULTURE_COLORS.map(({ color: tint, label }) =>
-        `<span class="map-legend-item"><i style="background:${color(tint)}"></i>${label}</span>`).join("")}`;
+      view("legend").innerHTML += `<h2>${tr("agriculture")}</h2>${AGRICULTURE_COLORS.map(({ color: tint }, index) =>
+        `<span class="map-legend-item"><i style="background:${color(tint)}"></i>${tr(FARM_KEYS[index]!)}</span>`).join("")}`;
     }
     if (state.mode !== "debug" && state.mode !== "terrain" && state.occupations) {
       const occupations = getOccupationSummary(world);
-      if (occupations.length) view("legend").innerHTML += `<h2>Occupied territory</h2><span class="map-legend-item"><i class="occupation-swatch"></i>Stripes show the occupier; borders show the owner.</span>${occupations.slice(0, 5).map((entry) => `<span class="map-legend-item"><i style="background:${color(getPoliticalFill(world, entry.occupierId))}"></i>${esc(getNationName(world, entry.ownerId))} → ${esc(getNationName(world, entry.occupierId))} · ${entry.regions}</span>`).join("")}`;
+      if (occupations.length) view("legend").innerHTML += `<h2>${tr("occupiedTitle")}</h2><span class="map-legend-item"><i class="occupation-swatch"></i>${tr("occupiedHelp")}</span>${occupations.slice(0, 5).map((entry) => `<span class="map-legend-item"><i style="background:${color(getPoliticalFill(world, entry.occupierId))}"></i>${esc(getNationName(world, entry.ownerId))} → ${esc(getNationName(world, entry.occupierId))} · ${entry.regions}</span>`).join("")}`;
     }
   };
   update(true);

@@ -1,51 +1,12 @@
 // Provides English and Japanese UI labels for the observation panels.
+import { EN_MESSAGES, type MessageKey } from "./locales/en";
+import { JA_MESSAGES } from "./locales/ja";
 import { formatWorldDate, fastTicksToDays, DAYS_PER_YEAR } from "../sim/time";
 
 /** Supported UI languages. */
 export type UiLanguage = "en" | "ja";
 
-const MESSAGES = {
-  en: {
-    chronicleTitle: "World Chronicle",
-    autoFollow: " Auto-follow headlines",
-    autoPace: " Auto-pace (slow for news, speed through quiet)",
-    selectedOnly: " Selected nation only",
-    copyHistory: "Copy history",
-    copied: "Copied!",
-    copyFailed: "Copy failed",
-    immersiveOn: "Hide panels (H)",
-    immersiveOff: "Show panels (H)",
-    hudPaused: "Paused",
-    hudSpeed: "Speed",
-    rankingTitle: "Largest Nations",
-    warsTitle: "Ongoing Wars",
-    warsEmpty: "At peace for now.",
-    daysSuffix: " days",
-    rankingHint: "Share of all land. Click a row to select the nation.",
-    chronicleEmpty: "No news yet. Headlines appear here as history unfolds.",
-    chronicleHint: "Click the title to fold or unfold.",
-  },
-  ja: {
-    chronicleTitle: "世界年代記",
-    autoFollow: " 見出しを自動追従",
-    autoPace: " 自動ペース調整（見出しで減速、静かなら加速）",
-    selectedOnly: " 選択中の国のみ",
-    copyHistory: "年表をコピー",
-    copied: "コピーしました",
-    copyFailed: "コピーに失敗しました",
-    immersiveOn: "パネルを隠す (H)",
-    immersiveOff: "パネルを表示 (H)",
-    hudPaused: "一時停止中",
-    hudSpeed: "速度",
-    rankingTitle: "最大国ランキング",
-    warsTitle: "進行中の戦争",
-    warsEmpty: "今のところ平和です。",
-    daysSuffix: "日",
-    rankingHint: "全陸地に占める割合。行をクリックでその国を選択。",
-    chronicleEmpty: "まだ出来事はありません。歴史が動くとここに見出しが出ます。",
-    chronicleHint: "タイトルをクリックで折りたたみ・展開。",
-  },
-} as const;
+const MESSAGES: Record<UiLanguage, Record<MessageKey, string>> = { en: EN_MESSAGES, ja: JA_MESSAGES };
 
 const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
   en: {},
@@ -84,8 +45,7 @@ export function translateHeadline(language: UiLanguage, kind: string, names: rea
   return template.replace(/\{(\d)\}/g, (_, index: string) => names[Number(index)] ?? "");
 }
 
-/** Message keys shared by every language. */
-export type MessageKey = keyof (typeof MESSAGES)["en"];
+export type { MessageKey };
 
 /**
  * Picks the UI language from a browser language tag.
@@ -147,4 +107,35 @@ export function getTranslationCatalog(): {
   hudKeyLines: Record<UiLanguage, readonly string[]>;
 } {
   return { messages: MESSAGES, headlines: HEADLINES, hudKeyLines: HUD_KEY_LINES };
+}
+
+let currentLanguage: UiLanguage = detectUiLanguage(typeof navigator === "undefined" ? undefined : navigator.language);
+
+/**
+ * Overrides the language used by tr, mainly for tests.
+ *
+ * @param language The language to use from now on.
+ */
+export function setUiLanguage(language: UiLanguage): void {
+  currentLanguage = language;
+}
+
+/**
+ * Returns the language tr currently uses.
+ *
+ * @returns The active UI language.
+ */
+export function getUiLanguage(): UiLanguage {
+  return currentLanguage;
+}
+
+/**
+ * Translates a message key in the active language, substituting {0}, {1}, ... with args.
+ *
+ * @param key The message key.
+ * @param args Values for the numbered placeholders.
+ * @returns The localized text.
+ */
+export function tr(key: MessageKey, ...args: readonly (string | number)[]): string {
+  return MESSAGES[currentLanguage][key].replace(/\{(\d+)\}/g, (_, index: string) => String(args[Number(index)] ?? ""));
 }
