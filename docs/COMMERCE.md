@@ -47,6 +47,10 @@ A busy hub founds a guild (`guild-founded`). The guild's wealth grows with traff
 
 While wars rage, free companies form (`mercenary-founded`). A nation that is outgunned by its enemies and can afford the wage hires one for three years (`mercenary-hired`); every quarter the company refills the weakest land units of its employer. It costs its wage each year and may lose strength in war (`mercenary-destroyed`). An unpaid company switches to a richer enemy (`mercenary-defected`) or plunders its employer and leaves (`mercenary-plunder`).
 
+## Sea raids
+
+Every quarter, each maritime shipment in transit has a 1% chance per sea region of its route (at most 25%) of being plundered by raiders (`shipment-raided`); a warship of either trader on the route cuts that risk by 80%. The cargo is lost. This is separate from the pirate havens of the frontier systems.
+
 ## UI
 
-The **Markets & Commerce** panel in the left dock shows price sparklines, hubs (click to select the owner), guilds, free companies and the economic mood. All text is localized in English and Japanese; nation and company names stay alphabetic.
+Shipments in transit appear on the map as faint route lines with a moving dot (blue at sea, tan on land). The **Markets & Commerce** panel in the left dock shows price sparklines, hubs (click to select the owner), guilds, free companies and the economic mood. All text is localized in English and Japanese; nation and company names stay alphabetic.

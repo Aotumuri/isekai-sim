@@ -1,6 +1,7 @@
-// Draws a golden ring around every trade hub, turning red while the hub is blockaded.
+// Draws a golden ring around every trade hub (red while blockaded) and the shipments in transit between nations.
 import { Graphics, Text, type Container } from "pixi.js";
 import { clearLayer } from "../clear-layer";
+import type { MesoRegion } from "../../worldgen/meso-region";
 import type { WorldState } from "../../sim/world-state";
 
 const RING_RADIUS = 20;
@@ -16,7 +17,34 @@ const COIN_RADIUS = 5;
  * @returns A compact signature of every hub's visible state.
  */
 export function getHubSignature(world: WorldState): string {
-  return [...(world.commerce?.hubs.values() ?? [])].map((hub) => `${hub.regionId}:${hub.ownerId}:${hub.blockadedBy ? 1 : 0}`).join("|");
+  const hubs = [...(world.commerce?.hubs.values() ?? [])].map((hub) => `${hub.regionId}:${hub.ownerId}:${hub.blockadedBy ? 1 : 0}`).join("|");
+  const deals = (world.internationalTrade?.deals ?? []).filter((deal) => deal.status === "in-transit").map((deal) => deal.id).join(",");
+  return `${hubs}#${deals}#${world.time.slowTick}`;
+}
+
+/** Shipment route colors: sea lanes and land roads. */
+const SEA_ROUTE_COLOR = 0x6fc3ff;
+const LAND_ROUTE_COLOR = 0xe0c890;
+
+/** Draws every shipment in transit as a faint route line with a dot at its estimated position. */
+function drawShipments(graphics: Graphics, world: WorldState, meso: ReadonlyMap<string, MesoRegion>): void {
+  for (const deal of world.internationalTrade?.deals ?? []) {
+    if (deal.status !== "in-transit") continue;
+    const points = deal.route.regionIds.map((id) => meso.get(id)?.center).filter((point): point is NonNullable<typeof point> => !!point);
+    if (points.length < 2) continue;
+    const color = deal.route.maritime ? SEA_ROUTE_COLOR : LAND_ROUTE_COLOR;
+    graphics.lineStyle(2, color, 0.45);
+    graphics.moveTo(points[0]!.x, points[0]!.y);
+    for (const point of points.slice(1)) graphics.lineTo(point.x, point.y);
+    const total = Math.max(3, Math.ceil(deal.route.regionIds.length * 1.5));
+    const progress = Math.min(1, Math.max(0, 1 - (deal.arrivesAtSlowTick - world.time.slowTick) / total));
+    const position = progress * (points.length - 1), index = Math.min(points.length - 2, Math.floor(position)), local = position - index;
+    const from = points[index]!, to = points[index + 1]!;
+    graphics.lineStyle(1.5, 0x101820, 1);
+    graphics.beginFill(color, 1);
+    graphics.drawCircle(from.x + (to.x - from.x) * local, from.y + (to.y - from.y) * local, 4);
+    graphics.endFill();
+  }
 }
 
 /**
@@ -35,6 +63,7 @@ export function attachTradeHubMarkers(layer: Container, world: WorldState): () =
     lastSignature = signature;
     clearLayer(layer);
     const graphics = new Graphics();
+    drawShipments(graphics, world, meso);
     for (const hub of world.commerce?.hubs.values() ?? []) {
       const center = meso.get(hub.regionId)?.center;
       if (!center) continue;
