@@ -81,3 +81,15 @@ test("chronicle reports exile governments beginning and ending", () => {
   observeChronicle(world, chronicle);
   assert.equal(chronicle.entries.at(-1)?.kind, "exile-ended");
 });
+
+test("chronicle imports notable simulation events once", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  world.events = [{ tick: 5, category: "politics", nationIds: [world.nations[0]!.id], message: "Revolution in Testland overthrew the old order." },
+    { tick: 5, category: "trade", nationIds: [], message: "Two nations signed trade." }];
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.filter((entry) => entry.kind === "politics").length, 1);
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.filter((entry) => entry.kind === "politics").length, 1);
+});

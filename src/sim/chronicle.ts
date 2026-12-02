@@ -5,7 +5,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
 /** Kinds of headline the chronicle can record. */
-export type ChronicleEntryKind = "war-declared" | "war-ended" | "nation-fell" | "nation-risen" | "capital-fell" | "new-leader" | "alliance-formed" | "alliance-ended" | "exile-began" | "exile-ended";
+export type ChronicleEntryKind = "war-declared" | "war-ended" | "nation-fell" | "nation-risen" | "capital-fell" | "new-leader" | "alliance-formed" | "alliance-ended" | "exile-began" | "exile-ended" | "politics" | "diplomacy";
 
 /** One headline in the world chronicle. */
 export interface ChronicleEntry {
@@ -28,6 +28,7 @@ export interface Chronicle {
   leaderId: NationId | null;
   alliances: Map<string, [NationId, NationId]>;
   exiledNationIds: Set<NationId>;
+  seenEventKeys: Set<string>;
 }
 
 /** Maximum retained headlines. */
@@ -39,7 +40,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set() };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set() };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationId?: NationId): void {
@@ -47,6 +48,16 @@ function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind
   if (chronicle.entries.length > CHRONICLE_LIMIT) chronicle.entries.splice(0, chronicle.entries.length - CHRONICLE_LIMIT);
   chronicle.version += 1;
 }
+
+const NOTABLE_EVENTS: { pattern: RegExp; kind: ChronicleEntryKind }[] = [
+  { pattern: /^Revolution in /, kind: "politics" },
+  { pattern: /declared independence/, kind: "politics" },
+  { pattern: / (election|royal succession) brought to power /, kind: "politics" },
+  { pattern: /domestic unrest/, kind: "politics" },
+  { pattern: /installed a puppet government/, kind: "politics" },
+  { pattern: /signed peace \(/, kind: "diplomacy" },
+  { pattern: / issued an ultimatum to /, kind: "diplomacy" },
+];
 
 /**
  * Compares the world with the previous observation and appends headlines for wars and nations that changed.
@@ -105,6 +116,16 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     for (const id of chronicle.exiledNationIds) if (!exiled.has(id)) append(chronicle, tick, "exile-ended", `The exiled government of ${name(id)} is no more.`, id);
   }
   chronicle.exiledNationIds = exiled;
+  const recentKeys = new Set<string>();
+  for (const event of world.events ?? []) {
+    const key = `${event.tick}|${event.message}`;
+    recentKeys.add(key);
+    if (chronicle.seenEventKeys.has(key) || baseline) continue;
+    const notable = NOTABLE_EVENTS.find(({ pattern }) => pattern.test(event.message));
+    if (notable) append(chronicle, event.tick, notable.kind, event.message, event.nationIds[0] as NationId | undefined);
+  }
+  // Keep only keys still present in the rolling log so memory stays bounded.
+  chronicle.seenEventKeys = recentKeys;
   chronicle.knownWarIds = wars;
   chronicle.activeNationIds = active;
 }
