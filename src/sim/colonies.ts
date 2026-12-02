@@ -55,6 +55,9 @@ export const COLONIZATION_INTERVAL = 9;
 export const COLONY_BASE_COST = 5;
 export const COLONY_COST_PER_REGION = 2;
 
+/** Slow ticks a nation waits before settling again a land where its settlers failed (about two years). */
+export const SETTLE_RETRY_SLOW_TICKS = 72;
+
 /** Loyalty below which a colony may seek independence, and the yearly chance (percent). */
 export const INDEPENDENCE_LOYALTY = 28;
 export const INDEPENDENCE_PERCENT = 45;
@@ -164,6 +167,7 @@ function chooseLand(world: WorldState, nation: NationRuntime): { land: FrontierL
   let best: { land: FrontierLand; distance: number; score: number } | undefined;
   for (const land of getFrontierLands(world)) {
     if (land.settledBy || !land.discoveredBy.includes(nation.id)) continue;
+    if ((world.frontier?.settleCooldown?.get(`${nation.id}:${land.id}`) ?? 0) > world.time.slowTick) continue;
     const near = findNearestPort(world, ports, land);
     if (!near) continue;
     const score = land.richness * 2 - near.distance * 6 - land.nativeStrength * 3 + land.regionIds.length * 0.5;
@@ -195,6 +199,7 @@ export function updateColonization(world: WorldState): void {
     const fleet = Math.min(3, getNavalPower(world, nation.id));
     const success = Math.max(25, Math.min(95, Math.round(92 - choice.land.nativeStrength * 60 + fleet * 3 - choice.distance * 10)));
     if (identityHash(`${seed}:${nation.id}:${choice.land.id}:settle:${world.time.slowTick}`) % 100 >= success) {
+      (frontier.settleCooldown ??= new Map()).set(`${nation.id}:${choice.land.id}`, world.time.slowTick + SETTLE_RETRY_SLOW_TICKS);
       choice.land.nativeStrength = Math.min(1, Math.round((choice.land.nativeStrength + 0.05) * 100) / 100);
       recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
         message: `Colony failed in ${nation.id}: settlers were driven from ${choice.land.name} by its defenders.` });

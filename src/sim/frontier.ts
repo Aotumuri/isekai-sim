@@ -34,6 +34,8 @@ export interface FrontierState {
   colonies: Map<string, Colony>;
   /** Ordinal for the next expedition or colony id. */
   nextNumber: number;
+  /** Slow tick before which a nation will not retry a land where its settlers failed, keyed by nation and land. */
+  settleCooldown?: Map<string, number>;
   /** Last in-world year colonies were reviewed. */
   lastColonyYear?: number;
 }
