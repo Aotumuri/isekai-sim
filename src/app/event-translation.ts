@@ -1,5 +1,5 @@
 // Translates simulation event messages (generated in English) into Japanese for display.
-import { getFamilyName, getResourceName, getTreatyName } from "./ui-names";
+import { getBranchName, getFamilyName, getResourceName, getTreatyName } from "./ui-names";
 import { getUiLanguage, type UiLanguage } from "./i18n";
 import { SIM_TEXT_JA } from "./sim-text-ja";
 
@@ -80,6 +80,8 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "A ended military access for B (expired); neutral visitors must leave.", pattern: /^(.+) ended military access for (.+) \((.+)\); neutral visitors must leave\.$/, ja: "$1が$2への軍の通行許可を終了した（$3）。中立の滞在者は退去しなければならない。" },
   { sample: "A completed Infantry / firepower level 2.", pattern: /^(.+) completed (.+) \/ (.+) level (\d+)\.$/, ja: "$1が$2の研究（$3）をレベル$4まで完成させた。", map: { 2: family } },
   { sample: "A began fielding generation 2 Tank equipment; supplied units refit gradually.", pattern: /^(.+) began fielding generation (\d+) (.+) equipment; supplied units refit gradually\.$/, ja: "$1が第$2世代の$3装備の配備を始めた。補給のある部隊は順次更新される。", map: { 3: family } },
+  { sample: "Espionage: A stole firepower designs from B.", pattern: /^Espionage: (.+) stole (.+) designs from (.+)\.$/, ja: "諜報: $1が$3から$2の設計を盗み出した。", map: { 2: (v) => getBranchName(v) } },
+  { sample: "Espionage: A spies were caught in B.", pattern: /^Espionage: (.+) spies were caught in (.+)\.$/, ja: "諜報: $1の密偵が$2で捕まった。" },
   { sample: "A licensed Tank / armor to B (+1.5 research; recipient retains its own development program).", pattern: /^(.+) licensed (.+) \/ (.+) to (.+) \(\+(.+) research; recipient retains its own development program\)\.$/, ja: "$1が$2（$3）を$4にライセンス供与した（研究+$5、受け手は独自開発も継続）。", map: { 2: family } },
   { sample: "A opened a joint peace conference covering 3 wars.", pattern: /^(.+) opened a joint peace conference covering (\d+) wars\.$/, ja: "$1が$2件の戦争を対象とする共同和平会議を開いた。" },
   { sample: "Joint peace signed in all 3 listed wars.", pattern: /^Joint peace signed in all (\d+) listed wars\.$/, ja: "挙げられた$1件すべての戦争で共同講和が成立した。" },

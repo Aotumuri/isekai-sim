@@ -12,3 +12,7 @@ Both bonuses add to one multiplier: `1 + pactBonus + diffusionBonus`.
 - **Doctrine affinity**: each national doctrine favors three research branches (see `DOCTRINE_PREFERRED_BRANCHES`). Progress in those branches is 25% faster, and the research tab marks them with a star. Over time this gives nations a recognizable specialty, shown in the research tab and celebrated by `research-first` chronicle headlines.
 - **Scholars**: every active nation also earns a small material-free amount of progress each cycle on its leading program's top-priority branch, scaled by city count and innovation. Nations without steel or copper therefore still advance slowly. It does not count as science output and consumes nothing.
 - **Costs**: a branch's first level costs 45 science and each existing level adds 35, plus a small surcharge per level across all branches.
+
+## Espionage
+
+Every 90 accounting cycles (staggered per nation), a nation at war tries to steal designs from an enemy that leads it in some branch. A 40% roll steals designs worth 40% of the next level in the branch with the widest gap, announced as an `espionage` chronicle headline. A failed attempt is logged and costs the thief 8 opinion with the victim. Nations with nothing to steal never spy. See `src/sim/tech-theft.ts`.

@@ -33,6 +33,7 @@ import { updateTerritorialDeals } from "./territorial-deals";
 import { updateTerritorialClaims } from "./territorial-claims";
 import { updateFactions, updateFactionWarCalls } from "./factions";
 import { updateTechnologyExchange } from "./technology-exchange";
+import { updateTechTheft } from "./tech-theft";
 import { updateArmsAid } from "./arms-aid";
 import { updateInternationalTrade } from "./international-trade";
 import { updateEquipmentRefits } from "./equipment-development";
@@ -260,6 +261,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   updateForcedDisplacement(world);
   updateArmsAid(world);
   updateTechnologyExchange(world);
+  updateTechTheft(world);
   updateIsolationEffects(world);
   updateLandFronts(world);
   prepareFrontDistanceFields(world);

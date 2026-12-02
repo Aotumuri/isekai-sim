@@ -46,6 +46,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "bumper-harvest": "{0}は豊作に恵まれた。",
     "tech-leader": "{0}が研究で世界の先頭に立った。",
     "tech-edge": "{0}は優れた技術で{1}に対し優位に立った。",
+    espionage: "{0}の密偵が{1}の設計を盗み出した。",
     "research-first": "{0}が世界で初めて{1}の研究をレベル{2}に到達させた。",
   },
 };
