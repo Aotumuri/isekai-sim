@@ -57,8 +57,14 @@ export function updateDomesticUnrest(world: WorldState): void {
       category: "diplomacy", nationIds: [nation.id], message: `${getNationName(world, nation.id)}: domestic unrest ${item.phase} (${Math.round(item.pressure)}/100).` });
   }
 }
+/** True when sustained national grievance alone justifies a revolution once pressure has built up. */
+export function isGrievanceRevolution(world: WorldState, nation: { identityStability?: { grievance: number } }): boolean {
+  return hasPoliticalTurbulence(world) && (nation.identityStability?.grievance ?? 0) >= WORLD_BALANCE.war.civilWar.minimumRevolutionGrievance;
+}
 export function canRevolt(world: WorldState, id: NationId): boolean {
   const nation = world.nations.find((item) => item.id === id), unrest = getDomesticUnrest(world, id), balance = WORLD_BALANCE.war.civilWar;
+  if (nation && isNationActive(nation) && unrest.pressure >= 100 &&
+    world.time.slowTick >= unrest.cooldownUntilSlowTick && isGrievanceRevolution(world, nation)) return true;
   if (nation && isNationActive(nation) && unrest.pressure >= 100 &&
     world.time.slowTick >= unrest.cooldownUntilSlowTick && isFamineRevolution(world, nation.food)) return true;
   return !!nation && nation.warCooperation <= balance.criticalSupport && unrest.pressure >= 100 &&

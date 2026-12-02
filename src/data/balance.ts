@@ -503,8 +503,10 @@ export const WORLD_BALANCE = {
     civilWar: {
       enabled: true,
       warningSupport: 0.35,
-      criticalSupport: 0.2,
-      minimumCrisisSlowTicks: daysToSlowTicks(3000),
+      criticalSupport: 0.3,
+      minimumCrisisSlowTicks: daysToSlowTicks(2000),
+      // Sustained national grievance can trigger a revolution without famine or war.
+      minimumRevolutionGrievance: 0.6,
       revolutionCooldownSlowTicks: daysToSlowTicks(6000),
     },
     cooperation: {
