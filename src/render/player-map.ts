@@ -31,6 +31,7 @@ export function attachPlayerMap(renderer: Renderer, world: WorldState): { update
   const layer = renderer.worldLayers.layers.PlayerMap;
   const fills = new Map<NationId, Graphics>(), borders = new Map<NationId, Graphics>();
   const outlines = new Map<NationId, Segment[]>();
+  const labelPriority = new Map<Text, number>();
   const labels = new Container(), selection = new Graphics(), parcelSelection = new Graphics();
   const districtOutlines = new Map<MesoRegionId, Segment[]>();
   let geometryKey = "", colorKey = "", labelKey = "", lastZoom = -1, occupationKey = "";
@@ -251,13 +252,31 @@ export function attachPlayerMap(renderer: Renderer, world: WorldState): { update
         label.resolution = 2;
         label.eventMode = "none"; label.alpha = anchor.nationId === view.selectedNationId ? 1 : 0.92;
         labels.addChild(label);
+        labelPriority.set(label, (anchor.nationId === view.selectedNationId ? 1e6 : 0) + (anchor.primary ? 1000 : 0) + anchor.regionCount);
       }
     }
     const zoom = renderer.worldContainer.scale.x;
     if (zoom !== lastZoom || labelsChanged) {
       lastZoom = zoom;
       for (const label of labels.children) label.scale.set(Math.max(0.6, Math.min(1.4, 1 / zoom)));
+      hideOverlappingLabels(labels.children as Text[], labelPriority);
     }
   };
   return { update };
+}
+
+/**
+ * Hides lower-priority nation labels whose boxes collide with a higher-priority label, so names never pile up.
+ *
+ * @param labels Labels already positioned and scaled for the current zoom.
+ * @param priority Ranking per label; larger wins a collision.
+ */
+export function hideOverlappingLabels(labels: readonly Text[], priority: ReadonlyMap<Text, number>): void {
+  const placed: Text[] = [];
+  for (const label of [...labels].sort((a, b) => (priority.get(b) ?? 0) - (priority.get(a) ?? 0))) {
+    const collides = placed.some((other) => Math.abs(label.x - other.x) < (label.width + other.width) / 2 + 4 &&
+      Math.abs(label.y - other.y) < (label.height + other.height) / 2 + 2);
+    label.visible = !collides;
+    if (!collides) placed.push(label);
+  }
 }
