@@ -66,6 +66,12 @@ export function createNationResourceFlow(): NationResourceFlow {
 export type NationRuntime = Nation & {
   treatyCredibility?: { risk: number; lastIncidentAt: number };
   food?: NationalFoodSupply;
+  /** Wonders this nation has completed, in order. */
+  wonders?: string[];
+  /** The wonder currently being raised. */
+  wonderProject?: { kind: string; completeYear: number };
+  /** In-world year of the last wonder check. */
+  wonderCheckYear?: number;
   treasury?: NationalTreasury;
   displacementOrder?: DisplacementOrder;
   nextDisplacementOrderAt?: number;

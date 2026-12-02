@@ -9,7 +9,7 @@ import { POPULATION_DIMENSIONS } from "./regional-population";
 import { recordSimulationEvent } from "./simulation-settings";
 import { getOwnerByMesoId } from "./world-cache";
 import type { WorldState } from "./world-state";
-import { EPIDEMIC_MORTALITY, getHarvestWeather, getWeatherYear, EARTHQUAKE_MORTALITY, EARTHQUAKE_REPAIR_COST, GOLD_RUSH_CASH, GOLDEN_AGE_CASH, GOLDEN_AGE_UNREST_RELIEF, HARVEST_WEATHER_FACTORS, hasEarthquake, hasEpidemic, hasGoldenAge, hasGoldRush, hasLocustSwarm, LOCUST_STOCK_LOSS } from "./harvest-weather";
+import { EPIDEMIC_MORTALITY, getHarvestWeather, getWeatherYear, EARTHQUAKE_MORTALITY, EARTHQUAKE_REPAIR_COST, getWonderHarvestFactor, GOLD_RUSH_CASH, GOLDEN_AGE_CASH, GOLDEN_AGE_UNREST_RELIEF, HARVEST_WEATHER_FACTORS, hasEarthquake, hasEpidemic, hasGoldenAge, hasGoldRush, hasLocustSwarm, LOCUST_STOCK_LOSS } from "./harvest-weather";
 import { daysToSlowTicks, slowTicksToDays } from "./time";
 
 export const FOOD_INTERVAL = daysToSlowTicks(100);
@@ -99,7 +99,7 @@ export function updateFoodSupply(world: WorldState): void {
     const { demand, ids } = districts;
     const year = getWeatherYear(world);
     const weather = getHarvestWeather(world, nation.id, year);
-    const harvest = districts.harvest * HARVEST_WEATHER_FACTORS[weather];
+    const harvest = districts.harvest * HARVEST_WEATHER_FACTORS[weather] * getWonderHarvestFactor(nation);
     const food = nation.food ??= { stock: demand * (world.time.slowTick === 0 ? 12 : 0), harvest, demand,
       rationCoverage: 1, shortageCycles: 0, deaths: 0 };
     food.harvest = harvest;

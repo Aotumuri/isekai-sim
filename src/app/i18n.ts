@@ -42,6 +42,8 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "world-war": "世界大戦が勃発した。{0}か国が戦争状態にある。",
     hegemon: "{0}が覇権国に成長した。周辺の国々は警戒を強めている。",
     "gold-rush": "{0}でゴールドラッシュが起き、国庫が潤った。",
+    "wonder-begun": "{0}が{1}の建設に着手した。",
+    "wonder-built": "{0}が{1}を完成させた。",
     "golden-age": "{0}に黄金時代が訪れ、芸術と学問が花開いた。",
     "locust-swarm": "{0}をイナゴの大群が襲い、穀物の備蓄が食い荒らされた。",
     earthquake: "{0}を大地震が襲い、多くの命と復興費用が失われた。",
@@ -62,6 +64,8 @@ const RESEARCH_BRANCH_MESSAGE_KEYS: Readonly<Record<string, MessageKey>> = {
   firepower: "brFirepower", reliability: "brReliability", materials: "brMaterials", fuel: "brFuel", logistics: "brLogistics",
   production: "brProduction", armor: "brArmor", mobility: "brMobility", handling: "brHandling", capacity: "brCapacity",
 };
+
+const WONDER_NAMES_JA: Readonly<Record<string, string>> = { "great-library": "大図書館", "grand-canal": "大運河", "sky-temple": "天空の神殿", colossus: "巨像", "great-wall": "万里の長城", "royal-observatory": "王立天文台" };
 
 const TECH_ERA_NAMES_JA: Readonly<Record<string, string>> = { dawn: "夜明け", early: "黎明", industrial: "工業", mechanized: "機械化", modern: "近代" };
 
@@ -91,6 +95,7 @@ export function translateHeadline(language: UiLanguage, kind: string, names: rea
   if (!template || names.length === 0) return fallback;
   // The third name of a war headline is a cause key with its own localized phrase.
   if (kind === "tech-era" && names.length === 1) return template.replace("{0}", TECH_ERA_NAMES_JA[names[0]!] ?? names[0]!);
+  if ((kind === "wonder-begun" || kind === "wonder-built") && names.length === 2) return template.replace("{0}", names[0]!).replace("{1}", WONDER_NAMES_JA[names[1]!] ?? names[1]!);
   if (kind === "research-first" && names.length === 3) {
     const branch = RESEARCH_BRANCH_MESSAGE_KEYS[names[1]!];
     return template.replace(/\{(\d)\}/g, (_, index: string) => (index === "1" && branch ? MESSAGES[language][branch] : names[Number(index)] ?? ""));

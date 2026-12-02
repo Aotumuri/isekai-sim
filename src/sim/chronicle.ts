@@ -7,11 +7,12 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 import { getWorldTechEra, TECH_ERAS, type TechEra } from "./tech-era";
 import { findHegemon } from "./hegemon";
+import { WONDER_KINDS, WONDER_NAMES } from "./great-works";
 import type { WarState } from "./war-state";
 import { RESEARCH_BRANCHES, RESEARCH_BRANCH_NAMES, type ResearchBranch } from "./research";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "golden-age", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "guarantee"] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "golden-age", "wonder-begun", "wonder-built", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "guarantee"] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -128,7 +129,7 @@ function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind
 }
 
 /** Imported kinds whose nation display names are recorded for localization, by name count. */
-const NAMED_KIND_ARITY: Partial<Record<ChronicleEntryKind, number>> = { revolution: 2, ultimatum: 2, puppet: 2, "peace-signed": 2, "research-pact": 2, "royal-marriage": 2, drought: 1, "bumper-harvest": 1, epidemic: 1, breakthrough: 1, "gold-rush": 1, "locust-swarm": 1, "golden-age": 1, earthquake: 1, unrest: 1, spoils: 2, espionage: 2, guarantee: 2 };
+const NAMED_KIND_ARITY: Partial<Record<ChronicleEntryKind, number>> = { revolution: 2, ultimatum: 2, puppet: 2, "peace-signed": 2, "research-pact": 2, "royal-marriage": 2, drought: 1, "bumper-harvest": 1, epidemic: 1, breakthrough: 1, "gold-rush": 1, "locust-swarm": 1, "golden-age": 1, "wonder-begun": 1, "wonder-built": 1, earthquake: 1, unrest: 1, spoils: 2, espionage: 2, guarantee: 2 };
 
 const NOTABLE_EVENTS: { pattern: RegExp; kind: ChronicleEntryKind }[] = [
   { pattern: /^Revolution in /, kind: "revolution" },
@@ -144,6 +145,8 @@ const NOTABLE_EVENTS: { pattern: RegExp; kind: ChronicleEntryKind }[] = [
   { pattern: /^Drought in /, kind: "drought" },
   { pattern: /^Breakthrough in /, kind: "breakthrough" },
   { pattern: /^Gold rush in /, kind: "gold-rush" },
+  { pattern: /^Wonder begun in /, kind: "wonder-begun" },
+  { pattern: /^Wonder completed in /, kind: "wonder-built" },
   { pattern: /^Golden age in /, kind: "golden-age" },
   { pattern: /^Locust swarm in /, kind: "locust-swarm" },
   { pattern: /^Earthquake in /, kind: "earthquake" },
@@ -281,10 +284,14 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
       const ids = event.nationIds as NationId[];
       // Revolutions name the parent and the new nation so they can be localized.
       const names = NAMED_KIND_ARITY[notable.kind] && ids.length >= NAMED_KIND_ARITY[notable.kind]! ? ids.slice(0, NAMED_KIND_ARITY[notable.kind]).map(name) : [];
+      // Wonder headlines also record the wonder key so it can be localized.
+      const wonder = notable.kind === "wonder-begun" || notable.kind === "wonder-built" ? WONDER_KINDS.find((kind) => event.message.includes(WONDER_NAMES[kind])) : undefined;
+      if (wonder && names.length === 1) names.push(wonder);
       // Treaty events carry raw nation ids, so the English text is rebuilt from display names.
       const text = names.length === 2 && notable.kind === "research-pact" ? `${names[0]} and ${names[1]} signed a research pact.`
         : names.length === 2 && notable.kind === "guarantee" ? `${names[0]} and ${names[1]} pledged to defend each other's independence.`
         : names.length === 2 && notable.kind === "espionage" ? `${names[0]}'s spies stole designs from ${names[1]}.`
+        : wonder && names.length === 2 ? (notable.kind === "wonder-begun" ? `${names[0]} began raising the ${WONDER_NAMES[wonder]}.` : `${names[0]} completed the ${WONDER_NAMES[wonder]}.`)
         : names.length === 2 && notable.kind === "royal-marriage" ? `The royal houses of ${names[0]} and ${names[1]} are joined in marriage.` : event.message;
       append(chronicle, event.tick, notable.kind, text, ids, names);
     }

@@ -7,6 +7,7 @@ import { updateReligiousPersecution } from "./religious-persecution";
 import { updatePeaceConferences } from "./peace-conference";
 import { updateFoodTrade } from "./food-trade";
 import { updateFoodSupply } from "./food-supply";
+import { updateGreatWorks } from "./great-works";
 import { updateBudgetPolicies } from "./budget-policy";
 import { updatePublicWorks } from "./public-works";
 import { updateMilitaryFunding } from "./military-funding";
@@ -256,6 +257,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   updateInternationalTrade(world);
   updatePopulationMigration(world);
   updateFoodSupply(world);
+  updateGreatWorks(world);
   updateTerritorialGovernance(world);
   updateReligiousPersecution(world);
   updateForcedDisplacement(world);

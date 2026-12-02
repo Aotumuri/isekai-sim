@@ -3,6 +3,7 @@ import { identityHash } from "./nation-identity";
 import { DAYS_PER_YEAR, fastTicksToDays } from "./time";
 import type { NationId } from "../worldgen/nation";
 import { getAdjacentNationPairs } from "./world-cache";
+import type { NationRuntime } from "./nation-runtime";
 import type { WorldState } from "./world-state";
 
 /** Weather of one nation for one in-world year. */
@@ -174,4 +175,27 @@ export const GOLDEN_AGE_UNREST_RELIEF = 40;
  */
 export function hasGoldenAge(world: WorldState, nationId: NationId, year: number): boolean {
   return drawYearly(world, nationId, "goldenage", year, GOLDEN_AGE_PERCENT);
+}
+
+/** Harvest bonus of each completed wonder. */
+export const WONDER_HARVEST_BONUS = 0.03;
+
+/**
+ * Counts the wonders a nation has completed.
+ *
+ * @param nation Nation to read.
+ * @returns The number of completed wonders.
+ */
+export function countWonders(nation: NationRuntime): number {
+  return nation.wonders?.length ?? 0;
+}
+
+/**
+ * Returns the harvest multiplier earned by a nation's completed wonders.
+ *
+ * @param nation Nation to read.
+ * @returns A multiplier of at least 1.
+ */
+export function getWonderHarvestFactor(nation: NationRuntime): number {
+  return 1 + countWonders(nation) * WONDER_HARVEST_BONUS;
 }

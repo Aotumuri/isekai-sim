@@ -151,3 +151,30 @@ test("a golden age adds cash and eases unrest once", () => {
   assert.equal(world.domesticUnrest.byNationId.get(nation.id)!.pressure, 30);
   assert.equal((world.events ?? []).filter((event) => event.message.startsWith("Golden age in ") && event.nationIds.includes(nation.id)).length, 1);
 });
+
+test("a wealthy peaceful nation raises a wonder that raises its harvest", async () => {
+  const { updateGreatWorks, WONDER_YEARS } = await import("../../src/sim/great-works");
+  const { getWonderHarvestFactor } = await import("../../src/sim/harvest-weather");
+  const world = scene(true);
+  world.wars.length = 0;
+  const nation = world.nations[0]!;
+  nation.treasury!.balance = 5000;
+  let year = 1;
+  for (let guard = 0; guard < 200 && !nation.wonderProject; guard++, year++) {
+    world.time.fastTick = year * 365 + 100;
+    world.time.slowTick = FOOD_INTERVAL * (year + 1);
+    updateGreatWorks(world);
+  }
+  assert(nation.wonderProject);
+  assert.equal(getWonderHarvestFactor(nation), 1);
+  const completeYear = nation.wonderProject.completeYear;
+  assert.equal(completeYear - (year - 1), WONDER_YEARS);
+  world.time.fastTick = completeYear * 365 + 100;
+  world.time.slowTick = FOOD_INTERVAL * (completeYear + 1);
+  updateGreatWorks(world);
+  assert.equal(nation.wonders?.length, 1);
+  assert(getWonderHarvestFactor(nation) > 1);
+  const messages = (world.events ?? []).filter((event) => event.nationIds.includes(nation.id)).map((event) => event.message);
+  assert(messages.some((message) => message.startsWith("Wonder begun in ")));
+  assert(messages.some((message) => message.startsWith("Wonder completed in ")));
+});

@@ -29,3 +29,7 @@ If a land neighbor suffered an epidemic the year before, a nation's epidemic cha
 ## Golden age
 
 In 3% of nation-years a golden age begins (`hasGoldenAge`): the treasury gains 60 cash and domestic unrest pressure falls by 40. It is announced as a `golden-age` chronicle headline.
+
+## Great wonders
+
+A nation with at least 200 cash that is not at war begins a wonder in 20% of years (`updateGreatWorks` in `src/sim/great-works.ts`), paying 120 cash. It is finished three years later once the nation is at peace, and each completed wonder raises the nation's harvest by 3%. Both steps are chronicle headlines (`wonder-begun`, `wonder-built`).
