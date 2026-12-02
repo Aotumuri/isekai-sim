@@ -2,6 +2,7 @@
 import { createChronicle, formatChronicleText, type ChronicleEntryKind, filterChronicleByNation, observeChronicle } from "../sim/chronicle";
 import { tr, formatLocalizedDate, detectUiLanguage, translateHeadline, translateMessage, type MessageKey } from "./i18n";
 import { translateEventMessage } from "./event-translation";
+import { bindCheckboxPreference } from "./ui-preferences";
 import { playChime } from "./chime";
 import { chooseAutoPaceIndex } from "../sim/auto-pace";
 import { setSpeedIndex, type SimClock } from "../sim/time";
@@ -61,6 +62,10 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
   const title = Object.assign(document.createElement("h3"), { className: "chronicle-title", textContent: t("chronicleTitle"), title: t("chronicleHint") });
   title.addEventListener("click", () => panel.classList.toggle("chronicle-collapsed"));
   const empty = Object.assign(document.createElement("p"), { className: "panel-hint chronicle-empty", textContent: t("chronicleEmpty") });
+  bindCheckboxPreference(followBox, "autoFollow");
+  bindCheckboxPreference(paceBox, "autoPace");
+  bindCheckboxPreference(filterBox, "selectedOnly");
+  bindCheckboxPreference(chimeBox, "chime");
   panel.append(title, followLabel, paceLabel, filterLabel, chimeLabel, copyButton, empty, list);
   root.append(panel);
   const toast = document.createElement("div");

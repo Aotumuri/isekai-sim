@@ -57,3 +57,7 @@ When a nation vanishes after existing for a full year or more, its headline stat
 ## Camera follow
 
 With "Auto-follow headlines" on, the camera also glides to the nation of each new headline (`src/render/view/camera-focus.ts`): the nation's districts are fitted in the visible map area beside the left dock, with the zoom clamped to the allowed range.
+
+## Remembered settings
+
+The four chronicle checkboxes (auto-follow, auto-pace, selected nation only, chime) are saved in `localStorage` (`src/app/ui-preferences.ts`) and restored on the next visit.
