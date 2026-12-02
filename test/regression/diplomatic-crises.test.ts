@@ -5,6 +5,7 @@ import { getNationalMilitaryStrength, openDiplomaticCrisis, respondToCrisis, sta
   updateDiplomaticCrises } from "../../src/sim/diplomatic-crises";
 import { updateSupplyAssessment } from "../../src/sim/supply-assessment";
 import { updateStrategicThreatObservation } from "../../src/sim/strategic-threat-observation";
+import { getWarNegotiationState, whitePeaceTerms } from "../../src/sim/war-negotiations";
 import { findWar } from "../../src/sim/war-state";
 import { createFixedSocietyWorld } from "../helpers/fixed-society-world";
 
@@ -76,4 +77,14 @@ test("defensive allies join the defender and do not create recursive alliance wa
   const count = world.wars.length;
   world.time.slowTick += 10; updateDiplomaticCrises(world);
   assert.equal(world.wars.length, count);
+});
+
+test("a war after losing land to the same enemy is recorded as revanche", () => {
+  const { world, a, b } = createCrisisWorld();
+  getRelation(world, a, b).grievance = 40;
+  getWarNegotiationState(world).settlements.push({
+    a, b, proposerId: b, atSlowTick: 0, terms: { ...whitePeaceTerms(), demandedRegionIds: [world.mesoRegions[0]!.id] },
+  });
+  assert(startDiplomaticWar(world, a, b));
+  assert.equal(findWar(world.wars, a, b)?.cause, "revanche");
 });

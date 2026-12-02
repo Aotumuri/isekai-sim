@@ -52,6 +52,7 @@ const WAR_CAUSES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "faction-obligation": "派閥の義務として",
     "allied-request": "同盟国の要請で",
     "subject-uprising": "属国の蜂起として",
+    revanche: "失地を取り戻すため",
   },
 };
 

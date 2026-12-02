@@ -180,11 +180,18 @@ export function startPlayerWar(world: WorldState, targetId: NationId): boolean {
   return createDiplomaticWar(world, aggressorId, targetId, cause);
 }
 
+/** True when the aggressor ceded land to the target in a recent settlement and the grievance still festers. */
+function isRevanche(world: WorldState, aggressorId: NationId, targetId: NationId): boolean {
+  if (getRelation(world, aggressorId, targetId).grievance < 20) return false;
+  return (world.warNegotiations?.settlements ?? []).some((settlement) => settlement.proposerId === targetId &&
+    (settlement.a === aggressorId || settlement.b === aggressorId) && settlement.terms.demandedRegionIds.length > 0);
+}
+
 function createDiplomaticWar(world: WorldState, aggressorId: NationId, targetId: NationId, cause: NonNullable<WarState["cause"]>): boolean {
   prepareMilitaryAccessForWar(world, aggressorId, targetId);
   const war = declareWar(world.wars, aggressorId, targetId, world.time.fastTick);
   if (!war) return false;
-  war.cause = cause;
+  war.cause = cause === "diplomatic-crisis" && isRevanche(world, aggressorId, targetId) ? "revanche" : cause;
   if (cause === "diplomatic-crisis" || cause === "player-declaration") {
     war.openingAggressorIdeologyId = getNationIdeology(world, aggressorId).id;
   }

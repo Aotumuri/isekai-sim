@@ -76,6 +76,7 @@ export const WAR_CAUSE_PHRASES: Readonly<Partial<Record<NonNullable<WarState["ca
   "faction-obligation": "bound by a faction charter",
   "allied-request": "at an ally's request",
   "subject-uprising": "in a subject uprising",
+  revanche: "to win back lost land",
 };
 
 /** Maximum retained headlines. */
