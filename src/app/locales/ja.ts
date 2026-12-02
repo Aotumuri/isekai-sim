@@ -867,4 +867,5 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   tenUneasy: "不穏",
   tenWarring: "戦乱",
   tenWorldWar: "大戦",
+  chimeLabel: "重大な見出しを音で知らせる",
 };

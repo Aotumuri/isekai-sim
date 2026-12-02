@@ -47,3 +47,7 @@ When one nation stays the largest for 365 consecutive days, the chronicle announ
 ## Rivalries
 
 When the same two nations go to war a second time (or more), the chronicle adds a `rivalry` headline stating how many wars they have fought.
+
+## Chime
+
+The optional "Chime on major headlines" checkbox (off by default) plays a short Web Audio chime for each banner-worthy headline: a lower tone for wars, fallen capitals and vanished nations, a brighter one otherwise (`src/app/chime.ts`).

@@ -866,6 +866,7 @@ export const EN_MESSAGES = {
   tenUneasy: "Uneasy",
   tenWarring: "Warring",
   tenWorldWar: "World war",
+  chimeLabel: "Chime on major headlines",
 } as const;
 
 /** Key of a UI message. */

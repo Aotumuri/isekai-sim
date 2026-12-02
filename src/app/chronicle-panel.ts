@@ -1,7 +1,8 @@
 // Renders the world chronicle as a live headline feed for passive observation.
 import { createChronicle, formatChronicleText, type ChronicleEntryKind, filterChronicleByNation, observeChronicle } from "../sim/chronicle";
-import { formatLocalizedDate, detectUiLanguage, translateHeadline, translateMessage, type MessageKey } from "./i18n";
+import { tr, formatLocalizedDate, detectUiLanguage, translateHeadline, translateMessage, type MessageKey } from "./i18n";
 import { translateEventMessage } from "./event-translation";
+import { playChime } from "./chime";
 import { chooseAutoPaceIndex } from "../sim/auto-pace";
 import { setSpeedIndex, type SimClock } from "../sim/time";
 import { getMapView, selectMapNation } from "../render/map-view-state";
@@ -40,6 +41,11 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
   const filterBox = document.createElement("input");
   filterBox.type = "checkbox";
   filterLabel.append(filterBox, t("selectedOnly"));
+  const chimeLabel = document.createElement("label");
+  chimeLabel.className = "chronicle-follow";
+  const chimeBox = document.createElement("input");
+  chimeBox.type = "checkbox";
+  chimeLabel.append(chimeBox, tr("chimeLabel"));
   const copyButton = document.createElement("button");
   copyButton.type = "button";
   copyButton.className = "chronicle-copy";
@@ -53,7 +59,7 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
   const title = Object.assign(document.createElement("h3"), { className: "chronicle-title", textContent: t("chronicleTitle"), title: t("chronicleHint") });
   title.addEventListener("click", () => panel.classList.toggle("chronicle-collapsed"));
   const empty = Object.assign(document.createElement("p"), { className: "panel-hint chronicle-empty", textContent: t("chronicleEmpty") });
-  panel.append(title, followLabel, paceLabel, filterLabel, copyButton, empty, list);
+  panel.append(title, followLabel, paceLabel, filterLabel, chimeLabel, copyButton, empty, list);
   root.append(panel);
   const toast = document.createElement("div");
   toast.className = "chronicle-toast";
@@ -89,7 +95,10 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
       const fresh = chronicle.entries.slice(-(chronicle.version - toastedVersion)).filter((entry) => MAJOR_KINDS.has(entry.kind));
       toastedVersion = chronicle.version;
       const major = fresh.at(-1);
-      if (major) showToast(translateHeadline(language, major.kind, major.names, translateEventMessage(language, major.text)));
+      if (major) {
+        showToast(translateHeadline(language, major.kind, major.names, translateEventMessage(language, major.text)));
+        if (chimeBox.checked) playChime(major.kind === "war-declared" || major.kind === "capital-fell" || major.kind === "nation-fell");
+      }
     }
     if (chronicle.version === renderedVersion && filterKey === renderedFilterKey) return;
     renderedVersion = chronicle.version;
