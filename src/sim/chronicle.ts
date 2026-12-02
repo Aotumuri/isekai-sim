@@ -6,9 +6,10 @@ import { isNationActive } from "./nation-active";
 import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 import type { WarState } from "./war-state";
+import { RESEARCH_BRANCHES, RESEARCH_BRANCH_NAMES, type ResearchBranch } from "./research";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush"] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "research-first"] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -55,6 +56,8 @@ export interface Chronicle {
   techLeaderId: NationId | null;
   /** Highest research total already celebrated as a milestone. */
   researchMilestone: number;
+  /** Highest world-first level already announced for each research branch. */
+  branchRecords: Map<string, number>;
 }
 
 /** Days a nation must stay the largest before an era is named after it. */
@@ -68,6 +71,9 @@ export const TECH_LEAD_MIN_LEVELS = 6;
 
 /** Research total step at which the leading nation gets a milestone headline. */
 export const RESEARCH_MILESTONE_STEP = 10;
+
+/** Branch level step at which the first nation to reach it is celebrated as a world first. */
+export const BRANCH_FIRST_STEP = 3;
 
 /** English phrases that explain why a war began, keyed by the recorded cause. */
 export const WAR_CAUSE_PHRASES: Readonly<Partial<Record<NonNullable<WarState["cause"]>, string>>> = {
@@ -88,7 +94,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map(), techLeaderId: null, researchMilestone: 0 };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map(), techLeaderId: null, researchMilestone: 0, branchRecords: new Map() };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationIds: NationId[], names: string[] = []): void {
@@ -193,6 +199,7 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     chronicle.eraNationId = streak.nationId;
   }
   observeTechLeader(world, chronicle, baseline, name);
+  observeBranchFirsts(world, chronicle, baseline, name);
   const alliances = new Map<string, [NationId, NationId]>();
   for (const [key, relation] of world.diplomacy?.relations ?? []) {
     if (relation.treaties.some((treaty) => treaty.type === "alliance" && treaty.expiresAtSlowTick > world.time.slowTick)) alliances.set(key, [relation.nationAId, relation.nationBId]);
@@ -238,6 +245,40 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
   for (const id of active) if (!chronicle.firstSeenTick.has(id)) chronicle.firstSeenTick.set(id, tick);
   chronicle.knownWarIds = wars;
   chronicle.activeNationIds = active;
+}
+
+/**
+ * Announces the first nation in the world to reach each third level of a research branch.
+ *
+ * @param world World to read.
+ * @param chronicle Chronicle to update.
+ * @param baseline True on the first observation, which only records existing records.
+ * @param name Resolves a nation id to its display name.
+ */
+function observeBranchFirsts(world: WorldState, chronicle: Chronicle, baseline: boolean, name: (id: NationId) => string): void {
+  const best = new Map<ResearchBranch, { level: number; nationId: NationId }>();
+  for (const nation of world.nations) {
+    if (!isNationActive(nation)) continue;
+    const root = world.research?.byNationId.get(nation.id);
+    if (!root) continue;
+    for (const program of [root, ...Object.values(root.programs ?? {})]) {
+      for (const branch of RESEARCH_BRANCHES) {
+        const level = program.levels[branch] ?? 0;
+        if (level > (best.get(branch)?.level ?? 0)) best.set(branch, { level, nationId: nation.id });
+      }
+    }
+  }
+  for (const branch of RESEARCH_BRANCHES) {
+    const record = best.get(branch);
+    if (!record) continue;
+    const step = Math.floor(record.level / BRANCH_FIRST_STEP) * BRANCH_FIRST_STEP;
+    if (step < BRANCH_FIRST_STEP || step <= (chronicle.branchRecords.get(branch) ?? 0)) continue;
+    chronicle.branchRecords.set(branch, step);
+    if (baseline) continue;
+    append(chronicle, world.time.fastTick, "research-first",
+      `${name(record.nationId)} is the first in the world to reach ${RESEARCH_BRANCH_NAMES[branch].toLowerCase()} level ${step}.`,
+      [record.nationId], [name(record.nationId), branch, String(step)]);
+  }
 }
 
 /**

@@ -298,3 +298,26 @@ test("a war headline names its cause and localizes it", () => {
   assert.equal(entry.names[2], "defensive-alliance");
   assert.ok(translateHeadline("ja", entry.kind, entry.names, entry.text).includes("防衛同盟の履行として"));
 });
+
+test("chronicle announces each third level of a research branch as a world first", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const [a, b] = world.nations;
+  const portfolio = { ...getResearchPortfolio(world, a!.id), levels: { ...emptyResearchLevels(), armor: 4 } };
+  getResearchState(world).byNationId.set(a!.id, portfolio);
+  observeChronicle(world, chronicle);
+  observeChronicle(world, chronicle);
+  const firsts = () => chronicle.entries.filter((entry) => entry.kind === "research-first");
+  assert.equal(firsts().length, 1);
+  assert.equal(firsts()[0]!.names[1], "armor");
+  assert.equal(firsts()[0]!.names[2], "3");
+  assert.equal(translateHeadline("ja", "research-first", firsts()[0]!.names, "x"), `${firsts()[0]!.names[0]}が世界で初めて防御の研究をレベル3に到達させた。`);
+  // A rival matching the record does not repeat the headline.
+  getResearchState(world).byNationId.set(b!.id, { ...getResearchPortfolio(world, b!.id), levels: { ...emptyResearchLevels(), armor: 5 } });
+  observeChronicle(world, chronicle);
+  assert.equal(firsts().length, 1);
+  portfolio.levels.armor = 6;
+  observeChronicle(world, chronicle);
+  assert.equal(firsts().length, 2);
+});

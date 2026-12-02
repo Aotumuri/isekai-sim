@@ -43,7 +43,13 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     epidemic: "{0}で疫病が広がり、人口が減った。",
     "bumper-harvest": "{0}は豊作に恵まれた。",
     "tech-leader": "{0}が研究で世界の先頭に立った。",
+    "research-first": "{0}が世界で初めて{1}の研究をレベル{2}に到達させた。",
   },
+};
+
+const RESEARCH_BRANCH_MESSAGE_KEYS: Readonly<Record<string, MessageKey>> = {
+  firepower: "brFirepower", reliability: "brReliability", materials: "brMaterials", fuel: "brFuel", logistics: "brLogistics",
+  production: "brProduction", armor: "brArmor", mobility: "brMobility", handling: "brHandling", capacity: "brCapacity",
 };
 
 const WAR_CAUSES: Record<UiLanguage, Partial<Record<string, string>>> = {
@@ -71,6 +77,10 @@ export function translateHeadline(language: UiLanguage, kind: string, names: rea
   const template = HEADLINES[language][`${kind}:${names.length}`] ?? HEADLINES[language][kind];
   if (!template || names.length === 0) return fallback;
   // The third name of a war headline is a cause key with its own localized phrase.
+  if (kind === "research-first" && names.length === 3) {
+    const branch = RESEARCH_BRANCH_MESSAGE_KEYS[names[1]!];
+    return template.replace(/\{(\d)\}/g, (_, index: string) => (index === "1" && branch ? MESSAGES[language][branch] : names[Number(index)] ?? ""));
+  }
   const words = kind === "war-declared" && names.length === 3 ? [names[0]!, names[1]!, WAR_CAUSES[language][names[2]!] ?? names[2]!] : names;
   return template.replace(/\{(\d)\}/g, (_, index: string) => words[Number(index)] ?? "");
 }
