@@ -246,3 +246,16 @@ test("pirates raid unescorted sea shipments but rarely escorted ones", async () 
   assert.equal(getCommerceState(world).raidLosses, lost);
   assert((world.events ?? []).some((event) => event.headline?.kind === "shipment-raided"));
 });
+
+test("the shipment demo dispatches a real shipment that the map signature tracks", async () => {
+  const { seedShipmentDemo } = await import("../../src/sim/commerce-demo");
+  const { getHubSignature } = await import("../../src/render/draw/trade-hub-markers");
+  const { getInternationalTradeState } = await import("../../src/sim/international-trade");
+  const { updateSupplyAssessment } = await import("../../src/sim/supply-assessment");
+  const { world } = scene();
+  updateSupplyAssessment(world);
+  assert(seedShipmentDemo(world));
+  const deal = getInternationalTradeState(world).deals.find((item) => item.status === "in-transit")!;
+  assert(deal);
+  assert(getHubSignature(world).includes(deal.id));
+});
