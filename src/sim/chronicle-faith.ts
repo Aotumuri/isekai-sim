@@ -2,7 +2,7 @@
 import type { ChronicleEntryKind } from "./chronicle";
 
 /** Headline kinds that belong to the faith, culture and great-person systems. */
-export const FAITH_CHRONICLE_KINDS = ["faith-founded", "faith-schism", "faith-faded", "holy-city-taken", "holy-war", "culture-leads", "culture-sphere", "culture-shift", "great-person", "great-person-died"] as const;
+export const FAITH_CHRONICLE_KINDS = ["faith-founded", "faith-schism", "faith-faded", "holy-city-taken", "holy-war", "holy-war-ended", "culture-leads", "culture-sphere", "culture-shift", "great-person", "great-person-died"] as const;
 
 /** One faith-related headline kind. */
 export type FaithChronicleKind = (typeof FAITH_CHRONICLE_KINDS)[number];
@@ -17,6 +17,7 @@ export const FAITH_NOTABLE_EVENTS: { pattern: RegExp; kind: ChronicleEntryKind }
   { pattern: /^Faith faded: /, kind: "faith-faded" },
   { pattern: /^Holy city taken by /, kind: "holy-city-taken" },
   { pattern: /^Holy war: /, kind: "holy-war" },
+  { pattern: /^Holy war ended: /, kind: "holy-war-ended" },
   { pattern: /^Culture leads: /, kind: "culture-leads" },
   { pattern: /^Culture sphere: /, kind: "culture-sphere" },
   { pattern: /^Culture shift in /, kind: "culture-shift" },
@@ -64,6 +65,11 @@ export function describeFaithEvent(kind: FaithChronicleKind, message: string, na
     case "holy-war": {
       const m = /in the name of (.+)\.$/.exec(message);
       return m && first && second ? { names: [first, second, m[1]!], text: `${first} proclaimed a holy war on ${second} in the name of ${m[1]}.` } : undefined;
+    }
+    case "holy-war-ended": {
+      const m = /forced (\d+) districts of (.+) to adopt (.+) against/.exec(message);
+      if (m && first && second) return { names: [first, second, m[1]!, m[2]!, m[3]!], text: `${first} forced ${m[1]} districts of ${m[2]} to adopt ${m[3]} after the holy war with ${second}.` };
+      return undefined;
     }
     case "culture-leads": {
       const m = /: (.+) now holds the most districts, (\d+) of (\d+)\./.exec(message);

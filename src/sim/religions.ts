@@ -43,6 +43,8 @@ export interface ReligionState {
   /** Owner of each holy city at the last review, to notice its fall. */
   holyOwner: Map<string, NationId | undefined>;
   nextNumber: number;
+  /** Holy wars still being fought. */
+  holyWars: { aggressor: NationId; defender: NationId; faithId: string; enemyFaithId: string }[];
   lastYear: number;
   /** In-world year of the latest prophecy and schism, to keep them rare events. */
   lastFoundingYear: number;
@@ -83,7 +85,7 @@ const SCHISM_PREFIXES = ["Reformed", "Orthodox", "Reborn", "Pure", "Eastern", "N
  */
 export function getReligionState(world: WorldState): ReligionState {
   if (world.religions) return world.religions;
-  const state: ReligionState = { byId: new Map(), district: new Map(), holyOwner: new Map(), nextNumber: 0, lastYear: -1, lastFoundingYear: -Infinity, version: 0 };
+  const state: ReligionState = { byId: new Map(), district: new Map(), holyOwner: new Map(), nextNumber: 0, holyWars: [], lastYear: -1, lastFoundingYear: -Infinity, version: 0 };
   const populations = getRegionalPopulations(world);
   const seed = world.worldSeed ?? 0;
   const owners = getOwnerByMesoId(world);
@@ -411,10 +413,30 @@ function proclaimHolyWar(world: WorldState, state: ReligionState, year: number, 
     const motive = faith.zeal / 100 * 0.5 + heresy + holyCityLost;
     if (identityHash(`${seed}:holy-war:${year}:${a}:${b}`) % 1000 >= motive * 120) continue;
     if (!startDiplomaticWar(world, a, b, "holy-war")) continue;
+    state.holyWars.push({ aggressor: a, defender: b, faithId: faith.id, enemyFaithId: enemy.id });
     recordSimulationEvent(world, { category: "military", nationIds: [a, b],
       message: `Holy war: ${a} takes up arms against ${b} in the name of ${faith.name}.` });
     return;
   }
+}
+
+/** Resolves holy wars that have ended: the victor's faith is forced on conquered districts and both faiths feel the outcome. */
+function settleHolyWars(world: WorldState, state: ReligionState): void {
+  const owners = getOwnerByMesoId(world);
+  state.holyWars = state.holyWars.filter((holyWar) => {
+    if (world.wars.some((war) => !war.isTest && ((war.aggressorId === holyWar.aggressor && war.defenderId === holyWar.defender) || (war.aggressorId === holyWar.defender && war.defenderId === holyWar.aggressor)))) return true;
+    const faith = state.byId.get(holyWar.faithId), enemy = state.byId.get(holyWar.enemyFaithId);
+    if (!faith || !enemy) return false;
+    const conquered = [...state.district].filter(([id, religionId]) => religionId === enemy.id && owners.get(id) === holyWar.aggressor).map(([id]) => id).sort();
+    const forced = conquered.slice(0, Math.ceil(conquered.length / 2));
+    for (const id of forced) convertDistrict(world, state, id, faith);
+    // Victory emboldens the conquering faith; the defeated faith is hardened by martyrdom.
+    faith.zeal = Math.min(95, faith.zeal + (forced.length ? 10 : -5));
+    enemy.zeal = Math.min(95, enemy.zeal + (forced.length ? 6 : 0));
+    if (forced.length) recordSimulationEvent(world, { category: "military", nationIds: [holyWar.aggressor, holyWar.defender],
+      message: `Holy war ended: ${holyWar.aggressor} forced ${forced.length} districts of ${enemy.name} to adopt ${faith.name} against ${holyWar.defender}.` });
+    return false;
+  });
 }
 
 /**
@@ -436,6 +458,7 @@ export function updateReligions(world: WorldState): void {
   foundProphecy(world, state, year, neighbors);
   splitSchism(world, state, year);
   frictionAtHome(world, state);
+  settleHolyWars(world, state);
   proclaimHolyWar(world, state, year, neighbors);
   if (state.version !== versionBefore) world.populationRevision = (world.populationRevision ?? 0) + 1;
 }
