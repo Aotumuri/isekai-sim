@@ -1,13 +1,12 @@
 import { applyMobilizationSupport, restoreMobilizationSupport } from "./mobilization";
 import { WORLD_BALANCE } from "../data/balance";
 import type { MacroRegion } from "../worldgen/macro-region";
-import type { MesoRegion } from "../worldgen/meso-region";
 import type { NationId } from "../worldgen/nation";
 import type { WarState } from "./war-state";
 import { buildWarAdjacency } from "./war-state";
 import { isNationActive } from "./nation-active";
 import type { WorldState } from "./world-state";
-import { getMesoById } from "./world-cache";
+import { getCityCountsByNation } from "./city-counts";
 
 export function updateWarCooperation(world: WorldState): void {
   if (world.nations.length === 0) {
@@ -15,12 +14,7 @@ export function updateWarCooperation(world: WorldState): void {
   }
 
   const cooperationBalance = WORLD_BALANCE.war.cooperation;
-  const mesoById = getMesoById(world);
-  const cityCountsByNation = collectCityCountsByNation(
-    world.macroRegions,
-    mesoById,
-    world.occupation.mesoById,
-  );
+  const cityCountsByNation = getCityCountsByNation(world);
   const warAdjacency = buildWarAdjacency(world.wars);
   const warDurationsByNation = collectWarDurationByNation(
     world.wars,
@@ -146,35 +140,6 @@ function getRolePenaltyMultiplier(
     aggressorRatio * cooperationBalance.aggressorPenaltyMultiplier +
     defenderRatio * cooperationBalance.defenderPenaltyMultiplier
   );
-}
-
-function collectCityCountsByNation(
-  macroRegions: MacroRegion[],
-  mesoById: Map<MesoRegion["id"], MesoRegion>,
-  occupationByMesoId: Map<MesoRegion["id"], NationId>,
-): Map<NationId, number> {
-  const counts = new Map<NationId, number>();
-  for (const macro of macroRegions) {
-    for (const mesoId of macro.mesoRegionIds) {
-      const meso = mesoById.get(mesoId);
-      if (!meso || meso.type === "sea") {
-        continue;
-      }
-      if (!isCityBuilding(meso.building)) {
-        continue;
-      }
-      const occupier = occupationByMesoId.get(mesoId);
-      if (occupier && occupier !== macro.nationId) {
-        continue;
-      }
-      counts.set(macro.nationId, (counts.get(macro.nationId) ?? 0) + 1);
-    }
-  }
-  return counts;
-}
-
-function isCityBuilding(building: MesoRegion["building"]): boolean {
-  return building === "city" || building === "capital";
 }
 
 function clamp(value: number, min: number, max: number): number {

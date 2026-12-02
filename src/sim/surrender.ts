@@ -15,6 +15,7 @@ import { buildWarAdjacency, isAtWar } from "./war-state";
 import { isNationActive } from "./nation-active";
 import type { WorldState } from "./world-state";
 import { getMacroAdjacency, getMesoById } from "./world-cache";
+import { getCityCountsByNation } from "./city-counts";
 import { recordSimulationEvent } from "./simulation-settings";
 
 export function updateSurrender(world: WorldState): void {
@@ -40,11 +41,7 @@ export function updateSurrender(world: WorldState): void {
     mesoByNation,
     occupationByMesoId,
   );
-  const cityCountsByNation = collectCityCountsByNation(
-    world.macroRegions,
-    mesoById,
-    occupationByMesoId,
-  );
+  const cityCountsByNation = getCityCountsByNation(world);
   const surrenderBalance = WORLD_BALANCE.war.surrender;
   const cooperationBalance = WORLD_BALANCE.war.cooperation;
 
@@ -577,35 +574,6 @@ function collectOccupationCountsByNation(
     counts.set(nationId, occupied);
   }
   return counts;
-}
-
-function collectCityCountsByNation(
-  macroRegions: MacroRegion[],
-  mesoById: Map<MesoRegion["id"], MesoRegion>,
-  occupationByMesoId: Map<MesoRegion["id"], NationId>,
-): Map<NationId, number> {
-  const counts = new Map<NationId, number>();
-  for (const macro of macroRegions) {
-    for (const mesoId of macro.mesoRegionIds) {
-      const meso = mesoById.get(mesoId);
-      if (!meso || meso.type === "sea") {
-        continue;
-      }
-      if (!isCityBuilding(meso.building)) {
-        continue;
-      }
-      const occupier = occupationByMesoId.get(mesoId);
-      if (occupier && occupier !== macro.nationId) {
-        continue;
-      }
-      counts.set(macro.nationId, (counts.get(macro.nationId) ?? 0) + 1);
-    }
-  }
-  return counts;
-}
-
-function isCityBuilding(building: MesoRegion["building"]): boolean {
-  return building === "city" || building === "capital";
 }
 
 function collectUnitCountsByNation(units: UnitState[]): Map<NationId, number> {
