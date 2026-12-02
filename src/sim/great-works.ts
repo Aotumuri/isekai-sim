@@ -2,8 +2,9 @@
 import { identityHash } from "./nation-identity";
 import { isNationActive } from "./nation-active";
 import { FOOD_INTERVAL } from "./food-supply";
-import { getWeatherYear } from "./harvest-weather";
+import { countWonders, getWeatherYear } from "./harvest-weather";
 import { recordSimulationEvent } from "./simulation-settings";
+import { getDiplomacyState } from "./diplomacy";
 import type { NationRuntime } from "./nation-runtime";
 import type { WorldState } from "./world-state";
 
@@ -45,6 +46,21 @@ function isAtWar(world: WorldState, nation: NationRuntime): boolean {
   return world.wars.some((war) => war.nationAId === nation.id || war.nationBId === nation.id);
 }
 
+/** Yearly cash each completed wonder draws from visitors. */
+export const WONDER_VISITOR_CASH = 6;
+
+/** Yearly cash each active trade treaty earns at its fairs. */
+export const TRADE_FAIR_CASH = 4;
+
+function countTradeTreaties(world: WorldState, nation: NationRuntime): number {
+  let count = 0;
+  for (const relation of getDiplomacyState(world).relations.values()) {
+    if (relation.nationAId !== nation.id && relation.nationBId !== nation.id) continue;
+    if (relation.treaties.some((treaty) => treaty.type === "trade" && treaty.expiresAtSlowTick > world.time.slowTick)) count += 1;
+  }
+  return count;
+}
+
 /**
  * Begins and completes great wonders once per in-world year, deterministically from the world seed.
  *
@@ -56,6 +72,8 @@ export function updateGreatWorks(world: WorldState): void {
   for (const nation of world.nations) {
     if (!isNationActive(nation) || nation.wonderCheckYear === year) continue;
     nation.wonderCheckYear = year;
+    // Visitors to wonders and trade fairs bring a small yearly income.
+    if (nation.treasury) nation.treasury.balance += countWonders(nation) * WONDER_VISITOR_CASH + countTradeTreaties(world, nation) * TRADE_FAIR_CASH;
     const project = nation.wonderProject;
     if (project) {
       // A fallen capital ends the project and its funds are lost.
