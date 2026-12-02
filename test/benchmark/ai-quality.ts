@@ -38,7 +38,7 @@ function runSeed(seed: number): { samples: QualitySample[]; end: ReturnType<type
   const originalInfo = console.info;
   console.info = () => undefined;
   const world = createScenarioWorld(scenario, {
-    seed, width: 1_920, height: 1_080, speed: 1, mode: "throughput", frameDeltaMs: 16, quick: false, scenario,
+    seed, width: 1_920, height: 1_080, quick: false,
     reserveEnabled: true, reorganizationEnabled: true, exploitationEnabled: true, pocketReductionEnabled: true,
   });
   const samples: QualitySample[] = [];
