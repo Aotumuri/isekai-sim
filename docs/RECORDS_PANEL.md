@@ -6,6 +6,7 @@ The hall of records is a collapsible panel in the left dock. It keeps all-time r
 | --- | --- |
 | Greatest power | Largest land share ever held by one nation, with the date. Click to focus the map on it. |
 | Longest war | Longest war seen so far, marked "and counting" while it is still fought. |
+| Most treaties held | Nation holding the most active treaties at once (truces excluded, shown from two). |
 | Longest alliance | Longest-standing alliance, marked "and counting" while it lasts. |
 | Longest peace | Longest stretch with no war anywhere in the world. |
 | Most wars at once | Highest number of simultaneous wars (shown once at least two overlap). |

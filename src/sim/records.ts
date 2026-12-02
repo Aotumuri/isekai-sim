@@ -44,6 +44,8 @@ export interface RecordBook {
   longestAlliance: { aName: string; bName: string; days: number; ongoing: boolean } | null;
   /** Fast tick at which each currently observed alliance was first seen, keyed by pair. */
   allianceSince: Map<string, number>;
+  /** Nation that has held the most active treaties at once. */
+  mostTreaties: { nationId: NationId; name: string; count: number } | null;
   /** Most wars fought at the same time. */
   mostWars: { count: number; fastTick: number } | null;
   /** Highest total research level any nation has reached. */
@@ -62,7 +64,7 @@ export interface RecordBook {
  * @returns A book without records.
  */
 export function createRecordBook(): RecordBook {
-  return { greatestPower: null, longestWar: null, mostNations: null, longestPeace: null, topResearch: null, mostWars: null, longestAlliance: null, allianceSince: new Map(), oldestNation: null, firstSeenTick: new Map(), peaceSinceFastTick: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), activeNationIds: null };
+  return { greatestPower: null, longestWar: null, mostNations: null, longestPeace: null, topResearch: null, mostWars: null, mostTreaties: null, longestAlliance: null, allianceSince: new Map(), oldestNation: null, firstSeenTick: new Map(), peaceSinceFastTick: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), activeNationIds: null };
 }
 
 /**
@@ -104,6 +106,7 @@ export function observeRecords(world: WorldState, book: RecordBook): boolean {
   }
   changed = observePeace(world, book) || changed;
   changed = observeAlliances(world, book) || changed;
+  changed = observeTreatyCounts(world, book) || changed;
   const concurrentWars = world.wars.filter((war) => !war.isTest).length;
   if (concurrentWars > 1 && (!book.mostWars || concurrentWars > book.mostWars.count)) {
     book.mostWars = { count: concurrentWars, fastTick: world.time.fastTick };
@@ -192,4 +195,25 @@ function observeAlliances(world: WorldState, book: RecordBook): boolean {
     changed = true;
   }
   return changed;
+}
+
+/**
+ * Tracks the nation holding the most active non-truce treaties at once.
+ *
+ * @param world World to read.
+ * @param book Record book to update.
+ * @returns True when the displayed record changed.
+ */
+function observeTreatyCounts(world: WorldState, book: RecordBook): boolean {
+  const counts = new Map<NationId, number>();
+  for (const relation of world.diplomacy?.relations.values() ?? []) {
+    const active = relation.treaties.filter((treaty) => treaty.type !== "truce" && treaty.expiresAtSlowTick > world.time.slowTick).length;
+    if (!active) continue;
+    for (const id of [relation.nationAId, relation.nationBId]) counts.set(id, (counts.get(id) ?? 0) + active);
+  }
+  let top: [NationId, number] | null = null;
+  for (const entry of counts) if (!top || entry[1] > top[1]) top = entry;
+  if (!top || top[1] < 2 || (book.mostTreaties && top[1] <= book.mostTreaties.count)) return false;
+  book.mostTreaties = { nationId: top[0], name: getNationName(world, top[0], "short"), count: top[1] };
+  return true;
 }

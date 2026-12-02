@@ -101,3 +101,14 @@ test("records the longest alliance and marks it finished when the treaty ends", 
   assert.equal(book.longestAlliance?.days, 50);
   assert.equal((book as { longestAlliance: { ongoing: boolean } | null }).longestAlliance?.ongoing, false);
 });
+
+test("records the nation with the most active treaties", () => {
+  const world = createFixedSocietyWorld();
+  const book = createRecordBook();
+  const [a, b, c] = world.nations;
+  getRelation(world, a!.id, b!.id).treaties.push({ type: "trade", expiresAtSlowTick: world.time.slowTick + 1000 });
+  getRelation(world, a!.id, c!.id).treaties.push({ type: "non-aggression", expiresAtSlowTick: world.time.slowTick + 1000 });
+  observeRecords(world, book);
+  assert.equal(book.mostTreaties?.nationId, a!.id);
+  assert.equal(book.mostTreaties?.count, 2);
+});
