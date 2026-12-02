@@ -5,6 +5,7 @@ import { DAYS_PER_YEAR, fastTicksToDays } from "./time";
 import { isNationActive } from "./nation-active";
 import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
+import type { WarState } from "./war-state";
 
 /** Every headline kind, for exhaustive checks. */
 export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough"] as const;
@@ -68,6 +69,15 @@ export const TECH_LEAD_MIN_LEVELS = 6;
 /** Research total step at which the leading nation gets a milestone headline. */
 export const RESEARCH_MILESTONE_STEP = 10;
 
+/** English phrases that explain why a war began, keyed by the recorded cause. */
+export const WAR_CAUSE_PHRASES: Readonly<Partial<Record<NonNullable<WarState["cause"]>, string>>> = {
+  "diplomatic-crisis": "after a diplomatic crisis",
+  "defensive-alliance": "to honor a defensive alliance",
+  "faction-obligation": "bound by a faction charter",
+  "allied-request": "at an ally's request",
+  "subject-uprising": "in a subject uprising",
+};
+
 /** Maximum retained headlines. */
 export const CHRONICLE_LIMIT = 200;
 
@@ -124,7 +134,11 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
   for (const [id, [aggressor, defender]] of wars) {
     if (chronicle.knownWarIds.has(id)) continue;
     chronicle.warStartLand.set(id, [landOf(aggressor), landOf(defender)]);
-    if (!baseline) append(chronicle, tick, "war-declared", `${name(aggressor)} went to war against ${name(defender)}.`, [aggressor, defender], [name(aggressor), name(defender)]);
+    // The recorded cause explains why the war began; a player declaration needs no explanation.
+    const cause = world.wars.find((war) => String(war.id) === id)?.cause;
+    const causePhrase = cause ? WAR_CAUSE_PHRASES[cause] : undefined;
+    if (!baseline) append(chronicle, tick, "war-declared", causePhrase ? `${name(aggressor)} went to war against ${name(defender)} ${causePhrase}.` : `${name(aggressor)} went to war against ${name(defender)}.`,
+      [aggressor, defender], causePhrase ? [name(aggressor), name(defender), cause!] : [name(aggressor), name(defender)]);
     const pairKey = [aggressor, defender].sort().join("|");
     const wagedWars = (chronicle.warCountsByPair.get(pairKey) ?? 0) + 1;
     chronicle.warCountsByPair.set(pairKey, wagedWars);

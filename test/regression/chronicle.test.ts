@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createChronicle, filterChronicleByNation, formatChronicleText, observeChronicle } from "../../src/sim/chronicle";
+import { translateHeadline } from "../../src/app/i18n";
 import { getRelation } from "../../src/sim/diplomacy";
 import { declareWar } from "../../src/sim/war-state";
 import { emptyResearchLevels, getResearchPortfolio, getResearchState } from "../../src/sim/research";
@@ -269,4 +270,18 @@ test("chronicle celebrates each ten levels of the leading research total once", 
   portfolio.levels.armor = 9;
   observeChronicle(world, chronicle);
   assert.equal(chronicle.entries.filter((entry) => entry.kind === "research-milestone").length, 2);
+});
+
+test("a war headline names its cause and localizes it", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const [a, b] = world.nations;
+  const war = declareWar(world.wars, a!.id, b!.id, world.time.fastTick)!;
+  war.cause = "defensive-alliance";
+  observeChronicle(world, chronicle);
+  const entry = chronicle.entries.find((item) => item.kind === "war-declared")!;
+  assert.ok(entry.text.includes("to honor a defensive alliance"));
+  assert.equal(entry.names[2], "defensive-alliance");
+  assert.ok(translateHeadline("ja", entry.kind, entry.names, entry.text).includes("防衛同盟の履行として"));
 });

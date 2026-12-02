@@ -81,3 +81,7 @@ Two monarchies with opinion of at least 30 can sign a `dynastic` treaty (eight y
 ## Research milestones
 
 Each time the leading national research total passes a multiple of ten levels, the chronicle adds a `research-milestone` headline naming the nation and the level.
+
+## War causes
+
+A `war-declared` headline adds the recorded cause of the war when it is not a plain declaration: a diplomatic crisis, a defensive alliance, a faction obligation, an ally's request or a subject uprising. The cause key travels as the third name of the entry and is localized when the headline is rendered.

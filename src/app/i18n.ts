@@ -12,6 +12,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
   en: {},
   ja: {
     "war-declared": "{0}が{1}に宣戦した。",
+    "war-declared:3": "{0}が{1}に宣戦した（{2}）。",
     "war-ended": "{0}と{1}の戦争が終結した。",
     "war-ended:4": "{0}と{1}の戦争が終結した。{2}が{3}州の領土を得た。",
     "nation-fell": "{0}が地図から消えた。",
@@ -42,6 +43,17 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
   },
 };
 
+const WAR_CAUSES: Record<UiLanguage, Partial<Record<string, string>>> = {
+  en: {},
+  ja: {
+    "diplomatic-crisis": "外交危機の末",
+    "defensive-alliance": "防衛同盟の履行として",
+    "faction-obligation": "派閥の義務として",
+    "allied-request": "同盟国の要請で",
+    "subject-uprising": "属国の蜂起として",
+  },
+};
+
 /**
  * Renders a headline in the UI language, falling back to the original English text.
  *
@@ -54,7 +66,9 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
 export function translateHeadline(language: UiLanguage, kind: string, names: readonly string[], fallback: string): string {
   const template = HEADLINES[language][`${kind}:${names.length}`] ?? HEADLINES[language][kind];
   if (!template || names.length === 0) return fallback;
-  return template.replace(/\{(\d)\}/g, (_, index: string) => names[Number(index)] ?? "");
+  // The third name of a war headline is a cause key with its own localized phrase.
+  const words = kind === "war-declared" && names.length === 3 ? [names[0]!, names[1]!, WAR_CAUSES[language][names[2]!] ?? names[2]!] : names;
+  return template.replace(/\{(\d)\}/g, (_, index: string) => words[Number(index)] ?? "");
 }
 
 export type { MessageKey };
