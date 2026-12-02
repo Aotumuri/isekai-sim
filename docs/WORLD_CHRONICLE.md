@@ -31,3 +31,7 @@ When an in-world year ends the chronicle adds one digest line: number of nations
 The date/speed HUD and chronicle dates also follow the UI language ("第3年 12日目" in Japanese).
 
 Clicking the panel title folds the controls and empty-state hint away. While no headline exists yet, the panel explains that news will appear. The ranking panel sits below the date and speed HUD at the top left so the two never overlap.
+
+## Immersive mode and translation checks
+
+The button at the top right (or the H key) hides every panel, control, and the date HUD so the map can be viewed undisturbed; the button stays faintly visible. `test/regression/translation-catalog.test.ts` fails when a UI message exists in only one language, when placeholders differ, or when a chronicle kind lacks a Japanese template. Nation names, ancestries and similar proper nouns stay in the Latin alphabet by design.

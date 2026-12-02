@@ -262,3 +262,7 @@ canvas {
 .war-panel li { padding: 2px 0; color: #ff9b8a; cursor: pointer; }
 .war-panel li:hover { background: #1c2f47; }
 .chronicle-year-summary { color: #b8c4d6; font-style: italic; }
+.immersive-toggle { position: fixed; top: 12px; right: 12px; z-index: 40; padding: 4px 10px; border: 1px solid #3a506d; border-radius: 6px; background: rgba(15, 26, 40, 0.85); color: #e7edf6; font: 12px "Noto Sans", system-ui, sans-serif; cursor: pointer; }
+body.immersive .immersive-toggle { opacity: 0.25; }
+body.immersive .immersive-toggle:hover { opacity: 1; }
+body.immersive .map-controls, body.immersive .society-ui, body.immersive .chronicle-panel, body.immersive .left-column, body.immersive .chronicle-toast, body.immersive .player-controls { display: none !important; }

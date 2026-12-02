@@ -13,6 +13,8 @@ const MESSAGES = {
     copyHistory: "Copy history",
     copied: "Copied!",
     copyFailed: "Copy failed",
+    immersiveOn: "Hide panels (H)",
+    immersiveOff: "Show panels (H)",
     hudPaused: "Paused",
     hudSpeed: "Speed",
     rankingTitle: "Largest Nations",
@@ -31,6 +33,8 @@ const MESSAGES = {
     copyHistory: "年表をコピー",
     copied: "コピーしました",
     copyFailed: "コピーに失敗しました",
+    immersiveOn: "パネルを隠す (H)",
+    immersiveOff: "パネルを表示 (H)",
     hudPaused: "一時停止中",
     hudSpeed: "速度",
     rankingTitle: "最大国ランキング",
@@ -130,4 +134,17 @@ const HUD_KEY_LINES: Record<UiLanguage, readonly string[]> = {
  */
 export function getHudKeyLines(language: UiLanguage): readonly string[] {
   return HUD_KEY_LINES[language];
+}
+
+/**
+ * Exposes the translation tables so tests can verify that every language is complete.
+ *
+ * @returns Message tables, headline templates and HUD hint lines, each keyed by language.
+ */
+export function getTranslationCatalog(): {
+  messages: Record<UiLanguage, Readonly<Record<string, string>>>;
+  headlines: Record<UiLanguage, Readonly<Partial<Record<string, string>>>>;
+  hudKeyLines: Record<UiLanguage, readonly string[]>;
+} {
+  return { messages: MESSAGES, headlines: HEADLINES, hudKeyLines: HUD_KEY_LINES };
 }

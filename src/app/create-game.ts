@@ -24,6 +24,7 @@ import { createWorld } from "../sim/create-world";
 import { leavePlayerNation } from "../sim/player-nation";
 import { createSimClock, getSpeedMultiplier } from "../sim/time";
 import { updateSimulation } from "../sim/update";
+import { attachImmersiveMode } from "./immersive-mode";
 import { attachWarPanel } from "./war-panel";
 import { attachTimeControls } from "./time-controls";
 import type { WorldState } from "../sim/world-state";
@@ -97,6 +98,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const updateWars = attachWarPanel(leftColumn, world);
   const timeHud = attachTimeHud(renderer);
   const frontDebugOverlay = attachFrontDebugOverlay(renderer, world);
+  attachImmersiveMode(root, renderer);
   const playerMap = attachPlayerMap(renderer, world);
   let selectedDistrict: MesoRegionId | null = null;
   const mapControls = attachMapControls(root, renderer, world, frontDebugOverlay, societyPanel,

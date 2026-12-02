@@ -6,8 +6,11 @@ import { isNationActive } from "./nation-active";
 import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
+/** Every headline kind, for exhaustive checks. */
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary"] as const;
+
 /** Kinds of headline the chronicle can record. */
-export type ChronicleEntryKind = "war-declared" | "war-ended" | "nation-fell" | "nation-risen" | "capital-fell" | "new-leader" | "alliance-formed" | "alliance-ended" | "exile-began" | "exile-ended" | "politics" | "diplomacy" | "revolution" | "ultimatum" | "puppet" | "peace-signed" | "unrest" | "year-summary";
+export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
 
 /** One headline in the world chronicle. */
 export interface ChronicleEntry {
