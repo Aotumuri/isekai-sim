@@ -98,6 +98,7 @@ export interface WorldState {
   lastGovernorateYear?: number;
   /** In-world year of the last congress, and of the last year it was considered. */
   lastCongressYear?: number;
+  lastMediationYear?: number;
   lastCongressCheckYear?: number;
   industrialRecovery?: Map<MesoRegionId, IndustrialRecovery>;
   regionalPopulations?: Map<MesoRegionId, RegionalPopulation>;
