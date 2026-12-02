@@ -14,7 +14,7 @@ Presentation features for watching the world without touching it. None of them c
 
 ## Cinematic camera
 
-While on, the camera tours the world by itself. A shot lasts about 15 seconds: a 3.2 s glide, then a slow push-in. The tour cycles between the busiest stretch of the front, a capital next to an enemy district, the largest nation, spotlights on the other large nations (so peacetime stays varied) and the whole world, skipping places shown recently. A major headline (the same kinds as the banner) interrupts after the current shot has run 5 seconds and frames the nations involved. A caption at the bottom centre names the shot; the headline banner is hidden meanwhile because the caption replaces it. Dragging or zooming the map by hand pauses the tour for 25 seconds. The setting is remembered.
+While on, the camera tours the world by itself. A shot lasts about 15 seconds: a 3.2 s glide, then a slow push-in. The tour cycles between the busiest stretch of the front, a capital next to an enemy district, the largest nation, spotlights on the other large nations (so peacetime stays varied) and the whole world, skipping places shown recently. A major headline (the same kinds as the banner) interrupts after the current shot has run 5 seconds and frames the nations involved. A caption at the bottom centre names the shot; the headline banner is hidden meanwhile because the caption replaces it. Dragging or zooming the map by hand pauses the tour for 25 seconds. The setting is remembered. With "Start the cinema camera when idle" (display settings, on by default) the tour also starts by itself after 90 seconds without a click, wheel turn or key press, and stops at the next input.
 
 ```mermaid
 flowchart LR
@@ -27,7 +27,7 @@ flowchart LR
 
 ## Timeline and timelapse
 
-`recordTerritoryHistory` stores the owner of every district every 180 days (and immediately on era changes, falls, rises, world wars and hegemons), keeping at most 360 snapshots by thinning the older half. The overlay paints any snapshot onto a canvas (`createTerritoryMapRenderer` maps each pixel to its district once, then recolours in one pass), with a slider, play/pause, 1×/2×/4× replay speed, "Latest", a list of the largest powers at that time and a clickable list of turning points. A stacked share chart of the seven largest powers sits under the map (click or drag to seek). "Save image" downloads the stamped picture, which doubles as a per-era world map snapshot. The overlay is modal: click outside or press `Esc` to close.
+`recordTerritoryHistory` stores the owner of every district every 180 days (and immediately on era changes, falls, rises, world wars and hegemons), keeping at most 360 snapshots by thinning the older half. The overlay paints any snapshot onto a canvas (`createTerritoryMapRenderer` maps each pixel to its district once, then recolours in one pass), with a slider, play/pause, 1×/2×/4× replay speed, "Latest", a list of the largest powers at that time and a clickable list of turning points. A stacked share chart of the seven largest powers sits under the map (click or drag to seek). "Save image" downloads the stamped picture, which doubles as a per-era world map snapshot. The overlay is modal: click outside or press `Esc` to close; `Space` plays or pauses and the arrow keys step through snapshots.
 
 ## Layout rules
 

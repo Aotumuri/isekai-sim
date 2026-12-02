@@ -207,6 +207,10 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
   overlay.addEventListener("pointerdown", (event) => { if (event.target === overlay) close(); });
   window.addEventListener("keydown", (event) => {
     if (event.code === "Escape" && !overlay.hidden) { close(); return; }
+    if (!overlay.hidden && !(event.target instanceof HTMLElement && event.target.closest("input,select,textarea,button"))) {
+      if (event.code === "Space") { event.preventDefault(); playButton.click(); return; }
+      if (event.code === "ArrowLeft" || event.code === "ArrowRight") { followsLatest = false; isPlaying = false; refreshButtons(); show(selected + (event.code === "ArrowLeft" ? -1 : 1)); return; }
+    }
     if (event.code !== "KeyT" || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest("input,select,textarea"))) return;
     toggle();

@@ -3,6 +3,7 @@
 /** English spectator message table, merged into the main table. */
 export const SPECTATOR_EN = {
   optFrontPulse: " Front-line animation",
+  optIdleCinema: " Start the cinema camera when idle",
   cinemaButton: "Cinema",
   cinemaTitle: "Cinematic camera: tours fronts, capitals and headlines on its own (V)",
   cinemaFront: "Front line: {0} vs {1}",

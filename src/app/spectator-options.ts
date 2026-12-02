@@ -5,17 +5,22 @@ import { tr, type MessageKey } from "./i18n";
 /** Body class present while the front-line animation is switched off. */
 export const FRONT_PULSE_OFF_CLASS = "front-pulse-off";
 
+/** Body class present while the idle auto-start of the cinematic camera is allowed. */
+export const IDLE_CINEMA_CLASS = "idle-cinema-on";
+
 /**
- * Appends a saved on/off switch to the display settings; the body carries `offClass` while it is off.
+ * Appends a saved on/off switch to the display settings; the body carries `className` while it is off (or on, with `classWhenOn`).
  *
  * @param details The display settings element of the map controls.
  * @param key Preference name.
  * @param label Message key of the switch label.
- * @param offClass Body class set while the switch is off.
+ * @param className Body class toggled by the switch.
+ * @param fallback Initial state when nothing is saved.
+ * @param classWhenOn Sets the class while the switch is on instead of while it is off.
  */
-function addBodyClassSwitch(details: HTMLElement, key: string, label: MessageKey, offClass: string): void {
-  const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: loadPreference(key, true) });
-  const apply = () => document.body.classList.toggle(offClass, !box.checked);
+function addBodyClassSwitch(details: HTMLElement, key: string, label: MessageKey, className: string, fallback = true, classWhenOn = false): void {
+  const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: loadPreference(key, fallback) });
+  const apply = () => document.body.classList.toggle(className, classWhenOn ? box.checked : !box.checked);
   box.addEventListener("change", () => { savePreference(key, box.checked); apply(); });
   apply();
   const wrapper = document.createElement("label");
@@ -30,5 +35,7 @@ function addBodyClassSwitch(details: HTMLElement, key: string, label: MessageKey
  */
 export function attachSpectatorOptions(controls: HTMLElement): void {
   const details = controls.querySelector<HTMLElement>(".map-display-options");
-  if (details) addBodyClassSwitch(details, "frontPulse", "optFrontPulse", FRONT_PULSE_OFF_CLASS);
+  if (!details) return;
+  addBodyClassSwitch(details, "frontPulse", "optFrontPulse", FRONT_PULSE_OFF_CLASS);
+  addBodyClassSwitch(details, "idleCinema", "optIdleCinema", IDLE_CINEMA_CLASS, true, true);
 }

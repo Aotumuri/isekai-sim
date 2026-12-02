@@ -25,6 +25,9 @@ const SHOT_MAX_SCALE = 2.2;
 /** Slow push-in applied while a shot is held. */
 const PUSH_IN = 1.1;
 
+/** Milliseconds without any input after which the tour starts by itself, when allowed. */
+const IDLE_START_MS = 90000;
+
 /** Handle returned by attachCinemaMode. */
 export interface CinemaMode {
   /** Advances the tour; call once per frame. */
@@ -62,6 +65,8 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
   let pausedUntil = 0;
   let seenVersion = chronicle.version;
   let pendingHeadline: ChronicleEntry | null = null;
+  let startedByIdle = false;
+  let lastInputAt = performance.now();
 
   const apply = (): void => {
     document.body.classList.toggle("cinema-on", active);
@@ -72,7 +77,7 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
     pendingHeadline = null;
     seenVersion = chronicle.version;
   };
-  const toggle = (): void => { active = !active; savePreference("cinema", active); apply(); };
+  const toggle = (): void => { active = !active; startedByIdle = false; savePreference("cinema", active); apply(); };
   button.addEventListener("click", toggle);
   window.addEventListener("keydown", (event) => {
     if (event.code !== "KeyV" || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -82,6 +87,14 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
   // Moving the map by hand hands control back to the viewer for a while.
   const view = renderer.app.view as HTMLCanvasElement;
   const takeOver = (): void => { pausedUntil = performance.now() + MANUAL_PAUSE_MS; };
+  // Any input ends a tour that started on its own, and restarts the idle timer.
+  const noteInput = (): void => {
+    lastInputAt = performance.now();
+    if (startedByIdle) { startedByIdle = false; active = false; apply(); }
+  };
+  window.addEventListener("pointerdown", noteInput);
+  window.addEventListener("wheel", noteInput, { passive: true });
+  window.addEventListener("keydown", (event) => { if (event.code !== "KeyV") noteInput(); });
   view.addEventListener("pointerdown", takeOver);
   view.addEventListener("wheel", takeOver, { passive: true });
   apply();
@@ -119,6 +132,8 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
     caption,
     isActive: () => active,
     update: (nowMs) => {
+      // With nobody touching the screen for a while, the show starts by itself.
+      if (!active && document.body.classList.contains("idle-cinema-on") && nowMs - lastInputAt > IDLE_START_MS) { active = true; startedByIdle = true; apply(); }
       if (!active) return;
       // Remember the newest major headline; it is shown once the current shot has had its minimum time.
       if (chronicle.version !== seenVersion) {
