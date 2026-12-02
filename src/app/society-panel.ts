@@ -397,6 +397,6 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
 function campaignLine(world: WorldState, nationId: NationId): string {
   const campaign = getWarCampaign(world, nationId);
   if (!campaign) return "";
-  const reason = campaign.reason.startsWith("expected-value:") ? tr("campROpportunity") : getCampaignReasonName(campaign.reason);
+  const reason = getCampaignReasonName(campaign.basis ?? campaign.reason);
   return `<small>${tr("campaignLine", getCampaignModeName(campaign.mode), reason)}</small>`;
 }

@@ -19,8 +19,10 @@ const CAMPAIGN_MODE_KEYS: Readonly<Record<string, MessageKey>> = { defend: "camp
 const CAMPAIGN_REASON_KEYS: Readonly<Record<string, MessageKey>> = {
   "capital-emergency": "campRCapital", "food-runway": "campRFood", "cost-limit": "campRCost", "objectives-secured": "campRSecured",
   "replacement-shortage": "campRShortage", "national-force-deficit": "campRDeficit", "affordable-opportunity": "campROpportunity", "preserve-force": "campRPreserve",
+  "war-membership-changed": "campRWars", "priority-opponent-changed": "campRFoe", "agreement-availability-changed": "campRAgreement", "military-effort-changed": "campREffort",
 };
 
+const CAMPAIGN_VALUE_KEYS: Readonly<Record<string, MessageKey>> = { defend: "campRValueDefend", "limited-offensive": "campRValueOffensive", consolidate: "campRValueConsolidate", "seek-peace": "campRValuePeace" };
 const IDEOLOGY_KEYS: Readonly<Record<string, MessageKey>> = { communism: "ideCommunism", capitalism: "ideCapitalism", cohesionism: "ideCohesionism", "avian-supremacy": "ideAvianSupremacy" };
 
 const lookup = (table: Readonly<Record<string, MessageKey>>, id: string): string => (table[id] ? tr(table[id]!) : id);
@@ -36,7 +38,11 @@ export const getDoctrineName = (id: string): string => lookup(DOCTRINE_KEYS, id)
 /** Localized name of a war-campaign stance. */
 export const getCampaignModeName = (id: string): string => lookup(CAMPAIGN_MODE_KEYS, id);
 /** Localized explanation of why a war campaign adopted its stance; unknown reasons are returned as they are. */
-export const getCampaignReasonName = (id: string): string => lookup(CAMPAIGN_REASON_KEYS, id);
+export const getCampaignReasonName = (id: string): string => {
+  // Expected-value decisions carry the chosen mode: "expected-value:<mode>:<opponent>".
+  if (id.startsWith("expected-value:")) return lookup(CAMPAIGN_VALUE_KEYS, id.split(":")[1] ?? "");
+  return lookup(CAMPAIGN_REASON_KEYS, id);
+};
 /** Localized name of a treaty type. */
 export const getTreatyName = (id: string): string => lookup(TREATY_KEYS, id);
 

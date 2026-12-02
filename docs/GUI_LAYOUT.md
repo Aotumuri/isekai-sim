@@ -16,4 +16,4 @@ Rules (`src/app/layout.ts`, `src/style.css`):
 - Immersive mode (button or H key) hides everything except a faint toggle so the map can be viewed undisturbed.
 - Keyboard hints live in the help popover (`?`) instead of a permanent overlay.
 - On a narrow screen, when the left dock would run under the right docks, the left dock steps aside (`yieldDockToDocks`) and returns once there is room.
-- The drawer's selected-nation header lists doctrine, ideology, influence, stockpiles, war support, fleet and, while the nation is at war, its campaign stance with the reason (for example "Strategy: Defending (the capital is in danger)").
+- The drawer's selected-nation header lists doctrine, ideology, influence, stockpiles, war support, fleet and, while the nation is at war, its campaign stance with the reason (for example "Strategy: Defending (the capital is in danger)"). The reason is the policy's own cause (`WarCampaign.basis`), not the structural trigger (a changed war set or opponent) that caused the plan to be re-adopted.

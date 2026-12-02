@@ -30,7 +30,9 @@ test("war-campaign stances and reasons are localized", () => {
   setUiLanguage("ja");
   try {
     for (const mode of ["defend", "limited-offensive", "consolidate", "seek-peace"]) assert.notEqual(getCampaignModeName(mode), mode);
-    for (const reason of ["capital-emergency", "food-runway", "cost-limit", "objectives-secured", "replacement-shortage", "national-force-deficit", "affordable-opportunity", "preserve-force"]) {
+    for (const reason of ["capital-emergency", "food-runway", "cost-limit", "objectives-secured", "replacement-shortage", "national-force-deficit", "affordable-opportunity", "preserve-force",
+      "war-membership-changed", "priority-opponent-changed", "agreement-availability-changed", "military-effort-changed",
+      "expected-value:defend:a", "expected-value:limited-offensive:a", "expected-value:consolidate:a", "expected-value:seek-peace:a"]) {
       assert.notEqual(getCampaignReasonName(reason), reason);
     }
   } finally {

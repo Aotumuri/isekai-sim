@@ -87,6 +87,7 @@ export function updateWarCampaigns(world: WorldState): void {
         ? "priority-opponent-changed" : readinessChanged ? "agreement-availability-changed"
         : previous?.mode === mode && previous?.militaryMode !== militaryMode ? "military-effort-changed"
         : decision.reason : previous!.reason,
+      basis: reassess ? decision.reason : previous!.basis ?? previous!.reason,
     };
     if (changed) {
       state.version += 1;

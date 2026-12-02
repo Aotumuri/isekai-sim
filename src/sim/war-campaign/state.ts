@@ -31,6 +31,8 @@ export interface WarCampaign {
   evaluatedAtTick: number;
   revision: number;
   reason: string;
+  /** Why the policy chose the current mode, kept even when `reason` records a structural trigger such as a changed war set. */
+  basis?: string;
   constraints: CampaignConstraints;
   alternatives?: CampaignAlternative[];
   observation?: CampaignObservation;
