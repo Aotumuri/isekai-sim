@@ -2,6 +2,7 @@
 import { identityHash } from "./nation-identity";
 import { DAYS_PER_YEAR, fastTicksToDays } from "./time";
 import type { NationId } from "../worldgen/nation";
+import { getAdjacentNationPairs } from "./world-cache";
 import type { WorldState } from "./world-state";
 
 /** Weather of one nation for one in-world year. */
@@ -48,8 +49,16 @@ export const EPIDEMIC_PERCENT = 4;
 /** Share of the population lost to an epidemic. */
 export const EPIDEMIC_MORTALITY = 0.03;
 
+/** Share of nation-years (percent) struck by an epidemic when a neighbor was struck the year before. */
+export const CONTAGION_EPIDEMIC_PERCENT = 25;
+
+function drawEpidemic(world: WorldState, nationId: NationId, year: number, percent: number): boolean {
+  return identityHash(`${world.worldSeed ?? 0}:${nationId}:epidemic:${year}`) % 100 < percent;
+}
+
 /**
  * Tells whether an epidemic strikes a nation in a year, without using random state.
+ * A plague in a land neighbor the previous year makes the contagion likelier.
  *
  * @param world World whose seed drives the draw.
  * @param nationId Nation to look up.
@@ -58,7 +67,13 @@ export const EPIDEMIC_MORTALITY = 0.03;
  */
 export function hasEpidemic(world: WorldState, nationId: NationId, year: number): boolean {
   if (world.settings?.harvestWeatherEnabled !== true) return false;
-  return identityHash(`${world.worldSeed ?? 0}:${nationId}:epidemic:${year}`) % 100 < EPIDEMIC_PERCENT;
+  if (drawEpidemic(world, nationId, year, EPIDEMIC_PERCENT)) return true;
+  if (year < 1) return false;
+  const neighborInfected = getAdjacentNationPairs(world).some(([a, b]) => {
+    const other = a === nationId ? b : b === nationId ? a : null;
+    return other !== null && drawEpidemic(world, other, year - 1, EPIDEMIC_PERCENT);
+  });
+  return neighborInfected && drawEpidemic(world, nationId, year, CONTAGION_EPIDEMIC_PERCENT);
 }
 
 /** Share of nation-years (percent) with a scientific breakthrough. */

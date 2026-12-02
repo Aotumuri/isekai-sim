@@ -108,3 +108,13 @@ test("a gold rush year adds cash once and is announced", () => {
   updateFoodSupply(world);
   assert.equal(count(), 1);
 });
+
+test("an epidemic raises the chance of a plague in land neighbors the next year", () => {
+  const world = scene(true);
+  let spread = 0;
+  for (let year = 1; year < 600; year++) for (const nation of world.nations) {
+    if (hasEpidemic(world, nation.id, year)) spread++;
+  }
+  const baseOnly = 600 * world.nations.length * 0.04;
+  assert.ok(spread > baseOnly, `contagion adds cases beyond the base rate (${spread} vs ${baseOnly})`);
+});
