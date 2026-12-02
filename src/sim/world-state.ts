@@ -95,6 +95,8 @@ export interface WorldState {
   industrialRecovery?: Map<MesoRegionId, IndustrialRecovery>;
   regionalPopulations?: Map<MesoRegionId, RegionalPopulation>;
   lastFoodTick?: number;
+  /** In-world year of the last announced comet. */
+  lastOmenYear?: number;
   lastProductionSlowTick?: number;
   irrigatedDistricts?: Set<MesoRegionId>;
   agriculturalLand?: Map<MesoRegionId, AgriculturalLand>;

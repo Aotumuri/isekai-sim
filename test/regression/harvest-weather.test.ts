@@ -219,3 +219,19 @@ test("friendly rich neighbors send relief to a disaster victim", async () => {
   assert(donors.includes(b));
   assert.equal(world.nations.find((nation) => nation.id === a)!.treasury!.balance, before + RELIEF_CASH * donors.length);
 });
+
+test("a comet year unsettles every nation once and is announced", async () => {
+  const { hasComet, updateWorldOmens, COMET_UNREST } = await import("../../src/sim/world-omens");
+  const world = scene(true);
+  let year = 1;
+  while (!hasComet(world, year)) year++;
+  assert.equal(hasComet(scene(false), year), false);
+  const nation = world.nations[0]!;
+  world.domesticUnrest = { byNationId: new Map([[nation.id, { pressure: 20, lowSupportSlowTicks: 0, lastSlowTick: 0, cooldownUntilSlowTick: 0, phase: "discontent", revolutions: 0 }]]) };
+  world.time.fastTick = year * 365 + 100;
+  world.time.slowTick = 100;
+  updateWorldOmens(world);
+  updateWorldOmens(world);
+  assert.equal(world.domesticUnrest.byNationId.get(nation.id)!.pressure, 20 + COMET_UNREST);
+  assert.equal((world.events ?? []).filter((event) => event.message.startsWith("Comet in year ")).length, 1);
+});

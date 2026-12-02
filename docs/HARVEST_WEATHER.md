@@ -26,6 +26,10 @@ In 4% of nation-years a locust swarm devours half of the grain reserve (`hasLocu
 
 After an earthquake or eruption, up to two land neighbors with opinion of at least 20 and a treasury above 130 each send 30 cash to the victim (`sendDisasterRelief` in `src/sim/disaster-relief.ts`, `disaster-relief` headline).
 
+## Comets
+
+In 3% of years a comet crosses the sky (`hasComet`, `updateWorldOmens` in `src/sim/world-omens.ts`): every active nation's domestic unrest pressure rises by 10 and a `comet` headline names the year.
+
 ## Contagion
 
 If a land neighbor suffered an epidemic the year before, a nation's epidemic chance rises from 4% to 25% (`CONTAGION_EPIDEMIC_PERCENT`), so plagues travel along borders.

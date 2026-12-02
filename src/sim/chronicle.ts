@@ -12,7 +12,7 @@ import type { WarState } from "./war-state";
 import { RESEARCH_BRANCHES, RESEARCH_BRANCH_NAMES, type ResearchBranch } from "./research";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "eruption", "golden-age", "wonder-begun", "wonder-built", "wonder-lost", "disaster-relief", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "guarantee"] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "eruption", "golden-age", "wonder-begun", "wonder-built", "wonder-lost", "disaster-relief", "comet", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "guarantee"] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -147,6 +147,7 @@ const NOTABLE_EVENTS: { pattern: RegExp; kind: ChronicleEntryKind }[] = [
   { pattern: /^Gold rush in /, kind: "gold-rush" },
   { pattern: /^Wonder begun in /, kind: "wonder-begun" },
   { pattern: /^Wonder completed in /, kind: "wonder-built" },
+  { pattern: /^Comet in year /, kind: "comet" },
   { pattern: /^Disaster relief: /, kind: "disaster-relief" },
   { pattern: /^Wonder abandoned in /, kind: "wonder-lost" },
   { pattern: /^Volcanic eruption in /, kind: "eruption" },
@@ -290,6 +291,8 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
       // Wonder headlines also record the wonder key so it can be localized.
       const wonder = notable.kind === "wonder-begun" || notable.kind === "wonder-built" || notable.kind === "wonder-lost" ? WONDER_KINDS.find((kind) => event.message.includes(WONDER_NAMES[kind])) : undefined;
       if (wonder && names.length === 1) names.push(wonder);
+      // A comet belongs to no nation; its year is the only name.
+      if (notable.kind === "comet") names.push(/year (\d+)/.exec(event.message)![1]!);
       // Treaty events carry raw nation ids, so the English text is rebuilt from display names.
       const text = names.length === 2 && notable.kind === "research-pact" ? `${names[0]} and ${names[1]} signed a research pact.`
         : names.length === 2 && notable.kind === "disaster-relief" ? `${names[0]} sent relief to ${names[1]} after a disaster.`
