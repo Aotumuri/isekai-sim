@@ -5,7 +5,7 @@ import { chooseTourShot, createShotHistory, rememberShot, type CinemaShot } from
 import { createCameraMover, getNationBounds, type NationBounds } from "../render/view/camera-focus";
 import { getNationName } from "../sim/nation-identity";
 import type { Renderer } from "../render/renderer";
-import { MAJOR_KINDS } from "./chronicle-panel";
+import { CINEMA_HEADLINE_KINDS } from "./spectator-kinds";
 import { translateEventMessage } from "./event-translation";
 import { getUiLanguage, translateHeadline, tr } from "./i18n";
 import { loadPreference, savePreference } from "./ui-preferences";
@@ -122,7 +122,7 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
       if (!active) return;
       // Remember the newest major headline; it is shown once the current shot has had its minimum time.
       if (chronicle.version !== seenVersion) {
-        const fresh = chronicle.entries.slice(-(chronicle.version - seenVersion)).filter((entry) => MAJOR_KINDS.has(entry.kind) && entry.nationId);
+        const fresh = chronicle.entries.slice(-(chronicle.version - seenVersion)).filter((entry) => CINEMA_HEADLINE_KINDS.has(entry.kind) && entry.nationId);
         seenVersion = chronicle.version;
         pendingHeadline = fresh.at(-1) ?? pendingHeadline;
       }

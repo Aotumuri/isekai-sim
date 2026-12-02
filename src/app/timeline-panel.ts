@@ -1,9 +1,10 @@
 // Timeline and timelapse: replays recorded world maps so the rise and fall of powers can be watched like a film.
-import type { Chronicle, ChronicleEntryKind } from "../sim/chronicle";
+import type { Chronicle } from "../sim/chronicle";
 import { createTerritoryHistory, findNearestSnapshot, recordTerritoryHistory, tallySnapshot, type TerritoryHistory } from "../sim/territory-history";
 import { createTerritoryMapRenderer, type TerritoryMapRenderer } from "../render/territory-map-renderer";
 import { getNationColor } from "../render/nation-color";
 import { getNationName } from "../sim/nation-identity";
+import { SNAPSHOT_KINDS, TURNING_POINT_KINDS } from "./spectator-kinds";
 import { translateEventMessage } from "./event-translation";
 import { formatLocalizedDate, getUiLanguage, translateHeadline, tr } from "./i18n";
 import type { WorldState } from "../sim/world-state";
@@ -21,11 +22,7 @@ const CHART_SERIES = 7;
 /** Chart height in pixels. */
 const CHART_HEIGHT = 70;
 /** Most turning points listed. */
-const MILESTONE_LIMIT = 60;
-/** Headline kinds that mark a turning point in history. */
-const TURNING_POINT_KINDS: ReadonlySet<ChronicleEntryKind> = new Set(["era-began", "tech-era", "nation-risen", "nation-fell", "capital-fell", "world-war", "hegemon", "federation-formed", "revolution", "cold-war", "personal-union", "world-congress", "wonder-built"]);
-/** Headline kinds that trigger an extra snapshot so the moment is not missed. */
-const SNAPSHOT_KINDS: ReadonlySet<ChronicleEntryKind> = new Set(["era-began", "tech-era", "nation-fell", "nation-risen", "world-war", "hegemon"]);
+const MILESTONE_LIMIT = 80;
 
 /** Handle returned by attachTimelinePanel. */
 export interface TimelinePanel {
@@ -151,6 +148,13 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
       context.fillStyle = series.color;
       context.fill();
       series.shares.forEach((share, index) => { base[index]! += share; });
+    }
+    // Ticks along the top edge mark the turning points.
+    context.fillStyle = "rgba(255, 255, 255, 0.75)";
+    for (const entry of chronicle.entries) {
+      if (!TURNING_POINT_KINDS.has(entry.kind)) continue;
+      const index = findNearestSnapshot(history, entry.fastTick);
+      if (index >= 0) context.fillRect((index / (count - 1)) * width - 1, 0, 2, 14);
     }
     const cursorX = (selected / (count - 1)) * width;
     context.fillStyle = "#ffffff";

@@ -41,3 +41,10 @@ test("in peacetime the tour spotlights several different nations before repeatin
   }
   assert.ok(spotted.size >= 2, `spotted ${spotted.size}`);
 });
+
+test("spectator kinds cover the religion, commerce, colony and government moments and are valid headline kinds", async () => {
+  const { CINEMA_HEADLINE_KINDS, TURNING_POINT_KINDS, SNAPSHOT_KINDS } = await import("../../src/app/spectator-kinds");
+  const { CHRONICLE_KINDS } = await import("../../src/sim/chronicle");
+  for (const kind of ["holy-war", "colony-independence", "hub-captured", "federation-secession"]) assert.ok(CINEMA_HEADLINE_KINDS.has(kind as never), kind);
+  for (const kind of [...CINEMA_HEADLINE_KINDS, ...TURNING_POINT_KINDS, ...SNAPSHOT_KINDS]) assert.ok((CHRONICLE_KINDS as readonly string[]).includes(kind), `unknown kind ${kind}`);
+});

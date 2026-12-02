@@ -38,3 +38,7 @@ flowchart LR
 ## Capital fall shockwave
 
 When the chronicle reports `capital-fell`, expanding red rings play over that nation's capital for about 4 seconds (`src/render/draw/capital-fall-effect.ts`), so the event is visible even when the map is zoomed out.
+
+## Which moments count
+
+`src/app/spectator-kinds.ts` lists the headline kinds: the cinematic camera interrupts for the banner kinds plus holy wars, holy cities taken, schisms, hub captures, blockades, colonial self-rule and independence, naval supremacy, governorate independence, federation secession or dissolution; the timeline lists the major ones as turning points (also ticked on the share chart) and takes an extra territory snapshot for map-changing ones such as colonial independence and federations.
