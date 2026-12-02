@@ -1,0 +1,72 @@
+// Derives a bounded, human-readable world chronicle by diffing observable world state each tick.
+import { getNationName } from "./nation-identity";
+import { isNationActive } from "./nation-active";
+import type { NationId } from "../worldgen/nation";
+import type { WorldState } from "./world-state";
+
+/** Kinds of headline the chronicle can record. */
+export type ChronicleEntryKind = "war-declared" | "war-ended" | "nation-fell" | "nation-risen";
+
+/** One headline in the world chronicle. */
+export interface ChronicleEntry {
+  /** Fast tick at which the change was observed. */
+  fastTick: number;
+  kind: ChronicleEntryKind;
+  text: string;
+}
+
+/** Mutable observer state; kept outside WorldState so simulation signatures are unaffected. */
+export interface Chronicle {
+  entries: ChronicleEntry[];
+  /** Incremented whenever an entry is appended. */
+  version: number;
+  knownWarIds: Map<string, [NationId, NationId]>;
+  activeNationIds: Set<NationId> | null;
+}
+
+/** Maximum retained headlines. */
+export const CHRONICLE_LIMIT = 200;
+
+/**
+ * Creates an empty chronicle.
+ *
+ * @returns A chronicle with no entries and no baseline.
+ */
+export function createChronicle(): Chronicle {
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null };
+}
+
+function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string): void {
+  chronicle.entries.push({ fastTick, kind, text });
+  if (chronicle.entries.length > CHRONICLE_LIMIT) chronicle.entries.splice(0, chronicle.entries.length - CHRONICLE_LIMIT);
+  chronicle.version += 1;
+}
+
+/**
+ * Compares the world with the previous observation and appends headlines for wars and nations that changed.
+ * The first call only records the baseline.
+ *
+ * @param world The world to observe.
+ * @param chronicle The chronicle to update.
+ */
+export function observeChronicle(world: WorldState, chronicle: Chronicle): void {
+  const tick = world.time.fastTick;
+  const name = (id: NationId) => getNationName(world, id, "short");
+  const active = new Set(world.nations.filter(isNationActive).map((nation) => nation.id));
+  const baseline = chronicle.activeNationIds === null;
+  const wars = new Map(world.wars.filter((war) => !war.isTest).map((war) => [String(war.id), [war.aggressorId, war.defenderId] as [NationId, NationId]]));
+
+  for (const [id, [aggressor, defender]] of wars) {
+    if (chronicle.knownWarIds.has(id)) continue;
+    if (!baseline) append(chronicle, tick, "war-declared", `${name(aggressor)} went to war against ${name(defender)}.`);
+  }
+  for (const [id, [aggressor, defender]] of chronicle.knownWarIds) {
+    if (!wars.has(id)) append(chronicle, tick, "war-ended", `The war between ${name(aggressor)} and ${name(defender)} has ended.`);
+  }
+  if (chronicle.activeNationIds) {
+    for (const id of chronicle.activeNationIds) if (!active.has(id)) append(chronicle, tick, "nation-fell", `${name(id)} has vanished from the map.`);
+    for (const id of active) if (!chronicle.activeNationIds.has(id)) append(chronicle, tick, "nation-risen", `A new nation, ${name(id)}, has arisen.`);
+  }
+  chronicle.knownWarIds = wars;
+  chronicle.activeNationIds = active;
+}
