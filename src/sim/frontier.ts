@@ -42,6 +42,8 @@ export interface FrontierState {
   seaBattles?: { seaId: MesoRegionId; tick: number; winnerId: NationId }[];
   /** Last in-world year warships were commissioned. */
   lastProgramYear?: number;
+  /** Lands each nation was first to sight when its last discovery headline ran. */
+  discoveryMilestones?: Map<NationId, number>;
   /** Last in-world year colonies were reviewed. */
   lastColonyYear?: number;
 }

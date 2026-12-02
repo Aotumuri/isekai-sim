@@ -80,3 +80,29 @@ test("settlement attempts spend the treasury and never double-settle a land", ()
   assert.equal(land.settledBy, owner.id);
   assert.equal(getColonies(world).filter((colony) => colony.landId === land.id).length, 1);
 });
+
+test("a long-loyal thriving colony is integrated as an ordinary province", () => {
+  const { world, land, owner } = scene();
+  const colony = foundColony(world, owner.id, land);
+  colony.level = 4;
+  colony.foundedYear = -30;
+  for (let year = 1; year < 40 && getColonies(world, owner.id).length; year++) {
+    yearStep(world, year);
+    colony.loyalty = 95;
+    updateColonies(world);
+  }
+  assert.equal(getColonies(world, owner.id).length, 0);
+  assert((world.events ?? []).some((event) => event.message.startsWith("Colony integrated in ")));
+});
+
+test("pirates seize the tribute of a colony whose mother country cannot escort it", () => {
+  const { world, land, owner } = scene();
+  const colony = foundColony(world, owner.id, land);
+  world.piracy = { havens: new Map([["haven-x", { id: "haven-x", crew: "Black Tide", landId: land.id, seaId: world.mesoRegions.find((region) => region.type === "sea")!.id, strength: 3, foundedYear: 0, raids: 0, loot: 0 }]]), nextNumber: 1 };
+  for (let year = 1; year < 80 && !(world.events ?? []).some((event) => event.message.startsWith("Treasure fleet lost in ")); year++) {
+    yearStep(world, year);
+    colony.loyalty = 90;
+    updateColonies(world);
+  }
+  assert((world.events ?? []).some((event) => event.message.startsWith("Treasure fleet lost in ")));
+});

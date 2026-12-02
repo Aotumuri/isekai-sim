@@ -5,7 +5,7 @@ import type { NationId } from "../worldgen/nation";
 export const FRONTIER_CHRONICLE_KINDS = [
   "land-discovered", "expedition-lost", "colony-founded", "colony-failed", "colony-grew", "colony-unrest", "colony-self-rule",
   "colony-crushed", "colony-independence", "colony-granted", "naval-supremacy", "naval-supremacy-lost",
-  "colony-rivalry", "privateers", "pirate-haven", "pirate-raid", "pirate-tribute", "pirate-routed", "pirate-free-port", "sea-battle",
+  "treasure-fleet-lost", "colony-rivalry", "colony-integrated", "colony-fever", "discovery-leader", "privateers", "pirate-haven", "pirate-raid", "pirate-tribute", "pirate-routed", "pirate-free-port", "sea-battle",
 ] as const;
 
 /** One of the frontier chronicle kinds. */
@@ -43,6 +43,14 @@ const RULES: readonly FrontierRule[] = [
     text: (n) => `${n[1]} settled ${n[2]}, which ${n[0]} had sighted first.` },
   { kind: "privateers", pattern: /^Privateers in .+?: .+? plundered the shipping of /, nations: 2,
     text: (n) => `${n[0]}'s privateers plundered the shipping of ${n[1]}.` },
+  { kind: "colony-integrated", pattern: /^Colony integrated in .+?: (\w+) became an ordinary province\.$/, nations: 1,
+    text: (n) => `${n[1]} has been integrated into ${n[0]} as an ordinary province.` },
+  { kind: "colony-fever", pattern: /^Colonial fever in .+?: fever struck the settlers at (\w+)\.$/, nations: 1,
+    text: (n) => `Fever struck the settlers at ${n[1]}, a colony of ${n[0]}.` },
+  { kind: "discovery-leader", pattern: /^Age of Discovery in .+?: it has been first to sight (\d+) unknown lands\.$/, nations: 1,
+    text: (n) => `${n[0]} leads the age of discovery, first to sight ${n[1]} unknown lands.` },
+  { kind: "treasure-fleet-lost", pattern: /^Treasure fleet lost in .+?: the (.+?) seized the tribute of (\w+)\.$/, nations: 1,
+    text: (n) => `The ${n[1]} seized the treasure fleet of ${n[0]} bound home from ${n[2]}.` },
   { kind: "colony-unrest", pattern: /^Colonial unrest in .+?: (\w+) grows restless/, nations: 1,
     text: (n) => `${n[1]} grows restless under the rule of ${n[0]}.` },
   { kind: "colony-self-rule", pattern: /^Colonial self-rule in .+?: (\w+) won wide self-rule\.$/, nations: 1,

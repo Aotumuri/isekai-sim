@@ -11,6 +11,7 @@ import { isNationActive } from "./nation-active";
 import { getNationCharacter } from "./nation-character";
 import { identityHash } from "./nation-identity";
 import { getNavalPower, getNavalSupremacyHolder } from "./naval-power";
+import { getPirateHavens } from "./piracy";
 import { createNationResourceFlow, createNationResources, type NationRuntime } from "./nation-runtime";
 import { getRelation } from "./diplomacy";
 import { establishRevolutionaryGovernment } from "./politics";
@@ -61,6 +62,16 @@ export const SETTLE_RETRY_SLOW_TICKS = 72;
 /** Loyalty below which a colony may seek independence, and the yearly chance (percent). */
 export const INDEPENDENCE_LOYALTY = 28;
 export const INDEPENDENCE_PERCENT = 45;
+
+/** Chance (percent) that a pirate haven stronger than the escort seizes a colony's yearly tribute. */
+export const TREASURE_SEIZURE_PERCENT = 30;
+
+/** Yearly chance (percent) of fever in a level 1-2 colony. */
+export const FEVER_PERCENT = 6;
+
+/** Loyalty and age (years) at which a thriving colony is integrated as an ordinary province. */
+export const INTEGRATION_LOYALTY = 70;
+export const INTEGRATION_AGE = 25;
 
 /** Years between colonial unrest headlines for the same mother country. */
 export const UNREST_ANNOUNCE_YEARS = 3;
@@ -346,10 +357,31 @@ function reviewColony(world: WorldState, colony: Colony, year: number): void {
     seedColonists(world, owner, colony.regionIds, 1 + level);
     recordSimulationEvent(world, { category: "politics", nationIds: [owner.id], message: `Colony grew in ${owner.id}: ${colony.name} became a ${level >= 4 ? "thriving province" : level === 3 ? "colony" : "settlement"}.` });
   }
+  // Fever sometimes strikes young settlements.
+  if (colony.level <= 2 && identityHash(`${world.worldSeed ?? 0}:${colony.id}:fever:${year}`) % 100 < FEVER_PERCENT) {
+    colony.loyalty = Math.max(0, colony.loyalty - 10);
+    recordSimulationEvent(world, { category: "politics", nationIds: [owner.id], message: `Colonial fever in ${owner.id}: fever struck the settlers at ${colony.name}.` });
+  }
+  // A long-loyal thriving province stops being a colony.
+  if (colony.level >= 4 && colony.loyalty >= INTEGRATION_LOYALTY && year - colony.foundedYear >= INTEGRATION_AGE) {
+    for (const macro of world.macroRegions) if (macro.nationId === owner.id && macro.mesoRegionIds.some((id) => colony.regionIds.includes(id))) macro.isCore = true;
+    world.frontier!.colonies.delete(colony.id);
+    recordSimulationEvent(world, { category: "politics", nationIds: [owner.id], message: `Colony integrated in ${owner.id}: ${colony.name} became an ordinary province.` });
+    return;
+  }
   const land = world.frontier!.lands.get(colony.landId);
   const income = Math.round((land?.richness ?? 1) * colony.level * COLONY_INCOME_FACTOR * 10) / 10;
   colony.lastIncome = income;
-  if (owner.treasury) owner.treasury.balance += income;
+  // Pirates may seize a treasure fleet that a weak navy cannot escort.
+  const haven = getPirateHavens(world).find((item) => getNavalPower(world, owner.id) < item.strength &&
+    identityHash(`${world.worldSeed ?? 0}:${colony.id}:treasure:${year}`) % 100 < TREASURE_SEIZURE_PERCENT);
+  if (haven) {
+    haven.loot += income;
+    haven.strength += 0.3;
+    colony.lastIncome = 0;
+    recordSimulationEvent(world, { category: "military", nationIds: [owner.id],
+      message: `Treasure fleet lost in ${owner.id}: the ${haven.crew} seized the tribute of ${colony.name}.` });
+  } else if (owner.treasury) owner.treasury.balance += income;
   // Colonial cargoes include fuel for the mother country's fleet, up to a stockpile cap.
   owner.resources.fuel = Math.min(COLONY_FUEL_CAP, owner.resources.fuel + income * COLONY_FUEL_FACTOR);
   const target = getLoyaltyTarget(world, colony, owner);

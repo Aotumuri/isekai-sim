@@ -33,6 +33,8 @@ flowchart LR
 - **Loyalty** drifts toward a target lowered by distance from the capital, the mother country's unrest and wars, level and age, and raised by its fleet and by naval supremacy. Below 45 the headline "Colonial unrest" appears.
 - Below 28 a colony of level 2 or more may seek independence each year (45%). A mother with a dominant fleet crushes the revolt, a cooperative one grants self-rule, a very cooperative one grants independence peacefully, and the rest face a **war of independence** (`colonial-independence`) against a freshly founded nation with a small garrison. A conquered colony changes owner and resents it.
 
+Young colonies may suffer fever (6% a year, loyalty −10). A thriving province that has stayed loyal (70 or more) for 25 years is integrated as an ordinary core province. A nation that is first to sight 3, 6, 9 … lands earns an Age of Discovery headline. Pirate havens stronger than a mother country's fleet may seize a colony's yearly tribute (30%).
+
 Hooks for other systems: `getColonies`, `findColonyAt`, `foundNationOnProvince`.
 
 ## Sea power (`naval-power.ts`, `sea-battles.ts`)

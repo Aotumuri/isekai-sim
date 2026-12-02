@@ -28,6 +28,9 @@ export interface Expedition {
 /** Slow ticks between expedition reviews (about a season). */
 export const EXPLORATION_INTERVAL = 9;
 
+/** Lands a nation must be first to sight for each Age of Discovery headline. */
+export const DISCOVERY_MILESTONE_STEP = 3;
+
 /** Treasury cost of fitting out one expedition. */
 export const EXPEDITION_COST = 4;
 
@@ -133,6 +136,13 @@ function resolveExpedition(world: WorldState, expedition: Expedition, distance: 
     land.discoveredYear = Math.floor(world.time.fastTick / 365);
     recordSimulationEvent(world, { category: "military", nationIds: [expedition.nationId],
       message: `Land discovered in ${expedition.nationId}: Captain ${expedition.captain} sighted unclaimed ${land.name}.` });
+    const firsts = getFrontierLands(world).filter((item) => item.discoveredBy[0] === expedition.nationId).length;
+    const milestones = frontier.discoveryMilestones ??= new Map();
+    if (firsts >= DISCOVERY_MILESTONE_STEP && firsts >= (milestones.get(expedition.nationId) ?? 0) + DISCOVERY_MILESTONE_STEP) {
+      milestones.set(expedition.nationId, firsts);
+      recordSimulationEvent(world, { category: "military", nationIds: [expedition.nationId],
+        message: `Age of Discovery in ${expedition.nationId}: it has been first to sight ${firsts} unknown lands.` });
+    }
   } else {
     recordSimulationEvent(world, { category: "military", nationIds: [expedition.nationId],
       message: `Expedition arrived in ${expedition.nationId}: Captain ${expedition.captain} reached ${land.name}, already known to others.` });
