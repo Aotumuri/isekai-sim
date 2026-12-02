@@ -29,7 +29,7 @@ import { offerPeace } from "../sim/diplomatic-peace";
 import { sendArmsAid } from "../sim/arms-aid";
 import { refitUnit } from "../sim/equipment-development";
 import { proposeResourceTrade, TRADE_RESOURCE_VALUES, type TradeResource } from "../sim/international-trade";
-import { getNationalDesign, getResearchCost, getResearchPortfolio, getEquipmentResearchPriorities, getNationalResearchSummary, getResearchSpecialty, EQUIPMENT_FAMILIES, FAMILY_RESEARCH_BRANCHES, type EquipmentFamily, type ResearchPriority,
+import { getNationalDesign, getResearchCost, getResearchPortfolio, getEquipmentResearchPriorities, getNationalResearchSummary, getResearchSpecialty, hasDoctrineAffinity, EQUIPMENT_FAMILIES, FAMILY_RESEARCH_BRANCHES, type EquipmentFamily, type ResearchPriority,
   type ResearchBranch, type ResearchPortfolio } from "../sim/research";
 import { createSimulationSettings, getWarDeclarationMode } from "../sim/simulation-settings";
 import { licenseTechnology } from "../sim/technology-exchange";
@@ -238,7 +238,7 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
     setText("research-specialty", specialty ? tr("researchSpecialtyLine", BRANCH_NAMES[specialty.branch], EQUIPMENT_NAMES[specialty.family], specialty.level) : tr("researchNoSpecialty"));
     view("research").innerHTML = FAMILY_RESEARCH_BRANCHES[family].map((branch) => {
       const cost = getResearchCost(portfolio, branch), percent = Math.min(100, portfolio.progress[branch] / cost * 100);
-      return `<div class="society-research-row"><span>${BRANCH_NAMES[branch]}</span><b>Lv.${portfolio.levels[branch]}</b><progress aria-label="${tr("researchProgressAria", BRANCH_NAMES[branch])}" max="100" value="${percent}"></progress><small>${Math.floor(percent)}%</small></div>`;
+      return `<div class="society-research-row"><span>${BRANCH_NAMES[branch]}${hasDoctrineAffinity(world, a, branch) ? `<abbr title="${tr("doctrineAffinityHint")}"> ★</abbr>` : ""}</span><b>Lv.${portfolio.levels[branch]}</b><progress aria-label="${tr("researchProgressAria", BRANCH_NAMES[branch])}" max="100" value="${percent}"></progress><small>${Math.floor(percent)}%</small></div>`;
     }).join("");
     setText("program-description", tr(DESCRIPTION_KEYS[family]));
     if (!panel.querySelector<HTMLElement>('[data-pane="politics"]')?.hidden) politics.update(nation);

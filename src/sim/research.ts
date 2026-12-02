@@ -7,7 +7,7 @@ import { spendTreasury } from "./treasury";
 import { buildWarAdjacency, type WarAdjacency } from "./war-state";
 import type { NationId } from "../worldgen/nation";
 import type { UnitType } from "./unit";
-import { getNationCharacter } from "./nation-character";
+import { getNationCharacter, type NationalDoctrine } from "./nation-character";
 import { isNationActive, isNationPresent } from "./nation-active";
 import type { NationResources, NationRuntime } from "./nation-runtime";
 import { getManualGovernmentId } from "./player-nation";
@@ -127,15 +127,31 @@ export function getNationalDesign(world: WorldState, nationId: NationId, family:
   if (!world.research?.byNationId.has(nationId)) return designFromResearch(nationId, emptyResearchLevels(), family);
   return designFromResearch(nationId, getResearchPortfolio(world, nationId, family).levels, family);
 }
+/** Branches each national doctrine favors in its research. */
+export const DOCTRINE_PREFERRED_BRANCHES: Record<NationalDoctrine, readonly ResearchBranch[]> = {
+  expansionist: ["firepower", "mobility", "handling"], merchant: ["materials", "production", "capacity"],
+  technocrat: ["firepower", "reliability", "logistics"], guardian: ["armor", "reliability", "handling"],
+  pragmatist: ["materials", "fuel", "production"], isolationist: ["reliability", "armor", "materials"],
+};
+/** Extra research progress a nation earns in a branch its doctrine favors. */
+export const DOCTRINE_AFFINITY_BONUS = 0.25;
+
+/**
+ * Tells whether a nation's doctrine favors a research branch.
+ *
+ * @param world World to read.
+ * @param nationId Nation to inspect.
+ * @param branch Research branch.
+ * @returns True when the branch is one of the doctrine's favored branches.
+ */
+export function hasDoctrineAffinity(world: WorldState, nationId: NationId, branch: ResearchBranch): boolean {
+  return DOCTRINE_PREFERRED_BRANCHES[getNationCharacter(world, nationId).doctrine].includes(branch);
+}
+
 export function getResearchPriorities(world: WorldState, nationId: NationId, family: EquipmentFamily = "Infantry"): ResearchLevels {
   const character = getNationCharacter(world, nationId), weights = emptyResearchLevels();
   for (const branch of FAMILY_RESEARCH_BRANCHES[family]) weights[branch] = 1;
-  const preferred: Record<typeof character.doctrine, ResearchBranch[]> = {
-    expansionist: ["firepower", "mobility", "handling"], merchant: ["materials", "production", "capacity"],
-    technocrat: ["firepower", "reliability", "logistics"], guardian: ["armor", "reliability", "handling"],
-    pragmatist: ["materials", "fuel", "production"], isolationist: ["reliability", "armor", "materials"],
-  };
-  for (const branch of preferred[character.doctrine]) if (weights[branch]) weights[branch] += 1.5;
+  for (const branch of DOCTRINE_PREFERRED_BRANCHES[character.doctrine]) if (weights[branch]) weights[branch] += 1.5;
   const nation = world.nations.find((item) => item.id === nationId);
   if (nation && nation.resources.steel < 30) weights.materials += 2;
   if (nation && nation.resourceFlow.delta.fuel < 0 && weights.fuel) weights.fuel += 3;
@@ -258,7 +274,7 @@ function advanceResearch(world: WorldState, nationId: NationId, { family, progra
   program.status = "researching";
   for (const branch of branches) {
     if (!priorities[branch]) continue;
-    program.progress[branch] += science * priorities[branch] / sum;
+    program.progress[branch] += science * priorities[branch] / sum * (hasDoctrineAffinity(world, nationId, branch) ? 1 + DOCTRINE_AFFINITY_BONUS : 1);
     const cost = getResearchCost(program, branch);
     if (program.progress[branch] + 1e-9 < cost || !Number.isSafeInteger(program.levels[branch] + 1)) continue;
     program.progress[branch] = Math.max(0, program.progress[branch] - cost);

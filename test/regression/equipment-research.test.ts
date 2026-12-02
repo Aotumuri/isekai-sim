@@ -186,3 +186,13 @@ test("a nation's research specialty is its strongest branch of at least level 3"
   root.levels.handling = 4;
   assert.deepEqual(getResearchSpecialty(world, id), { branch: "handling", family: "Infantry", level: 4 });
 });
+
+test("a branch favored by the doctrine advances faster than an unfavored one", async () => {
+  const { hasDoctrineAffinity, DOCTRINE_PREFERRED_BRANCHES } = await import("../../src/sim/research");
+  const { getNationCharacter } = await import("../../src/sim/nation-character");
+  const world = createSocietyWorld();
+  const id = world.nations[0]!.id;
+  const favored = DOCTRINE_PREFERRED_BRANCHES[getNationCharacter(world, id).doctrine][0]!;
+  assert.equal(hasDoctrineAffinity(world, id, favored), true);
+  assert.equal(hasDoctrineAffinity(world, id, "capacity") && hasDoctrineAffinity(world, id, "fuel") && hasDoctrineAffinity(world, id, "logistics") && hasDoctrineAffinity(world, id, "firepower"), false);
+});
