@@ -194,3 +194,28 @@ test("mutually accepted goal recognition respects maturity and yields to urgent 
     assert(!world.wars.includes(war));
   }
 });
+
+test("an aggressive victor holding many districts demands more than its single opening goal", () => {
+  const results: number[] = [];
+  for (const aggression of [0.1, 1]) {
+    const { world, a, b, negotiation, parcel } = scene();
+    const goal = parcel(b.id);
+    world.settings!.warCampaignEnabled = true;
+    updateWarCampaigns(world);
+    const campaign = world.warCampaigns!.byNationId.get(a.id)!;
+    campaign.objectives.find((item) => item.opponentId === b.id)!.regionIds = [goal];
+    campaign.mode = "consolidate";
+    Object.assign(campaign.constraints, { foodDays: Infinity, casualtyFraction: 0, objectivesSecured: true });
+    a.character = { doctrine: "merchant", aggression, cooperation: aggression > 0.5 ? 0 : 0.9, innovation: 0.5, thrift: 0.5 };
+    const capital = b.capitalMesoId;
+    for (const [region, owner] of getOwnerByMesoId(world)) if (owner === b.id && region !== capital) world.occupation.mesoById.set(region, a.id);
+    world.occupation.version++;
+    negotiation.offers.get(a.id)!.terms = { ...whitePeaceTerms(), demandedWeapons: 50 };
+    negotiation.offers.get(b.id)!.revisedAtSlowTick = 30;
+    negotiation.automatic.set(b.id, false);
+    world.time.slowTick = 30; world.time.fastTick = 300;
+    updateWarNegotiations(world);
+    results.push(negotiation.offers.get(a.id)!.terms.demandedRegionIds.length);
+  }
+  assert.ok(results[1]! > results[0]!, `aggressive ${results[1]} vs meek ${results[0]}`);
+});
