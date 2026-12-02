@@ -141,6 +141,27 @@ test("cut-off survivors become prisoners and are credited once after negotiated 
   assert(!world.units.includes(defender));
 });
 
+test("prisoners of an exiled government wait for its restoration instead of being lost", () => {
+  const { world, home, enemy, defender } = createBattlefield(true);
+  updateBattles(world);
+  const state = world.defeatedFormations!;
+  const { manpower } = home.resources;
+  assert(proposePeaceTerms(world, home.id, enemy.id, whitePeaceTerms()));
+  assert(acceptPeaceOffer(world, enemy.id, home.id));
+  const macroRegionIds = home.macroRegionIds;
+  home.macroRegionIds = [];
+  world.exileGovernments = { version: 0, byNationId: new Map([[home.id, { nationId: home.id, hostId: enemy.id, homelandIds: [], enemyIds: [],
+    status: "exiled", establishedAtSlowTick: 0, reserveUnits: [], arrivesAtSlowTick: 0, evacuatedUnits: 0, restoredDistricts: 0, graceUntilSlowTick: 0 }]]) };
+  for (let tick = 20; tick <= 80; tick += 10) { world.time.slowTick = tick; repatriatePrisoners(world); }
+  assert.equal(state.prisoners.size, 1);
+  assert.equal(state.displacedManpower, 0);
+  home.macroRegionIds = macroRegionIds;
+  world.exileGovernments.byNationId.get(home.id)!.status = "restored";
+  world.time.slowTick = 200; repatriatePrisoners(world); repatriatePrisoners(world);
+  assert.equal(state.prisoners.size, 0);
+  assert.equal(home.resources.manpower, manpower + defender.manpower);
+});
+
 test("an advancing enemy can intercept the withdrawal before the survivors rally", () => {
   const { world, defender, attacker, rally } = createBattlefield(false);
   updateBattles(world);

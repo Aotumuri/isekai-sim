@@ -29,3 +29,7 @@ node --expose-gc --import tsx test/benchmark/campaign-integration-smoke.ts stale
 | Unequal war 790 | 500 | 13,128 / 4,775 / 0 / 13,128 | 0.41 → 0.42 | 30 → 30 |
 
 World map 792 の発生・継続戦争は両方とも10件。ピーク部隊数は856から846になった。Stalemate breaker 790 は両方とも講和した。792 の戦争は両方で終了し、新方式では講和成立を経ず、続く再実行でも世界、キャンペーン、人員のハッシュが一致した。CPU は各ケースの直列実行による単回測定の目安で、同じシードでも新方式では戦況が分岐するため機能単体の負荷とは区別する。
+
+## 亡命政府と捕虜
+
+本国が亡命政府（`status: "exiled"`）になっている捕虜群は、受け入れ先がないため `displacedManpower` に落とさず、`repatriatePrisoners` が捕虜のまま保持し続ける。亡命政府が復帰すれば通常どおり本国の人員プールへ帰還し、解散（dissolved）した場合は従来どおり離散として会計される。

@@ -198,6 +198,10 @@ export function repatriatePrisoners(world: WorldState): void {
       creditReturnedPrisoners(state, home, group.manpower);
       recordSimulationEvent(world, { category: "military", nationIds: [group.captor, home.id],
         message: `${Math.round(group.manpower)} prisoners returned from ${group.captor} to the manpower pool of ${home.id}.` });
+    } else if (world.exileGovernments?.byNationId.get(group.home)?.status === "exiled") {
+      // An exiled government cannot take the men back yet, so they stay in captivity until it is restored or dissolved.
+      group.releaseAt = now + REPATRIATION_DELAY;
+      continue;
     } else {
       state.displacedManpower += group.manpower;
       recordSimulationEvent(world, { category: "military", nationIds: [group.captor, group.home],
