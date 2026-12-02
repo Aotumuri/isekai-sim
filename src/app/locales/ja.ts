@@ -48,6 +48,7 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   optCountryNames: " 国名",
   optOccupation: " 占領オーバーレイ",
   optFarmland: " 農地",
+  optEraTint: "時代の色合い",
   selectNationFirst: "先に地図で国を選択してください。",
   govInExile: "亡命政府 · 受け入れ国: {0} · ",
   nonAligned: "非同盟",

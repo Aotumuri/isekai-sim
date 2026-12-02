@@ -109,3 +109,5 @@ When one nation first holds at least 30% of all active land (with four or more n
 ## Technological ages
 
 The world's age (dawn, early arms, industrial, mechanized, modern) follows the leading national research total, with thresholds 0, 6, 15, 30 and 55 (`src/sim/tech-era.ts`). The top bar shows the current age, and each new age adds a `tech-era` headline once.
+
+The map also gets a faint edge vignette tinted by the current age (`body[data-tech-era]`, a non-interactive overlay under every panel). It can be turned off with "Age tint" in the map display settings.

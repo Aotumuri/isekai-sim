@@ -76,6 +76,7 @@ export function attachTopBar(root: HTMLElement, clock: SimClock, toggleDrawer: (
     setTechEra: (era) => {
       techEra.textContent = tr("techEraBadge", tr(ERA_KEYS[era]));
       techEra.title = tr("techEraTitle");
+      document.body.dataset.techEra = era;
     },
     update: (time, state) => {
       const key = `${time.fastTick}|${state.paused}|${state.speedIndex}`;

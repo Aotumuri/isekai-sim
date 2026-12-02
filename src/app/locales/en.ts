@@ -47,6 +47,7 @@ export const EN_MESSAGES = {
   optCountryNames: " Country names",
   optOccupation: " Occupation overlay",
   optFarmland: " Agricultural land",
+  optEraTint: " Age tint",
   selectNationFirst: "Select a nation on the map first.",
   govInExile: "Government in exile · Host: {0} · ",
   nonAligned: "Non-aligned",

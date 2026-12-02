@@ -39,7 +39,7 @@ export function attachMapControls(root: HTMLElement, renderer: Renderer, world: 
   debug: FrontDebugOverlay, society: { openDiplomacy: () => void; openFactions: () => void; close: () => void }, onRegionSelected?: (id: MesoRegionId | null) => void): { update: () => void } {
   const controls = document.createElement("section"); controls.className = "map-controls"; controls.setAttribute("aria-label", tr("mapDisplayLabel"));
   controls.innerHTML = `<nav class="map-mode-buttons" aria-label="${tr("mapModesLabel")}"><button type="button" data-map-mode="political">${tr("modePolitical")}</button><button type="button" data-map-mode="terrain">${tr("modeTerrain")}</button><button type="button" data-map-mode="diplomacy">${tr("modeDiplomacy")} <kbd>E</kbd></button><button type="button" data-map-mode="factions">${tr("modeFactions")}</button><button type="button" data-map-mode="claims">${tr("modeClaims")} <kbd>C</kbd></button>${POPULATION_DIMENSIONS.map((mode, index) => `<button type="button" data-map-mode="${mode}">${getPopulationLabel(mode)} <kbd>${POPULATION_KEYS[index]}</kbd></button>`).join("")}<button type="button" data-map-mode="debug">${tr("modeDebug")} <kbd>F</kbd></button></nav>
-    <details class="map-display-options"><summary>${tr("displaySettings")}</summary><label><input type="checkbox" data-map-option="provinceBorders" checked>${tr("optProvinceBorders")}</label><label><input type="checkbox" data-map-option="districtBorders">${tr("optDistrictGrid")}</label><label><input type="checkbox" data-map-option="labels" checked>${tr("optCountryNames")}</label><label><input type="checkbox" data-map-option="occupations" checked>${tr("optOccupation")}</label><label><input type="checkbox" data-map-option="farmland">${tr("optFarmland")}</label></details>
+    <details class="map-display-options"><summary>${tr("displaySettings")}</summary><label><input type="checkbox" data-map-option="provinceBorders" checked>${tr("optProvinceBorders")}</label><label><input type="checkbox" data-map-option="districtBorders">${tr("optDistrictGrid")}</label><label><input type="checkbox" data-map-option="labels" checked>${tr("optCountryNames")}</label><label><input type="checkbox" data-map-option="occupations" checked>${tr("optOccupation")}</label><label><input type="checkbox" data-map-option="farmland">${tr("optFarmland")}</label><label><input type="checkbox" data-era-tint checked>${tr("optEraTint")}</label></details>
     <div class="map-selection" data-map-view="selection"></div><div class="map-legend" data-map-view="legend"></div><p class="map-message" role="status" data-map-view="message"></p>`;
   root.appendChild(controls);
   // Tooltips explain what each map mode colours.
@@ -59,6 +59,8 @@ export function attachMapControls(root: HTMLElement, renderer: Renderer, world: 
     if (button.dataset.mapAction === "factions") society.openFactions();
   });
   controls.addEventListener("change", (event) => {
+    const tint = event.target as HTMLInputElement;
+    if (tint.dataset.eraTint !== undefined) document.body.classList.toggle("era-tint-off", !tint.checked);
     const input = event.target as HTMLInputElement, key = input.dataset.mapOption as "provinceBorders" | "districtBorders" | "labels" | "occupations" | "farmland";
     if (key) { const state = getMapView(world); state[key] = input.checked; state.revision += 1; update(true); }
   });
