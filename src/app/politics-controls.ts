@@ -1,6 +1,6 @@
 import { tr } from "./i18n";
 import { translateSimText } from "./event-translation";
-import { getDoctrineName } from "./ui-names";
+import { getDoctrineName, getIdeologyName } from "./ui-names";
 import { foreignBackingLabel, regionalNegotiationLabel } from "../render/political-negotiation-labels";
 import { getOwnerByMesoId } from "../sim/world-cache";
 import { remainingDaysUntilSlowTick, slowTicksToDays } from "../sim/time";
@@ -138,7 +138,7 @@ export function attachPoliticsControls(
     update(nation: NationRuntime): void {
       if (root.contains(document.activeElement) && document.activeElement?.matches("[data-expulsion-target]")) return;
       const politics = getNationalPolitics(world, nation);
-      const ideologies = new Map(getIdeologies(world).map((item) => [item.id, item.name]));
+      const ideologies = new Map(getIdeologies(world).map((item) => [item.id, getIdeologyName(item)]));
       const name = (id: string) => esc(ideologies.get(id) ?? id);
       const character = getNationCharacter(world, nation.id);
       const democracy = politics.system === "democracy";
