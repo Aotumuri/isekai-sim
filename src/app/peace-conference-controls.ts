@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { DEFAULT_TRUCE_DAYS } from "../sim/diplomatic-time";
 import { DAYS_PER_YEAR, remainingDaysUntilSlowTick } from "../sim/time";
 import { getNationName } from "../sim/nation-identity";
@@ -7,10 +8,10 @@ import type { NationId } from "../worldgen/nation";
 
 export function attachPeaceConferenceControls(root: HTMLElement, world: WorldState,
   selected: () => NationId, partner: () => NationId, feedback: (message: string) => void) {
-  root.innerHTML = `<h2>Joint peace conference</h2><p class="society-note" data-conference-status></p>
-    <div class="society-actions"><button type="button" data-conference-action="open">Invite both sides</button>
-    <button type="button" data-conference-action="accept">Consent to joint peace</button>
-    <button type="button" data-conference-action="decline">Decline / withdraw</button></div>`;
+  root.innerHTML = `<h2>${tr("pcTitle")}</h2><p class="society-note" data-conference-status></p>
+    <div class="society-actions"><button type="button" data-conference-action="open">${tr("pcInvite")}</button>
+    <button type="button" data-conference-action="accept">${tr("pcConsent")}</button>
+    <button type="button" data-conference-action="decline">${tr("pcDecline")}</button></div>`;
   const status = root.querySelector<HTMLElement>("[data-conference-status]")!;
   const button = (name: string) => root.querySelector<HTMLButtonElement>(`[data-conference-action="${name}"]`)!;
   let activeId: number | undefined;
@@ -29,20 +30,20 @@ export function attachPeaceConferenceControls(root: HTMLElement, world: WorldSta
     const name = (nation: NationId) => getNationName(world, nation);
     const invited = [...new Set(wars.flatMap((war) => [war.nationAId, war.nationBId]))];
     status.textContent = active
-      ? `${active.wars.length} wars · ${remainingDaysUntilSlowTick(world.time.fastTick, active.expiresAt)} days left. ${active.participants.map((nation) =>
-        `${name(nation)} (${active.approvals.has(nation) ? "consented" : "pending"})`).join(", ")}. Terms: return occupations and sign a ${DEFAULT_TRUCE_DAYS / DAYS_PER_YEAR}-year truce in every listed war.`
-      : `Invite ${invited.map(name).join(", ")} to settle ${wars.length} wars. Every participant must consent to status-quo peace. Other wars continue.`;
+      ? tr("pcStatusActive", active.wars.length, remainingDaysUntilSlowTick(world.time.fastTick, active.expiresAt), active.participants.map((nation) =>
+        `${name(nation)} (${active.approvals.has(nation) ? tr("pcConsented") : tr("pcPending")})`).join(", "), DEFAULT_TRUCE_DAYS / DAYS_PER_YEAR)
+      : tr("pcStatusInvite", invited.map(name).join(", "), wars.length);
   }
 
   button("open").addEventListener("click", () => {
-    feedback(openPeaceConference(world, selected(), partner()) ? "Joint peace invitations sent." : "These wars cannot join a new conference.");
+    feedback(openPeaceConference(world, selected(), partner()) ? tr("pcFbInvited") : tr("pcFbCannot"));
     update();
   });
   for (const [action, accept] of [["accept", true], ["decline", false]] as const) button(action).addEventListener("click", () => {
     if (activeId === undefined) return;
     const accepted = respondToPeaceConference(world, activeId, selected(), accept);
     const stillOpen = world.peaceConferences?.some((item) => item.id === activeId);
-    feedback(accepted ? accept ? stillOpen ? "Consent recorded." : "Joint peace signed." : "Conference declined." : "This conference is no longer available.");
+    feedback(accepted ? accept ? stillOpen ? tr("pcFbConsent") : tr("pcFbSigned") : tr("pcFbDeclined") : tr("pcFbGone"));
     update();
   });
   return { update };
