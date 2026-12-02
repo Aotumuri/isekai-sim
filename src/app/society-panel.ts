@@ -34,7 +34,8 @@ import { getNationalDesign, getResearchCost, getResearchPortfolio, getEquipmentR
 import { createSimulationSettings, getWarDeclarationMode } from "../sim/simulation-settings";
 import { licenseTechnology } from "../sim/technology-exchange";
 import { isNationActive, isNationPresent } from "../sim/nation-active";
-import { getBranchName, getDoctrineName, getFamilyName, getResourceName, getTreatyName } from "./ui-names";
+import { getWarCampaign } from "../sim/war-campaign/state";
+import { getCampaignModeName, getCampaignReasonName, getBranchName, getDoctrineName, getFamilyName, getResourceName, getTreatyName } from "./ui-names";
 import { formatLocalizedDate, getUiLanguage, tr } from "./i18n";
 import { translateEventMessage, translateSimText } from "./event-translation";
 import type { SimClock } from "../sim/time";
@@ -184,7 +185,7 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
     setText("mode", mode === "diplomacy" ? tr("modeDiplomacyOn") : mode === "legacy" ? tr("modeLegacyOn") : tr("modeNone"));
     const navy = summarizeNavy(world, a);
     const character = getNationCharacter(world, a), relation = world.diplomacy?.relations.get(relationKey(a, b));
-    view("country").innerHTML = `<strong>${n(a)}</strong><span>${tr("countryLine", getDoctrineName(character.doctrine), esc(getIdeologyName(getNationIdeology(world, a))), Math.floor(world.diplomacy?.influenceByNationId.get(a) ?? 30))}</span><small>${tr("stockLine", Math.floor(nation.resources.steel), Math.floor(nation.resources.fuel), Math.floor(nation.resources.weapons))}</small><small>${tr("warLine", Math.round(Math.min(1, Math.max(0, nation.warCooperation)) * 100), navy.combatShips, navy.transports)}</small>`;
+    view("country").innerHTML = `<strong>${n(a)}</strong><span>${tr("countryLine", getDoctrineName(character.doctrine), esc(getIdeologyName(getNationIdeology(world, a))), Math.floor(world.diplomacy?.influenceByNationId.get(a) ?? 30))}</span><small>${tr("stockLine", Math.floor(nation.resources.steel), Math.floor(nation.resources.fuel), Math.floor(nation.resources.weapons))}</small>${campaignLine(world, a)}<small>${tr("warLine", Math.round(Math.min(1, Math.max(0, nation.warCooperation)) * 100), navy.combatShips, navy.transports)}</small>`;
     const treaties = relation?.treaties.filter((treaty) => treaty.expiresAtSlowTick > world.time.slowTick) ?? [];
     const outrage = Math.round(getPublicOutrage(world, a, b));
     const partnerOutrage = Math.round(getPublicOutrage(world, b, a));
@@ -390,4 +391,12 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
     }
   };
   return { update: () => update(), openNegotiations, openDiplomacy: () => openPane("diplomacy"), openFactions: () => openPane("factions"), setEmbedded, close: () => setVisible(false), toggle: () => setVisible(!visible) };
+}
+
+/** One line explaining the nation's current war-campaign stance, or nothing when it has none. */
+function campaignLine(world: WorldState, nationId: NationId): string {
+  const campaign = getWarCampaign(world, nationId);
+  if (!campaign) return "";
+  const reason = campaign.reason.startsWith("expected-value:") ? tr("campROpportunity") : getCampaignReasonName(campaign.reason);
+  return `<small>${tr("campaignLine", getCampaignModeName(campaign.mode), reason)}</small>`;
 }

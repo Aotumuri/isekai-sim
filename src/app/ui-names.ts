@@ -15,6 +15,12 @@ const DOCTRINE_KEYS: Readonly<Record<string, MessageKey>> = {
 };
 const TREATY_KEYS: Readonly<Record<string, MessageKey>> = { alliance: "treatyAlliance", trade: "treatyTrade", "non-aggression": "treatyNonAggression", truce: "treatyTruce", research: "treatyResearch", dynastic: "treatyDynastic", cultural: "treatyCultural" };
 
+const CAMPAIGN_MODE_KEYS: Readonly<Record<string, MessageKey>> = { defend: "campDefend", "limited-offensive": "campOffensive", consolidate: "campConsolidate", "seek-peace": "campSeekPeace" };
+const CAMPAIGN_REASON_KEYS: Readonly<Record<string, MessageKey>> = {
+  "capital-emergency": "campRCapital", "food-runway": "campRFood", "cost-limit": "campRCost", "objectives-secured": "campRSecured",
+  "replacement-shortage": "campRShortage", "national-force-deficit": "campRDeficit", "affordable-opportunity": "campROpportunity", "preserve-force": "campRPreserve",
+};
+
 const IDEOLOGY_KEYS: Readonly<Record<string, MessageKey>> = { communism: "ideCommunism", capitalism: "ideCapitalism", cohesionism: "ideCohesionism", "avian-supremacy": "ideAvianSupremacy" };
 
 const lookup = (table: Readonly<Record<string, MessageKey>>, id: string): string => (table[id] ? tr(table[id]!) : id);
@@ -27,6 +33,10 @@ export const getFamilyName = (id: string): string => lookup(FAMILY_KEYS, id);
 export const getBranchName = (id: string): string => lookup(BRANCH_KEYS, id);
 /** Localized name of a national doctrine. */
 export const getDoctrineName = (id: string): string => lookup(DOCTRINE_KEYS, id);
+/** Localized name of a war-campaign stance. */
+export const getCampaignModeName = (id: string): string => lookup(CAMPAIGN_MODE_KEYS, id);
+/** Localized explanation of why a war campaign adopted its stance; unknown reasons are returned as they are. */
+export const getCampaignReasonName = (id: string): string => lookup(CAMPAIGN_REASON_KEYS, id);
 /** Localized name of a treaty type. */
 export const getTreatyName = (id: string): string => lookup(TREATY_KEYS, id);
 
