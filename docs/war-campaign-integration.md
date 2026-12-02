@@ -44,3 +44,7 @@ main 側の対照は、同じ検証スクリプトを `51f126fc8f3229925d8f1a15c
 When a campaign reaches `consolidate`, the recognition terms (`campaignRecognitionRegions`) no longer stop at the opening goal. A victor also demands a share of the other land it occupies, ranked by territorial value. The share comes from `getPeaceGreed`: it rises with aggression, falls with cooperation and war weariness (`warCooperation`), and carries a per-war hash offset so similar rulers still settle differently. Conquests are therefore kept in part instead of being traded down to a single province.
 
 Territory taken in an accepted settlement also adds 6 grievance per district (capped at 40) to the pair's relation, so lopsided peaces leave resentment that raises tension once the truce ends.
+
+## Cultural exchange
+
+`cultural` is an AI-proposed treaty (6 years) between nations with opinion of at least 15 and lingering grievance of at least 5. While it holds, grievance fades 0.6 faster per cycle, so bitter peace settlements can heal instead of always ending in revanche.

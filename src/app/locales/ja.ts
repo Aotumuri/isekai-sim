@@ -268,6 +268,7 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   treatyNonAggression: "不可侵",
   treatyResearch: "研究協定",
   treatyDynastic: "王家の婚姻",
+  treatyCultural: "文化交流",
   treatyTruce: "停戦",
   resSteel: "鋼鉄",
   resFuel: "燃料",

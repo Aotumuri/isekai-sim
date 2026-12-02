@@ -114,3 +114,14 @@ test("a royal marriage needs two monarchies and calms their tension", () => {
   updateDiplomaticRelations(world);
   assert(relation.tension < 50);
 });
+
+test("cultural exchange speeds the fading of grievance", () => {
+  const withTreaty = friendlyWorld(), without = friendlyWorld();
+  assert(proposeTreaty(withTreaty.world, withTreaty.a, withTreaty.b, "cultural"));
+  for (const scene of [withTreaty, without]) {
+    scene.relation.grievance = 30;
+    scene.world.time.slowTick += 1;
+    updateDiplomaticRelations(scene.world);
+  }
+  assert(withTreaty.relation.grievance < without.relation.grievance);
+});
