@@ -6,6 +6,7 @@ import { attachSocietyPanel } from "./society-panel";
 import { attachChroniclePanel } from "./chronicle-panel";
 import { attachRankingPanel } from "./ranking-panel";
 import { attachPowerHistoryPanel } from "./power-history-panel";
+import { attachRecordsPanel } from "./records-panel";
 import { createDefaultWorldConfig, createWorldConfig, type WorldMapPreset } from "../data/world-config";
 import { drawCityCapitalIcons } from "../render/draw/city-capital-icons";
 import { drawMesoBorders } from "../render/draw/meso-borders";
@@ -99,6 +100,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const updateRanking = attachRankingPanel(leftColumn, world);
   const updatePower = attachPowerHistoryPanel(leftColumn, world);
   const updateWars = attachWarPanel(leftColumn, world);
+  const updateRecords = attachRecordsPanel(leftColumn, world);
   const topBar = attachTopBar(root, clock, societyPanel.toggle);
   const societyDrawer = root.querySelector<HTMLElement>("#society-panel");
   if (societyDrawer) bindDrawerState(societyDrawer);
@@ -170,6 +172,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     updateRanking();
     updatePower();
     updateWars();
+    updateRecords();
     nationInfoBar.update();
     frontDebugOverlay.update();
     drawUnits(

@@ -855,4 +855,11 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   startWorldDesc: "大陸、海盆、長い山脈。",
   powerTitle: "勢力の推移",
   powerSpan: "{0} 〜 {1}",
+  recTitle: "記録の殿堂",
+  recHint: "タイトルをクリックで展開・折りたたみ。",
+  recPower: "最大の覇者: {0}（{1}%・{2}）",
+  recWarOngoing: "最長の戦争: {0}対{1}・{2}日（継続中）",
+  recWar: "最長の戦争: {0}対{1}・{2}日",
+  recNations: "国の最多数: {0}か国（{1}）",
+  recCounts: "宣戦された戦争: {0}件・滅亡した国: {1}か国",
 };

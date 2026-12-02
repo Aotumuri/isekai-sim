@@ -1,0 +1,45 @@
+// Shows all-time records of the world as a collapsible panel for passive observation.
+import { createRecordBook, observeRecords } from "../sim/records";
+import { formatLocalizedDate, getUiLanguage, tr } from "./i18n";
+import { selectMapNation } from "../render/map-view-state";
+import type { WorldState } from "../sim/world-state";
+
+const REFRESH_INTERVAL_TICKS = 5;
+
+/**
+ * Attaches the records panel and returns its per-frame updater.
+ *
+ * @param root Element that receives the panel.
+ * @param world World to observe.
+ * @returns A function that updates the records and redraws when one changed.
+ */
+export function attachRecordsPanel(root: HTMLElement, world: WorldState): () => void {
+  const book = createRecordBook();
+  const panel = document.createElement("aside");
+  panel.className = "ranking-panel records-panel records-collapsed";
+  const title = Object.assign(document.createElement("h3"), { className: "chronicle-title", textContent: tr("recTitle"), title: tr("recHint") });
+  title.addEventListener("click", () => panel.classList.toggle("records-collapsed"));
+  const list = document.createElement("ul");
+  list.className = "records-list";
+  panel.append(title, list);
+  root.append(panel);
+  let lastTick = -Infinity;
+  return () => {
+    if (Math.abs(world.time.fastTick - lastTick) < REFRESH_INTERVAL_TICKS) return;
+    lastTick = world.time.fastTick;
+    if (!observeRecords(world, book) && list.childElementCount) return;
+    const language = getUiLanguage();
+    const rows: string[] = [];
+    if (book.greatestPower) rows.push(tr("recPower", book.greatestPower.name, Math.round(book.greatestPower.share * 100), formatLocalizedDate(language, book.greatestPower.fastTick)));
+    if (book.longestWar) rows.push(tr(book.longestWar.ongoing ? "recWarOngoing" : "recWar", book.longestWar.aggressorName, book.longestWar.defenderName, book.longestWar.days));
+    if (book.mostNations) rows.push(tr("recNations", book.mostNations.count, formatLocalizedDate(language, book.mostNations.fastTick)));
+    rows.push(tr("recCounts", book.warsDeclared, book.nationsFallen));
+    list.replaceChildren(...rows.map((text) => Object.assign(document.createElement("li"), { textContent: text })));
+    const powerRow = list.firstElementChild as HTMLElement | null;
+    if (powerRow && book.greatestPower) {
+      const nationId = book.greatestPower.nationId;
+      powerRow.classList.add("chronicle-link");
+      powerRow.addEventListener("click", () => selectMapNation(world, nationId));
+    }
+  };
+}

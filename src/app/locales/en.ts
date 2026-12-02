@@ -854,6 +854,13 @@ export const EN_MESSAGES = {
   startWorldDesc: "Continents, ocean basins and long mountain belts.",
   powerTitle: "Rise and fall of powers",
   powerSpan: "{0} – {1}",
+  recTitle: "Hall of records",
+  recHint: "Click the title to expand or collapse.",
+  recPower: "Greatest power: {0} ({1}%, {2})",
+  recWarOngoing: "Longest war: {0} vs {1}, {2} days and counting",
+  recWar: "Longest war: {0} vs {1}, {2} days",
+  recNations: "Most nations at once: {0} ({1})",
+  recCounts: "Wars declared: {0} · Nations fallen: {1}",
 } as const;
 
 /** Key of a UI message. */

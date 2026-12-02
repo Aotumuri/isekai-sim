@@ -1,0 +1,32 @@
+// Verifies the all-time record book used by the records panel.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createSocietyWorld } from "../helpers/society-world";
+import { declareWar } from "../../src/sim/war-state";
+import { createRecordBook, observeRecords } from "../../src/sim/records";
+
+test("records the greatest power and most nations on the first observation", () => {
+  const world = createSocietyWorld();
+  const book = createRecordBook();
+  assert.equal(observeRecords(world, book), true);
+  assert.ok(book.greatestPower && book.greatestPower.share > 0 && book.greatestPower.share <= 1);
+  assert.ok(book.mostNations && book.mostNations.count >= 2);
+  assert.equal(book.warsDeclared, 0);
+});
+
+test("tracks the longest war and marks it finished once the war ends", () => {
+  const world = createSocietyWorld();
+  const book = createRecordBook();
+  observeRecords(world, book);
+  const [a, b] = world.nations;
+  declareWar(world.wars, a!.id, b!.id, world.time.fastTick);
+  world.time.fastTick += 40;
+  observeRecords(world, book);
+  assert.equal(book.warsDeclared, 1);
+  assert.equal(book.longestWar?.days, 40);
+  assert.equal(book.longestWar?.ongoing, true);
+  world.wars.length = 0;
+  observeRecords(world, book);
+  assert.equal(book.longestWar?.ongoing, false);
+  assert.equal(book.longestWar?.days, 40);
+});
