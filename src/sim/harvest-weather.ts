@@ -41,3 +41,22 @@ export function getHarvestWeather(world: WorldState, nationId: NationId, year: n
   if (roll >= 100 - BUMPER_PERCENT) return "bumper";
   return "normal";
 }
+
+/** Share of nation-years (percent) struck by an epidemic. */
+export const EPIDEMIC_PERCENT = 4;
+
+/** Share of the population lost to an epidemic. */
+export const EPIDEMIC_MORTALITY = 0.03;
+
+/**
+ * Tells whether an epidemic strikes a nation in a year, without using random state.
+ *
+ * @param world World whose seed drives the draw.
+ * @param nationId Nation to look up.
+ * @param year In-world year index.
+ * @returns True when an epidemic strikes; always false when harvest weather is disabled.
+ */
+export function hasEpidemic(world: WorldState, nationId: NationId, year: number): boolean {
+  if (world.settings?.harvestWeatherEnabled !== true) return false;
+  return identityHash(`${world.worldSeed ?? 0}:${nationId}:epidemic:${year}`) % 100 < EPIDEMIC_PERCENT;
+}

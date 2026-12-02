@@ -9,7 +9,7 @@ import { POPULATION_DIMENSIONS } from "./regional-population";
 import { recordSimulationEvent } from "./simulation-settings";
 import { getOwnerByMesoId } from "./world-cache";
 import type { WorldState } from "./world-state";
-import { getHarvestWeather, getWeatherYear, HARVEST_WEATHER_FACTORS } from "./harvest-weather";
+import { EPIDEMIC_MORTALITY, getHarvestWeather, getWeatherYear, HARVEST_WEATHER_FACTORS, hasEpidemic } from "./harvest-weather";
 import { daysToSlowTicks, slowTicksToDays } from "./time";
 
 export const FOOD_INTERVAL = daysToSlowTicks(100);
@@ -103,12 +103,19 @@ export function updateFoodSupply(world: WorldState): void {
     const food = nation.food ??= { stock: demand * (world.time.slowTick === 0 ? 12 : 0), harvest, demand,
       rationCoverage: 1, shortageCycles: 0, deaths: 0 };
     food.harvest = harvest;
-    if (food.weatherYear !== year) {
+    const announceWeather = food.weatherYear !== year;
+    if (announceWeather) {
       // Only years that differ from normal are announced, once per nation-year.
       food.weatherYear = year;
       if (weather !== "normal") recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
         message: weather === "drought" ? `Drought in ${nation.id}: harvests fall to ${Math.round(HARVEST_WEATHER_FACTORS.drought * 100)}% this year.`
           : `Bumper harvest in ${nation.id}: crops reach ${Math.round(HARVEST_WEATHER_FACTORS.bumper * 100)}% this year.` });
+    }
+    if (announceWeather && hasEpidemic(world, nation.id, year)) {
+      applyFamineDeaths(world, ids, EPIDEMIC_MORTALITY);
+      world.populationRevision = (world.populationRevision ?? 0) + 1;
+      recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+        message: `Epidemic in ${nation.id}: a plague takes ${Math.round(EPIDEMIC_MORTALITY * 100)}% of the population.` });
     }
     food.levy = levies.get(nation.id) ?? 0;
     food.demand = demand;
