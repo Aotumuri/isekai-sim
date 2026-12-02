@@ -396,3 +396,4 @@ body.cinema-on .chronicle-toast { display: none; }
 .commerce-surge { color: #f0b860; }
 .commerce-crash { color: #e08878; }
 .timeline-chart { display: block; width: 100%; height: 70px; margin-top: 8px; border: 1px solid #243750; border-radius: 6px; cursor: ew-resize; touch-action: none; }
+.chronicle-shipment-raided { color: #d08070; }

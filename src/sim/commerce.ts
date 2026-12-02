@@ -1,6 +1,7 @@
 // Runs the commerce systems: quarterly prices, blockades and mercenary reinforcement, and the yearly hub, cycle, guild and mercenary reviews.
 import { COMMERCE_YEAR, getCommerceState, isCommerceActive } from "./commerce-state";
 import { updateEconomicCycles } from "./economic-cycles";
+import { updateSeaRaids } from "./sea-raids";
 import { updateMarketPrices } from "./market-prices";
 import { reinforceWithMercenaries, updateMercenaries } from "./mercenaries";
 import { updateMerchantGuilds } from "./merchant-guilds";
@@ -18,6 +19,7 @@ export function updateCommerce(world: WorldState): void {
   const state = getCommerceState(world);
   updateMarketPrices(world);
   updateBlockades(world);
+  updateSeaRaids(world);
   reinforceWithMercenaries(world);
   if (world.time.slowTick === 0 || world.time.slowTick % COMMERCE_YEAR !== 0 || state.lastYearTick === world.time.slowTick) return;
   state.lastYearTick = world.time.slowTick;

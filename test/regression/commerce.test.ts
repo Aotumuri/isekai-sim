@@ -228,3 +228,21 @@ test("heavy buying and blockades lift prices", () => {
   assert(lifted > state.prices.rubber.multiplier + 0.03, "copper bought heavily costs more than untouched rubber");
   assert.equal(state.tradeFlow.copper, 0);
 });
+
+test("pirates raid unescorted sea shipments but rarely escorted ones", async () => {
+  const { updateSeaRaids } = await import("../../src/sim/sea-raids");
+  const { getInternationalTradeState } = await import("../../src/sim/international-trade");
+  const { world, a, b } = scene();
+  const regions = new Map(world.mesoRegions.map((region) => [region.id, region]));
+  const seas = world.mesoRegions.filter((region) => region.type === "sea").map((region) => region.id);
+  const deals = Array.from({ length: 200 }, (_, i) => ({ id: `d${i}`, sellerId: a.id, buyerId: b.id, offeredResource: "steel", requestedResource: "cash",
+    offeredAmount: 5, requestedAmount: 0, route: { regionIds: [a.capitalMesoId, ...seas.slice(0, 12), b.capitalMesoId], maritime: true }, arrivesAtSlowTick: 99, status: "in-transit" } as TradeDeal));
+  getInternationalTradeState(world).deals.push(...deals);
+  assert(regions.size > 0);
+  world.time.slowTick = PRICE_INTERVAL;
+  updateSeaRaids(world);
+  const lost = deals.filter((deal) => deal.status === "returned").length;
+  assert(lost > 5 && lost < 80, `lost ${lost}`);
+  assert.equal(getCommerceState(world).raidLosses, lost);
+  assert((world.events ?? []).some((event) => event.headline?.kind === "shipment-raided"));
+});

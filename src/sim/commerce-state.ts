@@ -108,6 +108,8 @@ export interface CommerceState {
   economies: Map<NationId, NationEconomy>;
   guilds: MerchantGuild[];
   companies: MercenaryCompany[];
+  /** Shipments lost to pirates. */
+  raidLosses: number;
   nextGuild: number;
   nextCompany: number;
   lastPriceTick: number;
@@ -137,7 +139,7 @@ export function getCommerceState(world: WorldState): CommerceState {
   const prices = {} as Record<PricedResource, CommodityPrice>;
   for (const resource of PRICED_RESOURCES) prices[resource] = { multiplier: 1, history: [1] };
   return world.commerce = { prices, tradeFlow: {}, traffic: new Map(), partnerVolume: new Map(), hubs: new Map(), tollLedger: new Map(),
-    disputeEmbargoes: new Map(), economies: new Map(), guilds: [], companies: [], nextGuild: 0, nextCompany: 0,
+    disputeEmbargoes: new Map(), economies: new Map(), guilds: [], companies: [], raidLosses: 0, nextGuild: 0, nextCompany: 0,
     lastPriceTick: -1, lastYearTick: -1, worldMood: "normal" };
 }
 

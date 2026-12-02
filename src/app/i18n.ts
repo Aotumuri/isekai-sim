@@ -110,6 +110,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "mercenary-defected": "{1}に報酬を払われなかった傭兵団{2}は、{0}に寝返った。",
     "mercenary-plunder": "報酬を得られなかった傭兵団{1}は{0}の地を略奪して去った。",
     "mercenary-destroyed": "傭兵団{1}は{0}のために戦い、壊滅した。",
+    "shipment-raided": "賊が{0}から{1}へ向かう{2}の積み荷を奪った。",
   },
 };
 
@@ -165,6 +166,7 @@ export function translateHeadline(language: UiLanguage, kind: string, names: rea
   if (kind === "ruler-died" && names.length >= 4) return template.replace("{0}", names[0]!).replace("{1}", names[1]!).replace("{2}", RULER_EPITHETS_JA[names[2]!] ?? names[2]!).replace("{3}", names[3]!).replace("{4}", HEAD_TITLES_JA[names[4] ?? ""] ?? "君主");
   if ((kind === "ruler-slain" || kind === "succession") && names.length >= 2) return template.replace("{0}", names[0]!).replace("{1}", names[1]!).replace("{2}", HEAD_TITLES_JA[names[2] ?? ""] ?? "君主");
   if (kind === "world-congress" && names.length === 3) return template.replace("{0}", names[0]!).replace("{1}", CONGRESS_OUTCOMES_JA[names[1]!] ?? names[1]!).replace("{2}", names[2]!);
+  if (kind === "shipment-raided" && names.length === 3) return template.replace("{0}", names[0]!).replace("{1}", names[1]!).replace("{2}", RESOURCE_NAMES_JA[names[2]!] ?? names[2]!);
   if ((kind === "price-surge" || kind === "price-crash") && names.length === 2) return template.replace("{0}", RESOURCE_NAMES_JA[names[0]!] ?? names[0]!).replace("{1}", names[1]!);
   if (kind === "doctrine-shift" && names.length === 2) return template.replace("{0}", names[0]!).replace("{1}", DOCTRINE_NAMES_JA[names[1]!] ?? names[1]!);
   if (kind === "research-first" && names.length === 3) {
