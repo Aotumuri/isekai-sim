@@ -96,6 +96,9 @@ export interface WorldState {
   governorates?: Map<string, import("./governorates").Governorate>;
   nextGovernorateNumber?: number;
   lastGovernorateYear?: number;
+  /** In-world year of the last congress, and of the last year it was considered. */
+  lastCongressYear?: number;
+  lastCongressCheckYear?: number;
   industrialRecovery?: Map<MesoRegionId, IndustrialRecovery>;
   regionalPopulations?: Map<MesoRegionId, RegionalPopulation>;
   lastFoodTick?: number;

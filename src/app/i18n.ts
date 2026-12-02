@@ -46,6 +46,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "disaster-relief": "{0}は災害に見舞われた{1}に救援金を送った。",
     comet: "{0}年、彗星が空を横切り、どの国も不安に包まれた。",
     "ruler-died": "{0}の{4}{1}（{2}）が{3}年の在任を終えて世を去った。",
+    "world-congress": "{0}会議が{2}大国の間で{1}に終わった。",
     "regime-republic": "{0}で王政が倒れ、共和制が宣言された。",
     "regime-crown": "{0}で強権者が王冠を奪い、共和制は終わった。",
     "governorate-founded": "{0}は併合した{3}地区を総督{1}のもと、{2}総督府として統治することにした。",
@@ -92,6 +93,8 @@ const DOCTRINE_NAMES_JA: Readonly<Record<string, string>> = { expansionist: "拡
 
 const HEAD_TITLES_JA: Readonly<Record<string, string>> = { kingdom: "国王", empire: "皇帝", republic: "大統領", theocracy: "教主", federation: "連邦首相" };
 
+const CONGRESS_OUTCOMES_JA: Readonly<Record<string, string>> = { concord: "協調", compromise: "妥協", deadlock: "決裂" };
+
 const TECH_ERA_NAMES_JA: Readonly<Record<string, string>> = { dawn: "夜明け", early: "黎明", industrial: "工業", mechanized: "機械化", modern: "近代" };
 
 const WAR_CAUSES: Record<UiLanguage, Partial<Record<string, string>>> = {
@@ -124,6 +127,7 @@ export function translateHeadline(language: UiLanguage, kind: string, names: rea
   if ((kind === "wonder-begun" || kind === "wonder-built" || kind === "wonder-lost") && names.length === 2) return template.replace("{0}", names[0]!).replace("{1}", WONDER_NAMES_JA[names[1]!] ?? names[1]!);
   if (kind === "ruler-died" && names.length >= 4) return template.replace("{0}", names[0]!).replace("{1}", names[1]!).replace("{2}", RULER_EPITHETS_JA[names[2]!] ?? names[2]!).replace("{3}", names[3]!).replace("{4}", HEAD_TITLES_JA[names[4] ?? ""] ?? "君主");
   if ((kind === "ruler-slain" || kind === "succession") && names.length >= 2) return template.replace("{0}", names[0]!).replace("{1}", names[1]!).replace("{2}", HEAD_TITLES_JA[names[2] ?? ""] ?? "君主");
+  if (kind === "world-congress" && names.length === 3) return template.replace("{0}", names[0]!).replace("{1}", CONGRESS_OUTCOMES_JA[names[1]!] ?? names[1]!).replace("{2}", names[2]!);
   if (kind === "doctrine-shift" && names.length === 2) return template.replace("{0}", names[0]!).replace("{1}", DOCTRINE_NAMES_JA[names[1]!] ?? names[1]!);
   if (kind === "research-first" && names.length === 3) {
     const branch = RESEARCH_BRANCH_MESSAGE_KEYS[names[1]!];
