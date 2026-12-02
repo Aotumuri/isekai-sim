@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { FOOD_INTERVAL, updateFoodSupply } from "../../src/sim/food-supply";
-import { getHarvestWeather, HARVEST_WEATHER_FACTORS, hasEpidemic } from "../../src/sim/harvest-weather";
+import { getHarvestWeather, HARVEST_WEATHER_FACTORS, hasEpidemic, hasGoldRush } from "../../src/sim/harvest-weather";
 import { updateSupplyAssessment } from "../../src/sim/supply-assessment";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { createSeededWorld } from "../helpers/seeded-world";
@@ -89,4 +89,22 @@ test("a breakthrough year adds a full level of progress once and is announced", 
   world.time.slowTick += 10;
   updateResearch(world);
   assert.equal((world.events ?? []).filter((event) => event.message.startsWith("Breakthrough in ") && event.nationIds.includes(nation.id)).length, 1);
+});
+
+test("a gold rush year adds cash once and is announced", () => {
+  const world = scene(true);
+  const nation = world.nations[0]!;
+  let year = 0;
+  while (!hasGoldRush(world, nation.id, year)) year++;
+  assert.equal(hasGoldRush(scene(false), nation.id, year), false);
+  world.time.fastTick = year * 365 + 100;
+  world.time.slowTick = FOOD_INTERVAL * 10;
+  const before = nation.treasury!.balance;
+  updateFoodSupply(world);
+  assert(nation.treasury!.balance >= before + 100);
+  const count = () => (world.events ?? []).filter((event) => event.message.startsWith("Gold rush in ") && event.nationIds.includes(nation.id)).length;
+  assert.equal(count(), 1);
+  world.time.slowTick += FOOD_INTERVAL;
+  updateFoodSupply(world);
+  assert.equal(count(), 1);
 });

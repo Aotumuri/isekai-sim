@@ -9,7 +9,7 @@ import { POPULATION_DIMENSIONS } from "./regional-population";
 import { recordSimulationEvent } from "./simulation-settings";
 import { getOwnerByMesoId } from "./world-cache";
 import type { WorldState } from "./world-state";
-import { EPIDEMIC_MORTALITY, getHarvestWeather, getWeatherYear, HARVEST_WEATHER_FACTORS, hasEpidemic } from "./harvest-weather";
+import { EPIDEMIC_MORTALITY, getHarvestWeather, getWeatherYear, GOLD_RUSH_CASH, HARVEST_WEATHER_FACTORS, hasEpidemic, hasGoldRush } from "./harvest-weather";
 import { daysToSlowTicks, slowTicksToDays } from "./time";
 
 export const FOOD_INTERVAL = daysToSlowTicks(100);
@@ -116,6 +116,11 @@ export function updateFoodSupply(world: WorldState): void {
       world.populationRevision = (world.populationRevision ?? 0) + 1;
       recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
         message: `Epidemic in ${nation.id}: a plague takes ${Math.round(EPIDEMIC_MORTALITY * 100)}% of the population.` });
+    }
+    if (announceWeather && hasGoldRush(world, nation.id, year)) {
+      if (nation.treasury) nation.treasury.balance += GOLD_RUSH_CASH;
+      recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+        message: `Gold rush in ${nation.id}: prospectors strike it rich, adding ${GOLD_RUSH_CASH} cash to the treasury.` });
     }
     food.levy = levies.get(nation.id) ?? 0;
     food.demand = demand;

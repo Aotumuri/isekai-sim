@@ -76,3 +76,22 @@ export function hasBreakthrough(world: WorldState, nationId: NationId, year: num
   if (world.settings?.harvestWeatherEnabled !== true) return false;
   return identityHash(`${world.worldSeed ?? 0}:${nationId}:breakthrough:${year}`) % 100 < BREAKTHROUGH_PERCENT;
 }
+
+/** Share of nation-years (percent) with a gold rush. */
+export const GOLD_RUSH_PERCENT = 5;
+
+/** Cash windfall of a gold rush. */
+export const GOLD_RUSH_CASH = 120;
+
+/**
+ * Tells whether a gold rush enriches a nation in a year, without using random state.
+ *
+ * @param world World whose seed drives the draw.
+ * @param nationId Nation to look up.
+ * @param year In-world year index.
+ * @returns True on a gold rush year; always false when natural events are disabled.
+ */
+export function hasGoldRush(world: WorldState, nationId: NationId, year: number): boolean {
+  if (world.settings?.harvestWeatherEnabled !== true) return false;
+  return identityHash(`${world.worldSeed ?? 0}:${nationId}:goldrush:${year}`) % 100 < GOLD_RUSH_PERCENT;
+}

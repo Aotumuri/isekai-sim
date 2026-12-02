@@ -13,3 +13,7 @@ In 4% of nation-years an epidemic also strikes, removing 3% of the population of
 ## Scientific breakthroughs
 
 In 6% of nation-years the nation's scientists make a breakthrough (`hasBreakthrough`): the infantry program's main branch gains one full level of progress. It is announced as a `breakthrough` chronicle headline.
+
+## Gold rush
+
+In 5% of nation-years (`hasGoldRush`) prospectors strike gold and the treasury gains 120 cash once. It is announced as a `gold-rush` chronicle headline.
