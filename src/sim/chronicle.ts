@@ -5,7 +5,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
 /** Kinds of headline the chronicle can record. */
-export type ChronicleEntryKind = "war-declared" | "war-ended" | "nation-fell" | "nation-risen" | "capital-fell" | "new-leader" | "alliance-formed" | "alliance-ended" | "exile-began" | "exile-ended" | "politics" | "diplomacy" | "revolution";
+export type ChronicleEntryKind = "war-declared" | "war-ended" | "nation-fell" | "nation-risen" | "capital-fell" | "new-leader" | "alliance-formed" | "alliance-ended" | "exile-began" | "exile-ended" | "politics" | "diplomacy" | "revolution" | "ultimatum" | "puppet" | "peace-signed" | "unrest";
 
 /** One headline in the world chronicle. */
 export interface ChronicleEntry {
@@ -53,14 +53,18 @@ function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind
   chronicle.version += 1;
 }
 
+/** Imported kinds whose nation display names are recorded for localization, by name count. */
+const NAMED_KIND_ARITY: Partial<Record<ChronicleEntryKind, number>> = { revolution: 2, ultimatum: 2, puppet: 2, "peace-signed": 2, unrest: 1 };
+
 const NOTABLE_EVENTS: { pattern: RegExp; kind: ChronicleEntryKind }[] = [
   { pattern: /^Revolution in /, kind: "revolution" },
   { pattern: /declared independence/, kind: "politics" },
   { pattern: / (election|royal succession) brought to power /, kind: "politics" },
+  { pattern: /: domestic unrest /, kind: "unrest" },
   { pattern: /domestic unrest/, kind: "politics" },
-  { pattern: /installed a puppet government/, kind: "politics" },
-  { pattern: /signed peace \(/, kind: "diplomacy" },
-  { pattern: / issued an ultimatum to /, kind: "diplomacy" },
+  { pattern: /installed a puppet government/, kind: "puppet" },
+  { pattern: /signed peace \(/, kind: "peace-signed" },
+  { pattern: / issued an ultimatum to /, kind: "ultimatum" },
 ];
 
 /**
@@ -129,7 +133,7 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     if (notable) {
       const ids = event.nationIds as NationId[];
       // Revolutions name the parent and the new nation so they can be localized.
-      const names = notable.kind === "revolution" && ids.length >= 2 ? [name(ids[0]!), name(ids[1]!)] : [];
+      const names = NAMED_KIND_ARITY[notable.kind] && ids.length >= NAMED_KIND_ARITY[notable.kind]! ? ids.slice(0, NAMED_KIND_ARITY[notable.kind]).map(name) : [];
       append(chronicle, event.tick, notable.kind, event.message, ids, names);
     }
   }

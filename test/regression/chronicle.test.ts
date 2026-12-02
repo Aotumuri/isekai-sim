@@ -94,6 +94,21 @@ test("chronicle imports notable simulation events once", () => {
   assert.equal(chronicle.entries.filter((entry) => entry.kind === "revolution").length, 1);
 });
 
+test("imported diplomacy events record names for localization", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const [a, b] = world.nations;
+  world.events = [
+    { tick: 6, category: "diplomacy", nationIds: [a!.id, b!.id], message: `${a!.id} issued an ultimatum to ${b!.id}; negotiations last 30 ticks.` },
+    { tick: 6, category: "diplomacy", nationIds: [a!.id], message: `${a!.id}: domestic unrest rising (40/100).` },
+  ];
+  observeChronicle(world, chronicle);
+  const ultimatum = chronicle.entries.find((entry) => entry.kind === "ultimatum");
+  assert.equal(ultimatum?.names.length, 2);
+  assert.equal(chronicle.entries.find((entry) => entry.kind === "unrest")?.names.length, 1);
+});
+
 test("filtering by nation keeps every headline that involves it", () => {
   const world = createSocietyWorld();
   const chronicle = createChronicle();
