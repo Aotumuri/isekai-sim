@@ -511,6 +511,19 @@ function buildWarPassableDistanceMap(
   const warAdjacency = buildWarAdjacency(world.wars);
   const distances = new Map<MesoRegionId, number>();
   const queue: MesoRegionId[] = [];
+  // Whether this nation may enter an owner's land is constant for the whole search.
+  const enterableByOwner = new Map<NationId, boolean>();
+  const canEnterOwner = (owner: NationId): boolean => {
+    let enterable = enterableByOwner.get(owner);
+    if (enterable === undefined) {
+      enterable =
+        owner === nationId ||
+        isAtWar(nationId, owner, warAdjacency) ||
+        hasMilitaryAccess(world, nationId, owner);
+      enterableByOwner.set(owner, enterable);
+    }
+    return enterable;
+  };
   for (const sourceId of sources) {
     const source = mesoById.get(sourceId);
     if (!source || source.type === "sea" || distances.has(sourceId)) continue;
@@ -527,7 +540,7 @@ function buildWarPassableDistanceMap(
         !neighbor ||
         neighbor.type === "sea" ||
         !owner ||
-        (owner !== nationId && !isAtWar(nationId, owner, warAdjacency) && !hasMilitaryAccess(world, nationId, owner)) ||
+        !canEnterOwner(owner) ||
         distances.has(neighborId)
       ) {
         continue;
