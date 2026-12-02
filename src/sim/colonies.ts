@@ -62,6 +62,9 @@ export const SETTLE_RETRY_SLOW_TICKS = 72;
 export const INDEPENDENCE_LOYALTY = 28;
 export const INDEPENDENCE_PERCENT = 45;
 
+/** Years between colonial unrest headlines for the same mother country. */
+export const UNREST_ANNOUNCE_YEARS = 3;
+
 /** Loyalty below which the mother country is warned of colonial unrest. */
 export const UNREST_LOYALTY = 45;
 
@@ -343,7 +346,11 @@ function reviewColony(world: WorldState, colony: Colony, year: number): void {
   if (colony.loyalty >= UNREST_LOYALTY) { colony.warned = false; return; }
   if (!colony.warned) {
     colony.warned = true;
-    recordSimulationEvent(world, { category: "politics", nationIds: [owner.id], message: `Colonial unrest in ${owner.id}: ${colony.name} grows restless under distant rule.` });
+    const announced = world.frontier!.unrestAnnounced ??= new Map();
+    if (year - (announced.get(owner.id) ?? -Infinity) >= UNREST_ANNOUNCE_YEARS) {
+      announced.set(owner.id, year);
+      recordSimulationEvent(world, { category: "politics", nationIds: [owner.id], message: `Colonial unrest in ${owner.id}: ${colony.name} grows restless under distant rule.` });
+    }
   }
   if (colony.loyalty >= INDEPENDENCE_LOYALTY || colony.level < 2 || getWarDeclarationMode(world) === "off") return;
   if (identityHash(`${world.worldSeed ?? 0}:${colony.id}:independence:${year}`) % 100 >= INDEPENDENCE_PERCENT) return;

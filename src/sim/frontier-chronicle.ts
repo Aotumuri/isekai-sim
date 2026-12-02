@@ -64,7 +64,7 @@ const RULES: readonly FrontierRule[] = [
   { kind: "pirate-free-port", pattern: /^Free port founded in .+?: the (.+?) proclaimed (\w+)\.$/, nations: 1,
     text: (n) => `The ${n[1]} proclaimed the free port of ${n[2]}.` },
   { kind: "sea-battle", pattern: /^Sea battle in .+?: the (\w+ Sea) fleets of .+? clashed; (\d+) ships were lost\.$/, nations: 2,
-    text: (n) => `The fleets of ${n[0]} and ${n[1]} clashed in the ${n[2]}.` },
+    text: (n) => `${n[0]} defeated the fleet of ${n[1]} in the ${n[2]}.` },
 ];
 
 /**

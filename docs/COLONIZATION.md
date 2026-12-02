@@ -38,7 +38,10 @@ Hooks for other systems: `getColonies`, `findColonyAt`, `foundNationOnProvince`.
 ## Sea power (`naval-power.ts`, `sea-battles.ts`)
 
 - Naval power is the combat strength of a nation's warships in ship equivalents. A nation with at least 2 and 1.3 times the runner-up **rules the waves**; the holder keeps the title until clearly overtaken. Changes make headlines.
-- When a naval battle ends with at least 900 manpower lost, it is recorded as a named sea battle (for example "the Gale Sea") at most once per pair every 180 days.
+- A title that has just changed hands stays put for 3 years, so the headlines do not flap.
+- When a naval battle ends with at least 500 manpower lost, it is recorded as a named sea battle (for example "the Gale Sea") at most once per pair every 180 days; the side that lost fewer men is named the victor, and a ring flashes on the map for 120 days.
+- **Fleet actions** (`updateFleetActions`): about once a season, each war whose two fleets are both at least 1 ship strong has a 30% chance of a decisive action in the sea between the capitals. The stronger fleet wins more often, the loser sinks about half its free warships and the winner about 15%.
+- **Naval programs** (`naval-program.ts`): nations with colonies (and, more weakly, expeditions or pirates nearby) may commission a warship each year from their treasury (cost 8) while their fleet is below target and their fuel stock can feed another hull. Warships without fuel are moored and count for nothing, as everywhere in the simulation.
 
 ## Pirates (`piracy.ts`)
 

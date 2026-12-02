@@ -36,6 +36,12 @@ export interface FrontierState {
   nextNumber: number;
   /** Slow tick before which a nation will not retry a land where its settlers failed, keyed by nation and land. */
   settleCooldown?: Map<string, number>;
+  /** In-world year each nation's colonial unrest was last announced, so a restless empire is not announced colony by colony. */
+  unrestAnnounced?: Map<NationId, number>;
+  /** Recent named sea battles, newest last, for the map to flash. */
+  seaBattles?: { seaId: MesoRegionId; tick: number; winnerId: NationId }[];
+  /** Last in-world year warships were commissioned. */
+  lastProgramYear?: number;
   /** Last in-world year colonies were reviewed. */
   lastColonyYear?: number;
 }

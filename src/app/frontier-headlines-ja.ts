@@ -21,5 +21,5 @@ export const FRONTIER_HEADLINES_JA: Readonly<Record<string, string>> = {
   "pirate-tribute": "{0}は{1}に貢ぎ物を払った。",
   "pirate-routed": "{0}の艦隊が{2}の{1}を壊滅させた。",
   "pirate-free-port": "{1}が自由港{2}の成立を宣言した。",
-  "sea-battle": "{0}と{1}の艦隊が{2}で激突した。",
+  "sea-battle": "{0}が{2}で{1}の艦隊を破った。",
 };

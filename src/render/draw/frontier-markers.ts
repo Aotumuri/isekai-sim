@@ -4,6 +4,7 @@ import { getColonies } from "../../sim/colonies";
 import { getExpeditionPosition } from "../../sim/exploration";
 import { getFrontierLands } from "../../sim/frontier";
 import { getPirateHavens } from "../../sim/piracy";
+import { SEA_BATTLE_MARKER_DAYS } from "../../sim/sea-battles";
 import { getMesoById } from "../../sim/world-cache";
 import type { NationId } from "../../worldgen/nation";
 import type { WorldState } from "../../sim/world-state";
@@ -70,6 +71,20 @@ export function createFrontierMarkers(layer: Container): FrontierMarkers {
         graphics.beginFill(color, 1);
         graphics.drawPolygon([position.x - 7, position.y + 5, position.x + 7, position.y + 5, position.x + 4, position.y - 5, position.x - 4, position.y - 5]);
         graphics.endFill();
+      }
+      for (const battle of world.frontier.seaBattles ?? []) {
+        const age = (world.time.fastTick - battle.tick) / SEA_BATTLE_MARKER_DAYS;
+        const center = regions.get(battle.seaId)?.center;
+        if (!center || age < 0 || age > 1) continue;
+        const color = nationColor(battle.winnerId);
+        const radius = 10 + 26 * age;
+        graphics.lineStyle(3, color, 1 - age);
+        graphics.drawCircle(center.x, center.y, radius);
+        graphics.lineStyle(2.5, 0xffffff, 1 - age);
+        graphics.moveTo(center.x - 9, center.y - 9);
+        graphics.lineTo(center.x + 9, center.y + 9);
+        graphics.moveTo(center.x + 9, center.y - 9);
+        graphics.lineTo(center.x - 9, center.y + 9);
       }
       for (const haven of getPirateHavens(world)) {
         const sea = regions.get(haven.seaId)?.center;

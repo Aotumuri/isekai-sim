@@ -6,9 +6,10 @@ import { getNavalPower, updateNavalSupremacy } from "../../src/sim/naval-power";
 import { FREE_PORT_AGE_YEARS, FREE_PORT_STRENGTH, getPirateHavens, updatePiracy } from "../../src/sim/piracy";
 import { createCombatShip } from "../../src/sim/create-units";
 import { createUnitId } from "../../src/sim/unit";
-import { getSeaName, observeSeaBattleEnd, DECISIVE_LOSS } from "../../src/sim/sea-battles";
+import { getSeaName, observeSeaBattleEnd, updateFleetActions, DECISIVE_LOSS } from "../../src/sim/sea-battles";
 import { createChronicle, observeChronicle } from "../../src/sim/chronicle";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
+import { declareWar } from "../../src/sim/war-state";
 import { getOwnerByMesoId } from "../../src/sim/world-cache";
 import { createSeededWorld } from "../helpers/seeded-world";
 
@@ -72,7 +73,7 @@ test("the largest fleet rules the waves and the title changes hands", () => {
   updateNavalSupremacy(world);
   assert.equal(world.navalSupremacy?.holderId, a!.id);
   addFleet(world, b!.id, 20);
-  year(world, 2);
+  year(world, 6);
   updateNavalSupremacy(world);
   assert.equal(world.navalSupremacy?.holderId, b!.id);
   const chronicle = createChronicle();
@@ -94,4 +95,27 @@ test("a decisive sea battle becomes a named chronicle headline", () => {
   assert(entry);
   assert(entry.text.includes(getSeaName(world, sea.id)));
   assert.equal(entry.names.length, 4);
+});
+
+test("fleets of warring nations meet in a decisive action that sinks ships and makes a headline", () => {
+  const world = scene();
+  const [a, b] = world.nations;
+  addFleet(world, a!.id, 6);
+  addFleet(world, b!.id, 6);
+  declareWar(world.wars, a!.id, b!.id, 0);
+  const before = world.units.filter((unit) => unit.domain === "naval").length;
+  for (let step = 1; step < 300 && !(world.events ?? []).some((event) => event.message.startsWith("Sea battle in ")); step++) {
+    world.time.slowTick = step * 9;
+    world.time.fastTick = world.time.slowTick * 10;
+    updateFleetActions(world);
+  }
+  const event = (world.events ?? []).find((item) => item.message.startsWith("Sea battle in "));
+  assert(event);
+  assert(world.units.filter((unit) => unit.domain === "naval").length < before);
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  world.time.fastTick += 1;
+  world.events!.push({ ...event, tick: world.time.fastTick });
+  observeChronicle(world, chronicle);
+  assert(chronicle.entries.some((entry) => entry.kind === "sea-battle" && entry.text.includes("defeated")));
 });

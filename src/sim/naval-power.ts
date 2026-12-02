@@ -14,6 +14,9 @@ export const SUPREMACY_MIN_POWER = 2;
 /** How many times stronger than the runner-up the leader must be to rule the waves. */
 export const SUPREMACY_LEAD_RATIO = 1.3;
 
+/** Years a holder keeps the title before it can change hands again. */
+export const SUPREMACY_MIN_TENURE_YEARS = 3;
+
 /** Slow ticks between supremacy reviews. */
 export const SUPREMACY_REVIEW_INTERVAL = 18;
 
@@ -96,6 +99,8 @@ export function updateNavalSupremacy(world: WorldState): void {
   }
   if (holder === state.holderId) return;
   const year = Math.floor(world.time.fastTick / 365);
+  // A title that has just changed hands stays put for a while so that the headlines do not flap.
+  if (state.holderId && year - state.sinceYear < SUPREMACY_MIN_TENURE_YEARS) return;
   const previous = state.holderId;
   state.holderId = holder;
   state.sinceYear = year;
