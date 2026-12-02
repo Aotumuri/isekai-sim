@@ -35,6 +35,8 @@ export interface RecordBook {
   longestWar: WarRecord | null;
   mostNations: { count: number; fastTick: number } | null;
   longestPeace: PeaceRecord | null;
+  /** Highest total research level any nation has reached. */
+  topResearch: { nationId: NationId; name: string; total: number } | null;
   /** Fast tick at which the current world-wide peace began, or null during a war. */
   peaceSinceFastTick: number | null;
   warsDeclared: number;
@@ -49,7 +51,7 @@ export interface RecordBook {
  * @returns A book without records.
  */
 export function createRecordBook(): RecordBook {
-  return { greatestPower: null, longestWar: null, mostNations: null, longestPeace: null, peaceSinceFastTick: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), activeNationIds: null };
+  return { greatestPower: null, longestWar: null, mostNations: null, longestPeace: null, topResearch: null, peaceSinceFastTick: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), activeNationIds: null };
 }
 
 /**
@@ -90,6 +92,14 @@ export function observeRecords(world: WorldState, book: RecordBook): boolean {
     }
   }
   changed = observePeace(world, book) || changed;
+  for (const nation of active) {
+    const levels = world.research?.byNationId.get(nation.id)?.levels;
+    const total = levels ? Object.values(levels).reduce((sum, level) => sum + level, 0) : 0;
+    if (total > 0 && (!book.topResearch || total > book.topResearch.total)) {
+      book.topResearch = { nationId: nation.id, name: getNationName(world, nation.id, "short"), total };
+      changed = true;
+    }
+  }
   // A record war is ongoing only while some war has reached that duration.
   if (book.longestWar?.ongoing && !world.wars.some((war) => !war.isTest && world.time.fastTick - war.startedAtFastTick >= book.longestWar!.days)) {
     book.longestWar.ongoing = false;

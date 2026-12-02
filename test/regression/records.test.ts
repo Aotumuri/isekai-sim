@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createSocietyWorld } from "../helpers/society-world";
 import { declareWar } from "../../src/sim/war-state";
+import { emptyResearchLevels, getResearchPortfolio, getResearchState } from "../../src/sim/research";
 import { createRecordBook, observeRecords } from "../../src/sim/records";
 
 test("records the greatest power and most nations on the first observation", () => {
@@ -42,4 +43,14 @@ test("tracks the longest world-wide peace and ends it when a war starts", () => 
   declareWar(world.wars, a!.id, b!.id, world.time.fastTick);
   observeRecords(world, book);
   assert.deepEqual(book.longestPeace, { days: 30, ongoing: false });
+});
+
+test("records the highest national research total", () => {
+  const world = createSocietyWorld();
+  const book = createRecordBook();
+  const nation = world.nations[0]!;
+  getResearchState(world).byNationId.set(nation.id, { ...getResearchPortfolio(world, nation.id), levels: { ...emptyResearchLevels(), firepower: 4 } });
+  observeRecords(world, book);
+  assert.equal(book.topResearch?.total, 4);
+  assert.equal(book.topResearch?.nationId, nation.id);
 });

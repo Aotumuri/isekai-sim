@@ -33,6 +33,7 @@ export function attachRecordsPanel(root: HTMLElement, world: WorldState): () => 
     if (book.greatestPower) rows.push(tr("recPower", book.greatestPower.name, Math.round(book.greatestPower.share * 100), formatLocalizedDate(language, book.greatestPower.fastTick)));
     if (book.longestWar) rows.push(tr(book.longestWar.ongoing ? "recWarOngoing" : "recWar", book.longestWar.aggressorName, book.longestWar.defenderName, book.longestWar.days));
     if (book.longestPeace && book.longestPeace.days > 0) rows.push(tr(book.longestPeace.ongoing ? "recPeaceOngoing" : "recPeace", book.longestPeace.days));
+    if (book.topResearch) rows.push(tr("recResearch", book.topResearch.name, book.topResearch.total));
     if (book.mostNations) rows.push(tr("recNations", book.mostNations.count, formatLocalizedDate(language, book.mostNations.fastTick)));
     rows.push(tr("recCounts", book.warsDeclared, book.nationsFallen));
     list.replaceChildren(...rows.map((text) => Object.assign(document.createElement("li"), { textContent: text })));
