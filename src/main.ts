@@ -2,6 +2,7 @@ import "./style.css";
 import { createGame } from "./app/create-game";
 import { declareWar } from "./sim/war-state";
 import { getAdjacentNationPairs } from "./sim/world-cache";
+import { seedCommerceDemo } from "./sim/commerce-demo";
 import { tr, type MessageKey } from "./app/i18n";
 
 const appRoot = document.getElementById("app");
@@ -17,9 +18,10 @@ if (preset === "japan-scale" || preset === "world-map") {
   appRoot.replaceChildren();
   // Development scenario: "?scenario=war" starts with several wars so war displays can be checked quickly.
   const wantsWarScenario = import.meta.env.DEV && new URLSearchParams(window.location.search).get("scenario") === "war";
+  const wantsCommerceScenario = import.meta.env.DEV && new URLSearchParams(window.location.search).get("scenario") === "commerce";
   createGame(appRoot, {
     preset,
-    onWorldReady: wantsWarScenario
+    onWorldReady: wantsCommerceScenario ? (world) => window.setTimeout(() => seedCommerceDemo(world), 2000) : wantsWarScenario
       ? (world) => window.setTimeout(() => {
           // Neighbouring pairs so the fronts have districts to touch.
           const used = new Set<string>();

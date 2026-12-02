@@ -50,8 +50,10 @@ export function attachCommercePanel(root: HTMLElement, world: WorldState): () =>
     Object.assign(document.createElement("p"), { className: "panel-hint", textContent: translateMessage(language, "commerceHint") }), body);
   root.append(panel);
   let lastRefreshTick = -Infinity;
+  let hadCommerce = false;
   return () => {
-    if (Math.abs(world.time.fastTick - lastRefreshTick) < REFRESH_INTERVAL_TICKS) return;
+    if (Math.abs(world.time.fastTick - lastRefreshTick) < REFRESH_INTERVAL_TICKS && hadCommerce === !!world.commerce) return;
+    hadCommerce = !!world.commerce;
     lastRefreshTick = world.time.fastTick;
     const commerce = world.commerce;
     panel.hidden = !commerce;

@@ -1,5 +1,5 @@
 // Draws a golden ring around every trade hub, turning red while the hub is blockaded.
-import { Graphics, type Container } from "pixi.js";
+import { Graphics, Text, type Container } from "pixi.js";
 import { clearLayer } from "../clear-layer";
 import type { WorldState } from "../../sim/world-state";
 
@@ -45,6 +45,10 @@ export function attachTradeHubMarkers(layer: Container, world: WorldState): () =
       graphics.beginFill(color, 1);
       graphics.drawCircle(center.x + RING_RADIUS * 0.7, center.y - RING_RADIUS * 0.7, COIN_RADIUS);
       graphics.endFill();
+      const label = new Text(hub.name, { fontSize: 11, fill: color, stroke: 0x101820, strokeThickness: 3, fontFamily: "Noto Sans, sans-serif" });
+      label.anchor.set(0.5, 0);
+      label.position.set(center.x, center.y + RING_RADIUS + 2);
+      layer.addChild(label);
     }
     layer.addChild(graphics);
   };

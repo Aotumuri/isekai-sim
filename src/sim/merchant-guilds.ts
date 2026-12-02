@@ -5,7 +5,7 @@ import { TAX_RATES } from "./treasury";
 import type { WorldState } from "./world-state";
 
 /** Hub traffic needed to found a guild. */
-export const GUILD_FOUND_TRAFFIC = 180;
+export const GUILD_FOUND_TRAFFIC = 100;
 
 /** Treasury balance below which a warring owner takes a guild loan. */
 export const LOAN_TREASURY_LIMIT = 40;

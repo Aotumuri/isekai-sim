@@ -12,10 +12,10 @@ import { getMesoById, getNeighborsById, getOwnerByMesoId } from "./world-cache";
 import type { WorldState } from "./world-state";
 
 /** Decaying traffic a region needs to rise as a hub. */
-export const HUB_FOUND_TRAFFIC = 150;
+export const HUB_FOUND_TRAFFIC = 80;
 
 /** Traffic below which a hub fades. */
-export const HUB_KEEP_TRAFFIC = 60;
+export const HUB_KEEP_TRAFFIC = 30;
 
 /** Share of traffic that remains after a year. */
 export const TRAFFIC_DECAY = 0.88;
