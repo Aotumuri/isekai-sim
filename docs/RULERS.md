@@ -10,3 +10,5 @@ Every active nation has a named ruler (`nation.ruler`, `src/sim/rulers.ts`). The
 - **Succession** follows at once. In 15% of successions the throne is disputed, which adds 30 to the nation's domestic unrest pressure.
 
 The chronicle records `ruler-died` (with name, epithet and years of reign), `succession` and `succession-dispute` headlines, localized in Japanese with the epithet translated.
+
+The politics drawer shows the reigning ruler and the years on the throne.

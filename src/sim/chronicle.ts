@@ -73,6 +73,8 @@ export interface Chronicle {
   seenBreakOffIds: Set<string>;
   /** Fast tick of each nation's latest commander headline, to keep them rare. */
   commanderHeadlineTicks: Map<NationId, number>;
+  /** Fast tick of each nation's latest research pact headline. */
+  pactHeadlineTicks: Map<NationId, number>;
 }
 
 /** Minimum simultaneous wars and belligerent nations for a world war headline. */
@@ -110,6 +112,9 @@ export const WAR_CAUSE_PHRASES: Readonly<Partial<Record<NonNullable<WarState["ca
 /** Days a nation must wait between commander headlines. */
 export const COMMANDER_HEADLINE_COOLDOWN_DAYS = 180;
 
+/** Days a nation must wait between research pact headlines, so routine pacts do not flood the feed. */
+export const PACT_HEADLINE_COOLDOWN_DAYS = 730;
+
 /** Maximum retained headlines. */
 export const CHRONICLE_LIMIT = 200;
 
@@ -119,7 +124,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map(), techLeaderId: null, researchMilestone: 0, branchRecords: new Map(), worldWarActive: false, hegemonId: null, techEdgeWarIds: new Set(), techEra: "dawn", seenBreakOffIds: new Set(), commanderHeadlineTicks: new Map() };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map(), techLeaderId: null, researchMilestone: 0, branchRecords: new Map(), worldWarActive: false, hegemonId: null, techEdgeWarIds: new Set(), techEra: "dawn", seenBreakOffIds: new Set(), commanderHeadlineTicks: new Map(), pactHeadlineTicks: new Map() };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationIds: NationId[], names: string[] = []): void {
@@ -311,6 +316,11 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
         : notable.kind === "succession-dispute" && names.length === 2 ? `${names[1]} seized the throne of ${names[0]} amid a succession dispute.`
         : wonder && names.length === 2 ? (notable.kind === "wonder-begun" ? `${names[0]} began raising the ${WONDER_NAMES[wonder]}.` : notable.kind === "wonder-lost" ? `Work on the ${WONDER_NAMES[wonder]} of ${names[0]} was abandoned after the capital fell.` : `${names[0]} completed the ${WONDER_NAMES[wonder]}.`)
         : names.length === 2 && notable.kind === "royal-marriage" ? `The royal houses of ${names[0]} and ${names[1]} are joined in marriage.` : event.message;
+      if (notable.kind === "research-pact" && ids.length >= 2) {
+        const recent = ids.slice(0, 2).some((id) => { const last = chronicle.pactHeadlineTicks.get(id); return last !== undefined && fastTicksToDays(event.tick - last) < PACT_HEADLINE_COOLDOWN_DAYS; });
+        if (recent) continue;
+        for (const id of ids.slice(0, 2)) chronicle.pactHeadlineTicks.set(id, event.tick);
+      }
       append(chronicle, event.tick, notable.kind, text, ids, names);
     }
   }

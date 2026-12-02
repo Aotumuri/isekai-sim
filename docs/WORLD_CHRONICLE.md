@@ -114,3 +114,5 @@ The map also gets a faint edge vignette tinted by the current age (`body[data-te
 ## Commander temperament
 
 When a theater commander breaks off an offensive because the surviving force fell below its break-off ratio, the chronicle adds a `commander-cautious` (deliberate temperament) or `commander-bold` (prompt temperament) headline. Each nation gets at most one such headline per 180 days.
+
+Research pact headlines are throttled: a pact is skipped in the feed when either nation already had one in the last 730 days (`PACT_HEADLINE_COOLDOWN_DAYS`).

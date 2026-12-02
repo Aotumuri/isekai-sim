@@ -686,6 +686,8 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   poCampOk: "政治工作を開始しました。支持率は今すぐ変わり、議席と政権は次の任期で変わります。",
   poCampNo: "工作を開始できませんでした。",
   poDemocracy: "議会制民主主義",
+  poRuler: "君主:",
+  poReign: "在位{0}年",
   poMonarchy: "君主制",
   poGoverning: "与党の思想:",
   poBanned: "<strong>禁止された運動:</strong> {0} · 残り{1}日",

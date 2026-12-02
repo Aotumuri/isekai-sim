@@ -686,6 +686,8 @@ export const EN_MESSAGES = {
   poCampNo: "The campaign could not be launched.",
   poDemocracy: "Parliamentary democracy",
   poMonarchy: "Monarchy",
+  poRuler: "Ruler:",
+  poReign: "reigning for {0} years",
   poGoverning: "Governing ideology:",
   poBanned: "<strong>Banned movement:</strong> {0} · {1} days remaining",
   poGovTitle: "Territorial governance",
