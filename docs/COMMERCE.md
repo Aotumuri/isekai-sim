@@ -47,6 +47,14 @@ A busy hub founds a guild (`guild-founded`). The guild's wealth grows with traff
 
 While wars rage, free companies form (`mercenary-founded`). A nation that is outgunned by its enemies and can afford the wage hires one for three years (`mercenary-hired`); every quarter the company refills the weakest land units of its employer. It costs its wage each year and may lose strength in war (`mercenary-destroyed`). An unpaid company switches to a richer enemy (`mercenary-defected`) or plunders its employer and leaves (`mercenary-plunder`).
 
+## Customs unions
+
+Trading partners with a decayed trade volume of 150 or more and opinion of 40 or more form a customs union with a 25% yearly chance (`customs-union`): hub tolls between them are waived. The union ends (`customs-union-ended`) in war, under an embargo or when opinion falls below 0.
+
+## Bankruptcy
+
+A nation whose treasury stays below 3 for three yearly reviews goes bankrupt (`state-bankruptcy`): its land units lose 15% manpower to desertion and domestic unrest rises by 15.
+
 ## Sea raids
 
 Every quarter, each maritime shipment in transit has a 1% chance per sea region of its route (at most 25%) of being plundered by raiders (`shipment-raided`); a warship of either trader on the route cuts that risk by 80%. The cargo is lost. This is separate from the pirate havens of the frontier systems.

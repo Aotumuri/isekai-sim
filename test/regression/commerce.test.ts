@@ -259,3 +259,31 @@ test("the shipment demo dispatches a real shipment that the map signature tracks
   assert(deal);
   assert(getHubSignature(world).includes(deal.id));
 });
+
+test("close partners form a customs union that waives tolls and breaks in war", async () => {
+  const { updateCustomsUnions } = await import("../../src/sim/customs-unions");
+  const { world, a, b } = scene();
+  const state = getCommerceState(world);
+  const { pairKey } = await import("../../src/sim/commerce-state");
+  state.partnerVolume.set(pairKey(a.id, b.id), 500);
+  getRelation(world, a.id, b.id).opinion = 80;
+  for (let year = 1; year < 60 && !state.customsUnions.size; year++) { world.time.slowTick = year * COMMERCE_YEAR; updateCustomsUnions(world); }
+  assert(state.customsUnions.has(pairKey(a.id, b.id)));
+  foundHub(world, a.id);
+  const before = b.treasury!.balance;
+  recordTradeDelivery(world, makeDeal(world, a.id, b.id, 100));
+  assert.equal(b.treasury!.balance, before, "no toll inside the union");
+  declareWar(world.wars, a.id, b.id, 0);
+  updateCustomsUnions(world);
+  assert.equal(state.customsUnions.size, 0);
+});
+
+test("an empty treasury for years ends in bankruptcy", () => {
+  const { world, a } = scene();
+  a.treasury!.balance = 0;
+  world.units = [createUnitForType(createUnitId(world.unitIdCounter++), a.id, a.capitalMesoId, "Infantry")];
+  const manpower = world.units[0]!.manpower;
+  for (let year = 1; year <= 3; year++) { world.time.slowTick = year * COMMERCE_YEAR; updateEconomicCycles(world); }
+  assert((world.events ?? []).some((event) => event.headline?.kind === "state-bankruptcy" && event.nationIds.includes(a.id)));
+  assert(world.units[0]!.manpower < manpower);
+});

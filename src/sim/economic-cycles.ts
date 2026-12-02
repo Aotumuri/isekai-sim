@@ -22,6 +22,12 @@ export const MAX_ECONOMY_HEADLINES = 2;
 /** Share of nations in one mood that makes the whole world boom or slump. */
 export const WORLD_MOOD_SHARE = 0.25;
 
+/** Treasury balance below which a nation counts as broke, years of that before bankruptcy, and the bankruptcy toll. */
+export const BROKE_BALANCE = 3;
+export const BANKRUPTCY_YEARS = 3;
+export const BANKRUPTCY_DESERTION = 0.15;
+export const BANKRUPTCY_UNREST = 15;
+
 const PHASE_RANK: Record<EconomicPhase, number> = { depression: 0, recession: 1, stable: 2, boom: 3 };
 
 /**
@@ -85,6 +91,14 @@ export function updateEconomicCycles(world: WorldState): void {
       if (PHASE_RANK[phase] <= 0 || PHASE_RANK[phase] === 3) changes.push({ nationId: nation.id, phase, weight: nation.treasury?.population ?? 0 });
       economy.phase = phase;
       economy.sinceSlowTick = world.time.slowTick;
+    }
+    // A treasury that stays empty for years ends in bankruptcy: soldiers desert and unrest spreads.
+    economy.brokeYears = nation.treasury && nation.treasury.balance < BROKE_BALANCE ? (economy.brokeYears ?? 0) + 1 : 0;
+    if (economy.brokeYears >= BANKRUPTCY_YEARS) {
+      economy.brokeYears = 0;
+      for (const unit of world.units) if (unit.nationId === nation.id && unit.domain === "land") unit.manpower *= 1 - BANKRUPTCY_DESERTION;
+      if (hasPoliticalTurbulence(world)) { const unrest = getDomesticUnrest(world, nation.id); unrest.pressure = Math.min(100, unrest.pressure + BANKRUPTCY_UNREST); }
+      recordCommerceHeadline(world, "state-bankruptcy", [nation.id], [], `${nation.id} went bankrupt; unpaid soldiers desert and unrest spreads.`);
     }
     state.economies.set(nation.id, economy);
     if (hasPoliticalTurbulence(world) && PHASE_UNREST[economy.phase] !== 0) {
