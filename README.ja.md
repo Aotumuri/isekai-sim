@@ -1,0 +1,36 @@
+# isekai-sim
+
+[English](README.md)
+
+`isekai-sim` は、架空世界と地政学的な歴史を自律的に進めるシミュレータです。数百の国家が、人の操作なしに戦争・交渉・貿易・研究・政権交代を行い、その歴史を世界地図の上で観察できます。現在の段階は **Observation Kit** で、人は世界を観察・調査する立場です。[プロジェクトの構想](docs/PROJECT_VISION.md)と[シミュレーション時間の方針](docs/SIMULATION_TIME.md)を参照してください。
+
+観戦中の画面には、地図、左上の**最大国ランキング**、右下の**世界年代記**（自動追従、自動ペース調整、国ごとの絞り込み、トースト通知つき）が表示されます。[世界年代記](docs/WORLD_CHRONICLE.ja.md)と[最大国ランキングパネル](docs/RANKING_PANEL.ja.md)を参照してください。
+
+## セットアップ
+
+```bash
+git clone https://github.com/Aotumuri/isekai-sim.git
+cd isekai-sim
+npm install
+```
+
+## 2回目以降の起動
+
+```bash
+npm run dev
+```
+
+`http://localhost:5173/?map=world-map`（または `?map=japan-scale`）を開きます。速度は `[` と `]` で変更し、数字キーで速度を選べます。
+
+## 主な CLI
+
+| コマンド | 用途 |
+| --- | --- |
+| `npm test` | 型検査と全回帰テスト |
+| `npm run build` | 本番ビルド |
+| `npm run benchmark:quick` | 決定的な性能ベンチマーク |
+| `node --import tsx test/diagnostics/long-term-world.ts quick <seed> <day>...` | 長期の世界診断 |
+| `node --expose-gc --import tsx test/diagnostics/many-nation-war.ts <seed> <組数> <日数>` | 多国の戦時の CPU・メモリ計測 |
+| `node --import tsx test/diagnostics/fragmentation-control.ts natural\|restricted\|famine\|combined <seed> <日数>` | 地域分裂の制御ケース |
+
+調査記録は [ResearchNotes](ResearchNotes/) にあります。

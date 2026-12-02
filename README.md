@@ -1,0 +1,36 @@
+# isekai-sim
+
+[日本語](README.ja.md)
+
+`isekai-sim` is an autonomous fictional-world and geopolitical history simulator. Hundreds of nations can wage war, negotiate, trade, research, and change governments on their own while you watch the world map evolve. The current phase is the **Observation Kit**: you observe and investigate a world that runs without you. See [the project vision](docs/PROJECT_VISION.md) and [the simulation-time policy](docs/SIMULATION_TIME.md).
+
+While watching, the screen shows the map, a **Largest Nations** ranking (top left), and a **World Chronicle** headline feed (bottom right) with auto-follow, auto-pace, per-nation filtering, and toast banners. See [World Chronicle](docs/WORLD_CHRONICLE.md) and [Largest Nations Panel](docs/RANKING_PANEL.md).
+
+## Setup
+
+```bash
+git clone https://github.com/Aotumuri/isekai-sim.git
+cd isekai-sim
+npm install
+```
+
+## Running (second time and later)
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:5173/?map=world-map` (or `?map=japan-scale`). Speed keys: `[` and `]` change speed, number keys select a speed.
+
+## Important CLIs
+
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Type check and run all regression tests |
+| `npm run build` | Production build |
+| `npm run benchmark:quick` | Deterministic performance benchmark |
+| `node --import tsx test/diagnostics/long-term-world.ts quick <seed> <day>...` | Long-run world diagnostics |
+| `node --expose-gc --import tsx test/diagnostics/many-nation-war.ts <seed> <pairs> <days>` | Many-nation wartime CPU and memory measurement |
+| `node --import tsx test/diagnostics/fragmentation-control.ts natural\|restricted\|famine\|combined <seed> <days>` | Regional fragmentation control cases |
+
+Research notes live in [ResearchNotes](ResearchNotes/).
