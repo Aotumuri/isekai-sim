@@ -367,7 +367,7 @@ body.cinema-on .chronicle-toast { display: none; }
 .timeline-dialog .timeline-speed-active { border-color: #7caafa; background: #263f5e; }
 .timeline-body { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
 .timeline-stage { flex: 1 1 520px; min-width: 0; }
-.timeline-canvas { display: block; width: 100%; height: auto; border: 1px solid #243750; border-radius: 6px; background: #0f2236; image-rendering: auto; }
+.timeline-canvas { display: block; width: 100%; height: auto; max-height: 46vh; object-fit: contain; border: 1px solid #243750; border-radius: 6px; background: #0f2236; image-rendering: auto; }
 .timeline-controls { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .timeline-slider { flex: 1 1 160px; min-width: 120px; }
 .timeline-speeds { display: inline-flex; gap: 4px; }
@@ -408,3 +408,12 @@ body.cinema-on .chronicle-toast { display: none; }
 .cinema-title-card-visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .cinema-title-card[data-kind="world-war"], .cinema-title-card[data-kind="nation-fell"] { border-color: #ff8a6a; color: #ffe0d6; }
 body.cinema-card-on .cinema-caption { opacity: 0; }
+.timeline-canvas-frame { position: relative; }
+.timeline-subtitle { position: absolute; left: 0; right: 0; bottom: 34px; margin: 0; padding: 4px 12px; background: rgba(6, 12, 22, 0.72); color: #fff4d6; text-align: center; font-weight: 600; pointer-events: none; }
+.timeline-subtitle[hidden] { display: none; }
+.timeline-legend li { cursor: pointer; }
+.timeline-legend li:hover, .timeline-legend-active { background: #1c2f47; }
+.timeline-eras { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin-top: 10px; }
+.timeline-eras h3 { flex: 0 0 100%; margin: 0; font-size: 13px; }
+.timeline-dialog .timeline-era-card { display: flex; flex-direction: column; gap: 2px; padding: 3px; font-size: 11px; }
+.timeline-era-card canvas { display: block; border-radius: 3px; }

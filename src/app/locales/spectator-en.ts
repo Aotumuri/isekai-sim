@@ -22,6 +22,7 @@ export const SPECTATOR_EN = {
   timelineLive: "Latest",
   timelineSave: "Save image",
   timelineSpeed: "Replay speed",
+  timelineEras: "World at the dawn of each age",
   timelineEmpty: "History is still being recorded. Check back in a moment.",
   timelinePowers: "Largest powers at this time",
   timelineMilestones: "Turning points",

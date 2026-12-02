@@ -45,6 +45,8 @@ When districts change owner, a small ring in the new owner's colour pings at eac
 
 When the chronicle reports `capital-fell`, expanding red rings play over that nation's capital for about 4 seconds (`src/render/draw/capital-fall-effect.ts`), so the event is visible even when the map is zoomed out.
 
+Extras in the overlay: turning points of the last few snapshots appear as a subtitle over the map; clicking a nation in the legend dims every other nation (click again to clear); a strip of small pictures shows the world at the dawn of each recent age (click to jump); and the cinematic camera holds still while the overlay is open.
+
 ## Which moments count
 
 `src/app/spectator-kinds.ts` lists the headline kinds: the cinematic camera interrupts for the banner kinds plus holy wars, holy cities taken, schisms, hub captures, blockades, colonial self-rule and independence, naval supremacy, governorate independence, federation secession or dissolution; the timeline lists the major ones as turning points (also ticked on the share chart) and takes an extra territory snapshot for map-changing ones such as colonial independence and federations.

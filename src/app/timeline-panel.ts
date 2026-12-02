@@ -7,6 +7,7 @@ import { getNationName } from "../sim/nation-identity";
 import { SNAPSHOT_KINDS, TURNING_POINT_KINDS } from "./spectator-kinds";
 import { translateEventMessage } from "./event-translation";
 import { formatLocalizedDate, getUiLanguage, translateHeadline, tr } from "./i18n";
+import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "../sim/world-state";
 
 /** Width of the map canvas in pixels. */
@@ -21,6 +22,12 @@ const LEGEND_ROWS = 8;
 const CHART_SERIES = 7;
 /** Chart height in pixels. */
 const CHART_HEIGHT = 70;
+/** Snapshots back from the shown one whose turning points still appear as subtitles. */
+const SUBTITLE_WINDOW = 3;
+/** Era pictures shown under the controls. */
+const ERA_THUMBNAILS = 6;
+/** Width of an era picture in pixels. */
+const THUMBNAIL_WIDTH = 150;
 /** Most turning points listed. */
 const MILESTONE_LIMIT = 80;
 
@@ -57,6 +64,8 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
   const canvas = Object.assign(document.createElement("canvas"), { className: "timeline-canvas" });
   const empty = Object.assign(document.createElement("p"), { className: "panel-hint", textContent: tr("timelineEmpty") });
   const chart = Object.assign(document.createElement("canvas"), { className: "timeline-chart", height: CHART_HEIGHT * 2, width: MAP_WIDTH * 2 });
+  const subtitle = Object.assign(document.createElement("p"), { className: "timeline-subtitle", hidden: true });
+  const eras = Object.assign(document.createElement("div"), { className: "timeline-eras" });
   const playButton = Object.assign(document.createElement("button"), { type: "button", className: "timeline-play" });
   const slider = Object.assign(document.createElement("input"), { type: "range", min: "0", max: "0", value: "0", className: "timeline-slider" });
   slider.setAttribute("aria-label", tr("timelineHeading"));
@@ -75,7 +84,9 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
   side.append(legendTitle, legend, milestonesTitle, milestones);
   const body = Object.assign(document.createElement("div"), { className: "timeline-body" });
   const stage = Object.assign(document.createElement("div"), { className: "timeline-stage" });
-  stage.append(canvas, empty, chart, controls);
+  const frame = Object.assign(document.createElement("div"), { className: "timeline-canvas-frame" });
+  frame.append(canvas, subtitle);
+  stage.append(frame, empty, chart, controls, eras);
   body.append(stage, side);
   dialog.append(header, body);
   overlay.append(dialog);
@@ -90,6 +101,9 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
   let drawnKey = "";
   let renderedMilestoneVersion = -1;
   let seenVersion = chronicle.version;
+  let highlighted: NationId | null = null;
+  const thumbnails = new Map<number, HTMLCanvasElement>();
+  let renderedEraKey = "";
   let chartVersion = -1;
   let chartSeries: { color: string; shares: number[] }[] = [];
 
@@ -114,6 +128,8 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
     const total = rows.reduce((sum, row) => sum + row.districts, 0) || 1;
     legend.replaceChildren(...rows.slice(0, LEGEND_ROWS).map((row) => {
       const item = document.createElement("li");
+      item.classList.toggle("timeline-legend-active", highlighted === row.nationId);
+      item.addEventListener("click", () => { highlighted = highlighted === row.nationId ? null : row.nationId; drawnKey = ""; show(selected); });
       const swatch = Object.assign(document.createElement("i"), { className: "timeline-swatch" });
       swatch.style.background = `#${getNationColor(row.nationId, world).toString(16).padStart(6, "0")}`;
       item.append(swatch, `${getNationName(world, row.nationId, "short")} · ${Math.round((row.districts / total) * 100)}%`);
@@ -160,12 +176,40 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
     context.fillStyle = "#ffffff";
     context.fillRect(cursorX - 1, 0, 3, height);
   };
+  /** Rebuilds the strip of era thumbnails; each picture is painted once and reused. */
+  const renderEras = (): void => {
+    const marks = chronicle.entries.filter((entry) => entry.kind === "era-began" || entry.kind === "tech-era").slice(-ERA_THUMBNAILS);
+    const key = `${history.version}|${marks.map((entry) => entry.fastTick).join(",")}`;
+    if (key === renderedEraKey || !history.snapshots.length) return;
+    renderedEraKey = key;
+    renderer ??= createTerritoryMapRenderer(world, MAP_WIDTH);
+    const cards = marks.map((entry) => {
+      const index = findNearestSnapshot(history, entry.fastTick);
+      const snapshot = history.snapshots[index]!;
+      let picture = thumbnails.get(snapshot.fastTick);
+      if (!picture) {
+        const full = Object.assign(document.createElement("canvas"), { width: renderer!.width, height: renderer!.height });
+        const fullContext = full.getContext("2d");
+        if (fullContext) renderer!.draw(fullContext, history, snapshot);
+        picture = Object.assign(document.createElement("canvas"), { width: THUMBNAIL_WIDTH, height: Math.round((THUMBNAIL_WIDTH * renderer!.height) / renderer!.width) });
+        picture.getContext("2d")?.drawImage(full, 0, 0, picture.width, picture.height);
+        thumbnails.set(snapshot.fastTick, picture);
+      }
+      const card = Object.assign(document.createElement("button"), { type: "button", className: "timeline-era-card" });
+      const copy = Object.assign(document.createElement("canvas"), { width: picture.width, height: picture.height });
+      copy.getContext("2d")?.drawImage(picture, 0, 0);
+      card.append(copy, Object.assign(document.createElement("span"), { textContent: formatLocalizedDate(language, snapshot.fastTick) }));
+      card.addEventListener("click", () => { followsLatest = false; isPlaying = false; refreshButtons(); show(index); });
+      return card;
+    });
+    eras.replaceChildren(...(cards.length ? [Object.assign(document.createElement("h3"), { textContent: tr("timelineEras") }), ...cards] : []));
+  };
   /** Paints the snapshot at an index and updates the labels. */
   function show(index: number): void {
     if (!history.snapshots.length) return;
     selected = Math.max(0, Math.min(history.snapshots.length - 1, index));
     const snapshot = history.snapshots[selected]!;
-    const key = `${history.version}|${selected}`;
+    const key = `${history.version}|${selected}|${highlighted}`;
     slider.max = String(history.snapshots.length - 1);
     slider.value = String(selected);
     if (key === drawnKey) return;
@@ -176,7 +220,7 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
     canvas.height = renderer.height;
     const context = canvas.getContext("2d");
     if (!context) return;
-    renderer.draw(context, history, snapshot);
+    renderer.draw(context, history, snapshot, highlighted);
     const rows = tallySnapshot(history, snapshot);
     const date = formatLocalizedDate(language, snapshot.fastTick);
     // The date is stamped into the picture so a saved image is self-explanatory.
@@ -188,19 +232,25 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
     context.strokeText(date, 10, renderer.height - 8);
     context.fillText(date, 10, renderer.height - 8);
     frameLabel.textContent = tr("timelineFrame", date, rows.length);
+    // Turning points since a few snapshots ago appear as a subtitle over the map.
+    const windowStart = history.snapshots[Math.max(0, selected - SUBTITLE_WINDOW)]!.fastTick;
+    const recent = chronicle.entries.filter((entry) => TURNING_POINT_KINDS.has(entry.kind) && entry.fastTick > windowStart && entry.fastTick <= snapshot.fastTick).slice(-2);
+    subtitle.hidden = recent.length === 0;
+    subtitle.textContent = recent.map((entry) => translateHeadline(language, entry.kind, entry.names, translateEventMessage(language, entry.text))).join("  ·  ");
     renderLegend(rows);
     milestones.querySelectorAll<HTMLElement>("li[data-tick]").forEach((item) => item.classList.toggle("timeline-milestone-past", Number(item.dataset.tick) <= snapshot.fastTick));
   }
 
   const open = (): void => {
     overlay.hidden = false;
+    document.body.classList.add("timeline-open");
     followsLatest = true;
     refreshButtons();
     renderMilestones();
     drawnKey = "";
     show(history.snapshots.length - 1);
   };
-  const close = (): void => { overlay.hidden = true; isPlaying = false; refreshButtons(); };
+  const close = (): void => { overlay.hidden = true; document.body.classList.remove("timeline-open"); isPlaying = false; refreshButtons(); };
   const toggle = (): void => { if (overlay.hidden) open(); else close(); };
   button.addEventListener("click", toggle);
   closeButton.addEventListener("click", close);
@@ -252,6 +302,7 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
       }
       if (overlay.hidden) return;
       if (chronicle.version !== renderedMilestoneVersion) { renderMilestones(); drawnKey = ""; }
+      renderEras();
       empty.hidden = history.snapshots.length > 0;
       canvas.hidden = !empty.hidden;
       if (isPlaying) {

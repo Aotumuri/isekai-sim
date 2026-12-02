@@ -3,6 +3,7 @@ import { Delaunay } from "d3-delaunay";
 import { NO_OWNER, type TerritoryHistory, type TerritorySnapshot } from "../sim/territory-history";
 import type { MicroRegion } from "../worldgen/micro-region";
 import { getNationColor } from "./nation-color";
+import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "../sim/world-state";
 
 /** Colour of open water. */
@@ -11,6 +12,8 @@ const SEA_RGB: readonly [number, number, number] = [15, 34, 54];
 const WILD_RGB: readonly [number, number, number] = [74, 82, 92];
 /** Brightness factor applied to a pixel on a border between two nations. */
 const BORDER_SHADE = 0.55;
+/** Brightness factor applied to nations that are not highlighted. */
+const DIM_SHADE = 0.32;
 /** Share of the relief that darkens or lightens the land. */
 const RELIEF_STRENGTH = 0.28;
 
@@ -26,8 +29,9 @@ export interface TerritoryMapRenderer {
    * @param context Context of a canvas with the renderer's width and height.
    * @param history History the snapshot belongs to.
    * @param snapshot Snapshot to paint.
+   * @param highlightNationId Nation to emphasise; every other nation is dimmed.
    */
-  draw: (context: CanvasRenderingContext2D, history: TerritoryHistory, snapshot: TerritorySnapshot) => void;
+  draw: (context: CanvasRenderingContext2D, history: TerritoryHistory, snapshot: TerritorySnapshot, highlightNationId?: NationId | null) => void;
 }
 
 /**
@@ -70,7 +74,8 @@ export function createTerritoryMapRenderer(world: WorldState, width: number): Te
   return {
     width,
     height,
-    draw: (context, history, snapshot) => {
+    draw: (context, history, snapshot, highlightNationId = null) => {
+      const highlightCode = highlightNationId ? history.nationIds.indexOf(highlightNationId) + 1 : 0;
       const nationRgb = history.nationIds.map((id) => unpack(getNationColor(id, world)));
       const ownerOfPixel = new Uint16Array(width * height);
       for (let index = 0; index < ownerOfPixel.length; index += 1) {
@@ -88,6 +93,7 @@ export function createTerritoryMapRenderer(world: WorldState, width: number): Te
           if (!isSeaPixel[index]) {
             rgb = owner === NO_OWNER ? WILD_RGB : nationRgb[owner - 1] ?? WILD_RGB;
             shade = 1 - RELIEF_STRENGTH / 2 + reliefOfPixel[index]! * RELIEF_STRENGTH;
+            if (highlightCode > 0 && owner !== highlightCode) shade *= DIM_SHADE;
             // Darken pixels where the owner changes toward the right or lower neighbour.
             const right = x + 1 < width ? ownerOfPixel[index + 1]! : owner;
             const below = y + 1 < height ? ownerOfPixel[index + width]! : owner;

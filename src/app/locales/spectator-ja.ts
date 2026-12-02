@@ -23,6 +23,7 @@ export const SPECTATOR_JA: Record<keyof typeof SPECTATOR_EN, string> = {
   timelineLive: "最新",
   timelineSave: "画像を保存",
   timelineSpeed: "再生速度",
+  timelineEras: "各時代の幕開けの世界",
   timelineEmpty: "歴史を記録中です。しばらくお待ちください。",
   timelinePowers: "この時代の大国",
   timelineMilestones: "転換点",

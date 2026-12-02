@@ -169,6 +169,8 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
         const grand = fresh.filter((entry) => TITLE_CARD_KINDS.has(entry.kind)).at(-1);
         if (grand) showCard(grand);
       }
+      // The camera stays put while the timeline is open.
+      if (document.body.classList.contains("timeline-open")) { nextShotAt = Math.max(nextShotAt, nowMs + 2000); return; }
       if (nowMs < pausedUntil) { caption.classList.remove("cinema-caption-visible"); nextShotAt = 0; return; }
       // After arriving, push in slowly so the shot never feels frozen.
       if (heldBox && nowMs >= driftAt) {
