@@ -1,0 +1,7 @@
+# Harvest Weather
+
+Each nation draws a harvest weather for every in-world year: 10% droughts (harvest ×0.7), 10% bumper harvests (×1.2), otherwise normal. The draw is a hash of the world seed, nation and year (`src/sim/harvest-weather.ts`), so it uses no random state and replays identically.
+
+- Applied in `updateFoodSupply` to the national harvest, before rations and famine checks. A drought can start a famine; a bumper harvest refills reserves.
+- Announced once per nation-year with a simulation event, which the world chronicle shows as `drought` or `bumper-harvest` headlines.
+- Enabled by the `harvestWeatherEnabled` setting, on in new games (`src/data/world-config.ts`) and off elsewhere so fixed-harvest tests and diagnostics stay exact.

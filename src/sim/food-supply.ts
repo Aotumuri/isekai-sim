@@ -9,6 +9,7 @@ import { POPULATION_DIMENSIONS } from "./regional-population";
 import { recordSimulationEvent } from "./simulation-settings";
 import { getOwnerByMesoId } from "./world-cache";
 import type { WorldState } from "./world-state";
+import { getHarvestWeather, getWeatherYear, HARVEST_WEATHER_FACTORS } from "./harvest-weather";
 import { daysToSlowTicks, slowTicksToDays } from "./time";
 
 export const FOOD_INTERVAL = daysToSlowTicks(100);
@@ -29,6 +30,8 @@ export interface NationalFoodSupply {
   reserveWarning?: boolean;
   shortageCycles: number;
   deaths: number;
+  /** In-world year whose weather was last announced. */
+  weatherYear?: number;
 }
 
 interface FoodDistricts {
@@ -93,10 +96,20 @@ export function updateFoodSupply(world: WorldState): void {
   for (const nation of world.nations) {
     const districts = totals.get(nation.id);
     if (!districts || !isNationActive(nation)) continue;
-    const { demand, harvest, ids } = districts;
+    const { demand, ids } = districts;
+    const year = getWeatherYear(world);
+    const weather = getHarvestWeather(world, nation.id, year);
+    const harvest = districts.harvest * HARVEST_WEATHER_FACTORS[weather];
     const food = nation.food ??= { stock: demand * (world.time.slowTick === 0 ? 12 : 0), harvest, demand,
       rationCoverage: 1, shortageCycles: 0, deaths: 0 };
     food.harvest = harvest;
+    if (food.weatherYear !== year) {
+      // Only years that differ from normal are announced, once per nation-year.
+      food.weatherYear = year;
+      if (weather !== "normal") recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+        message: weather === "drought" ? `Drought in ${nation.id}: harvests fall to ${Math.round(HARVEST_WEATHER_FACTORS.drought * 100)}% this year.`
+          : `Bumper harvest in ${nation.id}: crops reach ${Math.round(HARVEST_WEATHER_FACTORS.bumper * 100)}% this year.` });
+    }
     food.levy = levies.get(nation.id) ?? 0;
     food.demand = demand;
     if (world.time.slowTick === 0 || demand <= 0) continue;

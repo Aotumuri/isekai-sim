@@ -15,6 +15,8 @@ export interface SimulationSettings {
   economicPlanningEnabled?: boolean;
   foodEnabled?: boolean;
   politicalTurbulenceEnabled?: boolean;
+  /** Yearly droughts and bumper harvests; off unless enabled so fixed-harvest worlds stay exact. */
+  harvestWeatherEnabled?: boolean;
 }
 
 export function createSimulationSettings(overrides: Partial<SimulationSettings> = {}): SimulationSettings {

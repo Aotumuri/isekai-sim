@@ -34,6 +34,8 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "research-pact": "{0}と{1}が研究協定を結んだ。",
     "royal-marriage": "{0}と{1}の王家が婚姻で結ばれた。",
     "research-milestone": "{0}の研究が合計レベル{1}に達した。",
+    drought: "{0}を干ばつが襲い、今年の収穫は大きく落ち込む。",
+    "bumper-harvest": "{0}は豊作に恵まれた。",
     "tech-leader": "{0}が研究で世界の先頭に立った。",
   },
 };
