@@ -19,13 +19,25 @@ test("the tour shows the whole world in peacetime and rotates through fronts dur
   const world = createSocietyWorld();
   const history = createShotHistory();
   const peace = chooseTourShot(world, history)!;
-  assert.ok(["giant", "overview"].includes(peace.kind));
+  assert.ok(["giant", "overview", "spotlight"].includes(peace.kind));
   assert.ok(getWorldBounds(world));
   const [a, b] = [...getAdjacentNationPairs(world)][0]!;
   declareWar(world.wars, a, b, 0);
   assert.ok(listFrontLinks(world).length > 0);
+  const warHistory = createShotHistory();
   const kinds = new Set<string>();
-  for (let index = 0; index < 8; index += 1) { const shot = chooseTourShot(world, history); if (shot) kinds.add(shot.kind); }
+  for (let index = 0; index < 8; index += 1) { const shot = chooseTourShot(world, warHistory); if (shot) kinds.add(shot.kind); }
   assert.ok(kinds.has("front") || kinds.has("capital"), `kinds: ${[...kinds]}`);
-  assert.ok(history.step >= 8);
+  assert.ok(warHistory.step >= 8);
+});
+
+test("in peacetime the tour spotlights several different nations before repeating", () => {
+  const world = createSocietyWorld();
+  const history = createShotHistory();
+  const spotted = new Set<string>();
+  for (let index = 0; index < 12; index += 1) {
+    const shot = chooseTourShot(world, history);
+    if (shot && (shot.kind === "spotlight" || shot.kind === "giant")) spotted.add(shot.nationIds[0]!);
+  }
+  assert.ok(spotted.size >= 2, `spotted ${spotted.size}`);
 });

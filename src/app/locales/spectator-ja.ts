@@ -9,6 +9,7 @@ export const SPECTATOR_JA: Record<keyof typeof SPECTATOR_EN, string> = {
   cinemaFront: "前線: {0} 対 {1}",
   cinemaCapital: "{0}の首都が脅かされている",
   cinemaGiant: "最大の国 {0}",
+  cinemaSpotlight: "注目の国: {0}",
   cinemaOverview: "世界全体",
   timelineButton: "年表",
   timelineTitle: "世界の歴史: 国々の興亡を再生します (T)",

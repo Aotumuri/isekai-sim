@@ -8,6 +8,7 @@ export const SPECTATOR_EN = {
   cinemaFront: "Front line: {0} vs {1}",
   cinemaCapital: "{0}'s capital is under threat",
   cinemaGiant: "{0}, the largest nation",
+  cinemaSpotlight: "Spotlight: {0}",
   cinemaOverview: "The whole world",
   timelineButton: "Timeline",
   timelineTitle: "History of the world: replay how powers rose and fell (T)",

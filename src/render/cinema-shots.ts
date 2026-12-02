@@ -8,7 +8,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "../sim/world-state";
 
 /** What a shot is about. */
-export type ShotKind = "headline" | "capital" | "front" | "giant" | "overview";
+export type ShotKind = "headline" | "capital" | "front" | "giant" | "spotlight" | "overview";
 
 /** One camera shot. */
 export interface CinemaShot {
@@ -44,7 +44,9 @@ export const FRONT_CLUSTER_RADIUS = 160;
 /** Least distance between the centres of two consecutive shots, relative to the map size, for a shot to count as new. */
 const FRESH_DISTANCE = 120;
 /** Number of past shot centres remembered. */
-const REMEMBERED_SHOTS = 4;
+const REMEMBERED_SHOTS = 6;
+/** Number of largest nations considered for spotlights. */
+const SPOTLIGHT_POOL = 12;
 
 /**
  * Groups front links into stretches of the front, busiest first.
@@ -142,14 +144,22 @@ export function chooseTourShot(world: WorldState, history: ShotHistory): CinemaS
     const box = top ? getNationBounds(world, top.nationId) : null;
     return top && box && fresh(box) ? { kind: "giant", box, nationIds: [top.nationId] } : null;
   };
+  // Peacetime variety: visit the other large nations one by one.
+  const spotlight = (): CinemaShot | null => {
+    for (const entry of getLandRanking(world, SPOTLIGHT_POOL).slice(1)) {
+      const box = getNationBounds(world, entry.nationId);
+      if (box && fresh(box)) return { kind: "spotlight", box, nationIds: [entry.nationId] };
+    }
+    return null;
+  };
   const overview = (): CinemaShot | null => {
     const box = getWorldBounds(world);
     return box ? { kind: "overview", box, nationIds: [] } : null;
   };
-  // One cycle of the tour: front, capital, giant, front, overview.
-  const cycle = [[front, capital], [capital, front], [giant, overview], [front, capital], [overview, giant]] as const;
+  // One cycle of the tour, each step with a preferred and a backup choice; the overview comes up once per cycle.
+  const cycle = [[front, capital], [spotlight, capital], [giant, spotlight], [front, spotlight], [overview, spotlight]] as const;
   const options = cycle[history.step % cycle.length]!;
-  const shot = [...options, front, capital, giant, overview].map((choose) => choose()).find((candidate): candidate is CinemaShot => candidate !== null) ?? null;
+  const shot = [...options, front, capital, spotlight, giant, overview].map((choose) => choose()).find((candidate): candidate is CinemaShot => candidate !== null) ?? null;
   history.step += 1;
   if (shot) rememberShot(history, shot);
   return shot;

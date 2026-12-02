@@ -14,7 +14,7 @@ Presentation features for watching the world without touching it. None of them c
 
 ## Cinematic camera
 
-While on, the camera tours the world by itself. A shot lasts about 15 seconds: a 3.2 s glide, then a slow push-in. The tour cycles between the busiest stretch of the front, a capital next to an enemy district, the largest nation and the whole world, skipping places shown recently. A major headline (the same kinds as the banner) interrupts after the current shot has run 5 seconds and frames the nations involved. A caption at the bottom centre names the shot; the headline banner is hidden meanwhile because the caption replaces it. Dragging or zooming the map by hand pauses the tour for 25 seconds. The setting is remembered.
+While on, the camera tours the world by itself. A shot lasts about 15 seconds: a 3.2 s glide, then a slow push-in. The tour cycles between the busiest stretch of the front, a capital next to an enemy district, the largest nation, spotlights on the other large nations (so peacetime stays varied) and the whole world, skipping places shown recently. A major headline (the same kinds as the banner) interrupts after the current shot has run 5 seconds and frames the nations involved. A caption at the bottom centre names the shot; the headline banner is hidden meanwhile because the caption replaces it. Dragging or zooming the map by hand pauses the tour for 25 seconds. The setting is remembered.
 
 ```mermaid
 flowchart LR

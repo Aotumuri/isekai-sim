@@ -92,6 +92,7 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
       case "headline": return entry ? translateHeadline(language, entry.kind, entry.names, translateEventMessage(language, entry.text)) : "";
       case "front": return tr("cinemaFront", name(shot.nationIds[0]!), name(shot.nationIds[1]!));
       case "capital": return tr("cinemaCapital", name(shot.nationIds[0]!));
+      case "spotlight": return tr("cinemaSpotlight", name(shot.nationIds[0]!));
       case "giant": return tr("cinemaGiant", name(shot.nationIds[0]!));
       default: return tr("cinemaOverview");
     }
