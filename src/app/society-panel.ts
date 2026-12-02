@@ -35,7 +35,7 @@ import { licenseTechnology } from "../sim/technology-exchange";
 import { isNationActive, isNationPresent } from "../sim/nation-active";
 import { getBranchName, getDoctrineName, getFamilyName, getResourceName, getTreatyName } from "./ui-names";
 import { formatLocalizedDate, getUiLanguage, tr } from "./i18n";
-import { translateEventMessage } from "./event-translation";
+import { translateEventMessage, translateSimText } from "./event-translation";
 import type { SimClock } from "../sim/time";
 import type { WorldState } from "../sim/world-state";
 
@@ -120,18 +120,18 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
   const exileControls = attachExileControls(wrapper.querySelector<HTMLElement>("[data-exile-ui]")!, world, getActor, (id) => { selectMapNation(world, id); nationSelect.value = id; update(true); });
   const politics = attachPoliticsControls(wrapper.querySelector<HTMLElement>("[data-politics-ui]")!, world,
     getActor, () => partnerSelect.value as NationId,
-    (message) => { feedback.textContent = message; update(true); });
+    (message) => { feedback.textContent = translateSimText(message); update(true); });
   const food = attachFoodControls(wrapper.querySelector<HTMLElement>("[data-food-ui]")!, world,
-    getActor, () => partnerSelect.value as NationId, (message) => { feedback.textContent = message; });
+    getActor, () => partnerSelect.value as NationId, (message) => { feedback.textContent = translateSimText(message); });
   const treasury = attachTreasuryControls(wrapper.querySelector<HTMLElement>("[data-treasury-ui]")!, world,
-    getActor, () => partnerSelect.value as NationId, (message) => { feedback.textContent = message; });
+    getActor, () => partnerSelect.value as NationId, (message) => { feedback.textContent = translateSimText(message); });
   const conference = attachPeaceConferenceControls(wrapper.querySelector<HTMLElement>("[data-peace-conference-ui]")!, world,
-    getActor, () => partnerSelect.value as NationId, (message) => { feedback.textContent = message; });
-  const peaceControls = attachPeaceControls(wrapper.querySelector<HTMLElement>("[data-peace-ui]")!, world, getActor, () => partnerSelect.value as NationId, (message) => { feedback.textContent = message; update(true); });
-  const factions = attachFactionControls(wrapper.querySelector<HTMLElement>("[data-faction-ui]")!, world, getActor, (message) => { feedback.textContent = message; update(true); });
-  const territories = attachTerritoryControls(wrapper.querySelector<HTMLElement>("[data-territory-ui]")!, world, getActor, () => partnerSelect.value as NationId, (message) => { feedback.textContent = message; update(true); });
-  const mobilizationControls = attachMobilizationControls(wrapper.querySelector<HTMLElement>("[data-mobilization-ui]")!, world, getActor, (message) => { feedback.textContent = message; update(true); });
-  const militaryCooperation = attachMilitaryCooperationControls(wrapper.querySelector<HTMLElement>("[data-military-cooperation-ui]")!, world, getActor, () => partnerSelect.value as NationId, (message) => { feedback.textContent = message; update(true); });
+    getActor, () => partnerSelect.value as NationId, (message) => { feedback.textContent = translateSimText(message); });
+  const peaceControls = attachPeaceControls(wrapper.querySelector<HTMLElement>("[data-peace-ui]")!, world, getActor, () => partnerSelect.value as NationId, (message) => { feedback.textContent = translateSimText(message); update(true); });
+  const factions = attachFactionControls(wrapper.querySelector<HTMLElement>("[data-faction-ui]")!, world, getActor, (message) => { feedback.textContent = translateSimText(message); update(true); });
+  const territories = attachTerritoryControls(wrapper.querySelector<HTMLElement>("[data-territory-ui]")!, world, getActor, () => partnerSelect.value as NationId, (message) => { feedback.textContent = translateSimText(message); update(true); });
+  const mobilizationControls = attachMobilizationControls(wrapper.querySelector<HTMLElement>("[data-mobilization-ui]")!, world, getActor, (message) => { feedback.textContent = translateSimText(message); update(true); });
+  const militaryCooperation = attachMilitaryCooperationControls(wrapper.querySelector<HTMLElement>("[data-military-cooperation-ui]")!, world, getActor, () => partnerSelect.value as NationId, (message) => { feedback.textContent = translateSimText(message); update(true); });
   let visible = false, lastRender = -Infinity, cachedNationIds = "";
   let researchOptionFamily = "";
     let lastSelected: NationId | null = null, lastTarget: NationId | null = null;

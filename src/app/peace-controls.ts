@@ -1,4 +1,5 @@
 import { tr } from "./i18n";
+import { translateSimText } from "./event-translation";
 import { getResourceName } from "./ui-names";
 import { DEFAULT_TRUCE_DAYS, EXTENDED_PEACE_DAYS, MAX_TRUCE_DAYS } from "../sim/diplomatic-time";
 import { DAYS_PER_YEAR, slowTicksToDays, remainingDaysUntilSlowTick } from "../sim/time";
@@ -106,7 +107,7 @@ export function attachPeaceControls(root: HTMLElement, world: WorldState, select
       (partnerOverlord === a && hasPoliticalTurbulence(world) ? `<p>${tr("peSubAdmin", subjectPolicy?.policy === "assimilation" ? tr("poAdmCommon") : subjectPolicy?.policy === "autonomy" ? tr("poAdmAutonomy") : tr("poAdmCentral"), Math.round(subjectPolicy?.stability ?? 100), Math.round((subjectPolicy?.alignment ?? 0) * 100))}</p>
         <div class="society-actions"><button type="button" data-peace-action="subject-assimilation">${tr("peSubCommon")}</button><button type="button" data-peace-action="subject-autonomy">${tr("peSubAutonomy")}</button>
         <button type="button" data-peace-action="integrate" ${integrationIssue ? "disabled" : ""}>${tr("peSubIntegrate")}</button></div>
-        ${integrationIssue ? `<p class="society-note">${esc(integrationIssue)}</p>` : ""}` : "");
+        ${integrationIssue ? `<p class="society-note">${esc(translateSimText(integrationIssue))}</p>` : ""}` : "");
     if (!enabled || !war) {
       const signed = [...(world.warNegotiations?.settlements ?? [])].reverse().find((item) =>
         (item.a === a && item.b === b) || (item.a === b && item.b === a));
@@ -122,7 +123,7 @@ export function attachPeaceControls(root: HTMLElement, world: WorldState, select
     const window = deadline <= CAMPAIGN_URGENCY_DAYS ? ` · ${tr("peWindow", Math.ceil(deadline))}` : "";
     view("outlook").textContent = `${tr("peOutlook", position, direction)}${window} · ${tr("peOutlook2", Math.round(unrest.pressure), Math.round(getWarFatigue(world, a, b)), Math.round(getWarCasualties(war, a)).toLocaleString())} ${isFightOnGovernment(world, a) ? tr("peFightOn") : tr("peCompromise")}`;
     const incoming = assessPeaceOffer(world, a, b, opponent.terms);
-    view("offers").innerHTML = summary(own) + summary(opponent) + `<p class="society-note peace-assessment">${tr("peAssessment", esc(incoming.reason))}</p>`;
+    view("offers").innerHTML = summary(own) + summary(opponent) + `<p class="society-note peace-assessment">${tr("peAssessment", esc(translateSimText(incoming.reason)))}</p>`;
     const automatic = control("automatic") as HTMLInputElement;
     automatic.disabled = getManualGovernmentId(world) === a;
     automatic.checked = !automatic.disabled && (negotiation.automatic.get(a) ?? true);
@@ -167,7 +168,7 @@ export function attachPeaceControls(root: HTMLElement, world: WorldState, select
     puppet.disabled = !puppet.checked && !!puppetIssue;
     const partition = control("partition") as HTMLInputElement;
     partition.disabled = !partition.checked && !!puppetIssue;
-    view("puppet").textContent = puppetIssue ?? tr("pePuppetNote");
+    view("puppet").textContent = puppetIssue ? translateSimText(puppetIssue) : tr("pePuppetNote");
     const terms = read(), issue = getPeaceTermsIssue(world, a, b, terms), assessment = assessPeaceOffer(world, b, a, terms);
     const regions = getMesoById(world);
     const districts = terms.demandedRegionIds;
@@ -182,7 +183,7 @@ export function attachPeaceControls(root: HTMLElement, world: WorldState, select
       terms.puppetTarget ? tr("peSubjectsNote") : "",
     ].filter(Boolean).join(" ");
     const separateIssue = getSeparatePeaceIssue(world, a, b);
-    view("preview").textContent = separateIssue ?? (issue ? tr("peCannotPublish", issue) : tr("peExpected", assessment.accepts ? tr("peAcceptable") : tr("peRefusal"), assessment.reason));
+    view("preview").textContent = separateIssue ? translateSimText(separateIssue) : (issue ? tr("peCannotPublish", translateSimText(issue)) : tr("peExpected", assessment.accepts ? tr("peAcceptable") : tr("peRefusal"), translateSimText(assessment.reason)));
     root.querySelector<HTMLButtonElement>('[data-peace-action="propose"]')!.disabled = !!issue;
     const accept = root.querySelector<HTMLButtonElement>('[data-peace-action="accept"]')!;
     accept.disabled = !!separateIssue || !!getPeaceTermsIssue(world, b, a, opponent.terms); accept.dataset.peaceRevision = String(opponent.revision);

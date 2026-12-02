@@ -1,4 +1,5 @@
 import { tr } from "./i18n";
+import { translateSimText } from "./event-translation";
 import { getDoctrineName } from "./ui-names";
 import { foreignBackingLabel, regionalNegotiationLabel } from "../render/political-negotiation-labels";
 import { getOwnerByMesoId } from "../sim/world-cache";
@@ -42,7 +43,7 @@ function renderIdentityGovernment(world: WorldState, nation: NationRuntime): str
       ${exceptions.length ? `<br><span class="society-note">${exceptions.join(" · ")}</span>` : ""}</p>`;
   }).join("");
   const recent = government.decisions.slice(-3).reverse().map(({ day, dimension, group, action, reason }) =>
-    `<li>Day ${day} · ${DIMENSION_LABELS[dimension]} · ${identityGroupName(dimension, group as IdentityGroup<typeof dimension>)} · ${action}. ${esc(reason)}</li>`).join("");
+    `<li>Day ${day} · ${DIMENSION_LABELS[dimension]} · ${identityGroupName(dimension, group as IdentityGroup<typeof dimension>)} · ${action}. ${esc(translateSimText(reason))}</li>`).join("");
   return `<h2>Government identity and group policies</h2>${recognition}
     <p class="society-note">Groups without a listed policy are tolerated, subject to active religious bans.</p>
     ${state ? `<p>Institutional legitimacy ${Math.round(state.legitimacy)}/100 · Regional grievance ${percent(state.grievance)}/100 · Demand for local autonomy ${percent(state.autonomyDemand)}/100</p>` : ""}
@@ -61,7 +62,7 @@ function renderRegionalNegotiations(world: WorldState, nation: NationRuntime): s
     const group = POPULATION_GROUPS[talks.dimension][talks.group];
     const occupier = world.occupation.mesoById.get(id);
     const backing = foreignBackingLabel(talks, (nationId) => getNationName(world, nationId));
-    return `<li>${esc(districtName(id))} · ${esc(group)} · ${regionalNegotiationLabel(talks)}${occupier && occupier !== nation.id ? " (suspended)" : ""}. ${esc(talks.reason)}${backing ? ` <span class="society-note">${esc(backing)}</span>` : ""}</li>`;
+    return `<li>${esc(districtName(id))} · ${esc(group)} · ${regionalNegotiationLabel(talks)}${occupier && occupier !== nation.id ? " (suspended)" : ""}. ${esc(translateSimText(talks.reason))}${backing ? ` <span class="society-note">${esc(backing)}</span>` : ""}</li>`;
   }).join("");
   return `<h2>Regional negotiations</h2><ul>${rows}</ul>${local.length > 6 ? `<p class="society-note">Showing six of ${local.length} districts. Hover over a district on the map to inspect its negotiations.</p>` : ""}`;
 }
@@ -74,7 +75,7 @@ function renderSubjectPolitics(world: WorldState, nation: NationRuntime): string
     if (!decision || (subject.id !== nation.id && decision.overlordId !== nation.id)) return [];
     const partner = esc(getNationName(world, subject.id === nation.id ? decision.overlordId : subject.id));
     return [{ reviewAt: decision.reviewAt,
-      row: `<li>${partner} · ${decision.issue} (${decision.status}). ${esc(decision.reason)}</li>` }];
+      row: `<li>${partner} · ${decision.issue} (${decision.status}). ${esc(translateSimText(decision.reason))}</li>` }];
   }).sort((a, b) => b.reviewAt - a.reviewAt).slice(0, 6);
   if (!overlord && !decisions.length) return "";
   return `<h2>Subject relations</h2>
@@ -131,7 +132,7 @@ export function attachPoliticsControls(
     const a = selected(), b = partner();
     const success = launchPoliticalCampaign(world, a, b);
     feedback(success ? tr("poCampOk")
-      : getPoliticalCampaignIssue(world, a, b) ?? tr("poCampNo"));
+      : translateSimText(getPoliticalCampaignIssue(world, a, b) ?? tr("poCampNo")));
   });
   return {
     update(nation: NationRuntime): void {
@@ -190,7 +191,7 @@ export function attachPoliticsControls(
         <p class="society-note">${tr("poOutNote", esc(getNationName(world, target)))}</p>
         ${partnerPolitics ? `<p class="society-note">${tr("poPartner", name(partnerPolitics.governingIdeologyId), name(politics.governingIdeologyId), partnerPolitics.support.get(politics.governingIdeologyId) ?? 0)}</p>` : ""}
         <button type="button" data-political-campaign ${issue ? "disabled" : ""}>${tr("poPromote", name(politics.governingIdeologyId), POLITICAL_CAMPAIGN_COST)}</button>
-        ${issue ? `<p class="society-note">${esc(issue)}</p>` : ""}`;
+        ${issue ? `<p class="society-note">${esc(translateSimText(issue))}</p>` : ""}`;
     },
   };
 }

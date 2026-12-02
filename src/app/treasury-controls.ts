@@ -1,4 +1,5 @@
 import { tr } from "./i18n";
+import { translateSimText } from "./event-translation";
 import { slowTicksToDays } from "../sim/time";
 import { getManualGovernmentId } from "../sim/player-nation";
 import { FINANCIAL_AID, getFinancialAidIssue, sendFinancialAid } from "../sim/financial-aid";
@@ -73,7 +74,7 @@ export function attachTreasuryControls(root: HTMLElement, world: WorldState, sel
     action("build").disabled = action("relief").disabled = true;
     const aidIssue = getFinancialAidIssue(world, nation.id, partner());
     action("aid").disabled = !!aidIssue;
-    view("aid").textContent = aidIssue ?? tr("tyAidHint");
+    view("aid").textContent = aidIssue ? translateSimText(aidIssue) : tr("tyAidHint");
     if (!treasury || !active) {
       for (const name of ["revenue", "pressure", "military", "relief", "construction", "spending"]) view(name).textContent = "";
       return;
@@ -91,7 +92,7 @@ export function attachTreasuryControls(root: HTMLElement, world: WorldState, sel
     action("build").disabled = !!project || !!issue;
     view("construction").textContent = project
       ? tr("tyProjectLine", districtName(project[0]), project[1].kind === "city" ? tr("tyCity") : tr("tyPort"), slowTicksToDays(project[1].remaining), project[1].paused ? tr("tyPausedSafety") : "")
-      : tr("tyCostLine", cost.cash, cost.steel, cost.fuel, slowTicksToDays(cost.duration), issue ? ` ${issue}` : "");
+      : tr("tyCostLine", cost.cash, cost.steel, cost.fuel, slowTicksToDays(cost.duration), issue ? ` ${translateSimText(issue)}` : "");
     view("spending").textContent = tr("tySpentLine", cash(treasury.spent.research), cash(treasury.spent.military), cash(treasury.spent.relief), cash(treasury.spent.construction), cash(treasury.spent.aid ?? 0));
   }
 
@@ -111,7 +112,7 @@ export function attachTreasuryControls(root: HTMLElement, world: WorldState, sel
     const id = selected(), relief = button.dataset.financeAction === "relief";
     if (button.dataset.financeAction === "aid") {
       const sent = sendFinancialAid(world, id, partner());
-      feedback(sent ? tr("tyFbAid") : getFinancialAidIssue(world, id, partner()) ?? tr("tyFbAidNone"));
+      feedback(sent ? tr("tyFbAid") : translateSimText(getFinancialAidIssue(world, id, partner()) ?? tr("tyFbAidNone")));
       const nation = world.nations.find((item) => item.id === id);
       if (nation) update(nation);
       return;

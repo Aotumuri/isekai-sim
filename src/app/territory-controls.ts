@@ -15,6 +15,7 @@ import { splitProvince } from "../sim/territory-transfer";
 import { getWarDeclarationMode } from "../sim/simulation-settings";
 import { formatTerritorialClaimObjective } from "../render/territorial-claim-summary";
 import { tr } from "./i18n";
+import { translateSimText } from "./event-translation";
 import { getResourceName } from "./ui-names";
 import { getMapView } from "../render/map-view-state";
 
@@ -74,7 +75,7 @@ export function attachTerritoryControls(root: HTMLElement, world: WorldState, se
     const portIssue = offered.length === 1
       ? getPortConstructionIssue(world, a, offered[0])
       : tr("tePortSelect");
-    view("port").textContent = portIssue ?? tr("tePortOk", districtName(offered[0]));
+    view("port").textContent = portIssue ? translateSimText(portIssue) : tr("tePortOk", districtName(offered[0]));
     view("crisis").innerHTML = crisis?.demand === "territory" ? `<h3>${tr("teCrisisTitle")}</h3><p>${tr("teCrisisLine", esc(getNationName(world, crisis.aggressorId)), (crisis.regionIds ?? []).map(districtName).join(", "), remainingDaysUntilSlowTick(world.time.fastTick, crisis.deadlineSlowTick))}</p>${crisis.aggressorId !== a ? `<div class="society-actions"><button type="button" data-territory-action="concede">${tr("teAccept")}</button><button type="button" data-territory-action="negotiate">${tr("teNegotiate")}</button><button type="button" data-territory-action="reject">${tr("teReject")}</button></div>` : ""}` : relation.territorialSettlement && world.time.slowTick - relation.territorialSettlement.atSlowTick < CRISIS_TRUCE_SLOW_TICKS && relation.treaties.some((treaty) => treaty.type === "truce" && treaty.expiresAtSlowTick === relation.territorialSettlement!.atSlowTick + CRISIS_TRUCE_SLOW_TICKS && treaty.expiresAtSlowTick > world.time.slowTick) ? `<p class="society-note">${tr("teTruceNote")}</p><button type="button" class="society-danger" data-territory-action="betray">${tr("teBetray")}</button>` : "";
     view("offers").innerHTML = offers.map((offer) => `<article class="faction-entry"><strong>${esc(getNationName(world, offer.proposerId))} → ${esc(getNationName(world, offer.targetId))} · ${tr(OFFER_STATUS_KEYS[offer.status])}</strong><p class="society-note">${tr("teOffers", offer.offered.map(districtName).join(", ") || tr("teNothing"))}<br>${tr("teRequests", offer.requested.map(districtName).join(", ") || tr("teNothing"))}</p>${offer.status === "pending" ? `<div class="society-actions">${offer.targetId === a ? `<button type="button" data-territory-action="accept" data-offer-id="${offer.id}">${tr("teAcceptEx")}</button><button type="button" data-territory-action="decline" data-offer-id="${offer.id}">${tr("teDeclineEx")}</button>` : `<button type="button" data-territory-action="withdraw" data-offer-id="${offer.id}">${tr("teWithdraw")}</button>`}</div>` : ""}</article>`).join("") || `<p class="society-note">${tr("teNoOffers")}</p>`;
     for (const button of root.querySelectorAll<HTMLButtonElement>("button[data-territory-action]")) button.disabled =
@@ -118,7 +119,7 @@ export function attachTerritoryControls(root: HTMLElement, world: WorldState, se
         ...(action === "exchange" && offered.length ? [{ from: a, to: b, regionIds: offered }] : []),
         ...(requested.length ? [{ from: b, to: a, regionIds: requested }] : []),
       ]);
-      if (issue) { feedback(issue); return; }
+      if (issue) { feedback(translateSimText(issue)); return; }
     }
     if (action === "exchange") success = !!proposeTerritorialExchange(world, a, b, picked("offered"), picked("requested"));
     if (action === "ultimatum") success = openDiplomaticCrisis(world, a, b, picked("requested"));

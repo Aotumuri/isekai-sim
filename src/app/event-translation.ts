@@ -1,6 +1,7 @@
 // Translates simulation event messages (generated in English) into Japanese for display.
 import { getFamilyName, getResourceName, getTreatyName } from "./ui-names";
-import type { UiLanguage } from "./i18n";
+import { getUiLanguage, type UiLanguage } from "./i18n";
+import { SIM_TEXT_JA } from "./sim-text-ja";
 
 /** One translation rule for a family of English event messages. */
 interface EventRule {
@@ -117,6 +118,8 @@ export const EVENT_RULES: readonly EventRule[] = [
  */
 export function translateEventMessage(language: UiLanguage, message: string): string {
   if (language === "en") return message;
+  const fixed = SIM_TEXT_JA[message];
+  if (fixed) return fixed;
   for (const rule of EVENT_RULES) {
     const match = rule.pattern.exec(message);
     if (!match) continue;
@@ -126,4 +129,14 @@ export function translateEventMessage(language: UiLanguage, message: string): st
     });
   }
   return message;
+}
+
+/**
+ * Translates a simulation-generated sentence (event, issue or reason) in the active UI language.
+ *
+ * @param message The English text produced by the simulation.
+ * @returns The localized text, or the original when no translation exists.
+ */
+export function translateSimText(message: string): string {
+  return translateEventMessage(getUiLanguage(), message);
 }
