@@ -34,6 +34,8 @@ In 3% of nation-years a golden age begins (`hasGoldenAge`): the treasury gains 6
 
 A nation with at least 200 cash that is not at war begins a wonder in 20% of years (`updateGreatWorks` in `src/sim/great-works.ts`), paying 120 cash. It is finished three years later once the nation is at peace, and each completed wonder raises the nation's harvest by 3%. Both steps are chronicle headlines (`wonder-begun`, `wonder-built`).
 
+If the capital falls while a wonder is under construction, work is abandoned (`wonder-lost` headline) and the funds are lost.
+
 Wonders also earn admiration: each completed wonder of either nation adds 2 to the target opinion between a pair of nations (`WONDER_ADMIRATION_OPINION`).
 
 ## Volcanic eruptions

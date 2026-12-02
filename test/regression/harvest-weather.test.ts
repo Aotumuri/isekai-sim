@@ -192,3 +192,16 @@ test("an eruption is announced once and cools the next year's harvest", async ()
   updateFoodSupply(world);
   assert.equal((world.events ?? []).filter((event) => event.message.startsWith("Volcanic eruption in ") && event.nationIds.includes(nation.id)).length, 1);
 });
+
+test("a fallen capital abandons a wonder under construction", async () => {
+  const { updateGreatWorks } = await import("../../src/sim/great-works");
+  const world = scene(true);
+  const nation = world.nations[0]!;
+  nation.wonderProject = { kind: "colossus", completeYear: 50, fallCount: nation.capitalFallCount };
+  nation.capitalFallCount += 1;
+  world.time.fastTick = 10 * 365 + 100;
+  world.time.slowTick = FOOD_INTERVAL * 10;
+  updateGreatWorks(world);
+  assert.equal(nation.wonderProject, undefined);
+  assert((world.events ?? []).some((event) => event.message.startsWith("Wonder abandoned in ") && event.nationIds.includes(nation.id)));
+});

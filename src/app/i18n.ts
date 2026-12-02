@@ -43,6 +43,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     hegemon: "{0}が覇権国に成長した。周辺の国々は警戒を強めている。",
     "gold-rush": "{0}でゴールドラッシュが起き、国庫が潤った。",
     "wonder-begun": "{0}が{1}の建設に着手した。",
+    "wonder-lost": "{0}の首都陥落で{1}の建設が中止された。",
     "wonder-built": "{0}が{1}を完成させた。",
     eruption: "{0}で火山が噴火し、降り注いだ灰が来年の収穫に影を落とす。",
     "golden-age": "{0}に黄金時代が訪れ、芸術と学問が花開いた。",
@@ -96,7 +97,7 @@ export function translateHeadline(language: UiLanguage, kind: string, names: rea
   if (!template || names.length === 0) return fallback;
   // The third name of a war headline is a cause key with its own localized phrase.
   if (kind === "tech-era" && names.length === 1) return template.replace("{0}", TECH_ERA_NAMES_JA[names[0]!] ?? names[0]!);
-  if ((kind === "wonder-begun" || kind === "wonder-built") && names.length === 2) return template.replace("{0}", names[0]!).replace("{1}", WONDER_NAMES_JA[names[1]!] ?? names[1]!);
+  if ((kind === "wonder-begun" || kind === "wonder-built" || kind === "wonder-lost") && names.length === 2) return template.replace("{0}", names[0]!).replace("{1}", WONDER_NAMES_JA[names[1]!] ?? names[1]!);
   if (kind === "research-first" && names.length === 3) {
     const branch = RESEARCH_BRANCH_MESSAGE_KEYS[names[1]!];
     return template.replace(/\{(\d)\}/g, (_, index: string) => (index === "1" && branch ? MESSAGES[language][branch] : names[Number(index)] ?? ""));

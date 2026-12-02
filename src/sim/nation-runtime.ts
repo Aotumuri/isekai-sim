@@ -69,7 +69,7 @@ export type NationRuntime = Nation & {
   /** Wonders this nation has completed, in order. */
   wonders?: string[];
   /** The wonder currently being raised. */
-  wonderProject?: { kind: string; completeYear: number };
+  wonderProject?: { kind: string; completeYear: number; fallCount: number };
   /** In-world year of the last wonder check. */
   wonderCheckYear?: number;
   treasury?: NationalTreasury;

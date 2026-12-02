@@ -27,6 +27,8 @@ export const WONDER_NAMES: Readonly<Record<WonderKind, string>> = {
 export interface WonderProject {
   kind: WonderKind;
   completeYear: number;
+  /** Capital falls the nation had suffered when work began. */
+  fallCount: number;
 }
 
 /** Treasury cash that must be on hand to begin a wonder, and the amount it costs. */
@@ -56,11 +58,18 @@ export function updateGreatWorks(world: WorldState): void {
     nation.wonderCheckYear = year;
     const project = nation.wonderProject;
     if (project) {
+      // A fallen capital ends the project and its funds are lost.
+      if (nation.capitalFallCount > project.fallCount) {
+        nation.wonderProject = undefined;
+        recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+          message: `Wonder abandoned in ${nation.id}: the fall of the capital halts work on the ${WONDER_NAMES[project.kind as WonderKind]}.` });
+        continue;
+      }
       if (year < project.completeYear || isAtWar(world, nation)) continue;
       (nation.wonders ??= []).push(project.kind);
       nation.wonderProject = undefined;
       recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
-        message: `Wonder completed in ${nation.id}: the ${WONDER_NAMES[project.kind]} stands finished.` });
+        message: `Wonder completed in ${nation.id}: the ${WONDER_NAMES[project.kind as WonderKind]} stands finished.` });
       continue;
     }
     const treasury = nation.treasury;
@@ -69,7 +78,7 @@ export function updateGreatWorks(world: WorldState): void {
     const kind = WONDER_KINDS.find((candidate) => !nation.wonders?.includes(candidate));
     if (!kind) continue;
     treasury.balance -= WONDER_COST;
-    nation.wonderProject = { kind, completeYear: year + WONDER_YEARS };
+    nation.wonderProject = { kind, completeYear: year + WONDER_YEARS, fallCount: nation.capitalFallCount };
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Wonder begun in ${nation.id}: work starts on the ${WONDER_NAMES[kind]}.` });
   }
