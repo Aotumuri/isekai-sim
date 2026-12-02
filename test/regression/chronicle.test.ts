@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createChronicle, filterChronicleByNation, observeChronicle } from "../../src/sim/chronicle";
+import { createChronicle, filterChronicleByNation, formatChronicleText, observeChronicle } from "../../src/sim/chronicle";
 import { getRelation } from "../../src/sim/diplomacy";
 import { declareWar } from "../../src/sim/war-state";
 import { createSocietyWorld } from "../helpers/society-world";
@@ -104,4 +104,10 @@ test("filtering by nation keeps every headline that involves it", () => {
   assert.equal(filterChronicleByNation(chronicle.entries, b!.id).length, 1);
   if (c) assert.equal(filterChronicleByNation(chronicle.entries, c.id).length, 0);
   assert.equal(filterChronicleByNation(chronicle.entries, null).length, chronicle.entries.length);
+});
+
+test("chronicle text lists one dated headline per line", () => {
+  const entries = [{ fastTick: 1, kind: "war-declared" as const, text: "A went to war.", nationIds: [] }, { fastTick: 2, kind: "war-ended" as const, text: "B ended.", nationIds: [] }];
+  assert.equal(formatChronicleText(entries, (tick) => `Day ${tick}`), "Day 1 — A went to war.\nDay 2 — B ended.");
+  assert.equal(formatChronicleText([], () => ""), "");
 });

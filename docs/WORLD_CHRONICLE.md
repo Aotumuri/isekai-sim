@@ -13,3 +13,7 @@ The "Selected nation only" checkbox keeps only the headlines that involve the na
 ## Toast banner
 
 Major headlines (war declared, capital fallen, nation vanished or arisen, new largest nation) also appear as a short banner at the bottom center for six seconds. When several arrive at once, only the newest major one is shown.
+
+## Sharing
+
+The "Copy history" button copies every retained headline to the clipboard as plain text, one dated line each (`formatChronicleText`).

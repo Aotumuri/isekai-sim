@@ -142,3 +142,14 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
 export function filterChronicleByNation(entries: readonly ChronicleEntry[], nationId: NationId | null): ChronicleEntry[] {
   return nationId === null ? [...entries] : entries.filter((entry) => entry.nationIds.includes(nationId));
 }
+
+/**
+ * Formats headlines as plain text, one per line, for sharing.
+ *
+ * @param entries Headlines in chronological order.
+ * @param formatDate Converts a fast tick to a date label.
+ * @returns The text, or an empty string when there are no entries.
+ */
+export function formatChronicleText(entries: readonly ChronicleEntry[], formatDate: (fastTick: number) => string): string {
+  return entries.map((entry) => `${formatDate(entry.fastTick)} — ${entry.text}`).join("\n");
+}

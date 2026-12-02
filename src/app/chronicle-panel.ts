@@ -1,5 +1,5 @@
 // Renders the world chronicle as a live headline feed for passive observation.
-import { createChronicle, type ChronicleEntryKind, filterChronicleByNation, observeChronicle } from "../sim/chronicle";
+import { createChronicle, formatChronicleText, type ChronicleEntryKind, filterChronicleByNation, observeChronicle } from "../sim/chronicle";
 import { chooseAutoPaceIndex } from "../sim/auto-pace";
 import { setSpeedIndex, type SimClock } from "../sim/time";
 import { getMapView, selectMapNation } from "../render/map-view-state";
@@ -37,7 +37,16 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
   const filterBox = document.createElement("input");
   filterBox.type = "checkbox";
   filterLabel.append(filterBox, " Selected nation only");
-  panel.append(Object.assign(document.createElement("h3"), { textContent: "World Chronicle" }), followLabel, paceLabel, filterLabel, list);
+  const copyButton = document.createElement("button");
+  copyButton.type = "button";
+  copyButton.className = "chronicle-copy";
+  copyButton.textContent = "Copy history";
+  copyButton.addEventListener("click", () => {
+    const text = formatChronicleText(chronicle.entries, formatWorldDate);
+    void navigator.clipboard?.writeText(text).then(() => { copyButton.textContent = "Copied!"; }, () => { copyButton.textContent = "Copy failed"; })
+      .finally(() => window.setTimeout(() => { copyButton.textContent = "Copy history"; }, 1500));
+  });
+  panel.append(Object.assign(document.createElement("h3"), { textContent: "World Chronicle" }), followLabel, paceLabel, filterLabel, copyButton, list);
   root.append(panel);
   const toast = document.createElement("div");
   toast.className = "chronicle-toast";
