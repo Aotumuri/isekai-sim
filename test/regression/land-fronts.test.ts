@@ -1,5 +1,5 @@
 import { formatCampaignDebugLines } from "../../src/render/war-campaign-debug-summary";
-import { decideTheaterLaunch } from "../../src/sim/theater-command";
+import { decideTheaterLaunch, getTheaterBreakOffRatio } from "../../src/sim/theater-command";
 import { enterPlayerNation } from "../../src/sim/player-nation";
 import { updateWarCampaigns } from "../../src/sim/war-campaign/update";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
@@ -2358,7 +2358,7 @@ test("the theater commander waits once for reachable reinforcements and preserve
     assert.equal(operation.phase, "preparing");
     assert.equal(operation.theaterLaunchDecision?.commanderId, commander.id);
     assert.equal(operation.theaterLaunchDecision?.outcome, "wait-for-assembly");
-    assert.match(formatCampaignDebugLines(world).join("\n"), /deliberate commander waited for assembly.*65% ready, preferred 70%/);
+    assert.match(formatCampaignDebugLines(world).join("\n"), /deliberate commander waited for assembly.*65% ready, preferred 85%/);
     nation.ideologyId = "new-government";
     if (arrivalDisrupted) reinforcement.moveTicksPerRegion = 40;
     for (let tick = 0; tick < 10; tick++) repositionUnits(world, FAST_TICK_MS);
@@ -4828,4 +4828,16 @@ test("a binding cost limit still blocks discretionary attacks before peace can m
   updateNationFrontPlans(world);
   assert.equal(planFor(world, NATION_A).posture, "hold");
   assert(!planFor(world, NATION_A).reasonFlags.includes("campaign-military-exit"));
+});
+
+test("a theater commander's temperament shifts the break-off ratio of its nation's operations", () => {
+  const world = createOperationWorld();
+  const nation = world.nations.find((item) => item.id === NATION_A)!;
+  const operation = { nationId: NATION_A } as OffensiveOperation;
+  const ideologyId = nation.politics?.governingIdeologyId ?? nation.ideologyId;
+  const make = (preference: "deliberate" | "prompt") => ({ id: "c", appointment: 1, preference, appointedAtTick: 0, appointingIdeologyId: ideologyId });
+  nation.theaterCommander = make("deliberate");
+  assert(Math.abs(getTheaterBreakOffRatio(world, operation, 0.45) - 0.57) < 1e-9);
+  nation.theaterCommander = make("prompt");
+  assert(Math.abs(getTheaterBreakOffRatio(world, operation, 0.45) - 0.33) < 1e-9);
 });

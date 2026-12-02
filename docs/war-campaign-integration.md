@@ -56,3 +56,13 @@ The loser of a settlement that cedes land also gains domestic unrest pressure (4
 ## Hegemon fear
 
 When one nation holds at least 30% of all active land (and at least four nations exist), every other pair of nations gains +10 to their opinion target (`findHegemon`), while the hegemon's own relations lose 10, so lesser powers drift together against the leader.
+When one nation holds at least 30% of all active land (and at least four nations exist), every other pair of nations gains +10 to their opinion target (`findHegemon`), so lesser powers drift together against the leader.
+
+## Theater commander temperament
+
+Each automatic nation has one theater commander, re-appointed when the governing ideology changes. The commander's `preference` acts at two points:
+
+- Launch: a `deliberate` commander asks for 25 points more assembled readiness than the ordinary requirement and waits once when reinforcements can arrive by the next review; a `prompt` commander accepts 15 points less.
+- Break-off: an operation is called off as `force-depleted` when its surviving force falls below the ordinary 45% ratio shifted by 12 points (deliberate 57%, prompt 33%).
+
+Measurement (`npm run diagnose:theater-commander`, 12 small-world seeds, forced wars, 1,080 days): launch readiness was always full by the minimum preparation time, so the launch rule rarely changes anything; the break-off rule changed war outcomes in 7 of 12 seeds (casualties 2,579 deliberate / 2,547 natural / 2,374 prompt). See `ResearchNotes/20261202_TheaterCommanderPreferenceBaseline.md`.
