@@ -9,7 +9,7 @@ import { POPULATION_DIMENSIONS } from "./regional-population";
 import { recordSimulationEvent } from "./simulation-settings";
 import { getOwnerByMesoId } from "./world-cache";
 import type { WorldState } from "./world-state";
-import { EPIDEMIC_MORTALITY, getHarvestWeather, getWeatherYear, GOLD_RUSH_CASH, HARVEST_WEATHER_FACTORS, hasEpidemic, hasGoldRush } from "./harvest-weather";
+import { EPIDEMIC_MORTALITY, getHarvestWeather, getWeatherYear, EARTHQUAKE_MORTALITY, EARTHQUAKE_REPAIR_COST, GOLD_RUSH_CASH, HARVEST_WEATHER_FACTORS, hasEarthquake, hasEpidemic, hasGoldRush, hasLocustSwarm, LOCUST_STOCK_LOSS } from "./harvest-weather";
 import { daysToSlowTicks, slowTicksToDays } from "./time";
 
 export const FOOD_INTERVAL = daysToSlowTicks(100);
@@ -121,6 +121,18 @@ export function updateFoodSupply(world: WorldState): void {
       if (nation.treasury) nation.treasury.balance += GOLD_RUSH_CASH;
       recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
         message: `Gold rush in ${nation.id}: prospectors strike it rich, adding ${GOLD_RUSH_CASH} cash to the treasury.` });
+    }
+    if (announceWeather && hasLocustSwarm(world, nation.id, year)) {
+      food.stock *= 1 - LOCUST_STOCK_LOSS;
+      recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+        message: `Locust swarm in ${nation.id}: ${Math.round(LOCUST_STOCK_LOSS * 100)}% of the grain reserve is devoured.` });
+    }
+    if (announceWeather && hasEarthquake(world, nation.id, year)) {
+      applyFamineDeaths(world, ids, EARTHQUAKE_MORTALITY);
+      world.populationRevision = (world.populationRevision ?? 0) + 1;
+      if (nation.treasury) nation.treasury.balance = Math.max(0, nation.treasury.balance - EARTHQUAKE_REPAIR_COST);
+      recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+        message: `Earthquake in ${nation.id}: ${Math.round(EARTHQUAKE_MORTALITY * 100)}% of the population dies and repairs cost ${EARTHQUAKE_REPAIR_COST} cash.` });
     }
     food.levy = levies.get(nation.id) ?? 0;
     food.demand = demand;

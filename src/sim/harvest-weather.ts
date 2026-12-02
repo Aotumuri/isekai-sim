@@ -110,3 +110,47 @@ export function hasGoldRush(world: WorldState, nationId: NationId, year: number)
   if (world.settings?.harvestWeatherEnabled !== true) return false;
   return identityHash(`${world.worldSeed ?? 0}:${nationId}:goldrush:${year}`) % 100 < GOLD_RUSH_PERCENT;
 }
+
+/** Share of nation-years (percent) with a locust swarm. */
+export const LOCUST_PERCENT = 4;
+
+/** Share of the grain reserve a locust swarm devours. */
+export const LOCUST_STOCK_LOSS = 0.5;
+
+/** Share of nation-years (percent) struck by an earthquake. */
+export const EARTHQUAKE_PERCENT = 3;
+
+/** Share of the population an earthquake kills. */
+export const EARTHQUAKE_MORTALITY = 0.02;
+
+/** Treasury cash an earthquake costs in repairs. */
+export const EARTHQUAKE_REPAIR_COST = 60;
+
+function drawYearly(world: WorldState, nationId: NationId, tag: string, year: number, percent: number): boolean {
+  if (world.settings?.harvestWeatherEnabled !== true) return false;
+  return identityHash(`${world.worldSeed ?? 0}:${nationId}:${tag}:${year}`) % 100 < percent;
+}
+
+/**
+ * Tells whether a locust swarm strikes a nation in a year, without using random state.
+ *
+ * @param world World whose seed drives the draw.
+ * @param nationId Nation to look up.
+ * @param year In-world year index.
+ * @returns True on a swarm year; always false when natural events are disabled.
+ */
+export function hasLocustSwarm(world: WorldState, nationId: NationId, year: number): boolean {
+  return drawYearly(world, nationId, "locust", year, LOCUST_PERCENT);
+}
+
+/**
+ * Tells whether an earthquake strikes a nation in a year, without using random state.
+ *
+ * @param world World whose seed drives the draw.
+ * @param nationId Nation to look up.
+ * @param year In-world year index.
+ * @returns True on an earthquake year; always false when natural events are disabled.
+ */
+export function hasEarthquake(world: WorldState, nationId: NationId, year: number): boolean {
+  return drawYearly(world, nationId, "earthquake", year, EARTHQUAKE_PERCENT);
+}

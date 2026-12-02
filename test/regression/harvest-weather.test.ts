@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { FOOD_INTERVAL, updateFoodSupply } from "../../src/sim/food-supply";
-import { getHarvestWeather, HARVEST_WEATHER_FACTORS, hasEpidemic, hasGoldRush } from "../../src/sim/harvest-weather";
+import { getHarvestWeather, HARVEST_WEATHER_FACTORS, hasEarthquake, hasEpidemic, hasGoldRush, hasLocustSwarm } from "../../src/sim/harvest-weather";
 import { updateSupplyAssessment } from "../../src/sim/supply-assessment";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { createSeededWorld } from "../helpers/seeded-world";
@@ -117,4 +117,23 @@ test("an epidemic raises the chance of a plague in land neighbors the next year"
   }
   const baseOnly = 600 * world.nations.length * 0.04;
   assert.ok(spread > baseOnly, `contagion adds cases beyond the base rate (${spread} vs ${baseOnly})`);
+});
+
+test("a locust swarm halves the grain reserve and an earthquake costs cash, each announced once", () => {
+  const world = scene(true);
+  const nation = world.nations[0]!;
+  let locust = 0;
+  while (!hasLocustSwarm(world, nation.id, locust)) locust++;
+  let quake = 0;
+  while (!hasEarthquake(world, nation.id, quake)) quake++;
+  assert.equal(hasLocustSwarm(scene(false), nation.id, locust), false);
+  assert.equal(hasEarthquake(scene(false), nation.id, quake), false);
+  const run = (year: number, prefix: string) => {
+    world.time.fastTick = year * 365 + 100;
+    world.time.slowTick += FOOD_INTERVAL * 10;
+    updateFoodSupply(world);
+    return (world.events ?? []).filter((event) => event.message.startsWith(prefix) && event.nationIds.includes(nation.id)).length;
+  };
+  assert.equal(run(locust, "Locust swarm in "), 1);
+  assert.equal(run(quake, "Earthquake in "), 1);
 });

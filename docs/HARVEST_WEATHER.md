@@ -18,6 +18,10 @@ In 6% of nation-years the nation's scientists make a breakthrough (`hasBreakthro
 
 In 5% of nation-years (`hasGoldRush`) prospectors strike gold and the treasury gains 120 cash once. It is announced as a `gold-rush` chronicle headline.
 
+## Locust swarms and earthquakes
+
+In 4% of nation-years a locust swarm devours half of the grain reserve (`hasLocustSwarm`, `locust-swarm` headline). In 3% an earthquake kills 2% of the population and costs 60 cash in repairs (`hasEarthquake`, `earthquake` headline).
+
 ## Contagion
 
 If a land neighbor suffered an epidemic the year before, a nation's epidemic chance rises from 4% to 25% (`CONTAGION_EPIDEMIC_PERCENT`), so plagues travel along borders.
