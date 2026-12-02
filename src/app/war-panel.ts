@@ -1,5 +1,5 @@
 // Lists ongoing wars so conflicts are visible without reading the chronicle.
-import { detectUiLanguage, translateMessage } from "./i18n";
+import { detectUiLanguage, translateMessage, translateWarCause } from "./i18n";
 import { getWarList } from "../sim/war-list";
 import { selectMapNation } from "../render/map-view-state";
 import type { WorldState } from "../sim/world-state";
@@ -31,6 +31,8 @@ export function attachWarPanel(root: HTMLElement, world: WorldState): () => void
     list.replaceChildren(...entries.map((entry) => {
       const item = document.createElement("li");
       item.textContent = `${entry.aggressorName} ⚔ ${entry.defenderName} · ${entry.durationDays}${translateMessage(language, "daysSuffix")}`;
+      const cause = entry.cause ? translateWarCause(language, entry.cause) : undefined;
+      if (cause) item.title = cause;
       item.addEventListener("click", () => selectMapNation(world, entry.aggressorId));
       return item;
     }));

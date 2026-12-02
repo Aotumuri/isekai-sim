@@ -2,6 +2,7 @@
 import { EN_MESSAGES, type MessageKey } from "./locales/en";
 import { JA_MESSAGES } from "./locales/ja";
 import { formatWorldDate, fastTicksToDays, DAYS_PER_YEAR } from "../sim/time";
+import { WAR_CAUSE_PHRASES } from "../sim/chronicle";
 
 /** Supported UI languages. */
 export type UiLanguage = "en" | "ja";
@@ -71,6 +72,16 @@ export function translateHeadline(language: UiLanguage, kind: string, names: rea
   // The third name of a war headline is a cause key with its own localized phrase.
   const words = kind === "war-declared" && names.length === 3 ? [names[0]!, names[1]!, WAR_CAUSES[language][names[2]!] ?? names[2]!] : names;
   return template.replace(/\{(\d)\}/g, (_, index: string) => words[Number(index)] ?? "");
+}
+
+/**
+ * Localized phrase for a war cause, or undefined when the cause has no phrase.
+ *
+ * @param language UI language.
+ * @param cause Recorded war cause key.
+ */
+export function translateWarCause(language: UiLanguage, cause: string): string | undefined {
+  return language === "ja" ? WAR_CAUSES.ja[cause] : WAR_CAUSE_PHRASES[cause as keyof typeof WAR_CAUSE_PHRASES];
 }
 
 export type { MessageKey };

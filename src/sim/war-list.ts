@@ -1,6 +1,7 @@
 // Summarizes ongoing wars for observation displays.
 import { getNationName } from "./nation-identity";
 import type { NationId } from "../worldgen/nation";
+import type { WarState } from "./war-state";
 import type { WorldState } from "./world-state";
 
 /** One ongoing war in the war list. */
@@ -11,6 +12,8 @@ export interface WarListEntry {
   defenderName: string;
   /** Days since the war began. */
   durationDays: number;
+  /** Recorded cause of the war, when it was not a plain declaration. */
+  cause?: WarState["cause"];
 }
 
 /**
@@ -32,5 +35,6 @@ export function getWarList(world: WorldState, limit: number): WarListEntry[] {
       aggressorName: getNationName(world, war.aggressorId, "short"),
       defenderName: getNationName(world, war.defenderId, "short"),
       durationDays: Math.max(0, world.time.fastTick - war.startedAtFastTick),
+      ...(war.cause ? { cause: war.cause } : {}),
     }));
 }
