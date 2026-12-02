@@ -13,6 +13,6 @@ The interface is arranged in fixed regions so panels never overlap.
 
 Rules (`src/app/layout.ts`, `src/style.css`):
 
-- Opening the drawer sets `body.drawer-open`. The left dock hides, so the drawer replaces it. On windows narrower than 1180 px the right docks hide as well.
+- Opening the drawer sets `body.drawer-open`. The left dock hides, so the drawer replaces it. Right docks (map controls, chronicle, banner) that would collide with the open drawer or the sidebar hide themselves (`yieldDocksToDrawer`) and return once there is room.
 - Immersive mode (button or H key) hides everything except a faint toggle so the map can be viewed undisturbed.
 - Keyboard hints live in the help popover (`?`) instead of a permanent overlay.

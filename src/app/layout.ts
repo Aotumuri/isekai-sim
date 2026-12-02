@@ -13,3 +13,20 @@ export function bindDrawerState(drawer: HTMLElement): void {
   new MutationObserver(sync).observe(drawer, { attributes: true, attributeFilter: ["hidden"] });
   sync();
 }
+
+/**
+ * Hides right-side docks that would overlap the open drawer, and shows them again once there is room.
+ * Docks keep their box (visibility only) so their position can still be measured.
+ *
+ * @param drawer The drawer element.
+ * @param docks Elements that yield to the drawer when they collide with it.
+ */
+export function yieldDocksToDrawer(drawer: HTMLElement, docks: readonly HTMLElement[]): void {
+  const open = !drawer.hidden;
+  const drawerRect = open ? drawer.getBoundingClientRect() : null;
+  for (const dock of docks) {
+    const rect = dock.getBoundingClientRect();
+    const collides = !!drawerRect && rect.width > 0 && rect.left < drawerRect.right && rect.right > drawerRect.left && rect.top < drawerRect.bottom && rect.bottom > drawerRect.top;
+    dock.classList.toggle("dock-yield", collides);
+  }
+}

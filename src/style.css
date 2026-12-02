@@ -282,6 +282,4 @@ body.immersive .map-controls, body.immersive .society-ui, body.immersive .chroni
 body.immersive .immersive-toggle { opacity: 0.3; }
 body.immersive .immersive-toggle:hover { opacity: 1; }
 body.drawer-open .left-column { display: none; }
-@media (max-width: 1180px) {
-  body.drawer-open .map-controls, body.drawer-open .chronicle-panel, body.drawer-open .chronicle-toast { display: none; }
-}
+.dock-yield { visibility: hidden; pointer-events: none; }

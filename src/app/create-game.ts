@@ -15,7 +15,7 @@ import { drawUnits } from "../render/draw/units";
 import { attachRegionHoverUI } from "../render/region/hover-ui";
 import { createRenderer } from "../render/renderer";
 import { attachTopBar } from "./top-bar";
-import { bindDrawerState } from "./layout";
+import { bindDrawerState, yieldDocksToDrawer } from "./layout";
 import { attachViewControls } from "../render/view/controls";
 import { attachNationInfoBar } from "../render/nation-info-bar";
 import { getNationColor } from "../render/nation-color";
@@ -100,6 +100,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const topBar = attachTopBar(root, clock, societyPanel.toggle);
   const societyDrawer = root.querySelector<HTMLElement>("#society-panel");
   if (societyDrawer) bindDrawerState(societyDrawer);
+  const rightDocks = (): HTMLElement[] => [...root.querySelectorAll<HTMLElement>(".map-controls, .chronicle-panel, .chronicle-toast")];
   const frontDebugOverlay = attachFrontDebugOverlay(renderer, world);
   attachImmersiveMode(topBar.element, renderer);
   const playerMap = attachPlayerMap(renderer, world);
@@ -158,6 +159,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
       );
     }
     topBar.update(world.time, clock);
+    if (societyDrawer) yieldDocksToDrawer(societyDrawer, rightDocks());
     mapControls.update();
     updatePlayerControls?.();
     playerMap.update();
