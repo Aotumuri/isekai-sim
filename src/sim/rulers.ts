@@ -6,6 +6,7 @@ import { identityHash } from "./nation-identity";
 import { isNationActive } from "./nation-active";
 import { getWeatherYear } from "./harvest-weather";
 import { hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
+import { convertGovernmentSystem } from "./politics";
 import { createDoctrineCharacter, getNationCharacter, NATIONAL_DOCTRINES } from "./nation-character";
 import type { NationRuntime } from "./nation-runtime";
 import type { WorldState } from "./world-state";
@@ -129,6 +130,36 @@ function pressSuccessionClaims(world: WorldState, nation: NationRuntime): void {
   }
 }
 
+/** Unrest pressure above which a disputed succession can topple the form of government. */
+export const REGIME_CHANGE_UNREST = 65;
+
+/** Share of such crises (percent) that change the regime. */
+export const REGIME_CHANGE_PERCENT = 40;
+
+/**
+ * Lets a disputed succession amid heavy unrest topple a monarchy into a republic, or a strongman crown himself over a republic.
+ *
+ * @param world World to update.
+ * @param nation Nation in crisis.
+ * @param pressure Its domestic unrest pressure after the dispute.
+ */
+function changeGovernmentAfterCrisis(world: WorldState, nation: NationRuntime, pressure: number): void {
+  const politics = nation.politics;
+  if (!politics || pressure < REGIME_CHANGE_UNREST ||
+    identityHash(`${world.worldSeed ?? 0}:${nation.id}:regime:${world.time.fastTick}`) % 100 >= REGIME_CHANGE_PERCENT) return;
+  const unrest = world.domesticUnrest?.byNationId.get(nation.id);
+  if (politics.system === "monarchy") {
+    convertGovernmentSystem(world, nation, "democracy");
+    recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+      message: `Regime change in ${nation.id}: the monarchy falls and a republic is proclaimed.` });
+  } else if (getNationCharacter(world, nation.id).aggression >= 0.5) {
+    convertGovernmentSystem(world, nation, "monarchy");
+    recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+      message: `Regime change in ${nation.id}: a strongman seizes the crown and the republic ends.` });
+  } else return;
+  if (unrest) unrest.pressure = Math.max(0, unrest.pressure - 30);
+}
+
 function installHeir(world: WorldState, nation: NationRuntime, year: number, disputePercent: number): void {
   const heir = createRuler(world, nation, nation.rulerCount ?? 1, year);
   nation.rulerCount = (nation.rulerCount ?? 1) + 1;
@@ -140,6 +171,7 @@ function installHeir(world: WorldState, nation: NationRuntime, year: number, dis
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Succession dispute in ${nation.id}: ${heir.name} claims the throne amid unrest.` });
     pressSuccessionClaims(world, nation);
+    changeGovernmentAfterCrisis(world, nation, unrest?.pressure ?? 0);
   } else {
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Succession in ${nation.id}: ${heir.name} takes the throne.` });

@@ -131,3 +131,19 @@ test("the form of government follows politics, faith, size and federation", asyn
   assert.equal(isElectedForm("republic"), true);
   assert.equal(isElectedForm("kingdom"), false);
 });
+
+test("a disputed succession amid heavy unrest can topple a monarchy", async () => {
+  const { getNationalPolitics } = await import("../../src/sim/politics");
+  const world = scene();
+  advance(world, 1);
+  const nation = world.nations[0]!;
+  getNationalPolitics(world, nation).system = "monarchy";
+  world.domesticUnrest = { byNationId: new Map([[nation.id, { pressure: 90, lowSupportSlowTicks: 0, lastSlowTick: 0, cooldownUntilSlowTick: 0, phase: "crisis", revolutions: 0 }]]) };
+  for (let year = 2; year < 800 && nation.politics!.system === "monarchy"; year++) {
+    world.domesticUnrest.byNationId.get(nation.id)!.pressure = 90;
+    nation.ruler!.diesYear = year;
+    advance(world, year);
+  }
+  assert.equal(nation.politics!.system, "democracy");
+  assert((world.events ?? []).some((event) => event.message.startsWith("Regime change in ")));
+});

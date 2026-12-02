@@ -150,6 +150,24 @@ function installPoliticalMandate(world: WorldState, nation: NationRuntime, polit
   adoptGovernmentIdeology(world, nation, ideologyId);
 }
 
+/**
+ * Switches a nation between monarchy and democracy, resetting its seats, coalition and next mandate.
+ *
+ * @param world World to update.
+ * @param nation Nation whose system changes.
+ * @param system The new system.
+ */
+export function convertGovernmentSystem(world: WorldState, nation: NationRuntime, system: GovernmentSystem): void {
+  const politics = getNationalPolitics(world, nation);
+  if (politics.system === system) return;
+  politics.system = system;
+  delete politics.suppression;
+  politics.seats = system === "democracy" ? new Map(politics.support) : new Map();
+  politics.coalition = system === "democracy" ? formCoalition(politics.seats, politics.governingIdeologyId) : [politics.governingIdeologyId];
+  politics.consecutiveMandates = 1;
+  politics.nextMandateAt = world.time.slowTick + mandateInterval(system, identityHash(`${nation.id}:${world.time.slowTick}:convert`));
+}
+
 export function establishRevolutionaryGovernment(world: WorldState, parent: NationRuntime, rebel: NationRuntime): void {
   if (getWarDeclarationMode(world) !== "diplomacy") return;
   const parentPolitics = getNationalPolitics(world, parent);

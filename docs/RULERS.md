@@ -19,6 +19,8 @@ When a capital falls, the ruler is killed in 35% of cases (`ruler-slain` headlin
 
 `getGovernmentForm` (`src/sim/government-forms.ts`) names each nation's form from its politics, faith and size: a **federation** when its faction has federated, a **theocracy** under a state faith, an **empire** for a monarchy holding 22% or more of all land, otherwise a **kingdom** (monarchy) or **republic** (democracy). The head of state's title follows the form (Monarch, Sovereign, President, Hierarch, Chancellor). Elected forms (republic, federation) serve 4 to 8 year terms and only 8% of their changes of leadership are bitterly contested; hereditary forms keep the long reigns, epithets and the 15% disputed successions described here.
 
+**Regime change.** When a disputed succession leaves unrest pressure at 65 or more, there is a 40% chance that the regime changes (`changeGovernmentAfterCrisis`): a monarchy falls and a republic is proclaimed (`regime-republic`), or, if the republic's character has aggression of 0.5 or more, a strongman seizes the crown (`regime-crown`). `convertGovernmentSystem` in `src/sim/politics.ts` resets the seats, coalition and next mandate, and unrest eases by 30.
+
 The chronicle records `ruler-died` (with name, epithet and years of reign), `succession` and `succession-dispute` headlines, localized in Japanese with the epithet translated.
 
 The politics drawer shows the reigning ruler and the years on the throne.
