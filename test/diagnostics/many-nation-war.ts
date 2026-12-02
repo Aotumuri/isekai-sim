@@ -19,6 +19,8 @@ for (const [a, b] of getAdjacentNationPairs(world)) {
   if (used.has(a) || used.has(b)) continue;
   if (declareWar(world.wars, a, b, world.time.fastTick)) { used.add(a); used.add(b); declared += 1; }
 }
+const timings: Record<string, number> = {};
+world.instrumentation = { recordDuration(name, ms) { timings[name] = (timings[name] ?? 0) + ms; }, incrementCounter() {} };
 const cpu = process.cpuUsage(), start = performance.now(), info = console.info;
 console.info = () => undefined;
 const samples: unknown[] = [];
@@ -27,7 +29,9 @@ try {
     stepSimulationDay(world);
     if (world.time.fastTick % 90 === 0) {
       global.gc?.();
-      samples.push({ day: world.time.fastTick, wars: world.wars.length, units: world.units.length, heapMiB: Math.round(process.memoryUsage().heapUsed / 2 ** 20), cpuS: Number((process.cpuUsage(cpu).user / 1e6).toFixed(1)) });
+      const top = Object.entries(timings).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, ms]) => `${name}=${Math.round(ms)}ms`);
+      for (const key of Object.keys(timings)) delete timings[key];
+      samples.push({ top, day: world.time.fastTick, wars: world.wars.length, units: world.units.length, heapMiB: Math.round(process.memoryUsage().heapUsed / 2 ** 20), cpuS: Number((process.cpuUsage(cpu).user / 1e6).toFixed(1)) });
     }
   }
 } finally { console.info = info; }

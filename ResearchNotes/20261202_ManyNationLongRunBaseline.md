@@ -42,3 +42,18 @@
 - 決定性: 同一シード・同一条件の署名が 2 回で一致した。
 - 費用: 270 → 360 日の区間で CPU が 47.6 秒と、直前の区間（17.7 秒）の約 2.7 倍に跳ねた。部隊数の増加（804 → 907）だけでは説明しにくい。繰り返し出る処理箇所は未特定のため、最適化は決めない。次は `WORLD_INSTRUMENT` 相当の計測を有効にして、この区間の処理箇所を特定する。
 - 限界: 1 シード・360 日。人工的な宣戦投入であり、自然発生の戦争ではない。#11 は開いたままにする。
+
+### 処理箇所の特定（同条件で計測を有効化）
+
+90 日窓ごとの上位処理時間（`recordDuration` の合計）:
+
+| 窓の終了日 | 1位 | 2位 | 3位 |
+| ---: | --- | --- | --- |
+| 90 | repositionUnits 3.0 秒 | assignment.rebuild 2.7 秒 | assignment.defense 2.0 秒 |
+| 180 | repositionUnits 3.2 秒 | assignment.rebuild 2.9 秒 | assignment.defense 2.1 秒 |
+| 270 | repositionUnits 2.9 秒 | assignment.rebuild 2.6 秒 | assignment.defense 1.9 秒 |
+| 360 | **warCampaign.evaluation 27.0 秒** | repositionUnits 3.2 秒 | assignment.rebuild 2.8 秒 |
+
+- 270 → 360 日の CPU 急増の原因は `warCampaign.evaluation` で、直前の窓（約 1 秒）の約 27 倍に増えた。他の処理は窓間でほぼ一定。
+- 同条件の再実行で壁時計は 91 秒（前回 120〜125 秒）と揺れた。時間の絶対値は環境負荷に依存するが、27 倍の急増という比は計測した 1 回で明確。反復による再現確認は未実施。
+- 次の手順: 日単位の `warCampaign.evaluation` 時間を記録し、単発の遅い日（特定の再計画）か、継続的な増加かを区別する。
