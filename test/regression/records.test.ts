@@ -30,3 +30,16 @@ test("tracks the longest war and marks it finished once the war ends", () => {
   assert.equal(book.longestWar?.ongoing, false);
   assert.equal(book.longestWar?.days, 40);
 });
+
+test("tracks the longest world-wide peace and ends it when a war starts", () => {
+  const world = createSocietyWorld();
+  const book = createRecordBook();
+  observeRecords(world, book);
+  world.time.fastTick += 30;
+  observeRecords(world, book);
+  assert.deepEqual(book.longestPeace, { days: 30, ongoing: true });
+  const [a, b] = world.nations;
+  declareWar(world.wars, a!.id, b!.id, world.time.fastTick);
+  observeRecords(world, book);
+  assert.deepEqual(book.longestPeace, { days: 30, ongoing: false });
+});

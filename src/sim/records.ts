@@ -22,11 +22,21 @@ export interface WarRecord {
   ongoing: boolean;
 }
 
+/** The longest stretch of the world without any war. */
+export interface PeaceRecord {
+  days: number;
+  /** True while the world is still at peace. */
+  ongoing: boolean;
+}
+
 /** Mutable record book kept outside WorldState. */
 export interface RecordBook {
   greatestPower: PowerRecord | null;
   longestWar: WarRecord | null;
   mostNations: { count: number; fastTick: number } | null;
+  longestPeace: PeaceRecord | null;
+  /** Fast tick at which the current world-wide peace began, or null during a war. */
+  peaceSinceFastTick: number | null;
   warsDeclared: number;
   nationsFallen: number;
   knownWarIds: Set<string>;
@@ -39,7 +49,7 @@ export interface RecordBook {
  * @returns A book without records.
  */
 export function createRecordBook(): RecordBook {
-  return { greatestPower: null, longestWar: null, mostNations: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), activeNationIds: null };
+  return { greatestPower: null, longestWar: null, mostNations: null, longestPeace: null, peaceSinceFastTick: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), activeNationIds: null };
 }
 
 /**
@@ -79,10 +89,35 @@ export function observeRecords(world: WorldState, book: RecordBook): boolean {
       changed = true;
     }
   }
+  changed = observePeace(world, book) || changed;
   // A record war is ongoing only while some war has reached that duration.
   if (book.longestWar?.ongoing && !world.wars.some((war) => !war.isTest && world.time.fastTick - war.startedAtFastTick >= book.longestWar!.days)) {
     book.longestWar.ongoing = false;
     changed = true;
   }
   return changed;
+}
+
+/**
+ * Tracks the longest world-wide stretch without any war.
+ *
+ * @param world World to read.
+ * @param book Record book to update.
+ * @returns True when the displayed peace record changed.
+ */
+function observePeace(world: WorldState, book: RecordBook): boolean {
+  const atWar = world.wars.some((war) => !war.isTest);
+  if (atWar) {
+    book.peaceSinceFastTick = null;
+    if (book.longestPeace?.ongoing) { book.longestPeace.ongoing = false; return true; }
+    return false;
+  }
+  book.peaceSinceFastTick ??= world.time.fastTick;
+  const days = Math.max(0, world.time.fastTick - book.peaceSinceFastTick);
+  if (!book.longestPeace || days >= book.longestPeace.days) {
+    const changed = !book.longestPeace || book.longestPeace.days !== days || !book.longestPeace.ongoing;
+    book.longestPeace = { days, ongoing: true };
+    return changed;
+  }
+  return false;
 }
