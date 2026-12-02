@@ -6,6 +6,7 @@ export const WORLD_LAYER_ORDER = [
   "NationLabels",
   "Unit",
   "FrontPulse",
+  "TradeHubs",
   "CityCapitalResourceIcons",
   "TerritoryEffects",
   "PlayerMap",

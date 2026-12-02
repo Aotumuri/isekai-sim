@@ -377,3 +377,21 @@ body.cinema-on .chronicle-toast { display: none; }
 .timeline-milestones li { padding: 4px 0; border-top: 1px solid #243750; cursor: pointer; opacity: 0.55; }
 .timeline-milestones li.timeline-milestone-past { opacity: 1; }
 .timeline-milestones li:hover { background: #1c2f47; }
+.chronicle-price-surge, .chronicle-toll-hike { color: #e8c06a; }
+.chronicle-price-crash, .chronicle-depression, .chronicle-world-depression { color: #d89080; }
+.chronicle-economic-boom, .chronicle-world-boom { color: #9ee0a0; }
+.chronicle-hub-rose, .chronicle-hub-captured, .chronicle-guild-founded, .chronicle-guild-moved, .chronicle-guild-lobby { color: #f0d890; }
+.chronicle-hub-faded, .chronicle-guild-dissolved, .chronicle-guild-default { color: #b0a890; }
+.chronicle-blockade-began, .chronicle-trade-embargo { color: #e89a70; }
+.chronicle-blockade-lifted { color: #a8d0c8; }
+.chronicle-guild-loan { color: #d8c890; }
+.chronicle-mercenary-founded, .chronicle-mercenary-hired { color: #c8a0d8; }
+.chronicle-mercenary-defected, .chronicle-mercenary-plunder, .chronicle-mercenary-destroyed { color: #e090b0; }
+.commerce-panel { width: 220px; padding: 8px 12px; border: 1px solid #3a506d; border-radius: 8px; background: rgba(15, 26, 40, 0.85); color: #e7edf6; font: 12px/1.4 "Noto Sans", system-ui, sans-serif; }
+.commerce-panel h3 { margin: 0 0 6px; font-size: 13px; }
+.commerce-heading { margin-top: 6px; color: #9fb4cf; font-weight: 600; }
+.commerce-muted { color: #8094ac; }
+.commerce-click { cursor: pointer; }
+.commerce-click:hover { background: #1c2f47; }
+.commerce-surge { color: #f0b860; }
+.commerce-crash { color: #e08878; }

@@ -1,5 +1,6 @@
 // English UI messages; the key set defines what every other language must provide.
 import { SPECTATOR_EN } from "./spectator-en";
+import { COMMERCE_EN_MESSAGES } from "./commerce-en";
 
 /** English message table. */
 export const EN_MESSAGES = {
@@ -912,6 +913,7 @@ export const EN_MESSAGES = {
   teMechanized: "Mechanized",
   teModern: "Modern",
   chimeLabel: "Chime on major headlines",
+  ...COMMERCE_EN_MESSAGES,
 } as const;
 
 /** Key of a UI message. */

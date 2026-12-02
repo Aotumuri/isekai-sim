@@ -6,6 +6,8 @@ import { attachPlayerMap } from "../render/player-map";
 import { attachSocietyPanel } from "./society-panel";
 import { attachChroniclePanel } from "./chronicle-panel";
 import { attachRankingPanel } from "./ranking-panel";
+import { attachCommercePanel } from "./commerce-panel";
+import { attachTradeHubMarkers } from "../render/draw/trade-hub-markers";
 import { attachPowerHistoryPanel } from "./power-history-panel";
 import { getWorldTension } from "../sim/world-tension";
 import { attachRecordsPanel } from "./records-panel";
@@ -114,6 +116,8 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const updatePower = attachPowerHistoryPanel(leftColumn, world);
   const updateWars = attachWarPanel(leftColumn, world);
   const updateRecords = attachRecordsPanel(leftColumn, world);
+  const updateCommerce = attachCommercePanel(leftColumn, world);
+  const updateHubMarkers = attachTradeHubMarkers(renderer.worldLayers.layers.TradeHubs, world);
   const topBar = attachTopBar(root, clock, societyPanel.toggle);
   const societyDrawer = root.querySelector<HTMLElement>("#society-panel");
   if (societyDrawer) bindDrawerState(societyDrawer);
@@ -193,6 +197,8 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     updatePower();
     updateWars();
     updateRecords();
+    updateCommerce();
+    updateHubMarkers();
     frontDebugOverlay.update();
     frontPulse.update(document.body.classList.contains(FRONT_PULSE_OFF_CLASS) ? [] : listFrontLinks(world), performance.now(), renderer.worldContainer.scale.x);
     drawUnits(

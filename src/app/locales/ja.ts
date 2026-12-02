@@ -1,4 +1,5 @@
 // Japanese UI messages; the type forces the same keys as English.
+import { COMMERCE_JA_MESSAGES } from "./commerce-ja";
 import type { MessageKey } from "./en";
 import { SPECTATOR_JA } from "./spectator-ja";
 
@@ -913,4 +914,5 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   teMechanized: "機械化",
   teModern: "近代",
   chimeLabel: "重大な見出しを音で知らせる",
+  ...COMMERCE_JA_MESSAGES,
 };
