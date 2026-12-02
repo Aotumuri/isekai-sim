@@ -146,3 +146,17 @@ test("advanced development improves the intended stat with smaller marginal gain
     assert((current[stat] - prior[stat]) * direction > 0, branch);
   }
 });
+
+test("a research pact raises national science output by a fifth", async () => {
+  const { getRelation, proposeTreaty, getDiplomacyState } = await import("../../src/sim/diplomacy");
+  const plain = scene(), pact = scene();
+  const partner = pact.world.nations[1]!;
+  const relation = getRelation(pact.world, pact.nation.id, partner.id);
+  relation.opinion = 80; relation.trust = 80;
+  getDiplomacyState(pact.world).influenceByNationId.set(pact.nation.id, 100);
+  assert(proposeTreaty(pact.world, pact.nation.id, partner.id, "research"));
+  updateResearch(plain.world); updateResearch(pact.world);
+  const base = getNationalResearchSummary(plain.world, plain.nation.id).lastScience;
+  assert(base > 0);
+  assert(Math.abs(getNationalResearchSummary(pact.world, pact.nation.id).lastScience / base - 1.2) < 1e-9);
+});
