@@ -26,6 +26,8 @@ export interface Ruler {
   startWonders: number;
   startCapitalFalls: number;
   startResearch: number;
+  /** Capital falls already accounted for. */
+  seenCapitalFalls?: number;
 }
 
 /** Shortest and longest reign length in years is MIN + a draw below SPAN. */
@@ -82,6 +84,44 @@ export function judgeReign(world: WorldState, nation: NationRuntime, ruler: Rule
   return "steady";
 }
 
+function installHeir(world: WorldState, nation: NationRuntime, year: number, disputePercent: number): void {
+  const heir = createRuler(world, nation, nation.rulerCount ?? 1, year);
+  nation.rulerCount = (nation.rulerCount ?? 1) + 1;
+  nation.ruler = heir;
+  if (identityHash(`${world.worldSeed ?? 0}:${nation.id}:dispute:${world.time.fastTick}`) % 100 < disputePercent) {
+    const unrest = world.domesticUnrest?.byNationId.get(nation.id);
+    if (unrest) unrest.pressure = Math.min(100, unrest.pressure + DISPUTED_SUCCESSION_UNREST);
+    recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+      message: `Succession dispute in ${nation.id}: ${heir.name} claims the throne amid unrest.` });
+  } else {
+    recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+      message: `Succession in ${nation.id}: ${heir.name} takes the throne.` });
+  }
+}
+
+/** Share of fallen capitals (percent) in which the ruler is killed. */
+export const RULER_SLAIN_PERCENT = 35;
+
+/** Share of successions (percent) disputed after a ruler is slain. */
+export const SLAIN_DISPUTE_PERCENT = 60;
+
+/**
+ * Lets a ruler die when the capital falls, which a war can do between the yearly checks.
+ *
+ * @param world World to update.
+ * @param nation Nation whose capital may have fallen.
+ * @param ruler The reigning ruler.
+ */
+function checkRulerSlain(world: WorldState, nation: NationRuntime, ruler: Ruler): void {
+  const seen = ruler.seenCapitalFalls ?? ruler.startCapitalFalls;
+  if (nation.capitalFallCount <= seen) return;
+  ruler.seenCapitalFalls = nation.capitalFallCount;
+  if (identityHash(`${world.worldSeed ?? 0}:${nation.id}:slain:${nation.capitalFallCount}`) % 100 >= RULER_SLAIN_PERCENT) return;
+  recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+    message: `Ruler slain in ${nation.id}: ${ruler.name} fell as the capital was taken.` });
+  installHeir(world, nation, getWeatherYear(world), SLAIN_DISPUTE_PERCENT);
+}
+
 /**
  * Ages every nation's ruler once a year: the old ruler dies with an epithet and an heir takes the throne, sometimes in dispute.
  *
@@ -91,6 +131,7 @@ export function updateRulers(world: WorldState): void {
   if (!hasPoliticalTurbulence(world) || world.time.slowTick === 0) return;
   const year = getWeatherYear(world);
   for (const nation of world.nations) {
+    if (nation.ruler && isNationActive(nation)) checkRulerSlain(world, nation, nation.ruler);
     if (!isNationActive(nation) || nation.rulerCheckYear === year) continue;
     nation.rulerCheckYear = year;
     const ruler = nation.ruler;
@@ -108,17 +149,6 @@ export function updateRulers(world: WorldState): void {
     const reign = Math.max(1, year - ruler.enthronedYear);
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Ruler died in ${nation.id}: ${ruler.name} the ${RULER_EPITHET_NAMES[epithet]} after ${reign} years.` });
-    const heir = createRuler(world, nation, nation.rulerCount ?? 1, year);
-    nation.rulerCount = (nation.rulerCount ?? 1) + 1;
-    nation.ruler = heir;
-    if (identityHash(`${world.worldSeed ?? 0}:${nation.id}:dispute:${year}`) % 100 < DISPUTED_SUCCESSION_PERCENT) {
-      const unrest = world.domesticUnrest?.byNationId.get(nation.id);
-      if (unrest) unrest.pressure = Math.min(100, unrest.pressure + DISPUTED_SUCCESSION_UNREST);
-      recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
-        message: `Succession dispute in ${nation.id}: ${heir.name} claims the throne amid unrest.` });
-    } else {
-      recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
-        message: `Succession in ${nation.id}: ${heir.name} takes the throne.` });
-    }
+    installHeir(world, nation, year, DISPUTED_SUCCESSION_PERCENT);
   }
 }

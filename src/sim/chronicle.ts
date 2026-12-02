@@ -12,7 +12,7 @@ import type { WarState } from "./war-state";
 import { RESEARCH_BRANCHES, RESEARCH_BRANCH_NAMES, type ResearchBranch } from "./research";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "eruption", "golden-age", "wonder-begun", "wonder-built", "wonder-lost", "disaster-relief", "comet", "ruler-died", "succession", "succession-dispute", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "guarantee"] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "eruption", "golden-age", "wonder-begun", "wonder-built", "wonder-lost", "disaster-relief", "comet", "ruler-died", "ruler-slain", "succession", "succession-dispute", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "guarantee"] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -134,7 +134,7 @@ function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind
 }
 
 /** Imported kinds whose nation display names are recorded for localization, by name count. */
-const NAMED_KIND_ARITY: Partial<Record<ChronicleEntryKind, number>> = { revolution: 2, ultimatum: 2, puppet: 2, "peace-signed": 2, "research-pact": 2, "royal-marriage": 2, drought: 1, "bumper-harvest": 1, epidemic: 1, breakthrough: 1, "gold-rush": 1, "locust-swarm": 1, "golden-age": 1, "wonder-begun": 1, "wonder-built": 1, "wonder-lost": 1, "ruler-died": 1, succession: 1, "succession-dispute": 1, "disaster-relief": 2, earthquake: 1, eruption: 1, unrest: 1, spoils: 2, espionage: 2, guarantee: 2 };
+const NAMED_KIND_ARITY: Partial<Record<ChronicleEntryKind, number>> = { revolution: 2, ultimatum: 2, puppet: 2, "peace-signed": 2, "research-pact": 2, "royal-marriage": 2, drought: 1, "bumper-harvest": 1, epidemic: 1, breakthrough: 1, "gold-rush": 1, "locust-swarm": 1, "golden-age": 1, "wonder-begun": 1, "wonder-built": 1, "wonder-lost": 1, "ruler-died": 1, "ruler-slain": 1, succession: 1, "succession-dispute": 1, "disaster-relief": 2, earthquake: 1, eruption: 1, unrest: 1, spoils: 2, espionage: 2, guarantee: 2 };
 
 const NOTABLE_EVENTS: { pattern: RegExp; kind: ChronicleEntryKind }[] = [
   { pattern: /^Revolution in /, kind: "revolution" },
@@ -153,6 +153,7 @@ const NOTABLE_EVENTS: { pattern: RegExp; kind: ChronicleEntryKind }[] = [
   { pattern: /^Wonder begun in /, kind: "wonder-begun" },
   { pattern: /^Wonder completed in /, kind: "wonder-built" },
   { pattern: /^Ruler died in /, kind: "ruler-died" },
+  { pattern: /^Ruler slain in /, kind: "ruler-slain" },
   { pattern: /^Succession dispute in /, kind: "succession-dispute" },
   { pattern: /^Succession in /, kind: "succession" },
   { pattern: /^Comet in year /, kind: "comet" },
@@ -300,7 +301,7 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
       const wonder = notable.kind === "wonder-begun" || notable.kind === "wonder-built" || notable.kind === "wonder-lost" ? WONDER_KINDS.find((kind) => event.message.includes(WONDER_NAMES[kind])) : undefined;
       if (wonder && names.length === 1) names.push(wonder);
       // Ruler headlines record the ruler's name (and epithet and reign) after the nation.
-      if (names.length === 1 && (notable.kind === "ruler-died" || notable.kind === "succession" || notable.kind === "succession-dispute")) {
+      if (names.length === 1 && (notable.kind === "ruler-died" || notable.kind === "ruler-slain" || notable.kind === "succession" || notable.kind === "succession-dispute")) {
         const parts = /: (\w+)(?: the (\w+) after (\d+) years)?/.exec(event.message);
         if (parts) names.push(parts[1]!, ...(parts[2] ? [parts[2].toLowerCase(), parts[3]!] : []));
       }
@@ -312,6 +313,7 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
         : names.length === 2 && notable.kind === "guarantee" ? `${names[0]} and ${names[1]} pledged to defend each other's independence.`
         : names.length === 2 && notable.kind === "espionage" ? `${names[0]}'s spies stole designs from ${names[1]}.`
         : notable.kind === "ruler-died" && names.length === 4 ? `${names[1]} the ${event.message.match(/the (\w+) after/)![1]} of ${names[0]} died after ${names[3]} years on the throne.`
+        : notable.kind === "ruler-slain" && names.length === 2 ? `${names[1]} of ${names[0]} was killed as the capital fell.`
         : notable.kind === "succession" && names.length === 2 ? `${names[1]} has taken the throne of ${names[0]}.`
         : notable.kind === "succession-dispute" && names.length === 2 ? `${names[1]} seized the throne of ${names[0]} amid a succession dispute.`
         : wonder && names.length === 2 ? (notable.kind === "wonder-begun" ? `${names[0]} began raising the ${WONDER_NAMES[wonder]}.` : notable.kind === "wonder-lost" ? `Work on the ${WONDER_NAMES[wonder]} of ${names[0]} was abandoned after the capital fell.` : `${names[0]} completed the ${WONDER_NAMES[wonder]}.`)

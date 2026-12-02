@@ -64,3 +64,19 @@ test("the chronicle records the ruler's name and epithet", () => {
   assert.equal(died.names.length, 4);
   assert.match(died.text, /died after \d+ years on the throne/);
 });
+
+test("a ruler can be slain when the capital falls and is replaced at once", () => {
+  const world = scene();
+  advance(world, 1);
+  let slain = 0;
+  for (const nation of world.nations) {
+    const before = nation.ruler!;
+    for (let fall = 1; fall < 40 && nation.ruler === before; fall++) {
+      nation.capitalFallCount += 1;
+      advance(world, 1);
+    }
+    if (nation.ruler !== before) slain += 1;
+  }
+  assert(slain > 0);
+  assert((world.events ?? []).some((event) => event.message.startsWith("Ruler slain in ")));
+});
