@@ -1,0 +1,93 @@
+// Lets long-standing, close factions federate into a union with a common market, and lets strained members secede.
+import { getRelation } from "./diplomacy";
+import { getFactionCohesion, getFactionState, leaveFaction, type Faction } from "./factions";
+import { isNationActive } from "./nation-active";
+import { getNationName, identityHash } from "./nation-identity";
+import { getWarDeclarationMode, recordSimulationEvent } from "./simulation-settings";
+import type { WorldState } from "./world-state";
+
+/** Slow ticks between federation reviews (one in-world year). */
+export const FEDERATION_REVIEW_INTERVAL = 36;
+
+/** Slow ticks a faction must have existed before it can federate (ten years). */
+export const FEDERATION_MIN_AGE = 360;
+
+/** Average opinion and trust a faction needs to federate. */
+export const FEDERATION_MIN_BOND = 55;
+
+/** Share of eligible factions (percent) that federate in a review. */
+export const FEDERATION_FORMATION_PERCENT = 30;
+
+/** Opinion and trust floor between federated members. */
+export const FEDERATION_BOND_FLOOR = 70;
+
+/** Yearly treasury cash each member earns from the common market, per other member. */
+export const COMMON_MARKET_CASH = 6;
+
+/** Domestic unrest pressure at which a member may secede, and the yearly chance (percent). */
+export const SECESSION_UNREST = 60;
+export const SECESSION_PERCENT = 20;
+
+/**
+ * Tells whether a faction has federated.
+ *
+ * @param faction Faction to test.
+ * @returns True once the members have formed a federation.
+ */
+export function isFederation(faction: Faction): boolean {
+  return faction.federalSince !== undefined;
+}
+
+function isEligible(world: WorldState, faction: Faction): boolean {
+  if (isFederation(faction) || faction.memberIds.length < 2 || world.time.slowTick - faction.createdAtSlowTick < FEDERATION_MIN_AGE) return false;
+  const members = faction.memberIds.map((id) => world.nations.find((nation) => nation.id === id));
+  if (members.some((nation) => !nation || !isNationActive(nation))) return false;
+  const cohesion = getFactionCohesion(world, faction);
+  return cohesion.opinion >= FEDERATION_MIN_BOND && cohesion.trust >= FEDERATION_MIN_BOND;
+}
+
+/**
+ * Reviews every faction once a year: close ones federate, federated members trade and bond, and strained members may secede.
+ *
+ * @param world World to update.
+ */
+export function updateFederations(world: WorldState): void {
+  if (getWarDeclarationMode(world) !== "diplomacy" || !world.factions?.factions.length ||
+    world.time.slowTick === 0 || world.time.slowTick % FEDERATION_REVIEW_INTERVAL !== 0) return;
+  for (const faction of [...getFactionState(world).factions]) {
+    if (!isFederation(faction)) {
+      if (!isEligible(world, faction) || identityHash(`${world.worldSeed ?? 0}:${faction.id}:federate:${world.time.slowTick}`) % 100 >= FEDERATION_FORMATION_PERCENT) continue;
+      faction.federalSince = world.time.slowTick;
+      faction.name = `${getNationName(world, faction.leaderId, "short")} Federation`;
+      getFactionState(world).version += 1;
+      recordSimulationEvent(world, { category: "politics", nationIds: [...faction.memberIds],
+        message: `Federation formed: ${faction.name} unites ${faction.memberIds.length} nations.` });
+      continue;
+    }
+    const members = faction.memberIds.map((id) => world.nations.find((nation) => nation.id === id)!).filter(Boolean);
+    for (let i = 0; i < members.length; i++) for (let j = i + 1; j < members.length; j++) {
+      const relation = getRelation(world, members[i]!.id, members[j]!.id);
+      relation.opinion = Math.max(relation.opinion, FEDERATION_BOND_FLOOR);
+      relation.trust = Math.max(relation.trust, FEDERATION_BOND_FLOOR);
+      relation.tension = 0;
+    }
+    for (const member of members) {
+      if (member.treasury) member.treasury.balance += COMMON_MARKET_CASH * (members.length - 1);
+    }
+    for (const member of members) {
+      const unrest = world.domesticUnrest?.byNationId.get(member.id);
+      if (!unrest || unrest.pressure < SECESSION_UNREST || faction.memberIds.length < 2) continue;
+      if (identityHash(`${world.worldSeed ?? 0}:${member.id}:secede:${world.time.slowTick}`) % 100 >= SECESSION_PERCENT) continue;
+      const name = faction.name;
+      leaveFaction(world, member.id, "secession");
+      recordSimulationEvent(world, { category: "politics", nationIds: [member.id, ...faction.memberIds],
+        message: `Secession from federation: ${member.id} breaks away from ${name}.` });
+      if (faction.memberIds.length < 2) {
+        delete faction.federalSince;
+        recordSimulationEvent(world, { category: "politics", nationIds: [...faction.memberIds],
+          message: `Federation dissolved: ${name} no longer has enough members.` });
+        break;
+      }
+    }
+  }
+}

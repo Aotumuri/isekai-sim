@@ -11,7 +11,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "../sim/world-state";
 
 const TOAST_DURATION_MS = 6000;
-const MAJOR_KINDS: ReadonlySet<ChronicleEntryKind> = new Set(["war-declared", "capital-fell", "nation-fell", "nation-risen", "new-leader", "revolution", "era-began", "tech-era", "research-first", "wonder-built", "ruler-slain", "world-war", "hegemon"]);
+const MAJOR_KINDS: ReadonlySet<ChronicleEntryKind> = new Set(["war-declared", "capital-fell", "nation-fell", "nation-risen", "new-leader", "revolution", "era-began", "tech-era", "research-first", "wonder-built", "ruler-slain", "federation-formed", "world-war", "hegemon"]);
 
 /**
  * Attaches a headline feed to the page and returns its per-frame updater.

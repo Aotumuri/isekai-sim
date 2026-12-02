@@ -1,0 +1,10 @@
+# Federations
+
+[日本語](FEDERATIONS.ja.md)
+
+A faction (`src/sim/factions.ts`) whose members stay close for a long time federates (`updateFederations` in `src/sim/federations.ts`). Reviews run once per in-world year (36 slow ticks) while diplomacy is enabled.
+
+- **Forming.** A faction at least ten years old, with at least two active members whose average opinion and trust are 55 or more, federates with a 30% chance per review. It is renamed "<leader> Federation" (`faction.federalSince` records the slow tick), and a `federation-formed` headline (also a banner) announces it. Members' form of government becomes *federation* (see [Rulers](RULERS.md)), with an elected chancellor.
+- **Bonds.** Each year the members' mutual opinion and trust are kept at 70 or more and tension is reset. Faction partners can never declare war on each other (`isDiplomaticallyProtected`).
+- **Common market.** Each member earns 6 cash per year for every other member.
+- **Secession.** A member whose domestic unrest pressure is 60 or more leaves with a 20% chance per review (`federation-secession`). When fewer than two members remain, the federation dissolves (`federation-dissolved`) and the survivors remain an ordinary faction.

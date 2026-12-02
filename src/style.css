@@ -277,6 +277,8 @@ canvas {
 .chronicle-gold-rush { color: #ffd34d; }
 .chronicle-disaster-relief { color: #8fd0b0; }
 .chronicle-comet { color: #cfe3ff; }
+.chronicle-federation-formed { color: #90d0e8; }
+.chronicle-federation-secession, .chronicle-federation-dissolved { color: #e0a090; }
 .chronicle-doctrine-shift { color: #e0c070; }
 .chronicle-ruler-slain { color: #e89090; }
 .chronicle-ruler-died, .chronicle-succession, .chronicle-succession-dispute { color: #d8c0e8; }

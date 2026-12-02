@@ -1,0 +1,65 @@
+// Verifies that close, long-standing factions federate, bond and can lose strained members.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { getRelation } from "../../src/sim/diplomacy";
+import { getFactionState, type Faction } from "../../src/sim/factions";
+import { FEDERATION_BOND_FLOOR, FEDERATION_MIN_AGE, isFederation, updateFederations } from "../../src/sim/federations";
+import { getGovernmentForm } from "../../src/sim/government-forms";
+import { createSimulationSettings } from "../../src/sim/simulation-settings";
+import { createSeededWorld } from "../helpers/seeded-world";
+import { createChronicle, observeChronicle } from "../../src/sim/chronicle";
+
+function scene() {
+  const world = createSeededWorld({ quick: true });
+  world.settings = createSimulationSettings({ politicalTurbulenceEnabled: true, diplomacyEnabled: true });
+  const [a, b] = world.nations;
+  const state = getFactionState(world);
+  const faction: Faction = { id: "faction-0", name: "Test League", founderId: a!.id, leaderId: a!.id, memberIds: [a!.id, b!.id],
+    charter: { allowedIdeologyIds: [], defensiveObligation: "voluntary", offensiveObligation: "none", considerPersonality: false }, createdAtSlowTick: 0 };
+  state.factions.push(faction);
+  state.factionByNationId.set(a!.id, faction);
+  state.factionByNationId.set(b!.id, faction);
+  const relation = getRelation(world, a!.id, b!.id);
+  relation.opinion = 80; relation.trust = 80;
+  return { world, faction, a: a!, b: b! };
+}
+
+function review(world: ReturnType<typeof scene>["world"], tick: number) {
+  world.time.slowTick = tick - (tick % 36);
+  updateFederations(world);
+}
+
+test("a young faction does not federate", () => {
+  const { world, faction } = scene();
+  review(world, FEDERATION_MIN_AGE - 36);
+  assert.equal(isFederation(faction), false);
+});
+
+test("a close, old faction eventually federates and the members bond", () => {
+  const { world, faction, a, b } = scene();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  for (let year = 11; year < 80 && !isFederation(faction); year++) review(world, year * 36);
+  assert(isFederation(faction));
+  assert.match(faction.name, /Federation$/);
+  assert.equal(getGovernmentForm(world, a), "federation");
+  getRelation(world, a.id, b.id).opinion = 10;
+  const tick = world.time.slowTick + 36;
+  a.treasury!.balance = 0;
+  review(world, tick);
+  assert(getRelation(world, a.id, b.id).opinion >= FEDERATION_BOND_FLOOR);
+  assert(a.treasury!.balance > 0);
+  observeChronicle(world, chronicle);
+  assert(chronicle.entries.some((entry) => entry.kind === "federation-formed" && entry.names.length === 2));
+});
+
+test("a strained member may secede and a two-member federation then dissolves", () => {
+  const { world, faction, a, b } = scene();
+  faction.federalSince = 0;
+  world.domesticUnrest = { byNationId: new Map([[b.id, { pressure: 90, lowSupportSlowTicks: 0, lastSlowTick: 0, cooldownUntilSlowTick: 0, phase: "crisis", revolutions: 0 }]]) };
+  for (let year = 1; year < 200 && faction.memberIds.length > 1; year++) review(world, year * 36);
+  assert.deepEqual(faction.memberIds, [a.id]);
+  assert.equal(isFederation(faction), false);
+  assert((world.events ?? []).some((event) => event.message.startsWith("Secession from federation: ")));
+  assert((world.events ?? []).some((event) => event.message.startsWith("Federation dissolved: ")));
+});
