@@ -16,6 +16,10 @@ const SNAPSHOTS_PER_SECOND = 6;
 const REPLAY_SPEEDS = [1, 2, 4] as const;
 /** Powers listed beside the map. */
 const LEGEND_ROWS = 8;
+/** Nations drawn in the share chart; the rest are grouped. */
+const CHART_SERIES = 7;
+/** Chart height in pixels. */
+const CHART_HEIGHT = 70;
 /** Most turning points listed. */
 const MILESTONE_LIMIT = 60;
 /** Headline kinds that mark a turning point in history. */
@@ -55,6 +59,7 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
   header.append(heading, frameLabel, closeButton);
   const canvas = Object.assign(document.createElement("canvas"), { className: "timeline-canvas" });
   const empty = Object.assign(document.createElement("p"), { className: "panel-hint", textContent: tr("timelineEmpty") });
+  const chart = Object.assign(document.createElement("canvas"), { className: "timeline-chart", height: CHART_HEIGHT * 2, width: MAP_WIDTH * 2 });
   const playButton = Object.assign(document.createElement("button"), { type: "button", className: "timeline-play" });
   const slider = Object.assign(document.createElement("input"), { type: "range", min: "0", max: "0", value: "0", className: "timeline-slider" });
   slider.setAttribute("aria-label", tr("timelineHeading"));
@@ -73,7 +78,7 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
   side.append(legendTitle, legend, milestonesTitle, milestones);
   const body = Object.assign(document.createElement("div"), { className: "timeline-body" });
   const stage = Object.assign(document.createElement("div"), { className: "timeline-stage" });
-  stage.append(canvas, empty, controls);
+  stage.append(canvas, empty, chart, controls);
   body.append(stage, side);
   dialog.append(header, body);
   overlay.append(dialog);
@@ -88,6 +93,8 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
   let drawnKey = "";
   let renderedMilestoneVersion = -1;
   let seenVersion = chronicle.version;
+  let chartVersion = -1;
+  let chartSeries: { color: string; shares: number[] }[] = [];
 
   const refreshButtons = (): void => {
     playButton.textContent = isPlaying ? `⏸ ${tr("timelinePause")}` : `▶ ${tr("timelinePlay")}`;
@@ -116,6 +123,39 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
       return item;
     }));
   };
+  /** Rebuilds the share series when snapshots changed, then draws the chart with a cursor at the selected snapshot. */
+  const drawChart = (): void => {
+    const context = chart.getContext("2d");
+    const count = history.snapshots.length;
+    if (!context || count < 2) { chart.hidden = true; return; }
+    chart.hidden = false;
+    if (chartVersion !== history.version) {
+      chartVersion = history.version;
+      const tallies = history.snapshots.map((snapshot) => tallySnapshot(history, snapshot));
+      const peak = new Map<string, number>();
+      tallies.forEach((rows) => { const total = rows.reduce((sum, row) => sum + row.districts, 0) || 1; rows.forEach((row) => peak.set(row.nationId, Math.max(peak.get(row.nationId) ?? 0, row.districts / total))); });
+      const top = [...peak].sort((a, b) => b[1] - a[1]).slice(0, CHART_SERIES).map(([id]) => id);
+      chartSeries = top.map((id) => ({ color: `#${getNationColor(id as never, world).toString(16).padStart(6, "0")}`, shares: tallies.map((rows) => { const total = rows.reduce((sum, row) => sum + row.districts, 0) || 1; return (rows.find((row) => row.nationId === id)?.districts ?? 0) / total; }) }));
+    }
+    const { width, height } = chart;
+    context.clearRect(0, 0, width, height);
+    // Nations outside the drawn series show as the neutral backdrop.
+    context.fillStyle = "#3a4a5f";
+    context.fillRect(0, 0, width, height);
+    const base = new Array<number>(count).fill(0);
+    for (const series of chartSeries) {
+      context.beginPath();
+      series.shares.forEach((share, index) => { const x = (index / (count - 1)) * width; const y = height - (base[index]! + share) * height; if (index === 0) context.moveTo(x, y); else context.lineTo(x, y); });
+      for (let index = count - 1; index >= 0; index -= 1) context.lineTo((index / (count - 1)) * width, height - base[index]! * height);
+      context.closePath();
+      context.fillStyle = series.color;
+      context.fill();
+      series.shares.forEach((share, index) => { base[index]! += share; });
+    }
+    const cursorX = (selected / (count - 1)) * width;
+    context.fillStyle = "#ffffff";
+    context.fillRect(cursorX - 1, 0, 3, height);
+  };
   /** Paints the snapshot at an index and updates the labels. */
   function show(index: number): void {
     if (!history.snapshots.length) return;
@@ -126,6 +166,7 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
     slider.value = String(selected);
     if (key === drawnKey) return;
     drawnKey = key;
+    drawChart();
     renderer ??= createTerritoryMapRenderer(world, MAP_WIDTH);
     canvas.width = renderer.width;
     canvas.height = renderer.height;
@@ -166,6 +207,15 @@ export function attachTimelinePanel(host: HTMLElement, root: HTMLElement, world:
     if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest("input,select,textarea"))) return;
     toggle();
   });
+  const seekFromChart = (event: PointerEvent): void => {
+    const rect = chart.getBoundingClientRect();
+    followsLatest = false;
+    isPlaying = false;
+    refreshButtons();
+    show(Math.round(((event.clientX - rect.left) / rect.width) * (history.snapshots.length - 1)));
+  };
+  chart.addEventListener("pointerdown", (event) => { chart.setPointerCapture(event.pointerId); seekFromChart(event); });
+  chart.addEventListener("pointermove", (event) => { if (chart.hasPointerCapture(event.pointerId)) seekFromChart(event); });
   playButton.addEventListener("click", () => {
     isPlaying = !isPlaying;
     followsLatest = false;

@@ -27,10 +27,14 @@ flowchart LR
 
 ## Timeline and timelapse
 
-`recordTerritoryHistory` stores the owner of every district every 180 days (and immediately on era changes, falls, rises, world wars and hegemons), keeping at most 360 snapshots by thinning the older half. The overlay paints any snapshot onto a canvas (`createTerritoryMapRenderer` maps each pixel to its district once, then recolours in one pass), with a slider, play/pause, 1×/2×/4× replay speed, "Latest", a list of the largest powers at that time and a clickable list of turning points. "Save image" downloads the stamped picture, which doubles as a per-era world map snapshot. The overlay is modal: click outside or press `Esc` to close.
+`recordTerritoryHistory` stores the owner of every district every 180 days (and immediately on era changes, falls, rises, world wars and hegemons), keeping at most 360 snapshots by thinning the older half. The overlay paints any snapshot onto a canvas (`createTerritoryMapRenderer` maps each pixel to its district once, then recolours in one pass), with a slider, play/pause, 1×/2×/4× replay speed, "Latest", a list of the largest powers at that time and a clickable list of turning points. A stacked share chart of the seven largest powers sits under the map (click or drag to seek). "Save image" downloads the stamped picture, which doubles as a per-era world map snapshot. The overlay is modal: click outside or press `Esc` to close.
 
 ## Layout rules
 
 - The caption yields to the right docks and the left column (`yieldDockToDocks`).
 - The timeline is a modal overlay above every dock, so nothing overlaps it.
 - Immersive mode (`H`) hides the docks and top bar buttons but keeps the caption and the `V` and `T` keys.
+
+## Capital fall shockwave
+
+When the chronicle reports `capital-fell`, expanding red rings play over that nation's capital for about 4 seconds (`src/render/draw/capital-fall-effect.ts`), so the event is visible even when the map is zoomed out.

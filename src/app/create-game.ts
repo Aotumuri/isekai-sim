@@ -37,6 +37,7 @@ import { listFrontLinks } from "../render/front-links";
 import { FRONT_PULSE_OFF_CLASS } from "./spectator-options";
 import { attachCinemaMode } from "./cinema-mode";
 import { attachTimelinePanel } from "./timeline-panel";
+import { createCapitalFallEffect } from "../render/draw/capital-fall-effect";
 import { attachWarPanel } from "./war-panel";
 import { attachTimeControls } from "./time-controls";
 import type { WorldState } from "../sim/world-state";
@@ -87,6 +88,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     nationColor,
     0,
   );
+  const capitalFall = createCapitalFallEffect(renderer.worldLayers.layers.FrontPulse);
   const frontPulse = createFrontPulse(renderer.worldLayers.layers.FrontPulse, nationColor);
   attachRegionHoverUI(renderer, world);
   // Drop stage listeners left over from a previous game before re-attaching controls.
@@ -134,6 +136,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     ? attachPlayerControls(root, world, () => selectedDistrict, societyPanel.setEmbedded, societyPanel.openNegotiations)
     : undefined;
   playerMap.update();
+  let lastShockwaveVersion = updateChronicle.chronicle.version;
   let lastOccupationVersion = world.occupation.version;
   let lastTerritoryVersion = world.territoryVersion;
   let lastBuildingVersion = world.buildingVersion;
@@ -187,6 +190,17 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     if (!document.body.classList.contains("drawer-open")) yieldDockToDocks(leftColumn, rightDocks());
     cinema.update(performance.now());
     timeline.update();
+    // A fallen capital gets a shockwave so the viewer notices it even when zoomed out.
+    const chronicle = updateChronicle.chronicle;
+    if (chronicle.version !== lastShockwaveVersion) {
+      for (const entry of chronicle.entries.slice(-(chronicle.version - lastShockwaveVersion))) {
+        const capital = entry.kind === "capital-fell" && entry.nationId ? world.nations.find((nation) => nation.id === entry.nationId)?.capitalMesoId : undefined;
+        const center = capital ? world.mesoRegions.find((region) => region.id === capital)?.center : undefined;
+        if (center) capitalFall.trigger(center, performance.now());
+      }
+      lastShockwaveVersion = chronicle.version;
+    }
+    capitalFall.update(performance.now(), renderer.worldContainer.scale.x);
     yieldDockToDocks(cinema.caption, [...rightDocks(), leftColumn]);
     mapControls.update();
     updatePlayerControls?.();
