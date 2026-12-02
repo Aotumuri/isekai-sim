@@ -43,7 +43,7 @@ Each nation has a health score that mixes harvest weather, hubs, blockades, wars
 
 ## Merchant guilds
 
-A busy hub founds a guild (`guild-founded`). The guild's wealth grows with traffic and its influence with prosperity. In a war, the guild lends to a poor owner (`guild-loan`) and is repaid with interest, or the debt ends in `guild-default`. A guild with high influence wins a tax cut (`guild-lobby`). When its hub is lost, it moves to another hub (`guild-moved`) or dissolves (`guild-dissolved`).
+A busy hub founds a guild (`guild-founded`). The guild's wealth grows with traffic and its influence with prosperity. In a war, the guild lends to a poor owner (`guild-loan`) and is repaid with interest, or the debt ends in `guild-default`. A guild with high influence (55 or more) wins a tax cut from rates above 10% (`guild-lobby`). When its hub is lost, it moves to another hub (`guild-moved`) or dissolves (`guild-dissolved`).
 
 ## Mercenaries
 

@@ -22,7 +22,7 @@ export const LOAN_REPAYMENT_SHARE = 0.4;
 export const LOAN_DEFAULT_YEARS = 5;
 
 /** Influence that lets a guild lobby for a lower tax rate, and the cooldown between lobbies. */
-export const LOBBY_INFLUENCE = 65;
+export const LOBBY_INFLUENCE = 55;
 export const LOBBY_COOLDOWN = COMMERCE_YEAR * 5;
 
 /** Years a guild survives without a hub before it dissolves. */
@@ -120,7 +120,7 @@ function runGuildPolitics(world: WorldState, guild: MerchantGuild): void {
     return;
   }
   const rank = getTaxRateIndex(treasury.taxRate);
-  if (guild.influence >= LOBBY_INFLUENCE && world.time.slowTick >= guild.lobbyCooldownUntil && rank > 0 && treasury.taxRate > 15) {
+  if (guild.influence >= LOBBY_INFLUENCE && world.time.slowTick >= guild.lobbyCooldownUntil && rank > 0 && treasury.taxRate > 10) {
     treasury.taxRate = TAX_RATES[rank - 1]!;
     guild.lobbyCooldownUntil = world.time.slowTick + LOBBY_COOLDOWN;
     guild.influence = clamp(guild.influence - 15, 0, 100);

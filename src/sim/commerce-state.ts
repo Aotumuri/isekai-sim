@@ -203,7 +203,7 @@ export function createPlaceName(world: WorldState, regionId: MesoRegionId): stri
 }
 
 /** Slow ticks that must pass between two headlines of a frequent kind, so the feed stays readable. */
-export const HEADLINE_COOLDOWNS: Readonly<Record<string, number>> = { "mercenary-hired": 108, "shipment-raided": 36, "trade-embargo": 18, "trade-fair": 36, "economic-boom": 18, "customs-union": 18, "hub-captured": 36 };
+export const HEADLINE_COOLDOWNS: Readonly<Record<string, number>> = { "mercenary-hired": 108, "shipment-raided": 36, "trade-embargo": 18, "trade-fair": 36, "economic-boom": 18, "customs-union": 18, "hub-captured": 36, "customs-union-ended": 36 };
 
 /**
  * Records a commerce event that the chronicle shows as a structured headline.
