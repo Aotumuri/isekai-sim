@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { FOOD_INTERVAL, updateFoodSupply } from "../../src/sim/food-supply";
-import { getHarvestWeather, HARVEST_WEATHER_FACTORS, hasEarthquake, hasEpidemic, hasGoldRush, hasLocustSwarm } from "../../src/sim/harvest-weather";
+import { getHarvestWeather, HARVEST_WEATHER_FACTORS, hasEarthquake, hasEpidemic, hasGoldenAge, hasGoldRush, hasLocustSwarm } from "../../src/sim/harvest-weather";
 import { updateSupplyAssessment } from "../../src/sim/supply-assessment";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { createSeededWorld } from "../helpers/seeded-world";
@@ -136,4 +136,18 @@ test("a locust swarm halves the grain reserve and an earthquake costs cash, each
   };
   assert.equal(run(locust, "Locust swarm in "), 1);
   assert.equal(run(quake, "Earthquake in "), 1);
+});
+
+test("a golden age adds cash and eases unrest once", () => {
+  const world = scene(true);
+  const nation = world.nations[0]!;
+  let year = 0;
+  while (!hasGoldenAge(world, nation.id, year)) year++;
+  assert.equal(hasGoldenAge(scene(false), nation.id, year), false);
+  world.domesticUnrest = { byNationId: new Map([[nation.id, { pressure: 70, lowSupportSlowTicks: 0, lastSlowTick: 0, cooldownUntilSlowTick: 0, phase: "crisis", revolutions: 0 }]]) };
+  world.time.fastTick = year * 365 + 100;
+  world.time.slowTick = FOOD_INTERVAL * 10;
+  updateFoodSupply(world);
+  assert.equal(world.domesticUnrest.byNationId.get(nation.id)!.pressure, 30);
+  assert.equal((world.events ?? []).filter((event) => event.message.startsWith("Golden age in ") && event.nationIds.includes(nation.id)).length, 1);
 });

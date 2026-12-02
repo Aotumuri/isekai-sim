@@ -154,3 +154,24 @@ export function hasLocustSwarm(world: WorldState, nationId: NationId, year: numb
 export function hasEarthquake(world: WorldState, nationId: NationId, year: number): boolean {
   return drawYearly(world, nationId, "earthquake", year, EARTHQUAKE_PERCENT);
 }
+
+/** Share of nation-years (percent) that open a golden age of art and learning. */
+export const GOLDEN_AGE_PERCENT = 3;
+
+/** Cash a golden age adds to the treasury. */
+export const GOLDEN_AGE_CASH = 60;
+
+/** Domestic unrest pressure a golden age soothes. */
+export const GOLDEN_AGE_UNREST_RELIEF = 40;
+
+/**
+ * Tells whether a golden age begins in a nation in a year, without using random state.
+ *
+ * @param world World whose seed drives the draw.
+ * @param nationId Nation to look up.
+ * @param year In-world year index.
+ * @returns True on a golden age year; always false when natural events are disabled.
+ */
+export function hasGoldenAge(world: WorldState, nationId: NationId, year: number): boolean {
+  return drawYearly(world, nationId, "goldenage", year, GOLDEN_AGE_PERCENT);
+}

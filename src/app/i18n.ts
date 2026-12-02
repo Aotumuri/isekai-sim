@@ -42,6 +42,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "world-war": "世界大戦が勃発した。{0}か国が戦争状態にある。",
     hegemon: "{0}が覇権国に成長した。周辺の国々は警戒を強めている。",
     "gold-rush": "{0}でゴールドラッシュが起き、国庫が潤った。",
+    "golden-age": "{0}に黄金時代が訪れ、芸術と学問が花開いた。",
     "locust-swarm": "{0}をイナゴの大群が襲い、穀物の備蓄が食い荒らされた。",
     earthquake: "{0}を大地震が襲い、多くの命と復興費用が失われた。",
     spoils: "{0}が講和の条件として{1}から領土を獲得した。",

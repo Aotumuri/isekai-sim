@@ -25,3 +25,7 @@ In 4% of nation-years a locust swarm devours half of the grain reserve (`hasLocu
 ## Contagion
 
 If a land neighbor suffered an epidemic the year before, a nation's epidemic chance rises from 4% to 25% (`CONTAGION_EPIDEMIC_PERCENT`), so plagues travel along borders.
+
+## Golden age
+
+In 3% of nation-years a golden age begins (`hasGoldenAge`): the treasury gains 60 cash and domestic unrest pressure falls by 40. It is announced as a `golden-age` chronicle headline.
