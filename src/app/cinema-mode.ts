@@ -7,6 +7,7 @@ import { getNationName } from "../sim/nation-identity";
 import type { Renderer } from "../render/renderer";
 import { CINEMA_HEADLINE_KINDS } from "./spectator-kinds";
 import { translateEventMessage } from "./event-translation";
+import { setSpeedIndex, type SimClock } from "../sim/time";
 import { getUiLanguage, translateHeadline, tr } from "./i18n";
 import { loadPreference, savePreference } from "./ui-preferences";
 
@@ -34,6 +35,10 @@ const IDLE_START_MS = 90000;
 const TITLE_CARD_MS = 5500;
 /** Headline kinds announced with a full title card while the cinematic camera runs. */
 const TITLE_CARD_KINDS: ReadonlySet<string> = new Set(["era-began", "tech-era", "world-war", "nation-fell", "hegemon"]);
+/** Fastest speed index kept while a title card is on screen, so the moment can sink in. */
+const CARD_SPEED_INDEX = 2;
+/** Every how many years the year-end recap gets a title card. */
+const RECAP_EVERY_YEARS = 10;
 
 /** Handle returned by attachCinemaMode. */
 export interface CinemaMode {
@@ -56,9 +61,10 @@ export interface CinemaMode {
  * @param world World to read.
  * @param chronicle Headlines to react to.
  * @param minScale Smallest scale the camera may use.
+ * @param clock Clock slowed down while a title card is on screen.
  * @returns The per-frame updater and the caption element.
  */
-export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer: Renderer, world: WorldState, chronicle: Chronicle, minScale: number): CinemaMode {
+export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer: Renderer, world: WorldState, chronicle: Chronicle, minScale: number, clock?: SimClock): CinemaMode {
   const language = getUiLanguage();
   const move = createCameraMover(renderer, minScale);
   const history = createShotHistory();
@@ -66,13 +72,24 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
   const card = Object.assign(document.createElement("div"), { className: "cinema-title-card", role: "status" });
   root.append(caption, card);
   let cardTimer: number | undefined;
+  let restoreSpeed: number | null = null;
   const showCard = (entry: ChronicleEntry): void => {
     card.textContent = translateHeadline(language, entry.kind, entry.names, translateEventMessage(language, entry.text));
     card.dataset.kind = entry.kind;
     card.classList.add("cinema-title-card-visible");
     document.body.classList.add("cinema-card-on");
     window.clearTimeout(cardTimer);
-    cardTimer = window.setTimeout(() => { card.classList.remove("cinema-title-card-visible"); document.body.classList.remove("cinema-card-on"); }, TITLE_CARD_MS);
+    // Slow the world down for the length of the card, then give the viewer's speed back unless it was changed meanwhile.
+    if (clock && clock.speedIndex > CARD_SPEED_INDEX && restoreSpeed === null) {
+      restoreSpeed = clock.speedIndex;
+      setSpeedIndex(clock, CARD_SPEED_INDEX);
+    }
+    cardTimer = window.setTimeout(() => {
+      card.classList.remove("cinema-title-card-visible");
+      document.body.classList.remove("cinema-card-on");
+      if (clock && restoreSpeed !== null && clock.speedIndex === CARD_SPEED_INDEX) setSpeedIndex(clock, restoreSpeed);
+      restoreSpeed = null;
+    }, TITLE_CARD_MS);
   };
   const button = Object.assign(document.createElement("button"), { type: "button", className: "cinema-toggle", title: tr("cinemaTitle"), innerHTML: `${tr("cinemaButton")} <kbd>V</kbd>` });
   host.querySelector(".top-bar-spacer")?.after(button);
@@ -130,6 +147,8 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
         return tr("cinemaFront", attacker, defender);
       }
       case "capital": return tr("cinemaCapital", name(shot.nationIds[0]!));
+      case "army": return tr("cinemaArmy", name(shot.nationIds[0]!));
+      case "fleet": return tr("cinemaFleet", name(shot.nationIds[0]!));
       case "spotlight": return tr("cinemaSpotlight", name(shot.nationIds[0]!));
       case "giant": return tr("cinemaGiant", name(shot.nationIds[0]!));
       default: return tr("cinemaOverview");
@@ -163,10 +182,11 @@ export function attachCinemaMode(host: HTMLElement, root: HTMLElement, renderer:
       if (!active) return;
       // Remember the newest major headline; it is shown once the current shot has had its minimum time.
       if (chronicle.version !== seenVersion) {
-        const fresh = chronicle.entries.slice(-(chronicle.version - seenVersion)).filter((entry) => CINEMA_HEADLINE_KINDS.has(entry.kind) && entry.nationId);
+        const added = chronicle.entries.slice(-(chronicle.version - seenVersion));
+        const fresh = added.filter((entry) => CINEMA_HEADLINE_KINDS.has(entry.kind) && entry.nationId);
         seenVersion = chronicle.version;
         pendingHeadline = fresh.at(-1) ?? pendingHeadline;
-        const grand = fresh.filter((entry) => TITLE_CARD_KINDS.has(entry.kind)).at(-1);
+        const grand = added.filter((entry) => TITLE_CARD_KINDS.has(entry.kind) || (entry.kind === "year-summary" && Number(entry.names[0]) % RECAP_EVERY_YEARS === 0)).at(-1);
         if (grand) showCard(grand);
       }
       // The camera stays put while the timeline is open.

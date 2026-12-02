@@ -14,7 +14,7 @@ Presentation features for watching the world without touching it. None of them c
 
 ## Cinematic camera
 
-While on, the camera tours the world by itself. A shot lasts about 15 seconds: a 3.2 s glide, then a slow push-in. The tour cycles between the busiest stretch of the front, a capital next to an enemy district, the largest nation, spotlights on the other large nations (so peacetime stays varied) and the whole world, skipping places shown recently. A major headline (the same kinds as the banner) interrupts after the current shot has run 5 seconds and frames the nations involved. A caption at the bottom centre names the shot (front captions say who presses and who holds, from the front's momentum); the headline banner is hidden meanwhile because the caption replaces it. Dragging or zooming the map by hand pauses the tour for 25 seconds. The setting is remembered. With "Start the cinema camera when idle" (display settings, on by default) the tour also starts by itself after 90 seconds without a click, wheel turn or key press, and stops at the next input.
+While on, the camera tours the world by itself. A shot lasts about 15 seconds: a 3.2 s glide, then a slow push-in. The tour cycles between the busiest stretch of the front, a capital next to an enemy district, the strongest marching army and fleet, the largest nation, spotlights on the other large nations (so peacetime stays varied) and the whole world, skipping places shown recently. A major headline (the same kinds as the banner) interrupts after the current shot has run 5 seconds and frames the nations involved. A caption at the bottom centre names the shot (front captions say who presses and who holds, from the front's momentum); the headline banner is hidden meanwhile because the caption replaces it. Dragging or zooming the map by hand pauses the tour for 25 seconds. The setting is remembered. With "Start the cinema camera when idle" (display settings, on by default) the tour also starts by itself after 90 seconds without a click, wheel turn or key press, and stops at the next input.
 
 ```mermaid
 flowchart LR
@@ -25,7 +25,7 @@ flowchart LR
   CinemaMode --> Caption
 ```
 
-While the camera runs, era changes, world wars, fallen nations and hegemons also get a full title card (5.5 s, hiding the caption meanwhile).
+While the camera runs, era changes, world wars, fallen nations and hegemons also get a full title card (5.5 s, hiding the caption meanwhile). The year-end recap gets a card every 10 years. While a card is up the simulation drops to at most speed index 2 and the viewer's speed returns afterwards unless it was changed meanwhile.
 
 ## Capture pings
 

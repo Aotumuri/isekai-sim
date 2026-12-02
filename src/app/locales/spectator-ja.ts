@@ -12,6 +12,8 @@ export const SPECTATOR_JA: Record<keyof typeof SPECTATOR_EN, string> = {
   cinemaFrontHolds: "前線: {1}が{0}の攻勢をしのいでいる",
   cinemaCapital: "{0}の首都が脅かされている",
   cinemaGiant: "最大の国 {0}",
+  cinemaArmy: "{0}の軍が進軍中",
+  cinemaFleet: "{0}の艦隊が航行中",
   cinemaSpotlight: "注目の国: {0}",
   cinemaOverview: "世界全体",
   timelineButton: "年表",

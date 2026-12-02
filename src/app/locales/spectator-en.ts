@@ -11,6 +11,8 @@ export const SPECTATOR_EN = {
   cinemaFrontHolds: "Front line: {1} holds against {0}",
   cinemaCapital: "{0}'s capital is under threat",
   cinemaGiant: "{0}, the largest nation",
+  cinemaArmy: "{0}'s army on the march",
+  cinemaFleet: "{0}'s fleet at sea",
   cinemaSpotlight: "Spotlight: {0}",
   cinemaOverview: "The whole world",
   timelineButton: "Timeline",

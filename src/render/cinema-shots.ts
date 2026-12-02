@@ -8,7 +8,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "../sim/world-state";
 
 /** What a shot is about. */
-export type ShotKind = "headline" | "capital" | "front" | "giant" | "spotlight" | "overview";
+export type ShotKind = "headline" | "capital" | "front" | "giant" | "spotlight" | "army" | "fleet" | "overview";
 
 /** One camera shot. */
 export interface CinemaShot {
@@ -147,6 +147,27 @@ export function chooseTourShot(world: WorldState, history: ShotHistory): CinemaS
     const box = top ? getNationBounds(world, top.nationId) : null;
     return top && box && fresh(box) ? { kind: "giant", box, nationIds: [top.nationId] } : null;
   };
+  // The strongest column on the march, by land or sea.
+  const marching = (domain: "land" | "naval"): CinemaShot | null => {
+    const strengthByRegion = new Map<string, { nationId: NationId; power: number }>();
+    for (const unit of world.units) {
+      if (unit.domain !== domain || !unit.moveTargetId) continue;
+      const entry = strengthByRegion.get(unit.regionId) ?? { nationId: unit.nationId, power: 0 };
+      entry.power += unit.combatPower * Math.max(1, unit.manpower);
+      strengthByRegion.set(unit.regionId, entry);
+    }
+    const ranked = [...strengthByRegion].sort((a, b) => b[1].power - a[1].power);
+    for (const [regionId, entry] of ranked) {
+      const center = world.mesoRegions.find((region) => region.id === regionId)?.center;
+      if (!center) continue;
+      const half = FRONT_CLUSTER_RADIUS * 0.4;
+      const box = { minX: center.x - half, minY: center.y - half, maxX: center.x + half, maxY: center.y + half };
+      if (fresh(box)) return { kind: domain === "land" ? "army" : "fleet", box, nationIds: [entry.nationId] };
+    }
+    return null;
+  };
+  const army = () => marching("land");
+  const fleet = () => marching("naval");
   // Peacetime variety: visit the other large nations one by one.
   const spotlight = (): CinemaShot | null => {
     for (const entry of getLandRanking(world, SPOTLIGHT_POOL).slice(1)) {
@@ -160,9 +181,9 @@ export function chooseTourShot(world: WorldState, history: ShotHistory): CinemaS
     return box ? { kind: "overview", box, nationIds: [] } : null;
   };
   // One cycle of the tour, each step with a preferred and a backup choice; the overview comes up once per cycle.
-  const cycle = [[front, capital], [spotlight, capital], [giant, spotlight], [front, spotlight], [overview, spotlight]] as const;
+  const cycle = [[front, capital], [spotlight, capital], [giant, overview], [army, front], [fleet, spotlight]] as const;
   const options = cycle[history.step % cycle.length]!;
-  const shot = [...options, front, capital, spotlight, giant, overview].map((choose) => choose()).find((candidate): candidate is CinemaShot => candidate !== null) ?? null;
+  const shot = [...options, front, capital, army, fleet, spotlight, giant, overview].map((choose) => choose()).find((candidate): candidate is CinemaShot => candidate !== null) ?? null;
   history.step += 1;
   if (shot) rememberShot(history, shot);
   return shot;

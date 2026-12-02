@@ -48,3 +48,15 @@ test("spectator kinds cover the religion, commerce, colony and government moment
   for (const kind of ["holy-war", "colony-independence", "hub-captured", "federation-secession"]) assert.ok(CINEMA_HEADLINE_KINDS.has(kind as never), kind);
   for (const kind of [...CINEMA_HEADLINE_KINDS, ...TURNING_POINT_KINDS, ...SNAPSHOT_KINDS]) assert.ok((CHRONICLE_KINDS as readonly string[]).includes(kind), `unknown kind ${kind}`);
 });
+
+test("a marching column and a sailing fleet can be the subject of a shot", () => {
+  const world = createSocietyWorld();
+  const region = world.mesoRegions[0]!;
+  const other = world.mesoRegions[1]!;
+  const base = { nationId: world.nations[0]!.id, regionId: region.id, cargoUnits: [], equipment: [], moveTargetId: other.id, combatPower: 5, manpower: 100 };
+  world.units.push({ ...base, id: "unit-x1", type: "Infantry", domain: "land" } as never, { ...base, id: "unit-x2", regionId: other.id, moveTargetId: region.id, type: "CombatShip", domain: "naval" } as never);
+  const kinds = new Set<string>();
+  const history = createShotHistory();
+  for (let index = 0; index < 20; index += 1) { history.recentCenters.length = 0; const shot = chooseTourShot(world, history); if (shot) kinds.add(shot.kind); }
+  assert.ok(kinds.has("army") && kinds.has("fleet"), `kinds: ${[...kinds]}`);
+});
