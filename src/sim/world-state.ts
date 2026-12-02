@@ -92,6 +92,10 @@ export interface WorldState {
   publicWorks?: Map<MesoRegionId, PublicWork>;
   recentAcquisitions?: Map<MesoRegionId, RecentAcquisition>;
   annexations?: Map<MesoRegionId, Annexation>;
+  /** Governorates over annexed districts, by id. */
+  governorates?: Map<string, import("./governorates").Governorate>;
+  nextGovernorateNumber?: number;
+  lastGovernorateYear?: number;
   industrialRecovery?: Map<MesoRegionId, IndustrialRecovery>;
   regionalPopulations?: Map<MesoRegionId, RegionalPopulation>;
   lastFoodTick?: number;

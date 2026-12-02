@@ -277,6 +277,8 @@ canvas {
 .chronicle-gold-rush { color: #ffd34d; }
 .chronicle-disaster-relief { color: #8fd0b0; }
 .chronicle-comet { color: #cfe3ff; }
+.chronicle-governorate-founded, .chronicle-governorate-self-rule, .chronicle-governorate-integrated { color: #b8d8a0; }
+.chronicle-governorate-revolt, .chronicle-governorate-crackdown { color: #e8a070; }
 .chronicle-federation-formed { color: #90d0e8; }
 .chronicle-federation-secession, .chronicle-federation-dissolved { color: #e0a090; }
 .chronicle-doctrine-shift { color: #e0c070; }

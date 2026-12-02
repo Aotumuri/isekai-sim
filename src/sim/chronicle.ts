@@ -13,7 +13,7 @@ import type { WarState } from "./war-state";
 import { RESEARCH_BRANCHES, RESEARCH_BRANCH_NAMES, type ResearchBranch } from "./research";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "eruption", "golden-age", "wonder-begun", "wonder-built", "wonder-lost", "disaster-relief", "comet", "ruler-died", "ruler-slain", "federation-formed", "federation-secession", "federation-dissolved", "doctrine-shift", "succession", "succession-dispute", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "guarantee"] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "eruption", "golden-age", "wonder-begun", "wonder-built", "wonder-lost", "disaster-relief", "comet", "ruler-died", "ruler-slain", "governorate-founded", "governorate-revolt", "governorate-self-rule", "governorate-crackdown", "governorate-integrated", "federation-formed", "federation-secession", "federation-dissolved", "doctrine-shift", "succession", "succession-dispute", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "guarantee"] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -138,6 +138,15 @@ function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind
 /** Imported kinds whose nation display names are recorded for localization, by name count. */
 const NAMED_KIND_ARITY: Partial<Record<ChronicleEntryKind, number>> = { revolution: 2, ultimatum: 2, puppet: 2, "peace-signed": 2, "research-pact": 2, "royal-marriage": 2, drought: 1, "bumper-harvest": 1, epidemic: 1, breakthrough: 1, "gold-rush": 1, "locust-swarm": 1, "golden-age": 1, "wonder-begun": 1, "wonder-built": 1, "wonder-lost": 1, "ruler-died": 1, "ruler-slain": 1, "doctrine-shift": 1, succession: 1, "succession-dispute": 1, "disaster-relief": 2, earthquake: 1, eruption: 1, unrest: 1, spoils: 2, espionage: 2, guarantee: 2 };
 
+/** Extracts, for each governorate headline, the names that follow the owning nation. */
+const GOVERNORATE_PATTERNS: Partial<Record<ChronicleEntryKind, RegExp>> = {
+  "governorate-founded": /: (\w+) governs (\w+), (\d+) newly/,
+  "governorate-revolt": /: (\w+) rises against governor (\w+)\./,
+  "governorate-self-rule": /: (\w+) wins/,
+  "governorate-crackdown": /: (\w+) is appointed to restore order in (\w+)\./,
+  "governorate-integrated": /: (\w+) becomes/,
+};
+
 const NOTABLE_EVENTS: { pattern: RegExp; kind: ChronicleEntryKind }[] = [
   { pattern: /^Revolution in /, kind: "revolution" },
   { pattern: /declared independence/, kind: "politics" },
@@ -155,6 +164,11 @@ const NOTABLE_EVENTS: { pattern: RegExp; kind: ChronicleEntryKind }[] = [
   { pattern: /^Wonder begun in /, kind: "wonder-begun" },
   { pattern: /^Wonder completed in /, kind: "wonder-built" },
   { pattern: /^Ruler died in /, kind: "ruler-died" },
+  { pattern: /^Governorate founded in /, kind: "governorate-founded" },
+  { pattern: /^Governorate revolt in /, kind: "governorate-revolt" },
+  { pattern: /^Governorate self-rule in /, kind: "governorate-self-rule" },
+  { pattern: /^Governorate crackdown in /, kind: "governorate-crackdown" },
+  { pattern: /^Governorate integrated in /, kind: "governorate-integrated" },
   { pattern: /^Federation formed: /, kind: "federation-formed" },
   { pattern: /^Secession from federation: /, kind: "federation-secession" },
   { pattern: /^Federation dissolved: /, kind: "federation-dissolved" },
@@ -320,6 +334,11 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
       if (notable.kind === "federation-formed") { const m = /formed: (.+) unites (\d+) nations/.exec(event.message); if (m) names.push(m[1]!, m[2]!); }
       if (notable.kind === "federation-dissolved") { const m = /dissolved: (.+) no longer/.exec(event.message); if (m) names.push(m[1]!); }
       if (notable.kind === "federation-secession") { const m = /breaks away from (.+)\.$/.exec(event.message); if (m && ids[0]) names.push(name(ids[0]), m[1]!); }
+      // Governorate headlines name the owner and the governorate (and its governor) so they can be localized.
+      if (notable.kind.startsWith("governorate-") && ids[0]) {
+        const m = GOVERNORATE_PATTERNS[notable.kind]?.exec(event.message);
+        if (m) names.push(name(ids[0]), ...m.slice(1));
+      }
       // A comet belongs to no nation; its year is the only name.
       if (notable.kind === "comet") names.push(/year (\d+)/.exec(event.message)![1]!);
       // Treaty events carry raw nation ids, so the English text is rebuilt from display names.
@@ -328,6 +347,11 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
         : names.length === 2 && notable.kind === "guarantee" ? `${names[0]} and ${names[1]} pledged to defend each other's independence.`
         : names.length === 2 && notable.kind === "espionage" ? `${names[0]}'s spies stole designs from ${names[1]}.`
         : notable.kind === "ruler-died" && names.length >= 4 ? `${names[4] ? HEAD_TITLES[names[4] as GovernmentForm] + " " : ""}${names[1]} the ${event.message.match(/the (\w+) after/)![1]} of ${names[0]} died after ${names[3]} years in office.`
+        : notable.kind === "governorate-founded" && names.length === 4 ? `${names[0]} placed ${names[3]} annexed districts under Governor ${names[1]} as the Governorate of ${names[2]}.`
+        : notable.kind === "governorate-revolt" && names.length === 3 ? `The Governorate of ${names[1]} rose in revolt against Governor ${names[2]} of ${names[0]}.`
+        : notable.kind === "governorate-self-rule" && names.length === 2 ? `${names[0]} granted the Governorate of ${names[1]} wider self-rule.`
+        : notable.kind === "governorate-crackdown" && names.length === 3 ? `${names[0]} sent Governor ${names[1]} to restore order in the Governorate of ${names[2]}.`
+        : notable.kind === "governorate-integrated" && names.length === 2 ? `The Governorate of ${names[1]} has been integrated into ${names[0]}.`
         : notable.kind === "federation-formed" && names.length === 2 ? `${names[0]} has been formed: ${names[1]} nations unite in a federation.`
         : notable.kind === "federation-secession" && names.length === 2 ? `${names[0]} broke away from ${names[1]}.`
         : notable.kind === "federation-dissolved" && names.length === 1 ? `${names[0]} has dissolved.`

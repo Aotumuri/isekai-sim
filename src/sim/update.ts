@@ -35,6 +35,7 @@ import { updateMobilization, updateDemobilization } from "./mobilization";
 import { updateTerritorialDeals } from "./territorial-deals";
 import { updateTerritorialClaims } from "./territorial-claims";
 import { updateFactions, updateFactionWarCalls } from "./factions";
+import { updateGovernorates } from "./governorates";
 import { updateFederations } from "./federations";
 import { updateTechnologyExchange } from "./technology-exchange";
 import { updateTechTheft } from "./tech-theft";
@@ -222,6 +223,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   updateMilitaryAccess(world);
   updateFactions(world);
   updateFederations(world);
+  updateGovernorates(world);
   updateDefensePacts(world);
   updateBorderIncidents(world);
   updateTerritorialDeals(world);

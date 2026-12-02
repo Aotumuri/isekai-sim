@@ -20,6 +20,7 @@ import { getNationalPolitics } from "../sim/politics";
 import { endReligiousBan, getReligiousBan, startReligiousBan } from "../sim/religious-persecution";
 import { getWarDeclarationMode, hasPoliticalTurbulence } from "../sim/simulation-settings";
 import { setGovernancePolicy, type GovernancePolicy } from "../sim/territorial-governance";
+import { getGovernorates } from "../sim/governorates";
 import { getGovernmentForm, type GovernmentForm } from "../sim/government-forms";
 import { getWeatherYear } from "../sim/harvest-weather";
 import type { WorldState } from "../sim/world-state";
@@ -33,6 +34,13 @@ const esc = (value: string) => value.replace(/[&<>"']/g, (char) =>
 const DIMENSION_LABELS = { get ancestry() { return tr("poAncestry"); }, get culture() { return tr("poCulture"); }, get faith() { return tr("poFaith"); } };
 const ADMINISTRATION_LABELS = { get centralized() { return tr("poAdmCentral"); }, get autonomy() { return tr("poAdmAutonomy"); }, get assimilation() { return tr("poAdmCommon"); } };
 const percent = (share: number) => Math.round(share * 100);
+
+function renderGovernorates(world: WorldState, nation: NationRuntime): string {
+  const governorates = getGovernorates(world, nation.id);
+  if (!governorates.length) return "";
+  return `<h2>${tr("poGovernorates")}</h2><ul>${governorates.map((governorate) =>
+    `<li>${esc(governorate.name)} · ${tr("poGovernor")} ${esc(governorate.governor)} · ${tr("poGovernorateLine", governorate.regionIds.length, Math.round(governorate.loyalty), Math.round(governorate.autonomy))}</li>`).join("")}</ul>`;
+}
 
 function renderIdentityGovernment(world: WorldState, nation: NationRuntime): string {
   const government = nation.identityGovernment;
@@ -170,6 +178,7 @@ export function attachPoliticsControls(
           <div class="society-actions">${(["centralized", "autonomy", "assimilation"] as const).map((policy) =>
             `<button type="button" data-governance-policy="${policy}" aria-pressed="${(governance?.policy ?? "centralized") === policy}">${ADMINISTRATION_LABELS[policy]}</button>`).join("")}</div>` : ""}
         ${nation.populationPolicy ? `<p><strong>${populationPolicyTitle(nation.populationPolicy)}</strong> · ${nation.populationPolicy.type === "homeland" ? tr("poHomeland") : tr("poStateReligion")}</p>` : ""}
+        ${renderGovernorates(world, nation)}
         ${renderIdentityGovernment(world, nation)}
         ${renderRegionalNegotiations(world, nation)}
         ${renderSubjectPolitics(world, nation)}
