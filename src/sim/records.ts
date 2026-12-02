@@ -40,6 +40,8 @@ export interface RecordBook {
   oldestNation: { nationId: NationId; name: string; days: number } | null;
   /** Fast tick at which each nation was first observed active. */
   firstSeenTick: Map<NationId, number>;
+  /** Most wars fought at the same time. */
+  mostWars: { count: number; fastTick: number } | null;
   /** Highest total research level any nation has reached. */
   topResearch: { nationId: NationId; name: string; total: number } | null;
   /** Fast tick at which the current world-wide peace began, or null during a war. */
@@ -56,7 +58,7 @@ export interface RecordBook {
  * @returns A book without records.
  */
 export function createRecordBook(): RecordBook {
-  return { greatestPower: null, longestWar: null, mostNations: null, longestPeace: null, topResearch: null, oldestNation: null, firstSeenTick: new Map(), peaceSinceFastTick: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), activeNationIds: null };
+  return { greatestPower: null, longestWar: null, mostNations: null, longestPeace: null, topResearch: null, mostWars: null, oldestNation: null, firstSeenTick: new Map(), peaceSinceFastTick: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), activeNationIds: null };
 }
 
 /**
@@ -97,6 +99,11 @@ export function observeRecords(world: WorldState, book: RecordBook): boolean {
     }
   }
   changed = observePeace(world, book) || changed;
+  const concurrentWars = world.wars.filter((war) => !war.isTest).length;
+  if (concurrentWars > 1 && (!book.mostWars || concurrentWars > book.mostWars.count)) {
+    book.mostWars = { count: concurrentWars, fastTick: world.time.fastTick };
+    changed = true;
+  }
   for (const id of activeIds) if (!book.firstSeenTick.has(id)) book.firstSeenTick.set(id, world.time.fastTick);
   let oldest: NationId | null = null;
   for (const id of activeIds) if (oldest === null || book.firstSeenTick.get(id)! < book.firstSeenTick.get(oldest)!) oldest = id;

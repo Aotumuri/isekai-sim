@@ -1,6 +1,7 @@
 // Verifies the all-time record book used by the records panel.
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createFixedSocietyWorld } from "../helpers/fixed-society-world";
 import { createSocietyWorld } from "../helpers/society-world";
 import { declareWar } from "../../src/sim/war-state";
 import { emptyResearchLevels, getResearchPortfolio, getResearchState } from "../../src/sim/research";
@@ -66,4 +67,19 @@ test("names the oldest standing nation and drops it when it falls", () => {
   world.nations.find((nation) => nation.id === first.nationId)!.macroRegionIds = [];
   observeRecords(world, book);
   assert.notEqual(book.oldestNation?.nationId, first.nationId);
+});
+
+test("records the most wars fought at once", () => {
+  const world = createFixedSocietyWorld();
+  const book = createRecordBook();
+  const [a, b, c] = world.nations;
+  observeRecords(world, book);
+  assert.equal(book.mostWars, null);
+  declareWar(world.wars, a!.id, b!.id, world.time.fastTick);
+  declareWar(world.wars, a!.id, c!.id, world.time.fastTick);
+  observeRecords(world, book);
+  assert.equal((book as { mostWars: { count: number } | null }).mostWars?.count, 2);
+  world.wars.length = 0;
+  observeRecords(world, book);
+  assert.equal((book as { mostWars: { count: number } | null }).mostWars?.count, 2);
 });
