@@ -24,15 +24,21 @@ world.instrumentation = { recordDuration(name, ms) { timings[name] = (timings[na
 const cpu = process.cpuUsage(), start = performance.now(), info = console.info;
 console.info = () => undefined;
 const samples: unknown[] = [];
+const daily: [number, number][] = [];
+let previousCampaignMs = 0;
 try {
   while (world.time.fastTick < days) {
     stepSimulationDay(world);
+    const campaignMs = timings["warCampaign.evaluation"] ?? 0;
+    if (campaignMs - previousCampaignMs > 250) daily.push([world.time.fastTick, Math.round(campaignMs - previousCampaignMs)]);
+    previousCampaignMs = campaignMs;
     if (world.time.fastTick % 90 === 0) {
       global.gc?.();
       const top = Object.entries(timings).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, ms]) => `${name}=${Math.round(ms)}ms`);
       for (const key of Object.keys(timings)) delete timings[key];
+      previousCampaignMs = 0;
       samples.push({ top, day: world.time.fastTick, wars: world.wars.length, units: world.units.length, heapMiB: Math.round(process.memoryUsage().heapUsed / 2 ** 20), cpuS: Number((process.cpuUsage(cpu).user / 1e6).toFixed(1)) });
     }
   }
 } finally { console.info = info; }
-console.log(JSON.stringify({ seed, declared, days, wallS: Number(((performance.now() - start) / 1000).toFixed(1)), peakRssMiB: Math.round(process.resourceUsage().maxRSS / 1024), samples, signature: worldSignature(world) }));
+console.log(JSON.stringify({ seed, declared, days, wallS: Number(((performance.now() - start) / 1000).toFixed(1)), peakRssMiB: Math.round(process.resourceUsage().maxRSS / 1024), samples, slowCampaignDays: daily, signature: worldSignature(world) }));
