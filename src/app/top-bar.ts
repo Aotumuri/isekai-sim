@@ -53,6 +53,11 @@ export function attachTopBar(root: HTMLElement, clock: SimClock, toggleDrawer: (
   root.append(bar);
   const BAND_KEYS = { calm: "tenCalm", uneasy: "tenUneasy", warring: "tenWarring", "world-war": "tenWorldWar" } as const;
   let lastKey = "";
+  let dateText = "";
+  let bandText = "";
+  const baseTitle = document.title;
+  // The tab title mirrors the date and tension so a background tab stays informative.
+  const refreshTitle = () => { document.title = [baseTitle, dateText, bandText].filter(Boolean).join(" · "); };
   return {
     element: bar,
     setTension: ({ score, band }) => {
@@ -60,12 +65,16 @@ export function attachTopBar(root: HTMLElement, clock: SimClock, toggleDrawer: (
       tension.dataset.band = band;
       tension.title = tr("tenTitle", score);
       tensionLabel.textContent = tr(BAND_KEYS[band]);
+      bandText = tensionLabel.textContent;
+      refreshTitle();
     },
     update: (time, state) => {
       const key = `${time.fastTick}|${state.paused}|${state.speedIndex}`;
       if (key === lastKey) return;
       lastKey = key;
       date.textContent = formatLocalizedDate(getUiLanguage(), time.fastTick);
+      dateText = date.textContent;
+      refreshTitle();
       pause.innerHTML = `${state.paused ? tr("resume") : tr("pause")} <kbd>P</kbd>`;
       pause.classList.toggle("top-bar-paused", Boolean(state.paused));
       speed.textContent = `×${getSpeedMultiplier(state)}`;
