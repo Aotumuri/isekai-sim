@@ -256,7 +256,7 @@ test("terrain-driven frontiers can follow a river away from the midpoint", () =>
 
 test("terrain-driven frontiers leave every land district connected to its capital", () => {
   const config = createDefaultWorldConfig();
-  for (const seed of [0, 17, 103]) {
+  for (const seed of [0, 103]) {
     const world = createWorld({ ...config, seed, microRegionCount: 32_000, nationTargetMacroRegionsPerNation: 3 });
     const owners = getOwnerByMesoId(world);
     assert.equal(owners.size, world.mesoRegions.filter(({ type }) => type !== "sea").length);

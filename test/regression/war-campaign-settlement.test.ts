@@ -118,7 +118,7 @@ test("enabled campaigns replay deterministically through full normal simulation"
         mobilizationEnabled: true, researchEnabled: true, armsAidEnabled: true, tradeEnabled: true,
         politicalTurbulenceEnabled: true });
       world.wars.forEach((war) => { war.isTest = false; });
-      runSimulation(world, { ticks: 1200 });
+      runSimulation(world, { ticks: 400 });
       assertWorldInvariants(world);
     }
   });

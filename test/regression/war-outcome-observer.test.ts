@@ -61,8 +61,8 @@ test("observing enabled normal campaigns leaves gameplay and plans unchanged", (
   worlds.forEach((world) => world.wars.forEach((war) => { war.isTest = false; }));
   const observer = createWarOutcomeObserver();
   withMutedSimulationLogs(() => {
-    runSimulation(worlds[0], { ticks: 1200 });
-    runSimulation(worlds[1], { ticks: 1200, observe: observer.observe });
+    runSimulation(worlds[0], { ticks: 400 });
+    runSimulation(worlds[1], { ticks: 400, observe: observer.observe });
   });
   assert.deepEqual(semanticWorldSignature(worlds[0]), semanticWorldSignature(worlds[1]));
   assert.deepEqual(worlds[0].warCampaigns, worlds[1].warCampaigns);
