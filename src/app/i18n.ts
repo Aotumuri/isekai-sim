@@ -13,6 +13,9 @@ const MESSAGES = {
     copied: "Copied!",
     copyFailed: "Copy failed",
     rankingTitle: "Largest Nations",
+    rankingHint: "Share of all land. Click a row to select the nation.",
+    chronicleEmpty: "No news yet. Headlines appear here as history unfolds.",
+    chronicleHint: "Click the title to fold or unfold.",
   },
   ja: {
     chronicleTitle: "世界年代記",
@@ -23,6 +26,9 @@ const MESSAGES = {
     copied: "コピーしました",
     copyFailed: "コピーに失敗しました",
     rankingTitle: "最大国ランキング",
+    rankingHint: "全陸地に占める割合。行をクリックでその国を選択。",
+    chronicleEmpty: "まだ出来事はありません。歴史が動くとここに見出しが出ます。",
+    chronicleHint: "タイトルをクリックで折りたたみ・展開。",
   },
 } as const;
 

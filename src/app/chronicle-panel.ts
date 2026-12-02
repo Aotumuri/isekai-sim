@@ -49,7 +49,11 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
     void navigator.clipboard?.writeText(text).then(() => { copyButton.textContent = t("copied"); }, () => { copyButton.textContent = t("copyFailed"); })
       .finally(() => window.setTimeout(() => { copyButton.textContent = t("copyHistory"); }, 1500));
   });
-  panel.append(Object.assign(document.createElement("h3"), { textContent: t("chronicleTitle") }), followLabel, paceLabel, filterLabel, copyButton, list);
+  // The title folds the controls away so the feed can stay small on busy maps.
+  const title = Object.assign(document.createElement("h3"), { className: "chronicle-title", textContent: t("chronicleTitle"), title: t("chronicleHint") });
+  title.addEventListener("click", () => panel.classList.toggle("chronicle-collapsed"));
+  const empty = Object.assign(document.createElement("p"), { className: "panel-hint chronicle-empty", textContent: t("chronicleEmpty") });
+  panel.append(title, followLabel, paceLabel, filterLabel, copyButton, empty, list);
   root.append(panel);
   const toast = document.createElement("div");
   toast.className = "chronicle-toast";
@@ -93,7 +97,9 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
     // The newest headline about a nation directs the map when auto-follow is on.
     const newest = chronicle.entries.at(-1);
     if (followBox.checked && newest?.nationId) selectMapNation(world, newest.nationId);
-    list.replaceChildren(...filterChronicleByNation(chronicle.entries, filterNationId).slice(-12).reverse().map((entry) => {
+    const visible = filterChronicleByNation(chronicle.entries, filterNationId).slice(-12).reverse();
+    empty.hidden = visible.length > 0;
+    list.replaceChildren(...visible.map((entry) => {
       const item = document.createElement("li");
       item.className = `chronicle-${entry.kind}`;
       if (entry.nationId) {

@@ -21,3 +21,7 @@ The "Copy history" button copies every retained headline to the clipboard as pla
 ## Language
 
 Panel labels follow the browser language (`src/app/i18n.ts`): Japanese for `ja*` tags, English otherwise. Headlines for wars, alliances, capitals, nations, exile, the largest nation, revolutions, ultimatums, puppet governments, peace treaties and domestic unrest are rendered from Japanese templates when the language is Japanese; other imported political event text (elections, independence of subjects) stays in English.
+
+## Layout
+
+Clicking the panel title folds the controls and empty-state hint away. While no headline exists yet, the panel explains that news will appear. The ranking panel sits below the date and speed HUD at the top left so the two never overlap.
