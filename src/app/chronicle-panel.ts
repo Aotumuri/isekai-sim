@@ -1,4 +1,5 @@
 // Renders the world chronicle as a live headline feed for passive observation.
+import { COMMERCE_MAJOR_KINDS } from "../sim/commerce-headlines";
 import { createChronicle, type Chronicle, formatChronicleText, type ChronicleEntryKind, filterChronicleByNation, observeChronicle } from "../sim/chronicle";
 import { tr, formatLocalizedDate, detectUiLanguage, translateHeadline, translateMessage, type MessageKey } from "./i18n";
 import { translateEventMessage } from "./event-translation";
@@ -12,7 +13,7 @@ import type { WorldState } from "../sim/world-state";
 
 const TOAST_DURATION_MS = 6000;
 /** Headline kinds important enough for a banner, a chime and a cinematic shot. */
-export const MAJOR_KINDS: ReadonlySet<ChronicleEntryKind> = new Set(["war-declared", "capital-fell", "nation-fell", "nation-risen", "new-leader", "revolution", "era-began", "tech-era", "research-first", "wonder-built", "ruler-slain", "cold-war", "personal-union", "world-congress", "regime-republic", "regime-crown", "federation-formed", "world-war", "hegemon"]);
+export const MAJOR_KINDS: ReadonlySet<ChronicleEntryKind> = new Set(["war-declared", "capital-fell", "nation-fell", "nation-risen", "new-leader", "revolution", "era-began", "tech-era", "research-first", "wonder-built", "ruler-slain", "cold-war", "personal-union", "world-congress", "regime-republic", "regime-crown", "federation-formed", "world-war", "hegemon", ...COMMERCE_MAJOR_KINDS as ChronicleEntryKind[]]);
 
 /**
  * Attaches a headline feed to the page and returns its per-frame updater.

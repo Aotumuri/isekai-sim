@@ -11,11 +11,12 @@ import { relationKey } from "./diplomacy";
 import { getGovernmentForm, HEAD_TITLES, type GovernmentForm } from "./government-forms";
 import { WONDER_KINDS, WONDER_NAMES } from "./great-works";
 import type { WarState } from "./war-state";
+import { COMMERCE_HEADLINE_KINDS, formatCommerceHeadline, isCommerceHeadlineKind } from "./commerce-headlines";
 import { FRONTIER_CHRONICLE_KINDS, matchFrontierEvent } from "./frontier-chronicle";
 import { RESEARCH_BRANCHES, RESEARCH_BRANCH_NAMES, type ResearchBranch } from "./research";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "eruption", "golden-age", "wonder-begun", "wonder-built", "wonder-lost", "disaster-relief", "comet", "ruler-died", "ruler-slain", "cold-war", "cold-war-ended", "mediation", "personal-union", "ruler-friendship", "ruler-feud", "world-congress", "regime-republic", "regime-crown", "governorate-founded", "governorate-revolt", "governorate-self-rule", "governorate-crackdown", "governorate-integrated", "governorate-independence", "federation-formed", "federation-secession", "federation-dissolved", "doctrine-shift", "succession", "succession-dispute", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "guarantee", ...FRONTIER_CHRONICLE_KINDS] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "eruption", "golden-age", "wonder-begun", "wonder-built", "wonder-lost", "disaster-relief", "comet", "ruler-died", "ruler-slain", "cold-war", "cold-war-ended", "mediation", "personal-union", "ruler-friendship", "ruler-feud", "world-congress", "regime-republic", "regime-crown", "governorate-founded", "governorate-revolt", "governorate-self-rule", "governorate-crackdown", "governorate-integrated", "governorate-independence", "federation-formed", "federation-secession", "federation-dissolved", "doctrine-shift", "succession", "succession-dispute", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "guarantee", ...FRONTIER_CHRONICLE_KINDS, ...COMMERCE_HEADLINE_KINDS] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -114,6 +115,7 @@ export const WAR_CAUSE_PHRASES: Readonly<Partial<Record<NonNullable<WarState["ca
   revanche: "to win back lost land",
   succession: "to press a claim to the throne",
   "colonial-independence": "in a colonial war of independence",
+  "trade-dispute": "over tolls and blockades",
 };
 
 /** Days a nation must wait between commander headlines. */
@@ -329,6 +331,11 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     if (chronicle.seenEventKeys.has(key) || baseline) continue;
     const frontier = matchFrontierEvent(event.message, event.nationIds as NationId[], name);
     if (frontier) { append(chronicle, event.tick, frontier.kind, frontier.text, event.nationIds as NationId[], frontier.names); continue; }
+    // Commerce events carry their headline kind and display names directly.
+    if (event.headline && isCommerceHeadlineKind(event.headline.kind)) {
+      append(chronicle, event.tick, event.headline.kind, formatCommerceHeadline(event.headline.kind, event.headline.names), event.nationIds as NationId[], event.headline.names);
+      continue;
+    }
     const notable = NOTABLE_EVENTS.find(({ pattern }) => pattern.test(event.message));
     if (notable) {
       const ids = event.nationIds as NationId[];

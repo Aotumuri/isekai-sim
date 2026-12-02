@@ -86,6 +86,30 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "commander-cautious": "{0}の慎重な指揮官は、軍を温存するため攻勢を打ち切った。",
     "commander-bold": "{0}の果敢な指揮官は、軍が尽きるまで攻勢を続けた。",
     "research-first": "{0}が世界で初めて{1}の研究をレベル{2}に到達させた。",
+    "price-surge": "{0}の価格が通常の{1}倍に高騰した。",
+    "price-crash": "{0}の価格が通常の{1}倍に暴落した。",
+    "hub-rose": "{0}の{1}が一大交易拠点として台頭した。",
+    "hub-faded": "{0}の{1}は交易が途絶え、もはや交易拠点ではなくなった。",
+    "hub-captured": "{0}が{2}の交易拠点を{1}から奪った。",
+    "toll-hike": "{0}が{1}の通行料を{2}%に引き上げ、外国商人から不満が上がっている。",
+    "blockade-began": "{0}の艦隊が{1}の交易拠点{2}を封鎖した。",
+    "blockade-lifted": "{2}の封鎖が解かれた。",
+    "trade-embargo": "{0}は通行料と封鎖をめぐり{1}への禁輸に踏み切った。",
+    "economic-boom": "{0}は好景気に沸いている。",
+    depression: "{0}は不況に陥った。",
+    "world-depression": "第{0}年、貿易が崩壊し、世界は大不況に陥った。",
+    "world-boom": "第{0}年、世界的な好景気がすべての交易国を潤している。",
+    "guild-founded": "{0}の{1}の商人たちがギルドを結成した。",
+    "guild-moved": "商人ギルドが{0}の{1}へ拠点を移した。",
+    "guild-dissolved": "{1}の商人ギルドは拠点を失い解散した。",
+    "guild-loan": "{1}の商人ギルドが{0}の戦費として{2}を貸し付けた。",
+    "guild-default": "{0}は{1}の商人ギルドへの借金を踏み倒した。",
+    "guild-lobby": "{1}の商人ギルドが{0}で税率{2}%への減税を勝ち取った。",
+    "mercenary-founded": "解散した兵士たちから、傭兵団{0}が結成された。",
+    "mercenary-hired": "{0}は{1}との戦いのため傭兵団{2}を雇った。",
+    "mercenary-defected": "{1}に報酬を払われなかった傭兵団{2}は、{0}に寝返った。",
+    "mercenary-plunder": "報酬を得られなかった傭兵団{1}は{0}の地を略奪して去った。",
+    "mercenary-destroyed": "傭兵団{1}は{0}のために戦い、壊滅した。",
   },
 };
 
@@ -93,6 +117,8 @@ const RESEARCH_BRANCH_MESSAGE_KEYS: Readonly<Record<string, MessageKey>> = {
   firepower: "brFirepower", reliability: "brReliability", materials: "brMaterials", fuel: "brFuel", logistics: "brLogistics",
   production: "brProduction", armor: "brArmor", mobility: "brMobility", handling: "brHandling", capacity: "brCapacity",
 };
+
+const RESOURCE_NAMES_JA: Readonly<Record<string, string>> = { steel: "鉄鋼", fuel: "燃料", weapons: "兵器", copper: "銅", rubber: "ゴム", tungsten: "タングステン", food: "食料" };
 
 const WONDER_NAMES_JA: Readonly<Record<string, string>> = { "great-library": "大図書館", "grand-canal": "大運河", "sky-temple": "天空の神殿", colossus: "巨像", "great-wall": "万里の長城", "royal-observatory": "王立天文台" };
 
@@ -117,6 +143,7 @@ const WAR_CAUSES: Record<UiLanguage, Partial<Record<string, string>>> = {
     revanche: "失地を取り戻すため",
     succession: "王位継承権を主張して",
     "colonial-independence": "植民地の独立戦争として",
+    "trade-dispute": "通行料と封鎖をめぐって",
   },
 };
 
@@ -138,6 +165,7 @@ export function translateHeadline(language: UiLanguage, kind: string, names: rea
   if (kind === "ruler-died" && names.length >= 4) return template.replace("{0}", names[0]!).replace("{1}", names[1]!).replace("{2}", RULER_EPITHETS_JA[names[2]!] ?? names[2]!).replace("{3}", names[3]!).replace("{4}", HEAD_TITLES_JA[names[4] ?? ""] ?? "君主");
   if ((kind === "ruler-slain" || kind === "succession") && names.length >= 2) return template.replace("{0}", names[0]!).replace("{1}", names[1]!).replace("{2}", HEAD_TITLES_JA[names[2] ?? ""] ?? "君主");
   if (kind === "world-congress" && names.length === 3) return template.replace("{0}", names[0]!).replace("{1}", CONGRESS_OUTCOMES_JA[names[1]!] ?? names[1]!).replace("{2}", names[2]!);
+  if ((kind === "price-surge" || kind === "price-crash") && names.length === 2) return template.replace("{0}", RESOURCE_NAMES_JA[names[0]!] ?? names[0]!).replace("{1}", names[1]!);
   if (kind === "doctrine-shift" && names.length === 2) return template.replace("{0}", names[0]!).replace("{1}", DOCTRINE_NAMES_JA[names[1]!] ?? names[1]!);
   if (kind === "research-first" && names.length === 3) {
     const branch = RESEARCH_BRANCH_MESSAGE_KEYS[names[1]!];
