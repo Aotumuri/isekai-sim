@@ -1,0 +1,52 @@
+# Commerce
+
+[日本語](COMMERCE.ja.md)
+
+The commerce systems (`src/sim/commerce*.ts`, `market-prices.ts`, `trade-hubs.ts`, `trade-disputes.ts`, `economic-cycles.ts`, `merchant-guilds.ts`, `mercenaries.ts`) turn the existing resource trade (`international-trade.ts`) into visible history. They run only while trade and diplomacy are enabled. State lives in `world.commerce`. Quarterly work (every 9 slow ticks) covers prices, blockades and mercenary reinforcement. The yearly review (every 36 slow ticks) runs in this order: trade disputes, hubs, economic cycles, guilds, mercenaries.
+
+```mermaid
+flowchart LR
+  Deal[Delivered trade deal] --> Traffic[Port traffic and partner volume]
+  Traffic --> Hubs[Trade hubs]
+  Hubs --> Tolls[Tolls on foreign traders]
+  Hubs --> Guilds[Merchant guilds]
+  Hubs --> Blockade[Blockades by enemy fleets]
+  Tolls --> Grievance[Grievance]
+  Blockade --> Grievance
+  Grievance --> Embargo[Embargo]
+  Embargo --> War[Trade war]
+  Prices[Market prices] --> Deal
+  Hubs --> Cycles[Boom and depression]
+  Cycles --> Revenue[Tax revenue and unrest]
+  War --> Mercs[Mercenary companies]
+```
+
+## Market prices
+
+Seven commodities (steel, fuel, weapons, copper, rubber, tungsten, food) have a price multiplier that moves every quarter toward a target set by the world: wars raise weapons, fuel and steel, droughts raise food, and a random supply shock (3% per quarter and commodity) can double or halve a price for six quarters. Trade deals, grain sales and industrial purchases use `getTradeValue`, so prices change what trade costs. A price that reaches 1.6x or falls to 0.65x is announced once as a `price-surge` or `price-crash` headline.
+
+## Trade hubs, tolls and blockades
+
+Each delivered deal adds its value to the traffic of both end ports (traffic decays 12% a year). A port or city with enough traffic rises as a **hub** (`hub-rose`, a gold ring on the map), up to one third of the active nations. A hub earns its owner 4% of its traffic each year and charges foreign traders a **toll** (6% to 25%, rising while traffic grows). A toll of 15% or more is announced as `toll-hike`. A hub without traffic fades (`hub-faded`), and a conquered hub changes hands (`hub-captured`).
+
+Every quarter, a hub whose owner is at war is **blockaded** when enemy warships in or beside it outgun the owner's by more than 20% (`blockade-began`, a red ring, traffic falls 25% per quarter, `blockade-lifted` when it ends). The hub's trade partners resent the blockader.
+
+## Trade disputes
+
+Tolls and blockades raise grievance. A trader whose grievance reaches 25 embargoes the offender (`trade-embargo`, lifted after four years or when tempers cool). If grievance stays at 40 or more with tension at 45 or more, a strong enough trader may start a war with the cause `trade-dispute` ("over tolls and blockades").
+
+## Economic cycles
+
+Each nation has a health score that mixes harvest weather, hubs, blockades, wars and the health of its trade partners, plus a seed-based random term. Its phase (boom, stable, recession, depression) scales tax revenue (x1.2, x1, x0.85, x0.65) and moves domestic unrest. At most two boom or depression headlines appear per year, and when a quarter of all nations slump or boom together the world gets a `world-depression` or `world-boom` headline.
+
+## Merchant guilds
+
+A busy hub founds a guild (`guild-founded`). The guild's wealth grows with traffic and its influence with prosperity. In a war, the guild lends to a poor owner (`guild-loan`) and is repaid with interest, or the debt ends in `guild-default`. A guild with high influence wins a tax cut (`guild-lobby`). When its hub is lost, it moves to another hub (`guild-moved`) or dissolves (`guild-dissolved`).
+
+## Mercenaries
+
+While wars rage, free companies form (`mercenary-founded`). A nation that is outgunned by its enemies and can afford the wage hires one for three years (`mercenary-hired`); every quarter the company refills the weakest land units of its employer. It costs its wage each year and may lose strength in war (`mercenary-destroyed`). An unpaid company switches to a richer enemy (`mercenary-defected`) or plunders its employer and leaves (`mercenary-plunder`).
+
+## UI
+
+The **Markets & Commerce** panel in the left dock shows price sparklines, hubs (click to select the owner), guilds, free companies and the economic mood. All text is localized in English and Japanese; nation and company names stay alphabetic.
