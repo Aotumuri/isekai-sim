@@ -1,5 +1,6 @@
 // Renders the world chronicle as a live headline feed for passive observation.
 import { createChronicle, observeChronicle } from "../sim/chronicle";
+import { selectMapNation } from "../render/map-view-state";
 import { formatWorldDate } from "../sim/time";
 import type { WorldState } from "../sim/world-state";
 
@@ -29,6 +30,11 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState): () =
     list.replaceChildren(...chronicle.entries.slice(-12).reverse().map((entry) => {
       const item = document.createElement("li");
       item.className = `chronicle-${entry.kind}`;
+      if (entry.nationId) {
+        const nationId = entry.nationId;
+        item.classList.add("chronicle-link");
+        item.addEventListener("click", () => selectMapNation(world, nationId));
+      }
       item.textContent = `${formatWorldDate(entry.fastTick)} — ${entry.text}`;
       return item;
     }));
