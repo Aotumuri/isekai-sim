@@ -1,5 +1,5 @@
 import { formatCampaignDebugLines } from "../../src/render/war-campaign-debug-summary";
-import { decideTheaterLaunch, getTheaterBreakOffRatio } from "../../src/sim/theater-command";
+import { decideTheaterLaunch, getTheaterBreakOffRatio, getTheaterRecoveryTicks } from "../../src/sim/theater-command";
 import { enterPlayerNation } from "../../src/sim/player-nation";
 import { updateWarCampaigns } from "../../src/sim/war-campaign/update";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
@@ -4838,6 +4838,8 @@ test("a theater commander's temperament shifts the break-off ratio of its nation
   const make = (preference: "deliberate" | "prompt") => ({ id: "c", appointment: 1, preference, appointedAtTick: 0, appointingIdeologyId: ideologyId });
   nation.theaterCommander = make("deliberate");
   assert(Math.abs(getTheaterBreakOffRatio(world, operation, 0.45) - 0.57) < 1e-9);
+  assert.equal(getTheaterRecoveryTicks(world, operation, 60), 90);
   nation.theaterCommander = make("prompt");
   assert(Math.abs(getTheaterBreakOffRatio(world, operation, 0.45) - 0.33) < 1e-9);
+  assert.equal(getTheaterRecoveryTicks(world, operation, 60), 30);
 });

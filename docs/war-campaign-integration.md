@@ -64,6 +64,7 @@ Each automatic nation has one theater commander, re-appointed when the governing
 
 - Launch: a `deliberate` commander asks for 25 points more assembled readiness than the ordinary requirement and waits once when reinforcements can arrive by the next review; a `prompt` commander accepts 15 points less.
 - Break-off: an operation is called off as `force-depleted` when its surviving force falls below the ordinary 45% ratio shifted by 12 points (deliberate 57%, prompt 33%).
+- Recovery: the front stays reserved after an operation ends for the ordinary 60 ticks scaled by 1.5 (deliberate) or 0.5 (prompt), so a prompt commander opens the next operation sooner.
 
 Measurement (`npm run diagnose:theater-commander`, 12 small-world seeds, forced wars, 1,080 days): launch readiness was always full by the minimum preparation time, so the launch rule rarely changes anything; the break-off rule changed war outcomes in 7 of 12 seeds (casualties 2,579 deliberate / 2,547 natural / 2,374 prompt). See `ResearchNotes/20261202_TheaterCommanderPreferenceBaseline.md`.
 

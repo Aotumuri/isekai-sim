@@ -64,7 +64,7 @@ test("an established bridgehead remains a strategic reinforcement objective", ()
   world.units = world.units.filter((unit) => unit.nationId !== defender.id || unit.domain !== "naval");
   defender.nextUnitProductionTick = Number.POSITIVE_INFINITY;
   // Observe the established beachhead while it is still fighting for supplies.
-  withMutedSimulationLogs(() => runSimulation(world, { ticks: 1_200 }));
+  withMutedSimulationLogs(() => runSimulation(world, { ticks: 1_050 }));
 
   const landing = world.amphibiousOperations.operations.find((operation) =>
     operation.kind === "landing" && operation.beachheadOutcome === "success");
