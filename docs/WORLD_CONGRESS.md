@@ -15,3 +15,7 @@ The chronicle records a `world-congress` headline named after the host (the larg
 ## World games
 
 Every eighth year `updateWorldGames` (`src/sim/world-games.ts`) holds a friendly tournament among all active nations (at least three). Each nation scores a seeded random roll plus 4 points per macro region, so large nations are favoured but upsets happen. Every pair of entrants not at war gains 2 opinion, and the winner gains 4 more from each rival. A `world-games` headline names the winner and a randomly chosen host.
+
+## Envoy incidents
+
+In about a third of years (with political turbulence on) `updateEnvoyIncidents` (`src/sim/envoy-incidents.ts`) picks two neighboring nations not at war or in crisis. Half the time the envoy's blunder is apologised for (`envoy-apology`, opinion +3); otherwise the envoy is expelled (`envoy-scandal`, opinion -8, tension +8, grievance +5).

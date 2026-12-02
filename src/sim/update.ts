@@ -41,6 +41,7 @@ import { updateFactions, updateFactionWarCalls } from "./factions";
 import { updateWarMediation } from "./war-mediation";
 import { updateWorldCongress } from "./world-congress";
 import { updateWorldGames } from "./world-games";
+import { updateEnvoyIncidents } from "./envoy-incidents";
 import { updateGovernorates } from "./governorates";
 import { updateFrontierWorld } from "./frontier-update";
 import { updateFederations } from "./federations";
@@ -255,6 +256,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   updateFrontierWorld(world);
   updateWorldCongress(world);
   updateWorldGames(world);
+  updateEnvoyIncidents(world);
   updateWarMediation(world);
   updateDefensePacts(world);
   updateBorderIncidents(world);
