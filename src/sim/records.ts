@@ -54,6 +54,8 @@ export interface RecordBook {
   mostWars: { count: number; fastTick: number } | null;
   /** Highest total research level any nation has reached. */
   topResearch: { nationId: NationId; name: string; total: number } | null;
+  /** Nation that has completed the most great wonders. */
+  mostWonders: { nationId: NationId; name: string; count: number } | null;
   /** Fast tick at which the current world-wide peace began, or null during a war. */
   peaceSinceFastTick: number | null;
   warsDeclared: number;
@@ -68,7 +70,7 @@ export interface RecordBook {
  * @returns A book without records.
  */
 export function createRecordBook(): RecordBook {
-  return { greatestPower: null, longestWar: null, mostNations: null, longestPeace: null, topResearch: null, mostWars: null, mostTreaties: null, biggestSpoils: null, seenSettlements: new Set(), longestAlliance: null, allianceSince: new Map(), oldestNation: null, firstSeenTick: new Map(), peaceSinceFastTick: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), activeNationIds: null };
+  return { greatestPower: null, longestWar: null, mostNations: null, longestPeace: null, topResearch: null, mostWonders: null, mostWars: null, mostTreaties: null, biggestSpoils: null, seenSettlements: new Set(), longestAlliance: null, allianceSince: new Map(), oldestNation: null, firstSeenTick: new Map(), peaceSinceFastTick: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), activeNationIds: null };
 }
 
 /**
@@ -132,6 +134,13 @@ export function observeRecords(world: WorldState, book: RecordBook): boolean {
     const total = levels ? Object.values(levels).reduce((sum, level) => sum + level, 0) : 0;
     if (total > 0 && (!book.topResearch || total > book.topResearch.total)) {
       book.topResearch = { nationId: nation.id, name: getNationName(world, nation.id, "short"), total };
+      changed = true;
+    }
+  }
+  for (const nation of active) {
+    const count = nation.wonders?.length ?? 0;
+    if (count > 0 && (!book.mostWonders || count > book.mostWonders.count)) {
+      book.mostWonders = { nationId: nation.id, name: getNationName(world, nation.id, "short"), count };
       changed = true;
     }
   }

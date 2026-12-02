@@ -38,6 +38,7 @@ export function attachRecordsPanel(root: HTMLElement, world: WorldState): () => 
     if (book.mostTreaties) rows.push(tr("recTreaties", book.mostTreaties.name, book.mostTreaties.count));
     if (book.mostWars) rows.push(tr("recMostWars", book.mostWars.count, formatLocalizedDate(language, book.mostWars.fastTick)));
     if (book.oldestNation && book.oldestNation.days > 0) rows.push(tr("recOldest", book.oldestNation.name, book.oldestNation.days));
+    if (book.mostWonders) rows.push(tr("recWonders", book.mostWonders.name, book.mostWonders.count));
     if (book.topResearch) rows.push(tr("recResearch", book.topResearch.name, book.topResearch.total));
     if (book.mostNations) rows.push(tr("recNations", book.mostNations.count, formatLocalizedDate(language, book.mostNations.fastTick)));
     rows.push(tr("recCounts", book.warsDeclared, book.nationsFallen));

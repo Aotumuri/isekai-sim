@@ -865,6 +865,7 @@ export const EN_MESSAGES = {
   recWar: "Longest war: {0} vs {1}, {2} days",
   recPeaceOngoing: "Longest peace: {0} days without any war and counting",
   recPeace: "Longest peace: {0} days without any war",
+  recWonders: "Most great wonders: {0} ({1})",
   recResearch: "Most advanced research: {0} (total level {1})",
   recOldest: "Oldest standing nation: {0} ({1} days)",
   recMostWars: "Most wars at once: {0} ({1})",

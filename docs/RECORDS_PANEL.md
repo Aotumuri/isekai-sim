@@ -12,6 +12,7 @@ The hall of records is a collapsible panel in the left dock. It keeps all-time r
 | Most wars at once | Highest number of simultaneous wars (shown once at least two overlap). |
 | Oldest standing nation | Active nation observed for the longest time. |
 | Most advanced research | Highest total research level reached by any nation. |
+| Most great wonders | Nation with the most completed wonders. |
 | Most nations at once | Highest number of active nations. |
 | Counters | Wars declared and nations fallen since observation began. |
 
