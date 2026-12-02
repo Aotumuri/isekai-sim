@@ -5,7 +5,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
 /** Kinds of headline the chronicle can record. */
-export type ChronicleEntryKind = "war-declared" | "war-ended" | "nation-fell" | "nation-risen";
+export type ChronicleEntryKind = "war-declared" | "war-ended" | "nation-fell" | "nation-risen" | "capital-fell";
 
 /** One headline in the world chronicle. */
 export interface ChronicleEntry {
@@ -22,6 +22,7 @@ export interface Chronicle {
   version: number;
   knownWarIds: Map<string, [NationId, NationId]>;
   activeNationIds: Set<NationId> | null;
+  capitalFallCounts: Map<NationId, number>;
 }
 
 /** Maximum retained headlines. */
@@ -33,7 +34,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map() };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string): void {
@@ -67,6 +68,13 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     for (const id of chronicle.activeNationIds) if (!active.has(id)) append(chronicle, tick, "nation-fell", `${name(id)} has vanished from the map.`);
     for (const id of active) if (!chronicle.activeNationIds.has(id)) append(chronicle, tick, "nation-risen", `A new nation, ${name(id)}, has arisen.`);
   }
+  const fallCounts = new Map(world.nations.map((nation) => [nation.id, nation.capitalFallCount ?? 0] as const));
+  if (!baseline) {
+    for (const [id, count] of fallCounts) {
+      if (active.has(id) && count > (chronicle.capitalFallCounts.get(id) ?? count)) append(chronicle, tick, "capital-fell", `The capital of ${name(id)} has fallen.`);
+    }
+  }
+  chronicle.capitalFallCounts = fallCounts;
   chronicle.knownWarIds = wars;
   chronicle.activeNationIds = active;
 }

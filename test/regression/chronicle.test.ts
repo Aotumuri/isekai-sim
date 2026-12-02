@@ -29,3 +29,12 @@ test("chronicle reports a nation that loses all territory", () => {
   observeChronicle(world, chronicle);
   assert.equal(chronicle.entries.at(-1)?.kind, "nation-fell");
 });
+
+test("chronicle reports a fallen capital", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  world.nations[0]!.capitalFallCount += 1;
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.at(-1)?.kind, "capital-fell");
+});
