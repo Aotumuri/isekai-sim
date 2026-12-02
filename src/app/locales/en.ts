@@ -1,7 +1,9 @@
 // English UI messages; the key set defines what every other language must provide.
+import { SPECTATOR_EN } from "./spectator-en";
 
 /** English message table. */
 export const EN_MESSAGES = {
+  ...SPECTATOR_EN,
   chronicleTitle: "World Chronicle",
   autoFollow: " Auto-follow headlines",
   autoPace: " Auto-pace (slow for news, speed through quiet)",

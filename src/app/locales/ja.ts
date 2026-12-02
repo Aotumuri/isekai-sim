@@ -1,8 +1,10 @@
 // Japanese UI messages; the type forces the same keys as English.
 import type { MessageKey } from "./en";
+import { SPECTATOR_JA } from "./spectator-ja";
 
 /** Japanese message table. */
 export const JA_MESSAGES: Record<MessageKey, string> = {
+  ...SPECTATOR_JA,
   chronicleTitle: "世界年代記",
   autoFollow: " 見出しを自動追従",
   autoPace: " 自動ペース調整（見出しで減速、静かなら加速）",

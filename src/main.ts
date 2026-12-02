@@ -1,6 +1,7 @@
 import "./style.css";
 import { createGame } from "./app/create-game";
 import { declareWar } from "./sim/war-state";
+import { getAdjacentNationPairs } from "./sim/world-cache";
 import { tr, type MessageKey } from "./app/i18n";
 
 const appRoot = document.getElementById("app");
@@ -19,7 +20,16 @@ if (preset === "japan-scale" || preset === "world-map") {
   createGame(appRoot, {
     preset,
     onWorldReady: wantsWarScenario
-      ? (world) => window.setTimeout(() => { for (let index = 0; index + 1 < 8 && world.nations[index + 1]; index += 2) declareWar(world.wars, world.nations[index]!.id, world.nations[index + 1]!.id, world.time.fastTick); }, 4000)
+      ? (world) => window.setTimeout(() => {
+          // Neighbouring pairs so the fronts have districts to touch.
+          const used = new Set<string>();
+          for (const [a, b] of getAdjacentNationPairs(world)) {
+            if (used.size >= 8) break;
+            if (used.has(a) || used.has(b)) continue;
+            used.add(a); used.add(b);
+            declareWar(world.wars, a, b, world.time.fastTick);
+          }
+        }, 4000)
       : undefined,
   });
 }

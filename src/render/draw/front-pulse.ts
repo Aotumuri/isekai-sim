@@ -1,0 +1,72 @@
+// Animates the contested border: dots stream from the attacker toward the defender and a ring pulses at each contact.
+import { Graphics, type Container } from "pixi.js";
+import type { FrontLink } from "../front-links";
+import type { NationId } from "../../worldgen/nation";
+
+const MAX_ANIMATED_LINKS = 260;
+const FLOW_PERIOD_MS = 1800;
+const PULSE_PERIOD_MS = 1200;
+const DOTS_PER_LINK = 3;
+
+/** Handle returned by createFrontPulse. */
+export interface FrontPulse {
+  /**
+   * Redraws the animation for the current frame.
+   *
+   * @param links Contacts to animate; pass an empty list to clear.
+   * @param nowMs Wall-clock time in milliseconds.
+   * @param zoom Current world scale, used to keep dots a constant size on screen.
+   */
+  update: (links: readonly FrontLink[], nowMs: number, zoom: number) => void;
+}
+
+/**
+ * Creates the animation on a layer.
+ *
+ * @param layer Container that receives the graphics.
+ * @param nationColor Resolves a nation's map colour.
+ * @returns The handle that advances the animation.
+ */
+export function createFrontPulse(layer: Container, nationColor: (id: NationId) => number): FrontPulse {
+  const graphics = new Graphics();
+  layer.addChild(graphics);
+  return {
+    update: (links, nowMs, zoom) => {
+      graphics.clear();
+      if (!links.length) return;
+      // Skip a stride of links on very large fronts to keep the frame cost flat.
+      const stride = Math.max(1, Math.ceil(links.length / MAX_ANIMATED_LINKS));
+      const unit = 1 / Math.max(0.35, zoom);
+      const flow = (nowMs % FLOW_PERIOD_MS) / FLOW_PERIOD_MS;
+      const pulse = (nowMs % PULSE_PERIOD_MS) / PULSE_PERIOD_MS;
+      for (let index = 0; index < links.length; index += stride) {
+        const link = links[index]!;
+        const midX = (link.from.x + link.to.x) / 2;
+        const midY = (link.from.y + link.to.y) / 2;
+        const phase = (index * 0.37) % 1;
+        graphics.lineStyle(2.4 * unit, 0xff4a2a, 0.22 + 0.18 * (1 - pulse));
+        graphics.moveTo(link.from.x, link.from.y);
+        graphics.lineTo(link.to.x, link.to.y);
+        graphics.lineStyle(1.6 * unit, 0xff5a3c, 0.7 * (1 - pulse));
+        graphics.drawCircle(midX, midY, (3 + pulse * 11) * unit);
+        graphics.lineStyle(0);
+        graphics.beginFill(0xffe2b0, 0.95);
+        graphics.drawCircle(midX, midY, 2.4 * unit);
+        graphics.endFill();
+        for (let dot = 0; dot < DOTS_PER_LINK; dot += 1) {
+          const t = (flow + dot / DOTS_PER_LINK + phase) % 1;
+          const x = link.from.x + (link.to.x - link.from.x) * t;
+          const y = link.from.y + (link.to.y - link.from.y) * t;
+          const alpha = 0.55 + 0.4 * Math.sin(t * Math.PI);
+          // A pale rim keeps the dot readable on top of its own nation's colour.
+          graphics.beginFill(0xffffff, alpha);
+          graphics.drawCircle(x, y, 3.3 * unit);
+          graphics.endFill();
+          graphics.beginFill(nationColor(link.fromNationId), alpha);
+          graphics.drawCircle(x, y, 2.3 * unit);
+          graphics.endFill();
+        }
+      }
+    },
+  };
+}

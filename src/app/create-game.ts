@@ -30,6 +30,9 @@ import { leavePlayerNation } from "../sim/player-nation";
 import { createSimClock, getSpeedMultiplier } from "../sim/time";
 import { updateSimulation } from "../sim/update";
 import { attachImmersiveMode } from "./immersive-mode";
+import { createFrontPulse } from "../render/draw/front-pulse";
+import { listFrontLinks } from "../render/front-links";
+import { FRONT_PULSE_OFF_CLASS } from "./spectator-options";
 import { attachWarPanel } from "./war-panel";
 import { attachTimeControls } from "./time-controls";
 import type { WorldState } from "../sim/world-state";
@@ -48,6 +51,8 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const world = setup.world ?? createWorld(config);
   if (!NATION_PLAY_ENABLED) leavePlayerNation(world);
   setup.onWorldReady?.(world);
+  // Development hook so browser checks can inspect and steer the running game.
+  if (import.meta.env.DEV) (window as unknown as { __isekai?: unknown }).__isekai = { world, renderer, config };
   const nationColor = (id: NationId) => getNationColor(id, world);
   drawMicroRegions(renderer.worldLayers.layers.MicroTerrain, world.microRegions);
   drawMesoBorders(renderer.worldLayers.layers.MesoBorder, world.microRegions);
@@ -80,6 +85,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     nationColor,
     0,
   );
+  const frontPulse = createFrontPulse(renderer.worldLayers.layers.FrontPulse, nationColor);
   attachRegionHoverUI(renderer, world);
   // Drop stage listeners left over from a previous game before re-attaching controls.
   renderer.app.stage.removeAllListeners("pointertap");
@@ -181,6 +187,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     updateWars();
     updateRecords();
     frontDebugOverlay.update();
+    frontPulse.update(document.body.classList.contains(FRONT_PULSE_OFF_CLASS) ? [] : listFrontLinks(world), performance.now(), renderer.worldContainer.scale.x);
     drawUnits(
       renderer.worldLayers.layers.Unit,
       renderer.app.renderer,

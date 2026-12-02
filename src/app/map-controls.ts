@@ -1,3 +1,4 @@
+import { attachSpectatorOptions } from "./spectator-options";
 import { getIdeologyName } from "./ui-names";
 import { getPlayerNation } from "../sim/player-nation";
 import type { MesoRegionId } from "../worldgen/meso-region";
@@ -42,6 +43,7 @@ export function attachMapControls(root: HTMLElement, renderer: Renderer, world: 
     <details class="map-display-options"><summary>${tr("displaySettings")}</summary><label><input type="checkbox" data-map-option="provinceBorders" checked>${tr("optProvinceBorders")}</label><label><input type="checkbox" data-map-option="districtBorders">${tr("optDistrictGrid")}</label><label><input type="checkbox" data-map-option="labels" checked>${tr("optCountryNames")}</label><label><input type="checkbox" data-map-option="occupations" checked>${tr("optOccupation")}</label><label><input type="checkbox" data-map-option="farmland">${tr("optFarmland")}</label><label><input type="checkbox" data-era-tint checked>${tr("optEraTint")}</label></details>
     <div class="map-selection" data-map-view="selection"></div><div class="map-legend" data-map-view="legend"></div><p class="map-message" role="status" data-map-view="message"></p>`;
   root.appendChild(controls);
+  attachSpectatorOptions(controls);
   // Tooltips explain what each map mode colours.
   for (const [mode, key] of Object.entries(MODE_TOOLTIP_KEYS)) controls.querySelector(`[data-map-mode="${mode}"]`)?.setAttribute("title", tr(key));
   const view = (name: string) => controls.querySelector<HTMLElement>(`[data-map-view="${name}"]`)!;
