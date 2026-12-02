@@ -23,23 +23,42 @@ export interface TheaterLaunchDecision {
   readonly outcome: "wait-for-assembly" | "proceed";
 }
 
-/** Called when an ordinary operation has otherwise met its existing launch gate. */
-export function decideTheaterLaunch(
-  world: WorldState, operation: OffensiveOperation, preparationTicks: number, readiness: number, minimumReadiness: number,
-): TheaterLaunchDecision | undefined {
+/** Readiness a deliberate commander asks for above the ordinary staging requirement. */
+const DELIBERATE_READINESS_MARGIN = 0.25;
+/** Readiness a prompt commander forgoes below the ordinary staging requirement. */
+const PROMPT_READINESS_DISCOUNT = 0.15;
+
+/**
+ * Returns the commander who judges this operation, appointing one when needed.
+ * Only ordinary operations against the nation's primary opponent are a commander's to judge.
+ */
+function findJudgingCommander(
+  world: WorldState, operation: OffensiveOperation, preparationTicks: number,
+): TheaterCommander | undefined {
   const { nationId, enemyNationId } = operation;
-  if (operation.theaterLaunchDecision || getWarCampaign(world, nationId)?.primaryOpponentId !== enemyNationId) return;
+  if (getWarCampaign(world, nationId)?.primaryOpponentId !== enemyNationId) return;
   const settings = WORLD_BALANCE.war.landFront.offensiveOperation;
   if (operation.isMajorOffensive || operation.supplyReliefPlanId || operation.supplyCutoffObjective ||
       operation.pocketClosureObjective || operation.pocketReductionObjective ||
       preparationTicks < settings.minimumPreparationTicks ||
       preparationTicks + FAST_TICKS_PER_SLOW_TICK > settings.preparationTimeoutTicks ||
       getCampaignDeadlineDays(world, nationId, enemyNationId) <= CAMPAIGN_URGENCY_DAYS) return;
+  return getTheaterCommander(world, nationId);
+}
+
+/**
+ * Returns the nation's current theater commander, appointing a successor when the governing
+ * ideology has changed. Undefined for the player's manually run nation.
+ *
+ * Args:
+ *   world: The simulated world.
+ *   nationId: The nation whose commander is wanted.
+ */
+export function getTheaterCommander(world: WorldState, nationId: OffensiveOperation["nationId"]): TheaterCommander | undefined {
   const player = world.playerNation;
   if (player?.nationId === nationId && (!player.automaticGovernment || player.commandMode !== "automatic")) return;
   const nation = world.nations.find((item) => item.id === nationId);
   if (!nation) return;
-
   const appointingIdeologyId = nation.politics?.governingIdeologyId ?? nation.ideologyId;
   let commander = nation.theaterCommander;
   if (!commander || commander.appointingIdeologyId !== appointingIdeologyId) {
@@ -51,7 +70,60 @@ export function decideTheaterLaunch(
       preference: seed % 2 === 0 ? "deliberate" : "prompt",
     };
   }
-  const preferredReadiness = commander.preference === "deliberate" ? Math.min(1, minimumReadiness + 0.1) : minimumReadiness;
+  return commander;
+}
+
+/** Shift in the surviving-force ratio at which a cautious or aggressive commander breaks off an offensive. */
+const BREAK_OFF_RATIO_SHIFT = 0.12;
+
+/**
+ * Fraction of its initial force an operation must keep before its commander calls it off.
+ * Deliberate commanders preserve their army and break off sooner; prompt commanders press on.
+ *
+ * Args:
+ *   world: The simulated world.
+ *   operation: The operation under review.
+ *   baseRatio: The ordinary break-off ratio.
+ */
+export function getTheaterBreakOffRatio(world: WorldState, operation: OffensiveOperation, baseRatio: number): number {
+  const commander = getTheaterCommander(world, operation.nationId);
+  if (!commander) return baseRatio;
+  return commander.preference === "deliberate" ? baseRatio + BREAK_OFF_RATIO_SHIFT : baseRatio - BREAK_OFF_RATIO_SHIFT;
+}
+
+/** Readiness this commander wants before launching, given the ordinary requirement. */
+function getPreferredReadiness(commander: TheaterCommander, minimumReadiness: number): number {
+  return commander.preference === "deliberate"
+    ? Math.min(1, minimumReadiness + DELIBERATE_READINESS_MARGIN)
+    : Math.max(0, minimumReadiness - PROMPT_READINESS_DISCOUNT);
+}
+
+/**
+ * Staging requirement an operation must meet before its launch is considered.
+ * A prompt commander accepts a thinner assembly than the ordinary requirement.
+ *
+ * Args:
+ *   world: The simulated world.
+ *   operation: The preparing operation.
+ *   preparationTicks: Ticks spent preparing so far.
+ *   requiredCompletion: The ordinary staging requirement.
+ */
+export function getTheaterStagingRequirement(
+  world: WorldState, operation: OffensiveOperation, preparationTicks: number, requiredCompletion: number,
+): number {
+  if (operation.theaterLaunchDecision) return requiredCompletion;
+  const commander = findJudgingCommander(world, operation, preparationTicks);
+  return commander?.preference === "prompt" ? getPreferredReadiness(commander, requiredCompletion) : requiredCompletion;
+}
+
+/** Called when an ordinary operation has otherwise met its launch gate. */
+export function decideTheaterLaunch(
+  world: WorldState, operation: OffensiveOperation, preparationTicks: number, readiness: number, minimumReadiness: number,
+): TheaterLaunchDecision | undefined {
+  if (operation.theaterLaunchDecision) return;
+  const commander = findJudgingCommander(world, operation, preparationTicks);
+  if (!commander) return;
+  const preferredReadiness = getPreferredReadiness(commander, minimumReadiness);
   const waitForAssembly = readiness < preferredReadiness &&
     canReachPreferredReadinessAtNextReview(world, operation, preferredReadiness);
   return {

@@ -1,4 +1,4 @@
-import { decideTheaterLaunch, type TheaterLaunchDecision } from "./theater-command";
+import { decideTheaterLaunch, getTheaterBreakOffRatio, getTheaterStagingRequirement, type TheaterLaunchDecision } from "./theater-command";
 import { campaignShouldStandDown } from "./war-campaign/peace-guidance";
 import { campaignCostLimitReached } from "./war-campaign/policy";
 import { getWarCampaign } from "./war-campaign/state";
@@ -1002,7 +1002,7 @@ function advanceOperation(
     operation.phase !== "preparing" &&
     survivingInitialCount <
     Math.ceil(
-      operation.initialAssignedUnitCount * settings.minimumSurvivingForceRatio,
+      operation.initialAssignedUnitCount * getTheaterBreakOffRatio(world, operation, settings.minimumSurvivingForceRatio),
     )
   ) {
     finishOperation(world, operation, "cancelled", "force-depleted");
@@ -1044,7 +1044,8 @@ function advanceOperation(
       ? majorSettings.majorMinimumPreparationTicks : settings.minimumPreparationTicks;
     const requiredCompletion = operation.isMajorOffensive
       ? majorSettings.majorStagedFraction : settings.stagedFraction;
-    const staged = approachReadiness.operationCompletion >= requiredCompletion;
+    const stagingRequirement = getTheaterStagingRequirement(world, operation, preparationTicks, requiredCompletion);
+    const staged = approachReadiness.operationCompletion >= stagingRequirement;
     const canAccelerate = !operation.isMajorOffensive && !operation.supplyReliefPlanId &&
       preparationTicks >= Math.ceil(minimumPreparation / 2) &&
       getCampaignDeadlineDays(world, operation.nationId, operation.enemyNationId) <= CAMPAIGN_URGENCY_DAYS &&
