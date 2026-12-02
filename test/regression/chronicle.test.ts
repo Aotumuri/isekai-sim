@@ -384,6 +384,8 @@ test("chronicle announces each new technological age once", () => {
   portfolio.levels.armor = 9;
   observeChronicle(world, chronicle);
   assert.equal(eras()[1]!.names[0], "industrial");
+});
+
 test("chronicle names the temperament of a commander who breaks off an offensive, once per cooldown", () => {
   const world = createSocietyWorld();
   const chronicle = createChronicle();
