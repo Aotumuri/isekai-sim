@@ -36,7 +36,9 @@ export function attachRankingPanel(root: HTMLElement, world: WorldState): () => 
       bar.style.background = `#${getNationColor(entry.nationId, world).toString(16).padStart(6, "0")}`;
       const label = document.createElement("span");
       label.className = "ranking-label";
-      const wonders = world.nations.find((nation) => nation.id === entry.nationId)?.wonders?.length ?? 0;
+      const nation = world.nations.find((item) => item.id === entry.nationId);
+      const wonders = nation?.wonders?.length ?? 0;
+      if (nation?.ruler) item.title = `${translateMessage(language, "poRuler")} ${nation.ruler.name}`;
       // One star per completed wonder.
       label.textContent = `${entry.name} · ${Math.round(entry.share * 100)}%${wonders ? ` ${"★".repeat(Math.min(wonders, 6))}` : ""}`;
       item.append(bar, label);
