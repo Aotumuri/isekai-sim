@@ -44,3 +44,7 @@ The politics drawer shows the reigning ruler and the years on the throne.
 ## Coronation and jubilee
 
 When an undisputed succession crowns an heir, `holdCoronation` (`src/sim/coronation.ts`) sends envoys from up to two peaceful nations with opinion of at least 25 and no crisis; each raises the throne's opinion by 4 and trust by 2 and a `coronation` headline names the first guest. A ruler who reaches 20 years on the throne celebrates a jubilee (`celebrateJubilee`): domestic unrest falls by 10 and a `jubilee` headline appears.
+
+## Coup
+
+A nation whose domestic unrest is at least 65 faces an 8% yearly chance of a military coup under any government (`checkCoup`). A general seizes power from the ruler, domestic unrest falls by 25 and a major `coup` headline appears; abdication and assassination are checked first.

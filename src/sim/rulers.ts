@@ -412,6 +412,34 @@ function checkAbdication(world: WorldState, nation: NationRuntime, ruler: Ruler,
   return true;
 }
 
+/** Unrest, yearly chance (percent) and relief of a military coup. */
+export const COUP_UNREST = 65;
+export const COUP_PERCENT = 8;
+export const COUP_RELIEF = 25;
+
+/**
+ * Lets a general overthrow the ruler of a nation in deep unrest, whatever its government, and install a new strongman.
+ *
+ * @param world World to update.
+ * @param nation Nation whose ruler may be overthrown.
+ * @param ruler The reigning ruler.
+ * @param year Current in-world year.
+ * @returns True when the ruler was overthrown.
+ */
+function checkCoup(world: WorldState, nation: NationRuntime, ruler: Ruler, year: number): boolean {
+  const unrest = world.domesticUnrest?.byNationId.get(nation.id);
+  if (!unrest || unrest.pressure < COUP_UNREST ||
+    identityHash(`${world.worldSeed ?? 0}:${nation.id}:coup:${year}`) % 100 >= COUP_PERCENT) return false;
+  const strongman = createRuler(world, nation, nation.rulerCount ?? 1, year);
+  nation.rulerCount = (nation.rulerCount ?? 1) + 1;
+  nation.ruler = strongman;
+  unrest.pressure = Math.max(0, unrest.pressure - COUP_RELIEF);
+  recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+    message: `Coup in ${nation.id}: General ${strongman.name} seized power from ${ruler.name}.` });
+  announceRapport(world, nation);
+  return true;
+}
+
 /**
  * Ages every nation's ruler once a year: the old ruler dies with an epithet and an heir takes the throne, sometimes in dispute.
  *
@@ -442,7 +470,7 @@ export function updateRulers(world: WorldState): void {
     }
     if (year < ruler.diesYear) {
       celebrateJubilee(world, nation, ruler, year);
-      if (!checkAssassination(world, nation, ruler, year) && !checkAbdication(world, nation, ruler, year)) reviewRealmUnrest(world, nation);
+      if (!checkAssassination(world, nation, ruler, year) && !checkAbdication(world, nation, ruler, year) && !checkCoup(world, nation, ruler, year)) reviewRealmUnrest(world, nation);
       continue;
     }
     const epithet = judgeReign(world, nation, ruler);

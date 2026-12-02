@@ -279,3 +279,22 @@ test("a ruler celebrates a jubilee after twenty years on the throne", () => {
   advance(world, 25);
   assert(world.events?.some((event) => event.message.startsWith("Jubilee in ") && event.message.includes(`${ruler.name} marks 20 years`)));
 });
+
+test("a nation in deep unrest eventually falls to a coup that installs a new strongman", () => {
+  const world = createSeededWorld({ quick: true });
+  world.settings = createSimulationSettings({ politicalTurbulenceEnabled: true, diplomacyEnabled: true });
+  const nation = world.nations[0]!;
+  world.domesticUnrest = { byNationId: new Map([[nation.id, { pressure: 90, lowSupportSlowTicks: 0, lastSlowTick: 0, cooldownUntilSlowTick: 0, phase: "crisis", revolutions: 0 }]]) };
+  let before: unknown;
+  for (let year = 1; year < 300 && !(world.events ?? []).some((event) => event.message.startsWith("Coup in ")); year++) {
+    world.time.slowTick = year * 36;
+    world.time.fastTick = year * 365 + 100;
+    for (const other of world.nations) if (other.ruler) other.ruler.diesYear = year + 50;
+    world.domesticUnrest!.byNationId.get(nation.id)!.pressure = 90;
+    before = nation.ruler;
+    updateRulers(world);
+  }
+  assert((world.events ?? []).some((event) => event.message.startsWith("Coup in ")));
+  assert.notEqual(nation.ruler, before);
+  assert(world.domesticUnrest!.byNationId.get(nation.id)!.pressure <= 70);
+});

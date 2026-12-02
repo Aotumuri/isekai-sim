@@ -56,6 +56,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "personal-union": "{1}の王位が{0}の王家に渡り、両国は同君連合となった。",
     "ruler-friendship": "{1}の{0}と{3}の{2}は、親密な友情を結んだ。",
     "ruler-feud": "{1}の{0}と{3}の{2}は、深い確執に陥った。",
+    coup: "{0}で将軍がクーデターを起こして政権を奪った。",
     jubilee: "{0}の君主が在位20年の祝祭を催した。",
     coronation: "{0}の使節が{1}の戴冠式に列席した。",
     "world-games": "{0}が{1}で開かれた世界競技会を制した。",
