@@ -14,6 +14,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "war-declared": "{0}が{1}に宣戦した。",
     "war-ended": "{0}と{1}の戦争が終結した。",
     "nation-fell": "{0}が地図から消えた。",
+    "nation-fell:2": "{0}が建国から{1}年で地図から消えた。",
     "nation-risen": "新国家{0}が誕生した。",
     "capital-fell": "{0}の首都が陥落した。",
     "new-leader": "{0}が最大国になった。",
@@ -42,7 +43,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
  * @returns The localized headline.
  */
 export function translateHeadline(language: UiLanguage, kind: string, names: readonly string[], fallback: string): string {
-  const template = HEADLINES[language][kind];
+  const template = HEADLINES[language][`${kind}:${names.length}`] ?? HEADLINES[language][kind];
   if (!template || names.length === 0) return fallback;
   return template.replace(/\{(\d)\}/g, (_, index: string) => names[Number(index)] ?? "");
 }

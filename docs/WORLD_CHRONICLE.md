@@ -51,3 +51,5 @@ When the same two nations go to war a second time (or more), the chronicle adds 
 ## Chime
 
 The optional "Chime on major headlines" checkbox (off by default) plays a short Web Audio chime for each banner-worthy headline: a lower tone for wars, fallen capitals and vanished nations, a brighter one otherwise (`src/app/chime.ts`).
+
+When a nation vanishes after existing for a full year or more, its headline states how many years it lasted. Japanese templates may define a variant per name count (`kind:count`), used when the entry records that many names.

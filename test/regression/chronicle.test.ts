@@ -174,3 +174,17 @@ test("chronicle calls a repeated pairing a rivalry", () => {
   assert.ok(rivalry);
   assert.equal(rivalry!.names[2], "2");
 });
+
+test("a nation that vanishes after years reports its lifespan", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  world.time.fastTick += 800;
+  observeChronicle(world, chronicle);
+  world.nations[0]!.macroRegionIds = [];
+  observeChronicle(world, chronicle);
+  const fell = chronicle.entries.find((entry) => entry.kind === "nation-fell");
+  assert.ok(fell);
+  assert.equal(fell!.names[1], "2");
+  assert.match(fell!.text, /after 2 years/);
+});

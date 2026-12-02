@@ -46,6 +46,8 @@ export interface Chronicle {
   eraNationId: NationId | null;
   /** Number of wars declared between each unordered nation pair. */
   warCountsByPair: Map<string, number>;
+  /** Fast tick at which each nation was first observed active. */
+  firstSeenTick: Map<NationId, number>;
 }
 
 /** Days a nation must stay the largest before an era is named after it. */
@@ -63,7 +65,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map() };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map() };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationIds: NationId[], names: string[] = []): void {
@@ -113,7 +115,10 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     if (!wars.has(id)) append(chronicle, tick, "war-ended", `The war between ${name(aggressor)} and ${name(defender)} has ended.`, [aggressor, defender], [name(aggressor), name(defender)]);
   }
   if (chronicle.activeNationIds) {
-    for (const id of chronicle.activeNationIds) if (!active.has(id)) append(chronicle, tick, "nation-fell", `${name(id)} has vanished from the map.`, [id], [name(id)]);
+    for (const id of chronicle.activeNationIds) if (!active.has(id)) {
+      const years = Math.floor(fastTicksToDays(tick - (chronicle.firstSeenTick.get(id) ?? tick)) / DAYS_PER_YEAR);
+      append(chronicle, tick, "nation-fell", years >= 1 ? `${name(id)} has vanished from the map after ${years} years.` : `${name(id)} has vanished from the map.`, [id], years >= 1 ? [name(id), String(years)] : [name(id)]);
+    }
     for (const id of active) if (!chronicle.activeNationIds.has(id)) append(chronicle, tick, "nation-risen", `A new nation, ${name(id)}, has arisen.`, [id], [name(id)]);
   }
   const fallCounts = new Map(world.nations.map((nation) => [nation.id, nation.capitalFallCount ?? 0] as const));
@@ -178,6 +183,7 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     const top = getLandRanking(world, 1)[0];
     if (top) append(chronicle, tick, "year-summary", `Year ${year} ended: ${active.size} nations, ${wars.size} wars, largest is ${top.name} (${Math.round(top.share * 100)}%).`, [top.nationId], [String(year), String(active.size), String(wars.size), top.name, String(Math.round(top.share * 100))]);
   }
+  for (const id of active) if (!chronicle.firstSeenTick.has(id)) chronicle.firstSeenTick.set(id, tick);
   chronicle.knownWarIds = wars;
   chronicle.activeNationIds = active;
 }
