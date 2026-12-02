@@ -11,6 +11,8 @@ export const EN_MESSAGES = {
   autoFollow: " Auto-follow headlines",
   autoPace: " Auto-pace (slow for news, speed through quiet)",
   selectedOnly: " Selected nation only",
+  majorOnly: " Major events only",
+  chronicleMore: " (+{0} more)",
   copyHistory: "Copy history",
   copied: "Copied!",
   copyFailed: "Copy failed",

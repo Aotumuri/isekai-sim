@@ -4,15 +4,19 @@ import { COMMERCE_MAJOR_KINDS } from "../sim/commerce-headlines";
 import { createChronicle, type Chronicle, formatChronicleText, type ChronicleEntryKind, filterChronicleByNation, observeChronicle } from "../sim/chronicle";
 import { tr, formatLocalizedDate, detectUiLanguage, translateHeadline, translateMessage, type MessageKey } from "./i18n";
 import { translateEventMessage } from "./event-translation";
+import { getChronicleTier } from "./chronicle-tiers";
+import { mergeChronicleEntries } from "../sim/chronicle-merge";
 import { bindCheckboxPreference } from "./ui-preferences";
 import { playChime } from "./chime";
 import { chooseAutoPaceIndex } from "../sim/auto-pace";
-import { setSpeedIndex, type SimClock } from "../sim/time";
+import { DAYS_PER_FAST_TICK, DAYS_PER_YEAR, setSpeedIndex, type SimClock } from "../sim/time";
 import { getMapView, selectMapNation } from "../render/map-view-state";
 import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "../sim/world-state";
 
 const TOAST_DURATION_MS = 6000;
+/** Fast ticks in one in-world year, used to group same-year headlines. */
+const TICKS_PER_YEAR = DAYS_PER_YEAR / DAYS_PER_FAST_TICK;
 /** Headline kinds important enough for a banner, a chime and a cinematic shot. */
 export const MAJOR_KINDS: ReadonlySet<ChronicleEntryKind> = new Set(["war-declared", "capital-fell", "nation-fell", "nation-risen", "new-leader", "revolution", "era-began", "tech-era", "research-first", "wonder-built", "ruler-slain", "cold-war", "personal-union", "world-congress", "regime-republic", "regime-crown", "federation-formed", "world-war", "hegemon", ...FAITH_MAJOR_KINDS, ...COMMERCE_MAJOR_KINDS as ChronicleEntryKind[]]);
 
@@ -47,6 +51,11 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
   const filterBox = document.createElement("input");
   filterBox.type = "checkbox";
   filterLabel.append(filterBox, t("selectedOnly"));
+  const majorLabel = document.createElement("label");
+  majorLabel.className = "chronicle-follow";
+  const majorBox = document.createElement("input");
+  majorBox.type = "checkbox";
+  majorLabel.append(majorBox, t("majorOnly"));
   const chimeLabel = document.createElement("label");
   chimeLabel.className = "chronicle-follow";
   const chimeBox = document.createElement("input");
@@ -68,8 +77,9 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
   bindCheckboxPreference(followBox, "autoFollow");
   bindCheckboxPreference(paceBox, "autoPace");
   bindCheckboxPreference(filterBox, "selectedOnly");
+  bindCheckboxPreference(majorBox, "majorOnly");
   bindCheckboxPreference(chimeBox, "chime");
-  panel.append(title, followLabel, paceLabel, filterLabel, chimeLabel, copyButton, empty, list);
+  panel.append(title, followLabel, paceLabel, filterLabel, majorLabel, chimeLabel, copyButton, empty, list);
   root.append(panel);
   const toast = document.createElement("div");
   toast.className = "chronicle-toast";
@@ -99,7 +109,7 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
       if (next !== clock.speedIndex) { setSpeedIndex(clock, next); lastQuietResetTick = world.time.fastTick; }
     } else lastPacedVersion = chronicle.version;
     const filterNationId = filterBox.checked ? getMapView(world).selectedNationId ?? null : null;
-    const filterKey = `${filterBox.checked}|${filterNationId}`;
+    const filterKey = `${filterBox.checked}|${filterNationId}|${majorBox.checked}`;
     if (chronicle.version !== toastedVersion) {
       // Only the newest major headline is announced so a burst never queues banners.
       const fresh = chronicle.entries.slice(-(chronicle.version - toastedVersion)).filter((entry) => MAJOR_KINDS.has(entry.kind));
@@ -116,17 +126,19 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock
     // The newest headline about a nation directs the map when auto-follow is on.
     const newest = chronicle.entries.at(-1);
     if (followBox.checked && newest?.nationId) { selectMapNation(world, newest.nationId); focusNation?.(newest.nationId); }
-    const visible = filterChronicleByNation(chronicle.entries, filterNationId).slice(-12).reverse();
+    const candidates = filterChronicleByNation(chronicle.entries, filterNationId).slice(-80).reverse()
+      .filter((entry) => !majorBox.checked || getChronicleTier(entry.kind, MAJOR_KINDS) === 3);
+    const visible = mergeChronicleEntries(candidates, TICKS_PER_YEAR).slice(0, 12);
     empty.hidden = visible.length > 0;
-    list.replaceChildren(...visible.map((entry) => {
+    list.replaceChildren(...visible.map(({ entry, folded }) => {
       const item = document.createElement("li");
-      item.className = `chronicle-${entry.kind}`;
+      item.className = `chronicle-${entry.kind} chronicle-tier-${getChronicleTier(entry.kind, MAJOR_KINDS)}`;
       if (entry.nationId) {
         const nationId = entry.nationId;
         item.classList.add("chronicle-link");
         item.addEventListener("click", () => selectMapNation(world, nationId));
       }
-      item.textContent = `${formatLocalizedDate(language, entry.fastTick)} — ${translateHeadline(language, entry.kind, entry.names, translateEventMessage(language, entry.text))}`;
+      item.textContent = `${formatLocalizedDate(language, entry.fastTick)} — ${translateHeadline(language, entry.kind, entry.names, translateEventMessage(language, entry.text))}${folded ? translateMessage(language, "chronicleMore").replace("{0}", String(folded)) : ""}`;
       return item;
     }));
   };
