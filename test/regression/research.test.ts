@@ -98,7 +98,7 @@ test("projects retain early costs and become progressively more expensive", () =
   for (let level = 0; level <= 100; level++) {
     portfolio.levels.firepower = level;
     const cost = getResearchCost(portfolio, "firepower");
-    if (level <= 10) assert.equal(cost, 70 + 48 * level);
+    if (level <= 10) assert.equal(cost, 45 + 38 * level);
     assert(Number.isFinite(cost) && cost > previousCost);
     if (level > 10) assert(cost - previousCost > previousIncrease);
     previousIncrease = cost - previousCost;

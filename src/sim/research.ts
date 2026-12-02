@@ -88,9 +88,13 @@ export function getResearchPortfolio(world: WorldState, nationId: NationId, fami
   if (!FAMILY_RESEARCH_BRANCHES[family].includes(program.primaryBranch)) program.primaryBranch = FAMILY_RESEARCH_BRANCHES[family][0]!;
   return program;
 }
+/** Science needed for a branch's first level. */
+export const RESEARCH_BASE_COST = 45;
+/** Extra science each existing branch level adds to the next level's cost. */
+export const RESEARCH_LEVEL_COST = 35;
 export function getResearchCost(portfolio: ResearchPortfolio, branch: ResearchBranch): number {
   const level = portfolio.levels[branch];
-  return 70 + 45 * level + lateResearchCost(level) +
+  return RESEARCH_BASE_COST + RESEARCH_LEVEL_COST * level + lateResearchCost(level) +
     3 * RESEARCH_BRANCHES.reduce((sum, key) => sum + (portfolio.levels[key] ?? 0), 0);
 }
 function validResearchLevel(level: number): number {
