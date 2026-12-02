@@ -132,3 +132,11 @@ test("unaffordable prototypes yield unused science to feasible enabled programs 
   assert(Math.abs(run(true, 20) - legacyShare * 5) < 1e-8);
   assert.equal(run(true, 2), 0);
 });
+
+test("scholars advance the leading program even when the nation has no prototype materials", () => {
+  const { world, nation, portfolio } = fundedWorld();
+  nation.resources.steel = 0; nation.resources.weapons = 0;
+  updateResearch(world);
+  assert.equal(portfolio.totalScience, 0);
+  assert.ok(Object.values(portfolio.progress).some((value) => value > 0));
+});

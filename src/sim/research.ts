@@ -222,6 +222,23 @@ export function getResearchSpecialty(world: WorldState, nationId: NationId): { b
   return best;
 }
 
+/** Science a nation's scholars produce per cycle before any city or innovation bonus. */
+export const BASIC_SCIENCE_BASE = 0.1;
+/** Extra basic science per city. */
+export const BASIC_SCIENCE_PER_CITY = 0.05;
+
+/**
+ * Computes the material-free science a nation's scholars produce each accounting cycle.
+ *
+ * @param world World to read.
+ * @param nationId Nation to inspect.
+ * @param cityCount Number of cities the nation holds.
+ * @returns Science added to the nation's leading program.
+ */
+export function getBasicScience(world: WorldState, nationId: NationId, cityCount: number): number {
+  return (BASIC_SCIENCE_BASE + BASIC_SCIENCE_PER_CITY * cityCount) * (0.5 + getNationCharacter(world, nationId).innovation);
+}
+
 interface ResearchAllocation {
   family: EquipmentFamily;
   program: ResearchPortfolio;
@@ -279,13 +296,25 @@ function advanceResearch(world: WorldState, nationId: NationId, { family, progra
   for (const branch of branches) {
     if (!priorities[branch]) continue;
     program.progress[branch] += science * priorities[branch] / sum * (hasDoctrineAffinity(world, nationId, branch) ? 1 + DOCTRINE_AFFINITY_BONUS : 1);
-    const cost = getResearchCost(program, branch);
-    if (program.progress[branch] + 1e-9 < cost || !Number.isSafeInteger(program.levels[branch] + 1)) continue;
-    program.progress[branch] = Math.max(0, program.progress[branch] - cost);
-    program.levels[branch]++;
-    program.completedProjects++;
-    recordSimulationEvent(world, { category: "research", nationIds: [nationId], message: `${nationId} completed ${EQUIPMENT_FAMILY_NAMES[family]} / ${RESEARCH_BRANCH_NAMES[branch]} level ${program.levels[branch]}.` });
+    completeBranchLevel(world, nationId, family, program, branch);
   }
+}
+
+/** Raises a branch one level when its progress covers the cost, announcing the project. */
+function completeBranchLevel(world: WorldState, nationId: NationId, family: EquipmentFamily, program: ResearchPortfolio, branch: ResearchBranch): void {
+  const cost = getResearchCost(program, branch);
+  if (program.progress[branch] + 1e-9 < cost || !Number.isSafeInteger(program.levels[branch] + 1)) return;
+  program.progress[branch] = Math.max(0, program.progress[branch] - cost);
+  program.levels[branch]++;
+  program.completedProjects++;
+  recordSimulationEvent(world, { category: "research", nationIds: [nationId], message: `${nationId} completed ${EQUIPMENT_FAMILY_NAMES[family]} / ${RESEARCH_BRANCH_NAMES[branch]} level ${program.levels[branch]}.` });
+}
+
+/** Adds material-free scholar progress to the program's primary branch. */
+function addBasicProgress(world: WorldState, nationId: NationId, family: EquipmentFamily, program: ResearchPortfolio, priorities: ResearchLevels, amount: number): void {
+  const branch = [...FAMILY_RESEARCH_BRANCHES[family]].sort((a, b) => priorities[b] - priorities[a])[0]!;
+  program.progress[branch] += amount;
+  completeBranchLevel(world, nationId, family, program, branch);
 }
 
 /**
@@ -337,7 +366,7 @@ export function updateResearch(world: WorldState): void {
     const root = getResearchPortfolio(world, nation.id);
     applyBreakthrough(world, nation.id, root);
     const investment = root.investment === "ambitious" ? 1.5 : root.investment === "economy" ? 0.5 : 1;
-    const capacity = Math.min(3, 0.6 + (cities.get(nation.id)?.length ?? 0) * 0.12 + getNationCharacter(world, nation.id).innovation * 0.5) * investment;
+    const capacity = Math.min(3.5, 0.9 + (cities.get(nation.id)?.length ?? 0) * 0.16 + getNationCharacter(world, nation.id).innovation * 0.5) * investment;
     const materialLimit = Math.min(Math.max(0, nation.resources.steel - 6) / 0.4, Math.max(0, nation.resources.weapons - 6) / 0.2);
     const baseBudget = Math.min(capacity, materialLimit);
     const bonus = nation.treasury?.researchFunding && baseBudget >= 0.1
@@ -379,7 +408,10 @@ export function updateResearch(world: WorldState): void {
       }
       if (usedBudget > firstPass) world.instrumentation?.incrementCounter("research.reallocatedScience", usedBudget - firstPass);
     }
+    // Scholars make some progress even when the nation cannot afford prototype materials.
+    const lead = [...allocations].sort((a, b) => weights[b.family] - weights[a.family])[0];
     for (const allocation of allocations) advanceResearch(world, nation.id, allocation);
+    if (lead) addBasicProgress(world, nation.id, lead.family, lead.program, lead.priorities, getBasicScience(world, nation.id, cities.get(nation.id)?.length ?? 0));
     if (observeFuel && requestedFuel > 0) {
       world.instrumentation?.observeFuelFlow?.({ category: "research", nationId: nation.id,
         stock: fuelBeforeResearch, requested: requestedFuel, consumed: fuelBeforeResearch - nation.resources.fuel });
