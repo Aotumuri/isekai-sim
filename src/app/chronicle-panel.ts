@@ -1,5 +1,7 @@
 // Renders the world chronicle as a live headline feed for passive observation.
 import { createChronicle, observeChronicle } from "../sim/chronicle";
+import { chooseAutoPaceIndex } from "../sim/auto-pace";
+import { setSpeedIndex, type SimClock } from "../sim/time";
 import { selectMapNation } from "../render/map-view-state";
 import { formatWorldDate } from "../sim/time";
 import type { WorldState } from "../sim/world-state";
@@ -9,9 +11,10 @@ import type { WorldState } from "../sim/world-state";
  *
  * @param root Element that receives the feed.
  * @param world World to observe.
+ * @param clock Clock whose speed auto-pace may adjust.
  * @returns A function that refreshes the feed from the current world state.
  */
-export function attachChroniclePanel(root: HTMLElement, world: WorldState): () => void {
+export function attachChroniclePanel(root: HTMLElement, world: WorldState, clock: SimClock): () => void {
   const chronicle = createChronicle();
   const panel = document.createElement("aside");
   panel.className = "chronicle-panel";
@@ -21,15 +24,28 @@ export function attachChroniclePanel(root: HTMLElement, world: WorldState): () =
   const followBox = document.createElement("input");
   followBox.type = "checkbox";
   followLabel.append(followBox, " Auto-follow headlines");
-  panel.append(Object.assign(document.createElement("h3"), { textContent: "World Chronicle" }), followLabel, list);
+  const paceLabel = document.createElement("label");
+  paceLabel.className = "chronicle-follow";
+  const paceBox = document.createElement("input");
+  paceBox.type = "checkbox";
+  paceLabel.append(paceBox, " Auto-pace (slow for news, speed through quiet)");
+  panel.append(Object.assign(document.createElement("h3"), { textContent: "World Chronicle" }), followLabel, paceLabel, list);
   root.append(panel);
   let renderedVersion = -1;
   let lastObservedTick = -1;
+  let lastPacedVersion = 0;
+  let lastQuietResetTick = 0;
   return () => {
     if (world.time.fastTick !== lastObservedTick) {
       lastObservedTick = world.time.fastTick;
       observeChronicle(world, chronicle);
     }
+    if (paceBox.checked && !clock.paused) {
+      const hasNewHeadline = chronicle.version !== lastPacedVersion;
+      if (hasNewHeadline) { lastPacedVersion = chronicle.version; lastQuietResetTick = world.time.fastTick; }
+      const next = chooseAutoPaceIndex({ currentIndex: clock.speedIndex, hasNewHeadline, quietTicks: world.time.fastTick - lastQuietResetTick });
+      if (next !== clock.speedIndex) { setSpeedIndex(clock, next); lastQuietResetTick = world.time.fastTick; }
+    } else lastPacedVersion = chronicle.version;
     if (chronicle.version === renderedVersion) return;
     renderedVersion = chronicle.version;
     // The newest headline about a nation directs the map when auto-follow is on.

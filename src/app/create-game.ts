@@ -88,7 +88,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   clock.paused = setup.paused ?? false;
   const societyPanel = attachSocietyPanel(root, world, clock);
   attachTimeControls(clock);
-  const updateChronicle = attachChroniclePanel(root, world);
+  const updateChronicle = attachChroniclePanel(root, world, clock);
   const updateRanking = attachRankingPanel(root, world);
   const timeHud = attachTimeHud(renderer);
   const frontDebugOverlay = attachFrontDebugOverlay(renderer, world);

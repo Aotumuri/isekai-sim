@@ -1,3 +1,7 @@
 # World Chronicle
 
 The chronicle is an observation-only headline feed shown at the bottom right of the map. `src/sim/chronicle.ts` diffs the world each fast tick and records war declarations, war endings, fallen capitals, a new largest nation, alliances formed and ended, governments entering or leaving exile, nations that lose all territory, and newly arisen nations. It never mutates simulation state, so determinism and benchmarks are unaffected. `src/app/chronicle-panel.ts` renders the latest 12 entries (200 are retained). Clicking a headline selects its nation on the map, and the "Auto-follow headlines" checkbox selects the nation of each new headline automatically.
+
+## Auto-pace
+
+The "Auto-pace" checkbox adjusts the simulation speed for idle watching. A new headline drops the speed to 1x; every 120 quiet fast ticks (no headline) the speed rises one step, up to 16x. The policy is the pure function `chooseAutoPaceIndex` in `src/sim/auto-pace.ts`. It does nothing while the clock is paused and never changes simulation outcomes, only how fast they are shown.
