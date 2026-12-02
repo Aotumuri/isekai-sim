@@ -4,6 +4,7 @@ import { attachMapControls } from "./map-controls";
 import { attachPlayerMap } from "../render/player-map";
 import { attachSocietyPanel } from "./society-panel";
 import { attachChroniclePanel } from "./chronicle-panel";
+import { attachRankingPanel } from "./ranking-panel";
 import { createDefaultWorldConfig, createWorldConfig, type WorldMapPreset } from "../data/world-config";
 import { drawCityCapitalIcons } from "../render/draw/city-capital-icons";
 import { drawMesoBorders } from "../render/draw/meso-borders";
@@ -88,6 +89,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const societyPanel = attachSocietyPanel(root, world, clock);
   attachTimeControls(clock);
   const updateChronicle = attachChroniclePanel(root, world);
+  const updateRanking = attachRankingPanel(root, world);
   const timeHud = attachTimeHud(renderer);
   const frontDebugOverlay = attachFrontDebugOverlay(renderer, world);
   const playerMap = attachPlayerMap(renderer, world);
@@ -149,6 +151,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     playerMap.update();
     societyPanel.update();
     updateChronicle();
+    updateRanking();
     nationInfoBar.update();
     frontDebugOverlay.update();
     drawUnits(
