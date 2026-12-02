@@ -5,7 +5,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
 /** Kinds of headline the chronicle can record. */
-export type ChronicleEntryKind = "war-declared" | "war-ended" | "nation-fell" | "nation-risen" | "capital-fell" | "new-leader" | "alliance-formed" | "alliance-ended" | "exile-began" | "exile-ended" | "politics" | "diplomacy";
+export type ChronicleEntryKind = "war-declared" | "war-ended" | "nation-fell" | "nation-risen" | "capital-fell" | "new-leader" | "alliance-formed" | "alliance-ended" | "exile-began" | "exile-ended" | "politics" | "diplomacy" | "revolution";
 
 /** One headline in the world chronicle. */
 export interface ChronicleEntry {
@@ -54,7 +54,7 @@ function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind
 }
 
 const NOTABLE_EVENTS: { pattern: RegExp; kind: ChronicleEntryKind }[] = [
-  { pattern: /^Revolution in /, kind: "politics" },
+  { pattern: /^Revolution in /, kind: "revolution" },
   { pattern: /declared independence/, kind: "politics" },
   { pattern: / (election|royal succession) brought to power /, kind: "politics" },
   { pattern: /domestic unrest/, kind: "politics" },
@@ -126,7 +126,12 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     recentKeys.add(key);
     if (chronicle.seenEventKeys.has(key) || baseline) continue;
     const notable = NOTABLE_EVENTS.find(({ pattern }) => pattern.test(event.message));
-    if (notable) append(chronicle, event.tick, notable.kind, event.message, event.nationIds as NationId[]);
+    if (notable) {
+      const ids = event.nationIds as NationId[];
+      // Revolutions name the parent and the new nation so they can be localized.
+      const names = notable.kind === "revolution" && ids.length >= 2 ? [name(ids[0]!), name(ids[1]!)] : [];
+      append(chronicle, event.tick, notable.kind, event.message, ids, names);
+    }
   }
   // Keep only keys still present in the rolling log so memory stays bounded.
   chronicle.seenEventKeys = recentKeys;

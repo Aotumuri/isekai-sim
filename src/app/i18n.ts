@@ -37,6 +37,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "new-leader": "{0}が最大国になった。",
     "alliance-formed": "{0}と{1}が同盟を結んだ。",
     "alliance-ended": "{0}と{1}の同盟が終わった。",
+    revolution: "{0}で革命が起き、{1}が独立を宣言した。",
     "exile-began": "{0}の政府が亡命した。",
     "exile-ended": "{0}の亡命政府が消滅した。",
   },

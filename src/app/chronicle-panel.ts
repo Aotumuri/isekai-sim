@@ -8,7 +8,7 @@ import { formatWorldDate } from "../sim/time";
 import type { WorldState } from "../sim/world-state";
 
 const TOAST_DURATION_MS = 6000;
-const MAJOR_KINDS: ReadonlySet<ChronicleEntryKind> = new Set(["war-declared", "capital-fell", "nation-fell", "nation-risen", "new-leader"]);
+const MAJOR_KINDS: ReadonlySet<ChronicleEntryKind> = new Set(["war-declared", "capital-fell", "nation-fell", "nation-risen", "new-leader", "revolution"]);
 
 /**
  * Attaches a headline feed to the page and returns its per-frame updater.
