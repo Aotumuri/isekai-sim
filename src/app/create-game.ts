@@ -2,6 +2,7 @@ import { getWorldTechEra } from "../sim/tech-era";
 import type { MesoRegionId } from "../worldgen/meso-region";
 import { attachPlayerControls } from "./player-controls";
 import { attachMapControls } from "./map-controls";
+import { getUnitDisplayMode } from "./unit-display";
 import { attachPlayerMap } from "../render/player-map";
 import { attachSocietyPanel } from "./society-panel";
 import { attachChroniclePanel } from "./chronicle-panel";
@@ -46,6 +47,8 @@ import { attachTimeControls } from "./time-controls";
 import type { WorldState } from "../sim/world-state";
 
 const MAX_UNIT_ANIMATION_SPEED = 4;
+const CALM_UNIT_ALPHA = 0.5;
+const CALM_UNIT_SCALE = 0.7;
 /** Most capture pings started by one territory change. */
 const MAX_CAPTURE_PINGS = 12;
 const NATION_PLAY_ENABLED = false;
@@ -85,14 +88,24 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     renderer.worldLayers.layers.CityCapitalResourceIcons,
     world.mesoRegions,
   );
-  drawUnits(
-    renderer.worldLayers.layers.Unit,
-    renderer.app.renderer,
-    world.units,
-    world.mesoRegions,
-    nationColor,
-    0,
-  );
+  /** Draws the unit markers according to the viewer's unit display mode. */
+  const redrawUnits = (interpolationMs: number, canAnimate: boolean): void => {
+    const layer = renderer.worldLayers.layers.Unit;
+    const mode = getUnitDisplayMode();
+    layer.visible = mode !== "hidden";
+    layer.alpha = mode === "calm" ? CALM_UNIT_ALPHA : 1;
+    drawUnits(
+      layer,
+      renderer.app.renderer,
+      mode === "hidden" ? [] : world.units,
+      world.mesoRegions,
+      nationColor,
+      interpolationMs,
+      canAnimate && mode === "full",
+      mode === "calm" ? CALM_UNIT_SCALE : 1,
+    );
+  };
+  redrawUnits(0, false);
   const capitalFall = createCapitalFallEffect(renderer.worldLayers.layers.FrontPulse);
   const frontierMarkers = createFrontierMarkers(renderer.worldLayers.layers.FrontierMarkers);
   const frontPulse = createFrontPulse(renderer.worldLayers.layers.FrontPulse, nationColor);
@@ -139,7 +152,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const playerMap = attachPlayerMap(renderer, world);
   let selectedDistrict: MesoRegionId | null = null;
   const mapControls = attachMapControls(root, renderer, world, frontDebugOverlay, societyPanel,
-    NATION_PLAY_ENABLED ? (id) => { selectedDistrict = id; } : undefined);
+    NATION_PLAY_ENABLED ? (id) => { selectedDistrict = id; } : undefined, () => redrawUnits(clock.accumulatorMs, false));
   const updatePlayerControls = NATION_PLAY_ENABLED
     ? attachPlayerControls(root, world, () => selectedDistrict, societyPanel.setEmbedded, societyPanel.openNegotiations)
     : undefined;
@@ -236,14 +249,6 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     frontDebugOverlay.update();
     frontierMarkers.update(world, nationColor);
     frontPulse.update(document.body.classList.contains(FRONT_PULSE_OFF_CLASS) ? [] : listFrontLinks(world), performance.now(), renderer.worldContainer.scale.x);
-    drawUnits(
-      renderer.worldLayers.layers.Unit,
-      renderer.app.renderer,
-      world.units,
-      world.mesoRegions,
-      nationColor,
-      clock.accumulatorMs,
-      getSpeedMultiplier(clock) <= MAX_UNIT_ANIMATION_SPEED,
-    );
+    redrawUnits(clock.accumulatorMs, getSpeedMultiplier(clock) <= MAX_UNIT_ANIMATION_SPEED);
   });
 }

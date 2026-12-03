@@ -4,6 +4,16 @@ import type { SPECTATOR_EN } from "./spectator-en";
 /** Japanese spectator message table, merged into the main table. */
 export const SPECTATOR_JA: Record<keyof typeof SPECTATOR_EN, string> = {
   optFrontPulse: "前線アニメーション",
+  optUnitDisplay: "ユニット表示: ",
+  unitModeFull: "すべて（動く）",
+  unitModeCalm: "控えめ（小さく静止）",
+  unitModeHidden: "非表示",
+  unitLegendTitle: "地図上のマークは何？",
+  unitLegendInfantry: "軍（歩兵）",
+  unitLegendTank: "機甲軍",
+  unitLegendWarship: "戦闘艦隊",
+  unitLegendTransport: "輸送船団",
+  unitLegendHelp: "マークは軍事ユニットで、色は所属国を表します。動くマークは進軍・航行中の部隊で、密集している所が前線です。表示設定の「ユニット表示」で控えめ・非表示にできます。",
   optTitleCards: "大きな見出しのタイトルカード",
   optCardSlow: "タイトルカード中は世界を減速",
   cinemaStats: "世界の領土の{0}% · {1}位",

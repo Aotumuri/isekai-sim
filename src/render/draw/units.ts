@@ -33,6 +33,7 @@ export function drawUnits(
   nationColor: (id: NationId) => number,
   interpolationMs = 0,
   animateMovement = true,
+  spriteScale = 1,
 ): void {
   if (units.length === 0 || mesoRegions.length === 0) {
     const cache = spriteCacheByLayer.get(layer);
@@ -63,6 +64,7 @@ export function drawUnits(
       sprite.texture = cache.textures[unit.type];
     }
     sprite.tint = nationColor(unit.nationId);
+    sprite.scale.set(spriteScale);
     sprite.position.set(pos.x, pos.y);
   }
 

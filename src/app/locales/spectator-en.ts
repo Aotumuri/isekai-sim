@@ -3,6 +3,16 @@
 /** English spectator message table, merged into the main table. */
 export const SPECTATOR_EN = {
   optFrontPulse: " Front-line animation",
+  optUnitDisplay: "Units: ",
+  unitModeFull: "All (animated)",
+  unitModeCalm: "Calm (small, still)",
+  unitModeHidden: "Hidden",
+  unitLegendTitle: "What are the markers on the map?",
+  unitLegendInfantry: "Army (infantry)",
+  unitLegendTank: "Armoured army",
+  unitLegendWarship: "Warship fleet",
+  unitLegendTransport: "Transport ships",
+  unitLegendHelp: "Each marker is a military unit, coloured by its nation. Moving markers show troops marching or sailing; clusters mark fronts. Change this under Display settings → Units.",
   optTitleCards: " Title cards for grand headlines",
   optCardSlow: " Slow the world during title cards",
   cinemaStats: "{0}% of the world's land · rank {1}",
