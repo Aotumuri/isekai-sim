@@ -1,5 +1,6 @@
 // Gives every nation a named ruler whose reign, epithet and succession become part of the world's story.
 import { holdCoronation } from "./coronation";
+import { raisePretender, updatePretender } from "./pretenders";
 import { fragmentEmpire, reviewRealmUnrest } from "./imperial-fragmentation";
 import { getRelation, proposeTreaty, relationKey } from "./diplomacy";
 import { startDiplomaticWar } from "./diplomatic-crises";
@@ -15,6 +16,7 @@ import { getRulerRapport, NOTABLE_RAPPORT } from "./ruler-rapport";
 import { getAdjacentNationPairs } from "./world-cache";
 import { createDoctrineCharacter, getNationCharacter, NATIONAL_DOCTRINES, type NationalDoctrine } from "./nation-character";
 import type { NationRuntime } from "./nation-runtime";
+import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
 /** Epithets a ruler can earn, from the reign's record. */
@@ -88,6 +90,24 @@ export function drawRulerName(world: WorldState, nationId: string, index: number
 function researchTotal(world: WorldState, nation: NationRuntime): number {
   return Object.values(world.research?.byNationId.get(nation.id)?.levels ?? {}).reduce((sum, level) => sum + level, 0);
 }
+
+export function crownPretender(world: WorldState, nation: NationRuntime, name: string, backerId: NationId, year: number): void {
+  const ruler = createRuler(world, nation, nation.rulerCount ?? 1, year);
+  ruler.name = name;
+  nation.rulerCount = (nation.rulerCount ?? 1) + 1;
+  nation.ruler = ruler;
+  const unrest = world.domesticUnrest?.byNationId.get(nation.id);
+  if (unrest) unrest.pressure = Math.max(0, unrest.pressure - PRETENDER_CROWN_RELIEF);
+  const relation = getRelation(world, nation.id, backerId);
+  relation.opinion = Math.min(100, relation.opinion + 30);
+  relation.trust = Math.min(100, relation.trust + 20);
+  proposeTreaty(world, nation.id, backerId, "dynastic");
+  recordSimulationEvent(world, { category: "politics", nationIds: [nation.id, backerId],
+    message: `Pretender crowned in ${nation.id}: ${name} takes the throne with the backing of ${backerId}.` });
+}
+
+/** Unrest a crowned pretender calms by ending the dispute. */
+const PRETENDER_CROWN_RELIEF = 20;
 
 function createRuler(world: WorldState, nation: NationRuntime, index: number, year: number): Ruler {
   const draw = identityHash(`${world.worldSeed ?? 0}:${nation.id}:reign:${index}`);
@@ -280,6 +300,7 @@ function installHeir(world: WorldState, nation: NationRuntime, year: number, dis
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Succession dispute in ${nation.id}: ${heir.name} claims the throne amid unrest.` });
     pressSuccessionClaims(world, nation);
+    if (!isElectedForm(getGovernmentForm(world, nation))) raisePretender(world, nation, year, nation.rulerCount ?? 1);
     if (!fragmentEmpire(world, nation)) changeGovernmentAfterCrisis(world, nation, unrest?.pressure ?? 0);
   } else {
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
@@ -476,6 +497,7 @@ export function updateRulers(world: WorldState): void {
     if (nation.ruler && isNationActive(nation)) checkRulerSlain(world, nation, nation.ruler);
     if (!isNationActive(nation) || nation.rulerCheckYear === year) continue;
     nation.rulerCheckYear = year;
+    updatePretender(world, nation, year);
     const ruler = nation.ruler;
     if (!ruler) {
       // Rulers already on the throne at the start have reigned for some years.

@@ -68,6 +68,8 @@ export type NationRuntime = Nation & {
   food?: NationalFoodSupply;
   /** The reigning ruler. */
   ruler?: import("./rulers").Ruler;
+  /** A rival claimant to the throne sheltered abroad, if any. */
+  pretender?: import("./pretenders").Pretender;
   /** Rulers this nation has had, counting the current one. */
   rulerCount?: number;
   /** In-world year of the last ruler check. */
