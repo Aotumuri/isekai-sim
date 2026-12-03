@@ -386,6 +386,30 @@ function checkAssassination(world: WorldState, nation: NationRuntime, ruler: Rul
   return true;
 }
 
+/** Yearly chance (percent) that a ruler dies in an accident, and the share of such successions that are disputed. */
+export const MISHAP_PERCENT = 1;
+export const MISHAP_DISPUTE_PERCENT = 20;
+
+const MISHAPS = ["a hunting accident", "a fall from a horse", "a sudden fever", "a collapsed balcony"] as const;
+
+/**
+ * Lets a ruler die by accident before the natural end of the reign.
+ *
+ * @param world World to update.
+ * @param nation Nation whose ruler may meet with an accident.
+ * @param ruler The reigning ruler.
+ * @param year Current in-world year.
+ * @returns True when the ruler died.
+ */
+function checkMishap(world: WorldState, nation: NationRuntime, ruler: Ruler, year: number): boolean {
+  const seed = `${world.worldSeed ?? 0}:${nation.id}:mishap:${year}`;
+  if (identityHash(seed) % 100 >= MISHAP_PERCENT) return false;
+  recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+    message: `Ruler mishap in ${nation.id}: ${ruler.name} died of ${MISHAPS[identityHash(`${seed}:kind`) % MISHAPS.length]}.` });
+  installHeir(world, nation, year, MISHAP_DISPUTE_PERCENT);
+  return true;
+}
+
 /** Unrest pressure at which a hereditary ruler may abdicate, the yearly chance (percent), and the relief it brings. */
 export const ABDICATION_UNREST = 70;
 export const ABDICATION_PERCENT = 12;
@@ -470,7 +494,7 @@ export function updateRulers(world: WorldState): void {
     }
     if (year < ruler.diesYear) {
       celebrateJubilee(world, nation, ruler, year);
-      if (!checkAssassination(world, nation, ruler, year) && !checkAbdication(world, nation, ruler, year) && !checkCoup(world, nation, ruler, year)) reviewRealmUnrest(world, nation);
+      if (!checkMishap(world, nation, ruler, year) && !checkAssassination(world, nation, ruler, year) && !checkAbdication(world, nation, ruler, year) && !checkCoup(world, nation, ruler, year)) reviewRealmUnrest(world, nation);
       continue;
     }
     const epithet = judgeReign(world, nation, ruler);

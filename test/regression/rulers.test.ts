@@ -298,3 +298,17 @@ test("a nation in deep unrest eventually falls to a coup that installs a new str
   assert.notEqual(nation.ruler, before);
   assert(world.domesticUnrest!.byNationId.get(nation.id)!.pressure <= 70);
 });
+
+test("a ruler occasionally dies in an accident and an heir takes the throne", () => {
+  const world = scene();
+  const nation = world.nations[0]!;
+  advance(world, 1);
+  const first = nation.ruler!;
+  let year = 2;
+  for (; year < 2000 && !(world.events ?? []).some((event) => event.message.startsWith("Ruler mishap in ")); year++) {
+    for (const other of world.nations) if (other.ruler) other.ruler.diesYear = year + 50;
+    advance(world, year);
+  }
+  assert((world.events ?? []).some((event) => event.message.startsWith("Ruler mishap in ")));
+  assert.notEqual(nation.ruler, first);
+});

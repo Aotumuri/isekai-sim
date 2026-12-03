@@ -58,6 +58,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "ruler-feud": "{1}の{0}と{3}の{2}は、深い確執に陥った。",
     "envoy-apology": "{0}が{1}の宮廷での使節の失態を謝罪した。",
     "envoy-scandal": "{0}の使節が{1}の宮廷から追放された。",
+    "ruler-mishap": "{0}の君主が不慮の事故で世を去った。",
     coup: "{0}で将軍がクーデターを起こして政権を奪った。",
     jubilee: "{0}の君主が在位20年の祝祭を催した。",
     coronation: "{0}の使節が{1}の戴冠式に列席した。",

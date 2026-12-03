@@ -48,3 +48,7 @@ When an undisputed succession crowns an heir, `holdCoronation` (`src/sim/coronat
 ## Coup
 
 A nation whose domestic unrest is at least 65 faces an 8% yearly chance of a military coup under any government (`checkCoup`). A general seizes power from the ruler, domestic unrest falls by 25 and a major `coup` headline appears; abdication and assassination are checked first.
+
+## Mishaps
+
+Each year a ruler has a 1% chance of dying in an accident (`checkMishap`: hunting accident, fall from a horse, sudden fever or collapsed balcony). The heir succeeds, with a 20% chance of a disputed succession, and a `ruler-mishap` headline appears.
