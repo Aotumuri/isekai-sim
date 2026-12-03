@@ -12,6 +12,8 @@ export interface TopBar {
   update: (time: SimTime, clock: SimClock) => void;
   /** Refreshes the world tension gauge. */
   setTension: (tension: WorldTension) => void;
+  /** Shows the two blocs of a great war, or hides the readout when text is empty. */
+  setBlocs: (text: string) => void;
   /** Refreshes the technological age badge. */
   setTechEra: (era: TechEra) => void;
 }
@@ -52,8 +54,9 @@ export function attachTopBar(root: HTMLElement, clock: SimClock, toggleDrawer: (
   const tensionFill = Object.assign(document.createElement("i"), { className: "top-bar-tension-fill" });
   const tensionLabel = document.createElement("span");
   tension.append(tensionFill, tensionLabel);
+  const blocs = Object.assign(document.createElement("span"), { className: "top-bar-blocs", hidden: true });
   const techEra = Object.assign(document.createElement("span"), { className: "top-bar-tech-era" });
-  bar.append(date, pause, group, tension, techEra, spacer, drawer, help, helpPanel);
+  bar.append(date, pause, group, tension, blocs, techEra, spacer, drawer, help, helpPanel);
   root.append(bar);
   const BAND_KEYS = { calm: "tenCalm", uneasy: "tenUneasy", warring: "tenWarring", "world-war": "tenWorldWar" } as const;
   const ERA_KEYS = { dawn: "teDawn", early: "teEarly", industrial: "teIndustrial", mechanized: "teMechanized", modern: "teModern" } as const;
@@ -72,6 +75,10 @@ export function attachTopBar(root: HTMLElement, clock: SimClock, toggleDrawer: (
       tensionLabel.textContent = tr(BAND_KEYS[band]);
       bandText = tensionLabel.textContent;
       refreshTitle();
+    },
+    setBlocs: (text) => {
+      blocs.hidden = !text;
+      blocs.textContent = text;
     },
     setTechEra: (era) => {
       techEra.textContent = tr("techEraBadge", tr(ERA_KEYS[era]));

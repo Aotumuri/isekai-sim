@@ -927,6 +927,7 @@ export const EN_MESSAGES = {
   recTreaties: "Most treaties held: {0} ({1})",
   recNations: "Most nations at once: {0} ({1})",
   recCounts: "Wars declared: {0} · Nations fallen: {1}",
+  blocLabel: "{0} bloc ({1}) vs {2} bloc ({3})",
   tenTitle: "World tension: {0}/100",
   tenCalm: "Calm",
   tenUneasy: "Uneasy",

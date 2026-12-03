@@ -10,7 +10,10 @@ import { attachRankingPanel } from "./ranking-panel";
 import { attachCommercePanel } from "./commerce-panel";
 import { attachTradeHubMarkers } from "../render/draw/trade-hub-markers";
 import { attachPowerHistoryPanel } from "./power-history-panel";
+import { tr } from "./i18n";
 import { getWorldTension } from "../sim/world-tension";
+import { getWarBlocs } from "../sim/war-blocs";
+import { getNationName } from "../sim/nation-identity";
 import { attachRecordsPanel } from "./records-panel";
 import { attachFaithCulturePanel } from "./faith-culture-panel";
 import { createDefaultWorldConfig, createWorldConfig, type WorldMapPreset } from "../data/world-config";
@@ -162,6 +165,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   let lastOccupationVersion = world.occupation.version;
   let lastTerritoryVersion = world.territoryVersion;
   let lastBuildingVersion = world.buildingVersion;
+  let lastBlocTick = -1;
 
   renderer.app.ticker.add(() => {
     updateSimulation(world, clock, renderer.app.ticker.deltaMS);
@@ -215,6 +219,11 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     }
     topBar.update(world.time, clock);
     topBar.setTension(getWorldTension(world));
+    if (world.time.fastTick !== lastBlocTick) {
+      lastBlocTick = world.time.fastTick;
+      const blocs = getWarBlocs(world);
+      topBar.setBlocs(blocs ? tr("blocLabel", getNationName(world, blocs.blocs[0].leaderId, "short"), blocs.blocs[0].memberIds.length, getNationName(world, blocs.blocs[1].leaderId, "short"), blocs.blocs[1].memberIds.length) : "");
+    }
     topBar.setTechEra(getWorldTechEra(world));
     if (societyDrawer) yieldDocksToDrawer(societyDrawer, rightDocks());
     // On narrow screens the right docks win the space over the left column.

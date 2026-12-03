@@ -1,5 +1,5 @@
 // Draws the rivals of an overwhelming power together, so lasting alliance blocs can form around a common threat.
-import { getRelation } from "./diplomacy";
+import { getRelation, proposeTreaty } from "./diplomacy";
 import { getWeatherYear } from "./harvest-weather";
 import { isNationActive } from "./nation-active";
 import { hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
@@ -41,9 +41,22 @@ export function updateCoalitions(world: WorldState): void {
     relation.opinion = Math.min(100, relation.opinion + SOLIDARITY_OPINION);
     relation.trust = Math.min(100, relation.trust + SOLIDARITY_TRUST);
   }
+  sealAlliances(world, hegemon.id, fearful.map(({ id }) => id));
   const year = getWeatherYear(world);
   if (world.lastCoalition?.hegemonId === hegemon.id && year - world.lastCoalition.year < COALITION_ANNOUNCE_GAP_YEARS) return;
   world.lastCoalition = { hegemonId: hegemon.id as NationId, year };
   recordSimulationEvent(world, { category: "diplomacy", nationIds: [hegemon.id, ...fearful.map(({ id }) => id)],
     message: `Coalition: ${fearful.length} nations close ranks against the overwhelming power of ${hegemon.id}.` });
+}
+
+/** Signs one alliance within the coalition and one between the hegemon and its warmest outside friend. */
+function sealAlliances(world: WorldState, hegemonId: NationId, fearfulIds: NationId[]): void {
+  // Each proposal succeeds only if the usual treaty terms hold.
+  const pairs: [NationId, NationId][] = [];
+  for (let i = 0; i < fearfulIds.length; i++) for (let j = i + 1; j < fearfulIds.length; j++) pairs.push([fearfulIds[i]!, fearfulIds[j]!]);
+  pairs.sort((x, y) => getRelation(world, y[0], y[1]).opinion - getRelation(world, x[0], x[1]).opinion);
+  for (const [a, b] of pairs) if (proposeTreaty(world, a, b, "alliance")) break;
+  const friends = world.nations.filter((nation) => nation.id !== hegemonId && !fearfulIds.includes(nation.id) && isNationActive(nation))
+    .sort((a, b) => getRelation(world, b.id, hegemonId).opinion - getRelation(world, a.id, hegemonId).opinion);
+  for (const friend of friends) if (proposeTreaty(world, hegemonId, friend.id, "alliance")) break;
 }

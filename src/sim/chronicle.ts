@@ -1,5 +1,6 @@
 // Derives a bounded, human-readable world chronicle by diffing observable world state each tick.
 import { getNationName } from "./nation-identity";
+import { getWarBlocs } from "./war-blocs";
 import { getLandRanking } from "./land-ranking";
 import { DAYS_PER_YEAR, fastTicksToDays } from "./time";
 import { isNationActive } from "./nation-active";
@@ -17,7 +18,7 @@ import { describeFaithEvent, FAITH_CHRONICLE_KINDS, FAITH_NOTABLE_EVENTS, isFait
 import { RESEARCH_BRANCHES, RESEARCH_BRANCH_NAMES, type ResearchBranch } from "./research";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "eruption", "golden-age", "wonder-begun", "wonder-built", "wonder-lost", "disaster-relief", "comet", "ruler-died", "ruler-slain", "cold-war", "cold-war-ended", "mediation", "personal-union", "ruler-friendship", "ruler-feud", "world-congress", "world-games", "coronation", "jubilee", "coup", "ruler-mishap", "coalition", "secret-pact-honoured", "secret-pact-leaked", "pretender-sheltered", "pretender-war", "pretender-crowned", "pretender-faded", "hostage-exchange", "envoy-apology", "envoy-scandal", "regime-republic", "regime-crown", "governorate-founded", "governorate-revolt", "governorate-self-rule", "governorate-crackdown", "governorate-integrated", "governorate-independence", "federation-formed", "federal-presidency", "federal-bailout", "famine-relief", "federation-secession", "federation-dissolved", "doctrine-shift", "succession", "succession-dispute", "regency", "came-of-age", "ruler-assassinated", "assassination-blamed", "recognition", "abdication", "empire-fragmented", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "guarantee", ...FRONTIER_CHRONICLE_KINDS, ...COMMERCE_HEADLINE_KINDS, ...FAITH_CHRONICLE_KINDS] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "eruption", "golden-age", "wonder-begun", "wonder-built", "wonder-lost", "disaster-relief", "comet", "ruler-died", "ruler-slain", "cold-war", "cold-war-ended", "mediation", "personal-union", "ruler-friendship", "ruler-feud", "world-congress", "world-games", "coronation", "jubilee", "coup", "ruler-mishap", "bloc-war", "coalition", "secret-pact-honoured", "secret-pact-leaked", "pretender-sheltered", "pretender-war", "pretender-crowned", "pretender-faded", "hostage-exchange", "envoy-apology", "envoy-scandal", "regime-republic", "regime-crown", "governorate-founded", "governorate-revolt", "governorate-self-rule", "governorate-crackdown", "governorate-integrated", "governorate-independence", "federation-formed", "federal-presidency", "federal-bailout", "famine-relief", "federation-secession", "federation-dissolved", "doctrine-shift", "succession", "succession-dispute", "regency", "came-of-age", "ruler-assassinated", "assassination-blamed", "recognition", "abdication", "empire-fragmented", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "guarantee", ...FRONTIER_CHRONICLE_KINDS, ...COMMERCE_HEADLINE_KINDS, ...FAITH_CHRONICLE_KINDS] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -68,6 +69,8 @@ export interface Chronicle {
   branchRecords: Map<string, number>;
   /** True while a world war has been announced and not yet subsided. */
   worldWarActive: boolean;
+  /** True once the blocs of the current world war have been announced. */
+  blocsAnnounced: boolean;
   /** Nation whose hegemony was last announced. */
   hegemonId: NationId | null;
   /** Names of the two blocs locked in a cold war, or null. */
@@ -135,7 +138,7 @@ export const CHRONICLE_LIMIT = 200;
  * @returns A chronicle with no entries and no baseline.
  */
 export function createChronicle(): Chronicle {
-  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map(), techLeaderId: null, researchMilestone: 0, branchRecords: new Map(), worldWarActive: false, hegemonId: null, coldWar: null, techEdgeWarIds: new Set(), techEra: "dawn", seenBreakOffIds: new Set(), commanderHeadlineTicks: new Map(), pactHeadlineTicks: new Map() };
+  return { entries: [], version: 0, knownWarIds: new Map(), activeNationIds: null, capitalFallCounts: new Map(), leaderId: null, alliances: new Map(), exiledNationIds: new Set(), seenEventKeys: new Set(), summarizedYear: 0, leaderStreak: null, eraNationId: null, warCountsByPair: new Map(), firstSeenTick: new Map(), warStartLand: new Map(), techLeaderId: null, researchMilestone: 0, branchRecords: new Map(), worldWarActive: false, blocsAnnounced: false, hegemonId: null, coldWar: null, techEdgeWarIds: new Set(), techEra: "dawn", seenBreakOffIds: new Set(), commanderHeadlineTicks: new Map(), pactHeadlineTicks: new Map() };
 }
 
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationIds: NationId[], names: string[] = []): void {
@@ -267,7 +270,17 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
   if (!baseline && !chronicle.worldWarActive && wars.size >= WORLD_WAR_MIN_WARS && belligerents.size >= WORLD_WAR_MIN_NATIONS) {
     chronicle.worldWarActive = true;
     append(chronicle, tick, "world-war", `A world war has erupted: ${belligerents.size} nations are now at war.`, [...belligerents], [String(belligerents.size)]);
-  } else if (chronicle.worldWarActive && belligerents.size <= 2) chronicle.worldWarActive = false;
+  } else if (chronicle.worldWarActive && belligerents.size <= 2) { chronicle.worldWarActive = false; chronicle.blocsAnnounced = false; }
+  // Once the fighting has settled into two camps, the blocs are named.
+  if (!baseline && chronicle.worldWarActive && !chronicle.blocsAnnounced) {
+    const blocs = getWarBlocs(world);
+    if (blocs) {
+      chronicle.blocsAnnounced = true;
+      const [first, second] = blocs.blocs;
+      append(chronicle, tick, "bloc-war", `The blocs of ${name(first.leaderId)} (${first.memberIds.length} nations) and ${name(second.leaderId)} (${second.memberIds.length} nations) are locked in war.`,
+        [first.leaderId, second.leaderId], [name(first.leaderId), name(second.leaderId), String(first.memberIds.length), String(second.memberIds.length)]);
+    }
+  }
   // A commander's temperament is named when it ends an offensive by breaking off.
   for (const operation of world.offensiveOperations.history) {
     if (!operation.breakOffTemperament || chronicle.seenBreakOffIds.has(operation.id)) continue;

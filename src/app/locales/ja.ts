@@ -928,6 +928,7 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   recTreaties: "最多の条約保有: {0}（{1}件）",
   recNations: "国の最多数: {0}か国（{1}）",
   recCounts: "宣戦された戦争: {0}件・滅亡した国: {1}か国",
+  blocLabel: "{0}陣営（{1}）vs {2}陣営（{3}）",
   tenTitle: "世界の緊張度: {0}/100",
   tenCalm: "平穏",
   tenUneasy: "不穏",
