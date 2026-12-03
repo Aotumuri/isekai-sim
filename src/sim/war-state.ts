@@ -11,6 +11,8 @@ export interface WarState {
   campaignIntent?: CampaignOpeningIntent;
   claimObjective?: TerritorialClaimObjective;
   cause?: "player-declaration" | "diplomatic-crisis" | "defensive-alliance" | "faction-obligation" | "allied-request" | "subject-uprising" | "revanche" | "succession" | "colonial-independence" | "trade-dispute" | "holy-war";
+  /** How many alliance calls separate this war from the original quarrel; 0 or unset for an original war. */
+  callDepth?: number;
   ultimatumRegionIds?: MesoRegionId[];
   uprisingProvinces?: MacroRegionId[];
   id: WarId;

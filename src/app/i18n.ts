@@ -62,6 +62,8 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "pretender-war": "{0}が僭称者を{1}の王座に就けるため出兵した。",
     "pretender-crowned": "僭称者が{1}の後ろ盾を得て{0}の王座に就いた。",
     "pretender-faded": "{0}の王位を狙った僭称者の野望は潰えた。",
+    "secret-pact-honoured": "{0}が{1}との密約を守って参戦した。",
+    "secret-pact-leaked": "{0}と{1}が{2}を標的にした密約が露見した。",
     "ruler-mishap": "{0}の君主が不慮の事故で世を去った。",
     "hostage-exchange": "{0}と{1}は和平の証として貴族の人質を交換した。",
     coup: "{0}で将軍がクーデターを起こして政権を奪った。",

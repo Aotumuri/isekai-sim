@@ -20,7 +20,7 @@ import type { NationId } from "../worldgen/nation";
 import { getDefensePact, getDiplomacyState, getInfluence, getRelation, hasTreaty, relationKey, isDiplomaticallyProtected, spendInfluence } from "./diplomacy";
 import { getNationCharacter } from "./nation-character";
 import { isNationActive } from "./nation-active";
-import { getWarDeclarationMode, recordSimulationEvent } from "./simulation-settings";
+import { getWarDeclarationMode, hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
 import { assessWarIntent, generateWarDeclarationCandidates } from "./war-declaration";
 import { buildWarAdjacency, declareWar, findWar, type WarState } from "./war-state";
 import { getUnitCombatStrength } from "./unit-strength";
@@ -146,6 +146,9 @@ export function resolveCrisisPeacefully(world: WorldState, a: NationId, b: Natio
   getDiplomacyState(world).crisesResolved += 1;
   recordSimulationEvent(world, { category: "diplomacy", nationIds: [a, b], message: `${a} and ${b} defused their crisis (${reason}).` });
 }
+
+/** Furthest an alliance call may chain from the original war. */
+export const MAX_ALLIANCE_CALL_DEPTH = 3;
 
 export function startDiplomaticWar(world: WorldState, aggressorId: NationId, targetId: NationId,
   cause: "diplomatic-crisis" | "defensive-alliance" | "faction-obligation" | "allied-request" | "succession" | "trade-dispute" | "holy-war" = "diplomatic-crisis"): boolean {
@@ -295,7 +298,10 @@ export function updateDiplomaticCrises(world: WorldState): void {
   }
   // Allies defend the directly attacked state; defensive calls do not recurse.
   for (const war of [...world.wars]) {
-    if (war.cause === "allied-request" || war.cause === "defensive-alliance" || war.cause === "faction-obligation" || war.cause === "subject-uprising") continue;
+    if (war.cause === "allied-request" || war.cause === "faction-obligation" || war.cause === "subject-uprising") continue;
+    // Political turbulence lets alliance calls chain a few steps, so a local quarrel can grow into a general war.
+    const depth = war.callDepth ?? 0;
+    if (war.cause === "defensive-alliance" && (!hasPoliticalTurbulence(world) || depth >= MAX_ALLIANCE_CALL_DEPTH)) continue;
     for (const ally of world.nations.filter(isNationActive)) {
       if (ally.id === playerId || ally.id === war.aggressorId || ally.id === war.defenderId || areFactionPartners(world, ally.id, war.defenderId) ||
         findWar(world.wars, ally.id, war.aggressorId)) continue;
@@ -303,7 +309,11 @@ export function updateDiplomaticCrises(world: WorldState): void {
       const pact = getDefensePact(world, ally.id, war.defenderId)?.against === war.aggressorId;
       if (!treaty && (!pact || !hasWarApproach(world, ally.id, war.aggressorId))) continue;
       if (world.wars.filter((item) => item.nationAId === ally.id || item.nationBId === ally.id).length >= 2) continue;
-      if (startDiplomaticWar(world, ally.id, war.aggressorId, "defensive-alliance")) state.defensiveInterventions += 1;
+      if (startDiplomaticWar(world, ally.id, war.aggressorId, "defensive-alliance")) {
+        state.defensiveInterventions += 1;
+        const joined = findWar(world.wars, ally.id, war.aggressorId);
+        if (joined) joined.callDepth = depth + 1;
+      }
     }
   }
   if (world.strategicThreatObservation.version === 0) return;

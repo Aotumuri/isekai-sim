@@ -102,6 +102,8 @@ export interface WorldState {
   lastCongressYear?: number;
   /** Year of the most recent world games. */
   lastGamesYear?: number;
+  /** Hidden pacts between nations that have not yet been revealed. */
+  secretPacts?: import("./secret-pacts").SecretPact[];
   lastMediationYear?: number;
   lastCongressCheckYear?: number;
   industrialRecovery?: Map<MesoRegionId, IndustrialRecovery>;
