@@ -14,6 +14,10 @@ import { getMesoById, getOwnerByMesoId } from "./world-cache";
 import { declareWar, findWar } from "./war-state";
 import { restoreExiledTerritories } from "./territory-transfer";
 
+/** Opinion and trust a restored government gains toward the host that sheltered it. */
+const RESTORATION_GRATITUDE_OPINION = 15;
+const RESTORATION_GRATITUDE_TRUST = 10;
+
 export interface ExileGovernment {
   nationId: NationId; hostId: NationId; homelandIds: MesoRegionId[]; enemyIds: NationId[];
   status: "exiled" | "restored" | "dissolved"; establishedAtSlowTick: number; endedAtSlowTick?: number;
@@ -134,6 +138,10 @@ function returnGovernment(world: WorldState, record: ExileGovernment, capitalId:
     const war = declareWar(world.wars, enemy, record.nationId, world.time.fastTick); if (war) war.cause = "defensive-alliance";
   }
   getExileState(world).version++;
+  // The restored government owes its host a debt of gratitude.
+  const gratitude = getRelation(world, record.nationId, record.hostId);
+  gratitude.opinion = Math.min(100, gratitude.opinion + RESTORATION_GRATITUDE_OPINION);
+  gratitude.trust = Math.min(100, gratitude.trust + RESTORATION_GRATITUDE_TRUST);
   recordSimulationEvent(world, { category: "diplomacy", nationIds: [record.nationId, record.hostId],
     message: `${getNationName(world, record.nationId)}'s government returned to ${record.restoredDistricts} liberated districts. A ${slowTicksToDays(record.graceUntilSlowTick - world.time.slowTick)}-day reorganization period begins.` });
 }
