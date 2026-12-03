@@ -35,10 +35,10 @@ export function createWorldMapLayout(rng: SeededRng): ContinentalLayout {
   }
   // Gulfs bite into the coasts of the biggest continents; some reach far enough inland to form inland seas.
   const gulfs: Gulf[] = majors.flatMap((land) => Array.from({ length: 1 + rng.nextInt(2) }, () => {
-    const angle = rng.range(0, 2 * Math.PI), reach = rng.range(0.55, 0.9);
+    const angle = rng.range(0, 2 * Math.PI), reach = rng.range(0.7, 1.0);
     const x = land.rx * reach * Math.cos(angle), y = land.ry * reach * Math.sin(angle);
     const cosine = Math.cos(land.orientation ?? 0), sine = Math.sin(land.orientation ?? 0);
-    return { x: land.x + x * cosine - y * sine, y: land.y + x * sine + y * cosine, radius: rng.range(0.035, 0.07), depth: rng.range(0.5, 0.95) };
+    return { x: land.x + x * cosine - y * sine, y: land.y + x * sine + y * cosine, radius: rng.range(0.03, 0.055), depth: rng.range(0.3, 0.6) };
   }));
   return {
     flipX: false,
