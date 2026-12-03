@@ -60,3 +60,14 @@ test("a pretender whose backer fails fades away", () => {
   assert.equal(throne.pretender, undefined);
   assert(world.events?.some((event) => event.message.startsWith("Pretender faded in ")));
 });
+
+test("a throne that loses land to the backer also falls to the pretender", () => {
+  const { world, throne, backer } = scene();
+  raisePretender(world, throne, 3, 1);
+  const name = throne.pretender!.name;
+  runUntilWar(world, throne, backer.id);
+  throne.macroRegionIds = throne.macroRegionIds.slice(1);
+  world.wars.length = 0;
+  updatePretender(world, throne, 500);
+  assert.equal(throne.ruler?.name, name);
+});

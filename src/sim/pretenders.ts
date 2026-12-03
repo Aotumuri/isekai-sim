@@ -19,6 +19,8 @@ export interface Pretender {
   sinceYear: number;
   /** Capital falls of the claimed nation when the backer's war began; set once the war is on. */
   fallsAtWarStart?: number;
+  /** Macro regions the claimed nation held when the war began. */
+  landAtWarStart?: number;
 }
 
 /** Highest opinion of the throne nation at which a court still shelters its pretender. */
@@ -85,7 +87,7 @@ export function updatePretender(world: WorldState, nation: NationRuntime, year: 
   if (!backer || !isNationActive(backer)) { dropPretender(world, nation, pretender); return; }
   if (pretender.fallsAtWarStart !== undefined) {
     if (findWar(world.wars, backer.id, nation.id)) return;
-    if (nation.capitalFallCount > pretender.fallsAtWarStart) crownPretender(world, nation, pretender.name, backer.id, year);
+    if (nation.capitalFallCount > pretender.fallsAtWarStart || nation.macroRegionIds.length < (pretender.landAtWarStart ?? 0)) crownPretender(world, nation, pretender.name, backer.id, year);
     else dropPretender(world, nation, pretender);
     delete nation.pretender;
     return;
@@ -98,6 +100,7 @@ export function updatePretender(world: WorldState, nation: NationRuntime, year: 
   if (identityHash(`${world.worldSeed ?? 0}:${nation.id}:pretender-war:${year}`) % 100 >= percent) return;
   if (!startDiplomaticWar(world, backer.id, nation.id, "succession")) return;
   pretender.fallsAtWarStart = nation.capitalFallCount;
+  pretender.landAtWarStart = nation.macroRegionIds.length;
   recordSimulationEvent(world, { category: "military", nationIds: [backer.id, nation.id],
     message: `Pretender's war: ${backer.id} marches to put ${pretender.name} on the throne of ${nation.id}.` });
 }
