@@ -2,7 +2,7 @@
 
 [日本語](COLONIZATION.ja.md)
 
-New worlds leave a few coastal districts **unclaimed** (`src/sim/frontier.ts`, enabled by `colonizationEnabled`, on by default). Nations send ships to find them, settle them, and later watch their colonies drift away. Pirates and great navies fill the seas in between.
+New worlds leave land **unclaimed**: most small detached islands (up to 20 districts) are generated without a nation, and a few coastal districts are carved off nations to top the count up (`src/sim/frontier.ts`, enabled by `colonizationEnabled`, on by default). Nations send ships to find them, settle them, and later watch their colonies drift away. Pirates and great navies fill the seas in between.
 
 ```mermaid
 flowchart LR
@@ -53,4 +53,4 @@ Hooks for other systems: `getColonies`, `findColonyAt`, `foundNationOnProvince`.
 - Settling the haven's land removes it.
 - **Privateers**: each year, a nation at war whose fleet is under 70% of its enemy's may license privateers (40% per war), taking up to 6 treasury (8% of the enemy's balance) from the enemy.
 
-Map markers: grey or green rings for unclaimed lands, flags for colonies, small ships with a trail for expeditions and red crosses for pirates. The nation drawer lists sea power, colonies, expeditions and havens.
+Map markers: unclaimed lands are left unpainted (a land is named in italics once someone has sighted it), a colony is named with a ▲ before its name (a variant of the puppet state, whose marker is ◆), small ships with a trail for expeditions and red crosses for pirates. The nation drawer lists sea power, colonies, expeditions and havens.

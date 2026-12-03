@@ -5,7 +5,7 @@ Presentation features for watching the world without touching it. None of them c
 | Feature | Keys / UI | Source |
 | --- | --- | --- |
 | Front-line animation | Display settings → "Front-line animation" | `src/render/front-links.ts`, `src/render/draw/front-pulse.ts` |
-| Unit display and legend | Display settings → "Units": All (animated, default) / Calm (small, faint, no movement animation) / Hidden. A collapsible "What are the marks on the map?" legend under the map legend explains the unit markers and map symbols (cities, ports, unclaimed lands, colony flags, expeditions, sea battles, pirates, trade hubs) and is remembered. | `src/app/unit-display.ts`, `src/render/draw/units.ts` |
+| Unit display and legend | Display settings → "Units": All (animated, default) / Calm (small, faint, no movement animation) / Hidden. A collapsible "What are the marks on the map?" legend under the map legend explains the unit markers and map symbols (cities, ports, unclaimed lands, colonies and puppet states, expeditions, sea battles, pirates, trade hubs) and is remembered. | `src/app/unit-display.ts`, `src/render/draw/units.ts` |
 | Cinematic camera | Top bar "Cinema" button, `V` | `src/app/cinema-mode.ts`, `src/render/cinema-shots.ts`, `src/render/view/camera-focus.ts` |
 | Timeline and timelapse | Top bar "Timeline" button, `T` | `src/app/timeline-panel.ts`, `src/sim/territory-history.ts`, `src/render/territory-map-renderer.ts` |
 

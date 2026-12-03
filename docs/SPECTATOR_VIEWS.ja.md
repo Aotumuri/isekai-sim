@@ -5,7 +5,7 @@
 | 機能 | 操作 | ソース |
 | --- | --- | --- |
 | 前線アニメーション | 表示設定 →「前線アニメーション」 | `src/render/front-links.ts`, `src/render/draw/front-pulse.ts` |
-| ユニット表示と凡例 | 表示設定 →「ユニット表示」: すべて（動く・初期値）/ 控えめ（小さく薄く、移動アニメーションなし）/ 非表示。地図の凡例の下に「地図上のマークは何？」の折りたたみ凡例があり、ユニットのマークと地図の記号（都市・港・未領有地・植民地の旗・探検船・海戦・海賊・交易拠点）を説明します（開閉は記憶されます）。 | `src/app/unit-display.ts`, `src/render/draw/units.ts` |
+| ユニット表示と凡例 | 表示設定 →「ユニット表示」: すべて（動く・初期値）/ 控えめ（小さく薄く、移動アニメーションなし）/ 非表示。地図の凡例の下に「地図上のマークは何？」の折りたたみ凡例があり、ユニットのマークと地図の記号（都市・港・未領有地・植民地と傀儡国・探検船・海戦・海賊・交易拠点）を説明します（開閉は記憶されます）。 | `src/app/unit-display.ts`, `src/render/draw/units.ts` |
 | シネマカメラ | トップバーの「シネマ」ボタン、`V` | `src/app/cinema-mode.ts`, `src/render/cinema-shots.ts`, `src/render/view/camera-focus.ts` |
 | 年表とタイムラプス | トップバーの「年表」ボタン、`T` | `src/app/timeline-panel.ts`, `src/sim/territory-history.ts`, `src/render/territory-map-renderer.ts` |
 

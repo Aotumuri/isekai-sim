@@ -1,6 +1,7 @@
-// Draws unclaimed lands, colonies, expeditions at sea and pirate havens on a dedicated map layer.
-import { Graphics, type Container } from "pixi.js";
+// Draws colony and unclaimed-land names, expeditions at sea and pirate havens on a dedicated map layer.
+import { Container, Graphics, Text, TextStyle } from "pixi.js";
 import { getColonies } from "../../sim/colonies";
+import { COLONY_MAP_MARKER } from "../political-map-data";
 import { getExpeditionPosition } from "../../sim/exploration";
 import { getFrontierLands } from "../../sim/frontier";
 import { getPirateHavens } from "../../sim/piracy";
@@ -9,8 +10,7 @@ import { getMesoById } from "../../sim/world-cache";
 import type { NationId } from "../../worldgen/nation";
 import type { WorldState } from "../../sim/world-state";
 
-const WILD_UNKNOWN = 0x9aa0a8;
-const WILD_KNOWN = 0xb6e08a;
+const WILD_NAME = 0xe3ead2;
 const PIRATE_RED = 0xd8342b;
 const OUTLINE = 0x000000;
 
@@ -28,35 +28,49 @@ export interface FrontierMarkers {
  */
 export function createFrontierMarkers(layer: Container): FrontierMarkers {
   const graphics = new Graphics();
-  layer.addChild(graphics);
+  const names = new Container();
+  layer.addChild(graphics, names);
+  let nameKey = "";
+  // Rebuilds the name labels whenever the lands, their discoverers or the colonies change.
+  const syncLandLabels = (world: WorldState, regions: ReturnType<typeof getMesoById>, nationColor: (id: NationId) => number): void => {
+    const entries: { text: string; x: number; y: number; color: number; bold: boolean }[] = [];
+    const colonyByLand = new Map(getColonies(world).map((colony) => [colony.landId, colony]));
+    for (const land of getFrontierLands(world)) {
+      const colony = colonyByLand.get(land.id);
+      // Unclaimed land is left unpainted; only a land that someone has sighted is named.
+      if (!colony && (land.settledBy || !land.discoveredBy.length)) continue;
+      const centers = land.regionIds.map((id) => regions.get(id)?.center).filter((center) => !!center);
+      if (!centers.length) continue;
+      const x = centers.reduce((sum, center) => sum + center!.x, 0) / centers.length;
+      const y = centers.reduce((sum, center) => sum + center!.y, 0) / centers.length;
+      entries.push(colony
+        ? { text: `${COLONY_MAP_MARKER} ${land.name}`, x, y, color: nationColor(colony.ownerId), bold: true }
+        : { text: land.name, x, y, color: WILD_NAME, bold: false });
+    }
+    const key = entries.map((entry) => `${entry.text}@${Math.round(entry.x)},${Math.round(entry.y)}#${entry.color}`).join("|");
+    if (key !== nameKey) {
+      nameKey = key;
+      for (const old of names.removeChildren()) old.destroy();
+      for (const entry of entries) {
+        const label = new Text(entry.text, new TextStyle({ fontFamily: "Georgia, serif", fontSize: 12, fontStyle: entry.bold ? "normal" : "italic",
+          fontWeight: entry.bold ? "700" : "400", fill: entry.color, stroke: 0x132237, strokeThickness: 3 }));
+        label.anchor.set(0.5);
+        label.position.set(entry.x, entry.y);
+        label.resolution = 2;
+        label.eventMode = "none";
+        names.addChild(label);
+      }
+    }
+    // Keep the names a readable size at every zoom.
+    const zoom = layer.worldTransform.a || 1;
+    for (const label of names.children) label.scale.set(Math.max(0.6, Math.min(1.4, 1 / zoom)));
+  };
   return {
     update(world, nationColor) {
       graphics.clear();
       if (!world.frontier) return;
       const regions = getMesoById(world);
-      for (const land of getFrontierLands(world)) {
-        if (land.settledBy) continue;
-        const color = land.discoveredBy.length ? WILD_KNOWN : WILD_UNKNOWN;
-        for (const id of land.regionIds) {
-          const center = regions.get(id)?.center;
-          if (!center) continue;
-          graphics.lineStyle(2, color, 0.9);
-          graphics.beginFill(color, 0.18);
-          graphics.drawCircle(center.x, center.y, 16);
-          graphics.endFill();
-        }
-      }
-      for (const colony of getColonies(world)) {
-        const center = regions.get(colony.regionIds[0]!)?.center;
-        if (!center) continue;
-        const size = 8 + colony.level * 2;
-        graphics.lineStyle(1.5, OUTLINE, 1);
-        graphics.beginFill(nationColor(colony.ownerId), 1);
-        graphics.drawRect(center.x - size / 2, center.y - size * 1.6, size, size * 0.7);
-        graphics.endFill();
-        graphics.moveTo(center.x - size / 2, center.y - size * 1.6);
-        graphics.lineTo(center.x - size / 2, center.y - size * 0.2);
-      }
+      syncLandLabels(world, regions, nationColor);
       for (const trip of world.frontier.expeditions) {
         const position = getExpeditionPosition(world, trip);
         const from = regions.get(trip.fromRegionId)?.center;

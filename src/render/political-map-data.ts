@@ -10,7 +10,10 @@ import type { NationId } from "../worldgen/nation";
 import type { MesoRegionId } from "../worldgen/meso-region";
 import { CLAIM_COLORS } from "./claim-map-data";
 import { getNationColor } from "./nation-color";
+/** Marker before the name of a puppet state on the map. */
 export const SUBJECT_MAP_MARKER = "◆";
+/** Marker before the name of a colony on the map; a colony is a variant of puppet state. */
+export const COLONY_MAP_MARKER = "▲";
 export type DiplomaticStatus = "selected" | "friendly" | "neutral" | "hostile" | "war";
 export const DIPLOMATIC_COLORS: Record<DiplomaticStatus, number> = {
   selected: 0x72b9ed, friendly: 0x55ba79, neutral: 0xe9cb68, hostile: 0xed984a, war: 0xe75b62,
