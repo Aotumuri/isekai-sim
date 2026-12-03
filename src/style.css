@@ -442,3 +442,4 @@ body.cinema-card-on .cinema-caption { opacity: 0; }
 .unit-legend p { margin: 6px 0 0; font-size: 11px; opacity: 0.85; }
 .unit-legend svg { flex-shrink: 0; }
 .map-display-options select { margin-left: 4px; }
+.unit-legend h2 { font-size: 12px; font-weight: 600; margin: 10px 0 4px; }

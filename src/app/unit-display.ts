@@ -21,24 +21,57 @@ export function getUnitDisplayMode(): UnitDisplayMode {
   return currentMode;
 }
 
-/** Marker samples of the legend: inline SVGs that mirror the sprites drawn by `render/draw/units.ts`. */
-const LEGEND_ROWS: ReadonlyArray<{ shape: string; label: MessageKey }> = [
-  { shape: "", label: "unitLegendInfantry" },
-  { shape: `<path d="M-4 0H4" stroke="#000" stroke-width="2"/>`, label: "unitLegendTank" },
-  { shape: `<path d="M-3 3L0 -3L3 3Z" fill="none" stroke="#000" stroke-width="1.5"/>`, label: "unitLegendWarship" },
-  { shape: `<path d="M-3 -3H3V3H-3ZM-1.5 0H1.5M0 -1.5V1.5" fill="none" stroke="#000" stroke-width="1.2"/>`, label: "unitLegendTransport" },
+/** A legend sample: SVG drawn in a -8..8 box plus the message key of its label. */
+interface LegendRow {
+  shape: string;
+  label: MessageKey;
+}
+
+const UNIT_DISC = `<circle r="6" fill="#d9a441" stroke="#000" stroke-width="1.5"/>`;
+
+/** Unit marker samples that mirror the sprites drawn by `render/draw/units.ts`. */
+const UNIT_ROWS: readonly LegendRow[] = [
+  { shape: UNIT_DISC, label: "unitLegendInfantry" },
+  { shape: `${UNIT_DISC}<path d="M-4 0H4" stroke="#000" stroke-width="2"/>`, label: "unitLegendTank" },
+  { shape: `${UNIT_DISC}<path d="M-3 3L0 -3L3 3Z" fill="none" stroke="#000" stroke-width="1.5"/>`, label: "unitLegendWarship" },
+  { shape: `${UNIT_DISC}<path d="M-3 -3H3V3H-3ZM-1.5 0H1.5M0 -1.5V1.5" fill="none" stroke="#000" stroke-width="1.2"/>`, label: "unitLegendTransport" },
+];
+
+/** Map symbol samples that mirror `draw/city-capital-icons.ts`, `draw/frontier-markers.ts` and `draw/trade-hub-markers.ts`. */
+const SYMBOL_ROWS: readonly LegendRow[] = [
+  { shape: `<path d="M0 -7L2 -2.5L7 -2.2L3.2 1L4.4 6L0 3.3L-4.4 6L-3.2 1L-7 -2.2L-2 -2.5Z" fill="#ffd200" stroke="#000" stroke-width="1.2"/>`, label: "symCapital" },
+  { shape: `<rect x="-5" y="-5" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.5"/>`, label: "symCity" },
+  { shape: `<path d="M0 -6L6 5H-6Z" fill="#3aa7ff" stroke="#0b2233" stroke-width="1.5"/>`, label: "symPort" },
+  { shape: `<path d="M0 -6L5 0L0 6L-5 0Z" fill="#d88a50" stroke="#000" stroke-width="1.2"/>`, label: "symResource" },
+  { shape: `<circle r="3" fill="#ff8a2b" stroke="#000" stroke-width="1.2"/>`, label: "symFuel" },
+  { shape: `<circle r="7" fill="#9aa0a822" stroke="#9aa0a8" stroke-width="2"/>`, label: "symWildUnknown" },
+  { shape: `<circle r="7" fill="#b6e08a2e" stroke="#b6e08a" stroke-width="2"/>`, label: "symWildKnown" },
+  { shape: `<path d="M-4 6V-6M-4 -6H5V-1H-4" fill="#d9a441" stroke="#000" stroke-width="1.5"/>`, label: "symColony" },
+  { shape: `<path d="M-6 3L6 3L3.5 -4H-3.5Z" fill="#d9a441" stroke="#000" stroke-width="1.5"/>`, label: "symExpedition" },
+  { shape: `<circle r="6.5" fill="none" stroke="#d9a441" stroke-width="2"/><path d="M-3.5 -3.5L3.5 3.5M3.5 -3.5L-3.5 3.5" stroke="#fff" stroke-width="1.5"/>`, label: "symSeaBattle" },
+  { shape: `<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#d8342b" stroke-width="2.5"/>`, label: "symPirate" },
+  { shape: `<circle r="6.5" fill="none" stroke="#ffd35a" stroke-width="2.5"/>`, label: "symTradeHub" },
 ];
 
 /**
- * Builds the legend markup explaining the unit markers.
+ * Builds the legend markup for one group of samples.
+ *
+ * @param rows Samples to list.
+ * @returns HTML of the sample rows.
+ */
+function buildRowsHtml(rows: readonly LegendRow[]): string {
+  return rows
+    .map(({ shape, label }) => `<span class="map-legend-item"><svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true">${shape}</svg>${tr(label)}</span>`)
+    .join("");
+}
+
+/**
+ * Builds the legend markup explaining unit markers and map symbols.
  *
  * @returns HTML for the legend body.
  */
 function buildLegendHtml(): string {
-  const rows = LEGEND_ROWS.map(
-    ({ shape, label }) => `<span class="map-legend-item"><svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="6" fill="#d9a441" stroke="#000" stroke-width="1.5"/>${shape}</svg>${tr(label)}</span>`,
-  ).join("");
-  return `${rows}<p>${tr("unitLegendHelp")}</p>`;
+  return `<h2>${tr("unitLegendUnits")}</h2>${buildRowsHtml(UNIT_ROWS)}<p>${tr("unitLegendHelp")}</p><h2>${tr("unitLegendSymbols")}</h2>${buildRowsHtml(SYMBOL_ROWS)}`;
 }
 
 /**
@@ -59,14 +92,11 @@ export function attachUnitDisplayOptions(controls: HTMLElement, onChange: () => 
   const select = document.createElement("select");
   for (const mode of MODES) select.add(new Option(tr(MODE_LABEL_KEYS[mode]), mode));
   select.value = currentMode;
-  const apply = () => { legend.hidden = currentMode === "hidden"; };
   select.addEventListener("change", () => {
     currentMode = MODES.find((mode) => mode === select.value) ?? "full";
     saveChoicePreference(MODE_KEY, currentMode);
-    apply();
     onChange();
   });
-  apply();
   const label = document.createElement("label");
   label.append(tr("optUnitDisplay"), select);
   settings?.append(label);
