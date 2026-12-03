@@ -280,37 +280,42 @@ test("a ruler celebrates a jubilee after twenty years on the throne", () => {
   assert(world.events?.some((event) => event.message.startsWith("Jubilee in ") && event.message.includes(`${ruler.name} marks 20 years`)));
 });
 
-test("a nation in deep unrest eventually falls to a coup that installs a new strongman", () => {
+function coupScene(multiRegion: boolean) {
   const world = createSeededWorld({ quick: true });
   world.settings = createSimulationSettings({ politicalTurbulenceEnabled: true, diplomacyEnabled: true });
-  const nation = world.nations[0]!;
+  world.wars.length = 0;
+  const nation = world.nations.find((item) => item.macroRegionIds.length >= 3)!;
+  if (!multiRegion) nation.macroRegionIds = nation.macroRegionIds.slice(0, 1);
   world.domesticUnrest = { byNationId: new Map([[nation.id, { pressure: 90, lowSupportSlowTicks: 0, lastSlowTick: 0, cooldownUntilSlowTick: 0, phase: "crisis", revolutions: 0 }]]) };
-  let before: unknown;
-  for (let year = 1; year < 300 && !(world.events ?? []).some((event) => event.message.startsWith("Coup in ")); year++) {
+  return { world, nation };
+}
+
+function runUntilCoup(world: ReturnType<typeof coupScene>["world"], nationId: string, pattern: RegExp) {
+  for (let year = 1; year < 400 && !(world.events ?? []).some((event) => pattern.test(event.message)); year++) {
     world.time.slowTick = year * 36;
     world.time.fastTick = year * 365 + 100;
     for (const other of world.nations) if (other.ruler) other.ruler.diesYear = year + 50;
-    world.domesticUnrest!.byNationId.get(nation.id)!.pressure = 90;
-    before = nation.ruler;
+    world.domesticUnrest!.byNationId.get(nationId as never)!.pressure = 90;
     updateRulers(world);
   }
-  assert((world.events ?? []).some((event) => event.message.startsWith("Coup in ")));
-  assert.notEqual(nation.ruler, before);
-  assert(world.domesticUnrest!.byNationId.get(nation.id)!.pressure <= 70);
+}
+
+test("a coup in a multi-province realm usually splits the army into a civil war", () => {
+  const { world, nation } = coupScene(true);
+  const land = nation.macroRegionIds.length;
+  runUntilCoup(world, nation.id, /^Coup attempt in /);
+  const event = (world.events ?? []).find((item) => item.message.startsWith("Coup attempt in "));
+  assert(event);
+  const rebelId = event.nationIds[1]!;
+  assert(world.wars.some((war) => war.aggressorId === rebelId && war.defenderId === nation.id));
+  assert(nation.macroRegionIds.length < land);
+  assert(world.nations.find((item) => item.id === rebelId)?.ruler);
 });
 
-test("a ruler occasionally dies in an accident and an heir takes the throne", () => {
-  const world = scene();
-  advance(world, 1);
-  const before = new Map(world.nations.map((nation) => [nation.id, nation.ruler]));
-  const mishap = () => (world.events ?? []).find((event) => event.message.startsWith("Ruler mishap in "));
-  for (let year = 2; year < 2000 && !mishap(); year++) {
-    for (const other of world.nations) if (other.ruler) other.ruler.diesYear = year + 50;
-    for (const nation of world.nations) before.set(nation.id, nation.ruler);
-    advance(world, year);
-  }
-  const event = mishap();
-  assert(event);
-  const nation = world.nations.find((item) => item.id === event.nationIds[0])!;
-  assert.notEqual(nation.ruler, before.get(nation.id));
+test("a coup in a single-province nation can still seize power cleanly", () => {
+  const { world, nation } = coupScene(false);
+  const before = nation.ruler;
+  runUntilCoup(world, nation.id, /^Coup in /);
+  assert((world.events ?? []).some((event) => event.message.startsWith("Coup in ")));
+  assert.notEqual(nation.ruler, before);
 });

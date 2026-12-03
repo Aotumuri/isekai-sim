@@ -28,7 +28,7 @@ export const FRAGMENTATION_UNREST = 15;
  * @param empire The empire losing a province.
  * @returns Land district ids of that province, or an empty list when none can leave.
  */
-function pickBreakawayDistricts(world: WorldState, empire: NationRuntime): NationRuntime["capitalMesoId"][] {
+export function pickBreakawayDistricts(world: WorldState, empire: NationRuntime): NationRuntime["capitalMesoId"][] {
   const regions = new Map(world.mesoRegions.map((region) => [region.id, region]));
   const capital = regions.get(empire.capitalMesoId);
   if (!capital) return [];

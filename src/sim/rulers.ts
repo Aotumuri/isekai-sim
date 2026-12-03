@@ -1,7 +1,10 @@
 // Gives every nation a named ruler whose reign, epithet and succession become part of the world's story.
 import { holdCoronation } from "./coronation";
 import { raisePretender, updatePretender } from "./pretenders";
-import { fragmentEmpire, reviewRealmUnrest } from "./imperial-fragmentation";
+import { fragmentEmpire, pickBreakawayDistricts, reviewRealmUnrest } from "./imperial-fragmentation";
+import { foundBreakawayNation } from "./nation-founding";
+import { establishRevolutionaryGovernment } from "./politics";
+import { declareWar } from "./war-state";
 import { getRelation, proposeTreaty, relationKey } from "./diplomacy";
 import { startDiplomaticWar } from "./diplomatic-crises";
 import { getGovernmentForm, isElectedForm } from "./government-forms";
@@ -460,7 +463,11 @@ function checkAbdication(world: WorldState, nation: NationRuntime, ruler: Ruler,
 /** Unrest, yearly chance (percent) and relief of a military coup. */
 export const COUP_UNREST = 65;
 export const COUP_PERCENT = 8;
-export const COUP_RELIEF = 25;
+export const COUP_RELIEF = 15;
+
+/** Share of coups (percent) that split the army into civil war, and the unrest the split adds. */
+export const COUP_CIVIL_WAR_PERCENT = 75;
+export const COUP_CIVIL_WAR_UNREST = 15;
 
 /**
  * Lets a general overthrow the ruler of a nation in deep unrest, whatever its government, and install a new strongman.
@@ -477,6 +484,20 @@ function checkCoup(world: WorldState, nation: NationRuntime, ruler: Ruler, year:
     identityHash(`${world.worldSeed ?? 0}:${nation.id}:coup:${year}`) % 100 >= COUP_PERCENT) return false;
   const strongman = createRuler(world, nation, nation.rulerCount ?? 1, year);
   nation.rulerCount = (nation.rulerCount ?? 1) + 1;
+  // Most coups split the army: the general holds a province and the realm falls into civil war.
+  const districts = identityHash(`${world.worldSeed ?? 0}:${nation.id}:coup-civil:${year}`) % 100 < COUP_CIVIL_WAR_PERCENT
+    ? pickBreakawayDistricts(world, nation) : [];
+  const rebels = districts.length ? foundBreakawayNation(world, nation, districts) : null;
+  if (rebels) {
+    rebels.ruler = strongman;
+    establishRevolutionaryGovernment(world, nation, rebels);
+    if (unrest) unrest.pressure = Math.min(100, unrest.pressure + COUP_CIVIL_WAR_UNREST);
+    recordSimulationEvent(world, { category: "politics", nationIds: [nation.id, rebels.id],
+      message: `Coup attempt in ${nation.id}: General ${strongman.name} rose against ${ruler.name}, and civil war began as ${rebels.id} took ${districts.length} districts.` });
+    const war = declareWar(world.wars, rebels.id, nation.id, world.time.fastTick);
+    if (war) war.cause = "succession";
+    return true;
+  }
   nation.ruler = strongman;
   unrest.pressure = Math.max(0, unrest.pressure - COUP_RELIEF);
   recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],

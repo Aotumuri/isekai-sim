@@ -47,7 +47,7 @@ When an undisputed succession crowns an heir, `holdCoronation` (`src/sim/coronat
 
 ## Coup
 
-A nation whose domestic unrest is at least 65 faces an 8% yearly chance of a military coup under any government (`checkCoup`). A general seizes power from the ruler, domestic unrest falls by 25 and a major `coup` headline appears; abdication and assassination are checked first.
+A nation whose domestic unrest is at least 65 faces an 8% yearly chance of a military coup under any government (`checkCoup`). Most coups (75%) in a realm with a province to lose split the army instead: the general takes the province farthest from the capital as a breakaway state, becomes its ruler and a civil war begins (`coup-civil-war` headline, unrest +15). Only the remaining coups, and those in nations with nothing to split, seize power cleanly: a new ruler, unrest -15 and a `coup` headline. Abdication and assassination are checked first.
 
 ## Mishaps
 

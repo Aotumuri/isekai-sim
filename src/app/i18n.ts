@@ -68,6 +68,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     coalition: "{0}の圧倒的な力に対抗して、諸国が結束した。",
     "ruler-mishap": "{0}の君主が不慮の事故で世を去った。",
     "hostage-exchange": "{0}と{1}は和平の証として貴族の人質を交換した。",
+    "coup-civil-war": "{0}でクーデター未遂が軍を二分し、{1}が分離して内戦が始まった。",
     coup: "{0}で将軍がクーデターを起こして政権を奪った。",
     jubilee: "{0}の君主が在位20年の祝祭を催した。",
     coronation: "{0}の使節が{1}の戴冠式に列席した。",
