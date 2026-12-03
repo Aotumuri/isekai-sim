@@ -301,14 +301,16 @@ test("a nation in deep unrest eventually falls to a coup that installs a new str
 
 test("a ruler occasionally dies in an accident and an heir takes the throne", () => {
   const world = scene();
-  const nation = world.nations[0]!;
   advance(world, 1);
-  const first = nation.ruler!;
-  let year = 2;
-  for (; year < 2000 && !(world.events ?? []).some((event) => event.message.startsWith("Ruler mishap in ")); year++) {
+  const before = new Map(world.nations.map((nation) => [nation.id, nation.ruler]));
+  const mishap = () => (world.events ?? []).find((event) => event.message.startsWith("Ruler mishap in "));
+  for (let year = 2; year < 2000 && !mishap(); year++) {
     for (const other of world.nations) if (other.ruler) other.ruler.diesYear = year + 50;
+    for (const nation of world.nations) before.set(nation.id, nation.ruler);
     advance(world, year);
   }
-  assert((world.events ?? []).some((event) => event.message.startsWith("Ruler mishap in ")));
-  assert.notEqual(nation.ruler, first);
+  const event = mishap();
+  assert(event);
+  const nation = world.nations.find((item) => item.id === event.nationIds[0])!;
+  assert.notEqual(nation.ruler, before.get(nation.id));
 });
