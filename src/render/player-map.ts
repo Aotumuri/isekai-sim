@@ -8,6 +8,7 @@ import type { MicroRegion } from "../worldgen/micro-region";
 import type { NationId } from "../worldgen/nation";
 import { getNationName } from "../sim/nation-identity";
 import { getNationFaction } from "../sim/factions";
+import { getWarBlocs, type WarBlocs } from "../sim/war-blocs";
 import { getSubjectOverlord } from "../sim/subject-governments";
 import { clearLayer } from "./clear-layer";
 import { findSharedSegments, type Segment } from "./meso-border-geometry";
@@ -35,6 +36,7 @@ export function attachPlayerMap(renderer: Renderer, world: WorldState): { update
   const labels = new Container(), selection = new Graphics(), parcelSelection = new Graphics();
   const districtOutlines = new Map<MesoRegionId, Segment[]>();
   let geometryKey = "", colorKey = "", labelKey = "", lastZoom = -1, occupationKey = "";
+  let blocTick = -1, blocKey = "", blocs: WarBlocs | null = null;
   let claimKey = "", claimLayer = new Container(), demandOutline = new Graphics();
   const claimEntries = new Map<MesoRegionId, Graphics>();
   let agriculture: Graphics | undefined;
@@ -225,7 +227,12 @@ export function attachPlayerMap(renderer: Renderer, world: WorldState): { update
       colorKey = nextColors;
       for (const [id, fill] of fills) { fill.tint = getPoliticalFill(world, id); fill.alpha = id === view.selectedNationId ? 1 : 0.92; }
     }
-    const nextLabels = `${nextGeometry}:${view.revision}:${world.factions?.version ?? 0}:${subjectRevision}`;
+    if (world.time.fastTick !== blocTick) {
+      blocTick = world.time.fastTick;
+      blocs = getWarBlocs(world);
+      blocKey = blocs ? blocs.blocs.map((bloc) => bloc.memberIds.join(",")).join("|") : "";
+    }
+    const nextLabels = `${nextGeometry}:${view.revision}:${world.factions?.version ?? 0}:${subjectRevision}:${blocKey}`;
     const labelsChanged = nextLabels !== labelKey;
     if (labelsChanged) {
       labelKey = nextLabels; clearLayer(labels); selection.clear(); parcelSelection.clear();
@@ -234,6 +241,11 @@ export function attachPlayerMap(renderer: Renderer, world: WorldState): { update
       for (const id of preview) for (const micro of microByMeso.get(id) ?? []) polygons(parcelSelection, micro.polygon);
       parcelSelection.endFill(); parcelSelection.lineStyle(2.4, 0xffdb73, 1);
       for (const id of preview) stroke(parcelSelection, districtOutlines.get(id) ?? []);
+      // The two blocs of a world war are ringed in opposing colours.
+      if (blocs) blocs.blocs.forEach((bloc, side) => {
+        selection.lineStyle(2.8, side === 0 ? 0xe0645a : 0x5aa3e0, 0.9);
+        for (const id of bloc.memberIds) stroke(selection, outlines.get(id) ?? []);
+      });
       if (view.selectedNationId) { selection.lineStyle(3.2, 0xfff5cf, 0.95); stroke(selection, outlines.get(view.selectedNationId) ?? []); }
       if (view.targetNationId && getPlayerNation(world)) {
         selection.lineStyle(3.2, 0x83d8ff, 0.95);

@@ -27,3 +27,12 @@ test("a single small war has no blocs", () => {
   declareWar(world.wars, world.nations[0]!.id, world.nations[1]!.id, 1);
   assert.equal(getWarBlocs(world), null);
 });
+
+test("a dogpile on one victim is not a bloc war", () => {
+  const world = createSeededWorld({ quick: true });
+  world.wars.length = 0;
+  const ids = world.nations.map((nation) => nation.id);
+  assert(ids.length >= 6);
+  for (let attacker = 1; attacker < ids.length; attacker++) declareWar(world.wars, ids[attacker]!, ids[0]!, 1);
+  assert.equal(getWarBlocs(world), null);
+});

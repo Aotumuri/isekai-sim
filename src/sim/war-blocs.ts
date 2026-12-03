@@ -7,6 +7,9 @@ import type { WorldState } from "./world-state";
 export const BLOC_WAR_MIN_BELLIGERENTS = 5;
 export const BLOC_MIN_MEMBERS = 2;
 
+/** Smallest ratio of the smaller bloc to the larger; lopsided dogpiles on one victim are not bloc wars. */
+export const BLOC_MIN_BALANCE = 0.4;
+
 /** One side of a great war. */
 export interface WarBloc {
   /** The largest member, which names the bloc. */
@@ -56,6 +59,7 @@ export function getWarBlocs(world: WorldState): WarBlocs | null {
   if (!best || best.size < BLOC_WAR_MIN_BELLIGERENTS) return null;
   const members: [NationId[], NationId[]] = [[], []];
   for (const id of order) if (best.has(id)) members[best.get(id)!].push(id);
-  if (members[0].length < BLOC_MIN_MEMBERS || members[1].length < BLOC_MIN_MEMBERS) return null;
+  const [small, large] = members[0].length <= members[1].length ? [members[0], members[1]] : [members[1], members[0]];
+  if (small.length < BLOC_MIN_MEMBERS || small.length / large.length < BLOC_MIN_BALANCE) return null;
   return { blocs: [{ leaderId: members[0][0]!, memberIds: members[0] }, { leaderId: members[1][0]!, memberIds: members[1] }] };
 }

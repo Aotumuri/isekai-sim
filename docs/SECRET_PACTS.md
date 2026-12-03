@@ -19,6 +19,6 @@ Each year (`updateCoalitions`, `src/sim/coalitions.ts`), when one power holds at
 
 ## War blocs
 
-`getWarBlocs` (`src/sim/war-blocs.ts`) two-colours the largest connected cluster of wars (at least five belligerents, at least two per side) starting from its largest nation; each side is named after its largest member. While a world war is on, the chronicle announces the blocs once (`bloc-war`, a major headline) and the top bar shows `A bloc (n) vs B bloc (m)`. Coalitions also try to seal one alliance among the fearful nations and one between the hegemon and its warmest outside friend each year, so lasting blocs form before war.
+`getWarBlocs` (`src/sim/war-blocs.ts`) two-colours the largest connected cluster of wars (at least five belligerents, at least two per side, and the smaller bloc at least 40% the size of the larger so a dogpile on one victim is not a bloc war) starting from its largest nation; each side is named after its largest member. While a world war is on, the chronicle announces the blocs once (`bloc-war`, a major headline) and the top bar shows `A bloc (n) vs B bloc (m)` and the map rings the members' borders in red and blue. Coalitions also try to seal one alliance among the fearful nations and one between the hegemon and its warmest outside friend each year, so lasting blocs form before war.
 
 On the default world-map scale (24-33 nations, 40 years) bloc wars of 13 vs 4, 8 vs 4 and 5 vs 9 nations were observed, lasting 6 to 11 years in total.
