@@ -42,3 +42,10 @@ test("momentum follows who holds more of the enemy's land and maps to a colour r
   assert.equal(getMomentumColor(1), 0xff3b2a);
   assert.equal(getMomentumColor(-1), 0x4aa8ff);
 });
+
+test("the defender's counter-stream thins as the attacker wins but never disappears", async () => {
+  const { getCounterDotCount } = await import("../../src/render/draw/front-pulse");
+  assert.equal(getCounterDotCount(-1), 3);
+  assert.equal(getCounterDotCount(0), 2);
+  assert.equal(getCounterDotCount(1), 1);
+});

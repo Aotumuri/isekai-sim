@@ -1,4 +1,4 @@
-// Animates the contested border: dots stream from the attacker toward the defender and a ring pulses at each contact.
+// Animates the contested border: dots stream both ways (attacker forward, defender counter-pressing) and a ring pulses at each contact.
 import { Graphics, type Container } from "pixi.js";
 import type { FrontLink } from "../front-links";
 import type { NationId } from "../../worldgen/nation";
@@ -23,6 +23,17 @@ export function getMomentumColor(momentum: number): number {
   const [from, to, mix] = t < 0 ? [EVEN_COLOR, LOSING_COLOR, -t] : [EVEN_COLOR, WINNING_COLOR, t];
   const channel = (shift: number) => Math.round(((from >> shift) & 255) * (1 - mix) + ((to >> shift) & 255) * mix);
   return (channel(16) << 16) | (channel(8) << 8) | channel(0);
+}
+
+/**
+ * Counts the dots of the defender's counter-stream: the better the attacker does, the thinner it gets, but it never vanishes.
+ *
+ * @param momentum The attacker's momentum from -1 to 1.
+ * @returns Number of dots, 1 to 3.
+ */
+export function getCounterDotCount(momentum: number): number {
+  if (momentum > 0.5) return 1;
+  return momentum < -0.25 ? DOTS_PER_LINK : DOTS_PER_LINK - 1;
 }
 
 /** Handle returned by createFrontPulse. */
@@ -71,19 +82,31 @@ export function createFrontPulse(layer: Container, nationColor: (id: NationId) =
         graphics.beginFill(0xffe2b0, 0.95);
         graphics.drawCircle(midX, midY, 2.4 * unit);
         graphics.endFill();
-        for (let dot = 0; dot < DOTS_PER_LINK; dot += 1) {
-          const t = (flow + dot / DOTS_PER_LINK + phase) % 1;
-          const x = link.from.x + (link.to.x - link.from.x) * t;
-          const y = link.from.y + (link.to.y - link.from.y) * t;
-          const alpha = 0.55 + 0.4 * Math.sin(t * Math.PI);
-          // A pale rim keeps the dot readable on top of its own nation's colour.
-          graphics.beginFill(0xffffff, alpha);
-          graphics.drawCircle(x, y, 3.3 * unit);
-          graphics.endFill();
-          graphics.beginFill(nationColor(link.fromNationId), alpha);
-          graphics.drawCircle(x, y, 2.3 * unit);
-          graphics.endFill();
-        }
+        const dx = link.to.x - link.from.x;
+        const dy = link.to.y - link.from.y;
+        const length = Math.hypot(dx, dy) || 1;
+        // Offset sideways so the two opposing streams run side by side.
+        const side = { x: (-dy / length) * 2.6 * unit, y: (dx / length) * 2.6 * unit };
+        const attackerDots = link.momentum < -0.25 ? DOTS_PER_LINK - 1 : DOTS_PER_LINK;
+        const defenderDots = getCounterDotCount(link.momentum);
+        const drawStream = (nationId: NationId, count: number, forward: boolean, sign: number): void => {
+          for (let dot = 0; dot < count; dot += 1) {
+            const progress = (flow + dot / count + phase) % 1;
+            const t = forward ? progress : 1 - progress;
+            const x = link.from.x + dx * t + side.x * sign;
+            const y = link.from.y + dy * t + side.y * sign;
+            const alpha = 0.55 + 0.4 * Math.sin(progress * Math.PI);
+            // A pale rim keeps the dot readable on top of its own nation's colour.
+            graphics.beginFill(0xffffff, alpha);
+            graphics.drawCircle(x, y, 3.3 * unit);
+            graphics.endFill();
+            graphics.beginFill(nationColor(nationId), alpha);
+            graphics.drawCircle(x, y, 2.3 * unit);
+            graphics.endFill();
+          }
+        };
+        drawStream(link.fromNationId, attackerDots, true, 1);
+        drawStream(link.toNationId, defenderDots, false, -1);
       }
     },
   };
