@@ -18,6 +18,7 @@ export function applyContinentalElevation(
   const layout = createContinentalLayout(config.seed, config.continentalLayout);
   const worldMap = config.continentalLayout === "world-map";
   const islandArcs = layout.islandArcs ?? [];
+  const gulfs = worldMap ? layout.gulfs ?? [] : [];
   const landforms = layout.landforms.map((landform) => ({
     ...landform,
     cosine: Math.cos(landform.orientation ?? 0),
@@ -82,7 +83,10 @@ export function applyContinentalElevation(
       ridge = Math.max(ridge, sampleIslandArc(arc, warpedX, warpedY) + 0.24 * coastalNoise);
     }
     if (ridge - edgeFade > -0.22) region.seaRidge = clamp(1 + (ridge - edgeFade) / 0.22, 0, 1);
-    const coastline = Math.max(interior + coastalWeight * layout.coastReliefScale * coastalNoise, ridge) - edgeFade;
+    // Gulfs lower the land under them without touching offshore island ridges.
+    let gulfDip = 0;
+    for (const gulf of gulfs) gulfDip = Math.max(gulfDip, gulf.depth * Math.exp(-((Math.hypot(warpedX - gulf.x, warpedY - gulf.y) / gulf.radius) ** 2)));
+    const coastline = Math.max(interior - gulfDip + coastalWeight * layout.coastReliefScale * coastalNoise, ridge) - edgeFade;
     const relief = worldMap
       ? sampleContinentalRelief(coastline, inlandX, inlandY, mountainPhase, coastalNoise, config.seed)
       : Math.min(coastline, layout.seaCeiling(x, y)) * (0.40 + 0.56 * ridges + 0.14 * hills);

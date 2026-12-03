@@ -8,7 +8,7 @@ export function createWorldMapIslandArcs(
   rng: SeededRng,
 ): IslandArc[] {
   const arcs: IslandArc[] = [];
-  for (const land of landforms.slice(0, 3)) {
+  for (const land of landforms.slice(0, 4)) {
     for (let attempt = 0; attempt < 24; attempt++) {
       const angle = rng.range(0, 2 * Math.PI);
       const dx = Math.cos(angle), dy = Math.sin(angle);

@@ -13,6 +13,14 @@ export interface Landform {
   orientation?: number;
 }
 
+/** A bay or inland sea cut into a continent, in layout coordinates. */
+export interface Gulf {
+  x: number;
+  y: number;
+  radius: number;
+  depth: number;
+}
+
 export interface ContinentalLayout {
   flipX: boolean;
   flipY: boolean;
@@ -20,6 +28,7 @@ export interface ContinentalLayout {
   rotation?: number;
   landforms: Landform[];
   islandArcs?: IslandArc[];
+  gulfs?: Gulf[];
   coastReliefScale: number;
   minimumLandformStrength: number;
   seaCeiling: (x: number, y: number) => number;
