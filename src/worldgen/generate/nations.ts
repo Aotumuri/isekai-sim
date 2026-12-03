@@ -71,8 +71,14 @@ export function generateNations(
     Math.min(desiredNationCount, landIndices.length),
     rng,
   );
-  const landComponents = buildLandComponents(landIndices, neighborsByIndex);
-  const startingCapitals = ensureCapitalPerComponent(initialCapitals, landComponents, rng);
+  const allComponents = buildLandComponents(landIndices, neighborsByIndex);
+  // Small detached islands stay nationless so that explorers can find them.
+  const wildIslands = config.systems?.colonizationEnabled
+    ? new Set(allComponents.filter((component) => isWildIsland(component, mesoRegions, config.seed)))
+    : new Set<number[]>();
+  const wildIndices = new Set(Array.from(wildIslands).flat());
+  const landComponents = allComponents.filter((component) => !wildIslands.has(component));
+  const startingCapitals = ensureCapitalPerComponent(initialCapitals.filter((index) => !wildIndices.has(index)), landComponents, rng);
   const layout = config.nationBorderStyle === "terrain"
     ? growTerrainBorders(mesoRegions, microRegions, startingCapitals, neighborsByIndex, config)
     : { ...assignToCapitals(startingCapitals, neighborsByIndex, isLand), capitalIndices: startingCapitals };
@@ -332,6 +338,21 @@ function assignToCapitals(
   }
 
   return { ownerByIndex, distanceByIndex };
+}
+
+/** Largest island (in districts) that may be left without a nation. */
+export const WILD_ISLAND_MAX_REGIONS = 20;
+
+/** Percent of small islands left without a nation. */
+export const WILD_ISLAND_PERCENT = 70;
+
+// Whether a land mass is a small island picked to stay unclaimed, decided by the world seed and the island's first district.
+function isWildIsland(component: readonly number[], mesoRegions: readonly MesoRegion[], seed: number): boolean {
+  if (component.length > WILD_ISLAND_MAX_REGIONS) return false;
+  const key = component.map((index) => mesoRegions[index]!.id).sort()[0]!;
+  let hash = 2166136261;
+  for (const char of `${seed}:wild-island:${key}`) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+  return (hash >>> 0) % 100 < WILD_ISLAND_PERCENT;
 }
 
 function buildLandComponents(

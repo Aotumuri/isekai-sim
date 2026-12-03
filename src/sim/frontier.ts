@@ -53,8 +53,11 @@ export interface FrontierCluster {
   regionIds: MesoRegionId[];
 }
 
-/** Share of the land the generator tries to leave unclaimed. */
-export const FRONTIER_LAND_SHARE = 0.05;
+/** Share of the land the generator tries to leave unclaimed (nationless islands count toward it). */
+export const FRONTIER_LAND_SHARE = 0.02;
+
+/** Most districts one named frontier land may span when a nationless island is split. */
+export const FRONTIER_ISLAND_SPLIT = 10;
 
 /** Fewest and most frontier regions a world is given. */
 export const FRONTIER_MIN_REGIONS = 2;
@@ -85,6 +88,23 @@ export interface FrontierMap {
   nations: Nation[];
 }
 
+// Groups land districts that have no owner into connected lands, splitting large islands into pieces of at most FRONTIER_ISLAND_SPLIT.
+function findNationlessLands(regions: readonly MesoRegion[], owners: ReadonlyMap<MesoRegionId, NationId>): FrontierCluster[] {
+  const wild = new Map(regions.filter((region) => region.type !== "sea" && !owners.has(region.id)).map((region) => [region.id, region]));
+  const seen = new Set<MesoRegionId>();
+  const clusters: FrontierCluster[] = [];
+  for (const start of [...wild.keys()].sort()) {
+    if (seen.has(start)) continue;
+    const order: MesoRegionId[] = [start];
+    seen.add(start);
+    for (let i = 0; i < order.length; i++) {
+      for (const next of wild.get(order[i]!)!.neighbors) if (wild.has(next.id) && !seen.has(next.id)) { seen.add(next.id); order.push(next.id); }
+    }
+    for (let from = 0; from < order.length; from += FRONTIER_ISLAND_SPLIT) clusters.push({ regionIds: order.slice(from, from + FRONTIER_ISLAND_SPLIT) });
+  }
+  return clusters;
+}
+
 /**
  * Leaves some coastal, unbuilt border districts unclaimed so that nations have somewhere to explore and settle.
  *
@@ -112,9 +132,15 @@ export function designateFrontier(map: FrontierMap, seed: number): FrontierClust
     return !!region && region.type !== "sea" && region.building === null && !!macro && !macro.isCore && owners.has(id);
   };
   const taken = new Set<MesoRegionId>();
-  const removedByNation = new Map<NationId, number>();
   const clusters: FrontierCluster[] = [];
   let total = 0;
+  // Islands that no nation was generated on are lands in their own right.
+  for (const cluster of findNationlessLands(map.mesoRegions, owners)) {
+    clusters.push(cluster);
+    total += cluster.regionIds.length;
+    for (const id of cluster.regionIds) taken.add(id);
+  }
+  const removedByNation = new Map<NationId, number>();
 
   const canRemove = (id: MesoRegionId, owner: NationId) => {
     if (taken.has(id) || !isFree(id) || owners.get(id) !== owner) return false;
