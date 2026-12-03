@@ -64,6 +64,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "pretender-faded": "{0}の王位を狙った僭称者の野望は潰えた。",
     "secret-pact-honoured": "{0}が{1}との密約を守って参戦した。",
     "secret-pact-leaked": "{0}と{1}が{2}を標的にした密約が露見した。",
+    coalition: "{0}の圧倒的な力に対抗して、諸国が結束した。",
     "ruler-mishap": "{0}の君主が不慮の事故で世を去った。",
     "hostage-exchange": "{0}と{1}は和平の証として貴族の人質を交換した。",
     coup: "{0}で将軍がクーデターを起こして政権を奪った。",
