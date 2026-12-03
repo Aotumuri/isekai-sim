@@ -13,6 +13,7 @@ import { isNationActive } from "./nation-active";
 import { recordIndustrialRecovery } from "./industrial-recovery";
 import { updateOccupation } from "./occupation";
 import { getWarDeclarationMode, recordSimulationEvent } from "./simulation-settings";
+import { identityHash } from "./nation-identity";
 import { getMesoById, getOwnerByMesoId } from "./world-cache";
 import { recordWarAccountability } from "./war-accountability";
 import { buildWarAdjacency, findWar, getWarCasualties, isAtWar, type WarState } from "./war-state";
@@ -79,7 +80,30 @@ export function concludePeace(world: WorldState, a: NationId, b: NationId, reaso
   recordSimulationEvent(world, { category: "diplomacy", nationIds: [a, b],
     message: `${a} and ${b} signed peace (${reason}); occupations and expeditionary troops returned.${
       restartingDistricts ? ` Industrial output is recovering in ${restartingDistricts} districts.` : ""}` });
+  exchangeHostages(world, a, b, war.startedAtFastTick);
   return true;
+}
+
+/** Share of peace treaties (percent) sealed by an exchange of noble hostages, and the trust it earns. */
+export const HOSTAGE_PERCENT = 40;
+export const HOSTAGE_TRUST = 8;
+export const HOSTAGE_OPINION = 5;
+
+/**
+ * Seals some peace treaties with an exchange of noble hostages that builds trust between the former enemies.
+ *
+ * @param world World to update.
+ * @param a One signatory.
+ * @param b The other signatory.
+ * @param salt Value that distinguishes this war from others between the same pair.
+ */
+export function exchangeHostages(world: WorldState, a: NationId, b: NationId, salt: number): void {
+  if (identityHash(`${world.worldSeed ?? 0}:hostages:${a}:${b}:${salt}:${world.time.slowTick}`) % 100 >= HOSTAGE_PERCENT) return;
+  const relation = getRelation(world, a, b);
+  relation.trust = Math.min(100, relation.trust + HOSTAGE_TRUST);
+  relation.opinion = Math.min(100, relation.opinion + HOSTAGE_OPINION);
+  recordSimulationEvent(world, { category: "diplomacy", nationIds: [a, b],
+    message: `Hostage exchange: ${a} and ${b} exchanged noble hostages to seal the peace.` });
 }
 
 export function offerPeace(world: WorldState, proposerId: NationId, targetId: NationId): boolean {
