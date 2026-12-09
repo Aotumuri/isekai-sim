@@ -55,7 +55,8 @@ const CALM_UNIT_ALPHA = 0.5;
 const CALM_UNIT_SCALE = 0.7;
 /** Most capture pings started by one territory change. */
 const MAX_CAPTURE_PINGS = 12;
-const NATION_PLAY_ENABLED = true;
+/** Nation possession is hidden until the redesigned command UI is ready. */
+const NATION_PLAY_ENABLED = false;
 
 export function createGame(root: HTMLElement, setup: { world?: WorldState; paused?: boolean; preset?: WorldMapPreset; onWorldReady?: (world: WorldState) => void } = {}): void {
   const config = setup.world
