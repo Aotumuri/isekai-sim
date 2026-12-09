@@ -60,6 +60,27 @@ export function updateTradeDisputes(world: WorldState): void {
     if (relation.grievance < TRADE_WAR_GRIEVANCE || relation.tension < TRADE_WAR_TENSION || relation.crisis ||
       isDiplomaticallyProtected(world, payerId, ownerId) || !hasWarApproach(world, payerId, ownerId) ||
       getNationalMilitaryStrength(world, payerId) < getNationalMilitaryStrength(world, ownerId) * 0.6) continue;
-    if (drawUnit(world, `tradewar:${key}:${world.time.slowTick}`) < TRADE_WAR_CHANCE) startDiplomaticWar(world, payerId, ownerId, "trade-dispute");
+    if (drawUnit(world, `tradewar:${key}:${world.time.slowTick}`) < TRADE_WAR_CHANCE &&
+      startDiplomaticWar(world, payerId, ownerId, "trade-dispute")) joinTradeWar(world, payerId, ownerId, [...state.tollLedger.keys()]);
+  }
+}
+
+/** Chance (fraction) that each other nation squeezed by the same toll-taker joins a trade war against it. */
+export const TRADE_WAR_JOIN_CHANCE = 0.5;
+
+/**
+ * Lets the other nations that also pay and resent the same toll-taker join a trade war against it.
+ *
+ * @param world World to update.
+ * @param payerId Nation that started the war.
+ * @param ownerId Toll-taker under attack.
+ * @param ledgerKeys Toll ledger keys of the form "payer>owner".
+ */
+export function joinTradeWar(world: WorldState, payerId: NationId, ownerId: NationId, ledgerKeys: string[]): void {
+  for (const key of [...ledgerKeys].sort()) {
+    const [otherId, targetId] = key.split(">") as [NationId, NationId];
+    if (targetId !== ownerId || otherId === payerId) continue;
+    if (getRelation(world, otherId, ownerId).grievance < EMBARGO_GRIEVANCE) continue;
+    if (drawUnit(world, `tradewar-join:${key}:${world.time.slowTick}`) < TRADE_WAR_JOIN_CHANCE) startDiplomaticWar(world, otherId, ownerId, "trade-dispute");
   }
 }

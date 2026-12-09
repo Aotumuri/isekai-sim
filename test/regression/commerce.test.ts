@@ -16,7 +16,7 @@ import { getTradeValue, updateMarketPrices } from "../../src/sim/market-prices";
 import { reinforceWithMercenaries, updateMercenaries } from "../../src/sim/mercenaries";
 import { GUILD_FOUND_TRAFFIC, getNationGuild, updateMerchantGuilds } from "../../src/sim/merchant-guilds";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
-import { DISPUTE_EMBARGO_DURATION, EMBARGO_GRIEVANCE, updateTradeDisputes } from "../../src/sim/trade-disputes";
+import { DISPUTE_EMBARGO_DURATION, EMBARGO_GRIEVANCE, joinTradeWar, updateTradeDisputes } from "../../src/sim/trade-disputes";
 import { hasTradeEmbargo } from "../../src/sim/trade-embargo";
 import { HUB_FOUND_TRAFFIC, HUB_KEEP_TRAFFIC, getNationHubs, recordTradeDelivery, updateBlockades, updateTradeHubs } from "../../src/sim/trade-hubs";
 import { createTreasury, TAX_RATES } from "../../src/sim/treasury";
@@ -128,6 +128,19 @@ test("resented tolls lead to an embargo that is lifted after four years, and a t
   assert(!hasTradeEmbargo(world, b.id, a.id));
   assert(startDiplomaticWar(world, b.id, a.id, "trade-dispute"));
   assert.equal(world.wars.at(-1)!.cause, "trade-dispute");
+});
+
+test("other nations squeezed by the same toll-taker may join a trade war against it", () => {
+  const { world, a, b, c } = scene();
+  getRelation(world, c.id, a.id).grievance = EMBARGO_GRIEVANCE;
+  assert(startDiplomaticWar(world, b.id, a.id, "trade-dispute"));
+  for (let tick = 0; tick < 40 && !world.wars.some((war) => [war.nationAId, war.nationBId].includes(c.id)); tick++) {
+    world.time.slowTick = tick;
+    joinTradeWar(world, b.id, a.id, [`${c.id}>${a.id}`, `${b.id}>${a.id}`]);
+  }
+  const joined = world.wars.find((war) => [war.nationAId, war.nationBId].includes(c.id) && [war.nationAId, war.nationBId].includes(a.id));
+  assert(joined, "a resentful payer should eventually join");
+  assert.equal(joined.cause, "trade-dispute");
 });
 
 test("depressions cut revenue and raise unrest while booms do the opposite", () => {
