@@ -27,6 +27,7 @@ import { drawNationBorders } from "../render/draw/nation-borders";
 import { drawTerritoryEffects, setTerritoryEffectsRenderer } from "../render/draw/territory-effects";
 import { drawUnits } from "../render/draw/units";
 import { attachRegionHoverUI } from "../render/region/hover-ui";
+import { warmUpWorld } from "./warmup-loader";
 import { createRenderer } from "../render/renderer";
 import { attachTopBar } from "./top-bar";
 import { bindDrawerState, yieldDockToDocks, yieldDocksToDrawer } from "./layout";
@@ -38,7 +39,7 @@ import { attachFrontDebugOverlay } from "../render/front-debug-overlay";
 import { createWorld } from "../sim/create-world";
 import { leavePlayerNation } from "../sim/player-nation";
 import { createSimClock, getSpeedMultiplier } from "../sim/time";
-import { stepSimulationDay, updateSimulation } from "../sim/update";
+import { updateSimulation } from "../sim/update";
 import { attachImmersiveMode } from "./immersive-mode";
 import { createFrontPulse } from "../render/draw/front-pulse";
 import { listFrontLinks } from "../render/front-links";
@@ -60,21 +61,35 @@ const MAX_CAPTURE_PINGS = 12;
 /** Nation possession is hidden until the redesigned command UI is ready. */
 const NATION_PLAY_ENABLED = true;
 
-export function createGame(root: HTMLElement, setup: { world?: WorldState; paused?: boolean; preset?: WorldMapPreset; onWorldReady?: (world: WorldState) => void } = {}): void {
-  const config = setup.world
+type GameSetup = { world?: WorldState; paused?: boolean; preset?: WorldMapPreset; onWorldReady?: (world: WorldState) => void };
+
+/** Starts a game, simulating the "?warmup" years first (time-sliced, with a progress overlay) when requested. */
+export function createGame(root: HTMLElement, setup: GameSetup = {}): void {
+  // A "warmup" query parameter (in-world years, at most 100) simulates ahead before the first frame, for inspecting mid-game history.
+  const warmupYears = Math.min(100, Number(new URLSearchParams(window.location.search).get("warmup")));
+  if (setup.world || !Number.isFinite(warmupYears) || warmupYears <= 0) {
+    startGame(root, setup);
+    return;
+  }
+  const config = createDefaultWorldConfig(setup.preset);
+  const requestedSeed = Number(new URLSearchParams(window.location.search).get("seed"));
+  if (Number.isSafeInteger(requestedSeed) && requestedSeed > 0) config.seed = requestedSeed;
+  const world = createWorld(config);
+  void warmUpWorld(world, warmupYears).then(() => startGame(root, setup, { config, world }));
+}
+
+function startGame(root: HTMLElement, setup: GameSetup, preloaded?: { config: ReturnType<typeof createDefaultWorldConfig>; world: WorldState }): void {
+  const config = preloaded?.config ?? (setup.world
     ? createWorldConfig(setup.world.width, setup.world.height)
-    : createDefaultWorldConfig(setup.preset);
+    : createDefaultWorldConfig(setup.preset));
   if (setup.world?.worldSeed !== undefined) config.seed = setup.world.worldSeed;
   // A "seed" query parameter replays a world's map and history from the start.
   const requestedSeed = Number(new URLSearchParams(window.location.search).get("seed"));
-  if (!setup.world && Number.isSafeInteger(requestedSeed) && requestedSeed > 0) config.seed = requestedSeed;
+  if (!preloaded && !setup.world && Number.isSafeInteger(requestedSeed) && requestedSeed > 0) config.seed = requestedSeed;
   console.log("World generation seed:", config.seed);
   const renderer = createRenderer(root);
   setTerritoryEffectsRenderer(renderer.app.renderer);
-  const world = setup.world ?? createWorld(config);
-  // A "warmup" query parameter (in-world years, at most 100) simulates ahead before the first frame, for inspecting mid-game history.
-  const warmupYears = Math.min(100, Number(new URLSearchParams(window.location.search).get("warmup")));
-  if (!setup.world && Number.isFinite(warmupYears) && warmupYears > 0) for (let day = 0; day < warmupYears * 365; day += 1) stepSimulationDay(world);
+  const world = preloaded?.world ?? setup.world ?? createWorld(config);
   if (!NATION_PLAY_ENABLED) leavePlayerNation(world);
   setup.onWorldReady?.(world);
   // The dev server exposes the live world so browser scripts can stage scenes.

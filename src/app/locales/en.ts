@@ -1021,6 +1021,7 @@ export const EN_MESSAGES = {
   godIncite: "Incite war",
   godPeace: "End wars",
   godSmiteRuler: "Smite ruler",
+  warmupProgress: "Simulating history… year {0} of {1}",
   ...COMMERCE_EN_MESSAGES,
 } as const;
 

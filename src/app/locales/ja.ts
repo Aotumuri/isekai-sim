@@ -1022,5 +1022,6 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   godIncite: "戦争をけしかける",
   godPeace: "戦争を終わらせる",
   godSmiteRuler: "統治者を討つ",
+  warmupProgress: "歴史をシミュレーション中… {0}/{1}年",
   ...COMMERCE_JA_MESSAGES,
 };
