@@ -9,6 +9,7 @@ import type { NationId } from "../worldgen/nation";
 import { getNationName } from "../sim/nation-identity";
 import { getNationFaction } from "../sim/factions";
 import { isFederation } from "../sim/federations";
+import { getMesoById } from "../sim/world-cache";
 import { getWarBlocs, type WarBlocs } from "../sim/war-blocs";
 import { getSubjectOverlord } from "../sim/subject-governments";
 import { clearLayer } from "./clear-layer";
@@ -274,8 +275,7 @@ export function attachPlayerMap(renderer: Renderer, world: WorldState): { update
         const faction = getNationFaction(world, anchor.nationId);
         const subject = getSubjectOverlord(world, anchor.nationId);
         const name = getNationName(world, anchor.nationId, "short");
-        const federalCapital = anchor.primary && faction && isFederation(faction) && faction.leaderId === anchor.nationId ? `\n${tr("mapFederalCapital")}` : "";
-        const text = (subject ? `${SUBJECT_MAP_MARKER} ${name}` : name) + federalCapital + (view.mode === "factions" ? `\n${faction?.name ?? "Non-aligned"}` : view.mode === "government" ? `\n${governmentLabel(world, anchor.nationId)}` : "");
+        const text = (subject ? `${SUBJECT_MAP_MARKER} ${name}` : name) + (view.mode === "factions" ? `\n${faction?.name ?? "Non-aligned"}` : view.mode === "government" ? `\n${governmentLabel(world, anchor.nationId)}` : "");
         const label = new Text(text, new TextStyle({ fontFamily: "Georgia, serif", fontSize: anchor.primary ? Math.min(22, 13 + Math.sqrt(anchor.regionCount) * 0.8) : 12,
           fontWeight: "600", fill: 0xf4f5ee, align: "center", stroke: 0x132237, strokeThickness: 3, letterSpacing: 0.7, dropShadow: true, dropShadowAlpha: 0.35, dropShadowDistance: 1 }));
         label.anchor.set(0.5);
@@ -285,6 +285,21 @@ export function attachPlayerMap(renderer: Renderer, world: WorldState): { update
         label.eventMode = "none"; label.alpha = anchor.nationId === view.selectedNationId ? 1 : 0.92;
         labels.addChild(label);
         labelPriority.set(label, (anchor.nationId === view.selectedNationId ? 1e6 : 0) + (anchor.primary ? 1000 : 0) + anchor.regionCount);
+      }
+      // Each federation marks the capital city of its president's nation.
+      const mesoById = getMesoById(world);
+      for (const federation of world.factions?.factions ?? []) {
+        if (!isFederation(federation)) continue;
+        const capital = world.nations.find((nation) => nation.id === federation.leaderId);
+        const center = capital && mesoById.get(capital.capitalMesoId)?.center;
+        if (!center) continue;
+        const marker = new Text(tr("mapFederalCapital"), new TextStyle({ fontFamily: "Georgia, serif", fontSize: 11, fontWeight: "600", fill: 0xf3d98b,
+          align: "center", stroke: 0x132237, strokeThickness: 3, letterSpacing: 0.5 }));
+        marker.anchor.set(0.5, 0);
+        marker.position.set(center.x, center.y + 8);
+        marker.resolution = 2; marker.eventMode = "none";
+        labels.addChild(marker);
+        labelPriority.set(marker, 5000);
       }
     }
     const zoom = renderer.worldContainer.scale.x;
