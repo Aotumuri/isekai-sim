@@ -102,3 +102,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 70 | **Climate badge**: the top bar shows a blue "Little ice age" or amber "Warm era" badge while a non-temperate climate era lasts. | done |
 | 71 | **Fewer holy wars**: the yearly holy-war chance per tense faith border is cut by a quarter (motive x 9% instead of x 12%), after seed 33 showed 47 holy wars in 100 years. | done |
 | 72 | **Pilgrimages**: believers travel to a holy city held by a friendly foreign nation; the host earns cash and relations warm, with a pale-gold arrow on the map (event-marks overlay, legend row). | done |
+| 73 | **Resistance pledges** (from the user's idea): an outmatched defender that has lost land may vow to fight to the last, steeling its government against peace terms (+30 resolve) and rallying its people (unrest -8); white double ring on its capital, banner headline. | done |

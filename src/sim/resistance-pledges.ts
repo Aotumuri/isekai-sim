@@ -1,0 +1,76 @@
+// Fight to the last: a smaller defender that is losing ground may pledge total resistance, steeling its government against peace terms for as long as the war lasts.
+import { getDomesticUnrest } from "./domestic-unrest";
+import { isNationActive } from "./nation-active";
+import { getNationName, identityHash } from "./nation-identity";
+import { recordEventMark } from "./outbreaks";
+import { hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
+import { getOwnerByMesoId } from "./world-cache";
+import type { NationId } from "../worldgen/nation";
+import type { WarId } from "./war-state";
+import type { WorldState } from "./world-state";
+
+/** One pledge of total resistance, kept until its war ends. */
+export interface ResistancePledge {
+  warId: WarId;
+  /** The pledging nation, or null when the defender considered it and chose not to. */
+  nationId: NationId | null;
+  enemyId: NationId;
+}
+
+/** Extra resolve (against peace terms) a pledging government has. */
+export const RESISTANCE_RESOLVE = 30;
+
+/** Unrest the pledge calms in the people, who rally to the flag. */
+export const RESISTANCE_RALLY_RELIEF = 8;
+
+/** How many times larger the aggressor must be, at least, for the defender to see its cause as desperate. */
+export const RESISTANCE_SIZE_RATIO = 1.4;
+
+/** Chance (percent) that a desperate defender makes the pledge. */
+export const RESISTANCE_PERCENT = 70;
+
+/**
+ * Returns the resolve bonus a nation's pledge gives against one enemy.
+ *
+ * @param world World to read.
+ * @param nationId Nation weighing peace terms.
+ * @param enemyId Nation that proposed them.
+ * @returns RESISTANCE_RESOLVE when the nation pledged against that enemy, otherwise zero.
+ */
+export function getResistanceResolve(world: WorldState, nationId: NationId, enemyId: NationId): number {
+  return world.resistancePledges?.some((pledge) => pledge.nationId === nationId && pledge.enemyId === enemyId) ? RESISTANCE_RESOLVE : 0;
+}
+
+/**
+ * Drops pledges of ended wars and lets desperate defenders pledge total resistance.
+ *
+ * @param world World to update.
+ */
+export function updateResistancePledges(world: WorldState): void {
+  if (!hasPoliticalTurbulence(world) || world.time.slowTick === 0) return;
+  const pledges = world.resistancePledges ??= [];
+  const open = new Set(world.wars.map((war) => war.id));
+  for (let index = pledges.length - 1; index >= 0; index--) if (!open.has(pledges[index]!.warId)) pledges.splice(index, 1);
+  if (!world.wars.length) return;
+  const owners = getOwnerByMesoId(world), seed = world.worldSeed ?? 0;
+  for (const war of world.wars) {
+    const defender = world.nations.find((nation) => nation.id === war.defenderId), aggressor = world.nations.find((nation) => nation.id === war.aggressorId);
+    if (!defender || !aggressor || !isNationActive(defender) || !isNationActive(aggressor)) continue;
+    if (pledges.some((pledge) => pledge.warId === war.id)) continue;
+    if (aggressor.macroRegionIds.length < defender.macroRegionIds.length * RESISTANCE_SIZE_RATIO) continue;
+    const lostDistrict = [...world.occupation.mesoById].some(([id, occupier]) => occupier === aggressor.id && owners.get(id) === defender.id);
+    if (!lostDistrict) continue;
+    // Decided once, the first time the defender is both outmatched and losing ground.
+    if (identityHash(`${seed}:resist:${war.id}`) % 100 >= RESISTANCE_PERCENT) {
+      pledges.push({ warId: war.id, nationId: null, enemyId: aggressor.id });
+      continue;
+    }
+    pledges.push({ warId: war.id, nationId: defender.id, enemyId: aggressor.id });
+    world.resistancePledgeCount = (world.resistancePledgeCount ?? 0) + 1;
+    const unrest = getDomesticUnrest(world, defender.id);
+    unrest.pressure = Math.max(0, unrest.pressure - RESISTANCE_RALLY_RELIEF);
+    recordEventMark(world, { kind: "resist", fromId: defender.capitalMesoId });
+    recordSimulationEvent(world, { category: "military", nationIds: [defender.id, aggressor.id],
+      message: `Resistance pledge: ${getNationName(world, defender.id)} vows to fight to the last against ${getNationName(world, aggressor.id)}.` });
+  }
+}

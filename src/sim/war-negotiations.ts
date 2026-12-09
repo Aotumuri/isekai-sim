@@ -1,4 +1,5 @@
 import { razeConqueredCities } from "./razed-cities";
+import { getResistanceResolve } from "./resistance-pledges";
 import { DEFAULT_TRUCE_DAYS, EXTENDED_PEACE_DAYS, MAX_TRUCE_DAYS } from "./diplomatic-time";
 import { getWarTerritorialDemand } from "./territorial-claim-objective";
 import { isPeaceNegotiationMature } from "./peace-maturity";
@@ -330,7 +331,7 @@ export function assessPeaceOffer(world: WorldState, recipient: NationId, propose
   const paymentCost = (weaponsShare + resourceShare) * 25;
   const paymentBenefit = Math.min(18, terms.offeredWeapons * 0.5);
   const disposition = character.doctrine === "merchant" || character.doctrine === "isolationist" ? 12 : character.doctrine === "pragmatist" ? 8 : character.cooperation * 7;
-  const resolve = 45 + (isFightOnGovernment(world, recipient) ? 35 : character.aggression * 8) + Math.max(0, advantage) * 25;
+  const resolve = 45 + (isFightOnGovernment(world, recipient) ? 35 : character.aggression * 8) + Math.max(0, advantage) * 25 + getResistanceResolve(world, recipient, proposer);
   // Replacements can restore combat strength, but they do not erase past casualties.
   const casualties = getWarCasualties(war, recipient);
   const politicalInvestment = Math.min(40, casualties / Math.max(1_000, negotiation.openingPower.get(recipient) ?? 0) * 45);

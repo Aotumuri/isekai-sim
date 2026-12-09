@@ -241,6 +241,14 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
       }
       continue;
     }
+    if (mark.kind === "resist") {
+      // A white double ring with a bar: a government that will not yield.
+      graphics.lineStyle(3 * boost, 0xffffff, 0.9 * (1 - age));
+      graphics.drawCircle(from.x, from.y, 14 * boost);
+      graphics.drawCircle(from.x, from.y, 21 * boost);
+      graphics.moveTo(from.x - 7 * boost, from.y); graphics.lineTo(from.x + 7 * boost, from.y);
+      continue;
+    }
     if (mark.kind === "famine") {
       // A withered brown ring with an X: hunger has taken hold of the capital.
       graphics.lineStyle(3 * boost, 0x9a6a2a, 0.85 * (1 - age));

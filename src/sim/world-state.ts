@@ -117,6 +117,9 @@ export interface WorldState {
   /** Arms races between tense neighbours. */
   climateEra?: import("./climate").ClimateEra;
   borderAmbitionYear?: number;
+  resistancePledges?: import("./resistance-pledges").ResistancePledge[];
+  /** Resistance pledges made so far, for diagnostics. */
+  resistancePledgeCount?: number;
   pilgrimageYear?: number;
   /** Pilgrimages made so far, for diagnostics. */
   pilgrimageCount?: number;
