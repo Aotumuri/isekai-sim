@@ -157,6 +157,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "mercenary-founded": "解散した兵士たちから、傭兵団{0}が結成された。",
     "mercenary-hired": "{0}は{1}との戦いのため傭兵団{2}を雇った。",
     "mercenary-defected": "{1}に報酬を払われなかった傭兵団{2}は、{0}に寝返った。",
+    "mercenary-bandits": "職を失った傭兵団{1}は野盗と化し、{0}の地を荒らし回った。",
     "mercenary-plunder": "報酬を得られなかった傭兵団{1}は{0}の地を略奪して去った。",
     "mercenary-destroyed": "傭兵団{1}は{0}のために戦い、壊滅した。",
     "customs-union": "{0}と{1}は関税同盟を結び、通行料なしで交易するようになった。",

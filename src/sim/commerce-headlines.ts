@@ -1,7 +1,7 @@
 // Declares the chronicle headline kinds of the commerce systems and renders their English text from display names.
 
 /** Chronicle kinds produced by the commerce systems. */
-export const COMMERCE_HEADLINE_KINDS = ["price-surge", "price-crash", "hub-rose", "hub-faded", "hub-captured", "toll-hike", "blockade-began", "blockade-lifted", "trade-embargo", "economic-boom", "depression", "world-depression", "world-boom", "guild-founded", "guild-moved", "guild-dissolved", "guild-loan", "guild-default", "guild-lobby", "mercenary-founded", "mercenary-hired", "mercenary-defected", "mercenary-plunder", "mercenary-destroyed", "shipment-raided", "customs-union", "customs-union-ended", "state-bankruptcy", "war-loan", "loan-default", "trade-fair"] as const;
+export const COMMERCE_HEADLINE_KINDS = ["price-surge", "mercenary-bandits", "price-crash", "hub-rose", "hub-faded", "hub-captured", "toll-hike", "blockade-began", "blockade-lifted", "trade-embargo", "economic-boom", "depression", "world-depression", "world-boom", "guild-founded", "guild-moved", "guild-dissolved", "guild-loan", "guild-default", "guild-lobby", "mercenary-founded", "mercenary-hired", "mercenary-defected", "mercenary-plunder", "mercenary-destroyed", "shipment-raided", "customs-union", "customs-union-ended", "state-bankruptcy", "war-loan", "loan-default", "trade-fair"] as const;
 
 /** Commerce headline kinds that deserve a toast banner. */
 export const COMMERCE_MAJOR_KINDS: readonly string[] = ["hub-rose", "blockade-began", "world-depression", "world-boom", "mercenary-defected"];
@@ -32,6 +32,7 @@ const TEMPLATES: Readonly<Record<(typeof COMMERCE_HEADLINE_KINDS)[number], (n: r
   "mercenary-hired": (n) => `${n[0]} hired the ${n[2]} Company against ${n[1]}.`,
   "mercenary-defected": (n) => `The ${n[2]} Company, unpaid by ${n[1]}, switched sides to ${n[0]}.`,
   "mercenary-plunder": (n) => `The unpaid ${n[1]} Company plundered the lands of ${n[0]} and left.`,
+  "mercenary-bandits": (n) => `The idle ${n[1]} Company turned bandit and plundered the lands of ${n[0]}.`,
   "customs-union": (n) => `${n[0]} and ${n[1]} formed a customs union and trade toll-free.`,
   "customs-union-ended": (n) => `The customs union of ${n[0]} and ${n[1]} collapsed.`,
   "state-bankruptcy": (n) => `${n[0]} went bankrupt; unpaid soldiers desert and unrest spreads.`,

@@ -13,7 +13,7 @@ import { getDomesticUnrest } from "../../src/sim/domestic-unrest";
 import { getRevenueFactor, updateEconomicCycles } from "../../src/sim/economic-cycles";
 import type { TradeDeal } from "../../src/sim/international-trade";
 import { getTradeValue, updateMarketPrices } from "../../src/sim/market-prices";
-import { reinforceWithMercenaries, updateMercenaries } from "../../src/sim/mercenaries";
+import { BANDIT_IDLE_YEARS, reinforceWithMercenaries, updateMercenaries } from "../../src/sim/mercenaries";
 import { GUILD_FOUND_TRAFFIC, getNationGuild, updateMerchantGuilds } from "../../src/sim/merchant-guilds";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { DISPUTE_EMBARGO_DURATION, EMBARGO_GRIEVANCE, joinTradeWar, updateTradeDisputes } from "../../src/sim/trade-disputes";
@@ -141,6 +141,21 @@ test("other nations squeezed by the same toll-taker may join a trade war against
   const joined = world.wars.find((war) => [war.nationAId, war.nationBId].includes(c.id) && [war.nationAId, war.nationBId].includes(a.id));
   assert(joined, "a resentful payer should eventually join");
   assert.equal(joined.cause, "trade-dispute");
+});
+
+test("a free company idle for years turns bandit, plunders a nation and disbands", () => {
+  const { world } = scene();
+  const state = getCommerceState(world);
+  const company: MercenaryCompany = { id: "company-idle", name: "Idlen", strength: 3, fame: 0, contractEndsSlowTick: 0, wage: 10, unpaidYears: 0, foundedSlowTick: 0 };
+  state.companies.push(company);
+  const before = world.nations.reduce((sum, nation) => sum + (nation.treasury?.balance ?? 0), 0);
+  for (let year = 1; year <= BANDIT_IDLE_YEARS + 60 && state.companies.includes(company); year++) {
+    world.time.slowTick = COMMERCE_YEAR * year;
+    updateMercenaries(world);
+  }
+  assert(!state.companies.includes(company), "the idle company should eventually turn bandit");
+  assert((world.events ?? []).some((event) => event.headline?.kind === "mercenary-bandits"));
+  assert(world.nations.reduce((sum, nation) => sum + (nation.treasury?.balance ?? 0), 0) < before);
 });
 
 test("depressions cut revenue and raise unrest while booms do the opposite", () => {

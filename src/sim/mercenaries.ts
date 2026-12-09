@@ -76,6 +76,7 @@ export function updateMercenaries(world: WorldState): void {
       recordCommerceHeadline(world, "mercenary-destroyed", [employer.id], [company.name], `The ${company.name} Company was destroyed fighting for ${employer.id}.`);
     } else if (world.time.slowTick >= company.contractEndsSlowTick) delete company.employerId;
   }
+  turnIdleCompaniesToBanditry(world, activeIds);
   const cap = 2 + Math.floor(activeIds.size / 8);
   if (world.wars.length > 0 && state.companies.length < cap && drawUnit(world, `formcompany:${world.time.slowTick}`) < FORMATION_CHANCE) {
     const strength = 2 + Math.floor(drawUnit(world, `companystrength:${state.nextCompany}`) * 6);
@@ -85,6 +86,29 @@ export function updateMercenaries(world: WorldState): void {
     recordCommerceHeadline(world, "mercenary-founded", [], [company.name], `A free company, the ${company.name} Company, formed from disbanded soldiers.`);
   }
   hireCompanies(world);
+}
+
+/** Years without work after which a free company may turn to banditry, and the chance each year after. */
+export const BANDIT_IDLE_YEARS = 3;
+export const BANDIT_CHANCE = 0.4;
+
+/** Unrest a bandit raid adds, and the share of the treasury it carries off. */
+export const BANDIT_UNREST = 8;
+export const BANDIT_LOOT_SHARE = 0.08;
+
+function turnIdleCompaniesToBanditry(world: WorldState, activeIds: Set<NationId>): void {
+  const state = getCommerceState(world);
+  const victims = world.nations.filter((nation) => activeIds.has(nation.id)).sort((a, b) => (a.id < b.id ? -1 : 1));
+  for (const company of [...state.companies]) {
+    if (company.employerId) { company.idleYears = 0; continue; }
+    company.idleYears = (company.idleYears ?? 0) + 1;
+    if (company.idleYears < BANDIT_IDLE_YEARS || !victims.length || drawUnit(world, `bandits:${company.id}:${world.time.slowTick}`) >= BANDIT_CHANCE) continue;
+    const victim = victims[Math.floor(drawUnit(world, `banditvictim:${company.id}:${world.time.slowTick}`) * victims.length)]!;
+    state.companies.splice(state.companies.indexOf(company), 1);
+    if (victim.treasury) victim.treasury.balance *= 1 - BANDIT_LOOT_SHARE;
+    if (hasPoliticalTurbulence(world)) { const unrest = getDomesticUnrest(world, victim.id); unrest.pressure = Math.min(100, unrest.pressure + BANDIT_UNREST); }
+    recordCommerceHeadline(world, "mercenary-bandits", [victim.id], [company.name], `The idle ${company.name} Company turned bandit and plundered the lands of ${victim.id}.`);
+  }
 }
 
 function betrayEmployer(world: WorldState, company: MercenaryCompany, employerId: NationId, enemies: NationId[], activeIds: Set<NationId>): void {

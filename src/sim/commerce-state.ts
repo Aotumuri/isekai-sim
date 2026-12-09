@@ -90,6 +90,8 @@ export interface MercenaryCompany {
   /** Cash paid per commerce year. */
   wage: number;
   unpaidYears: number;
+  /** Years spent without an employer. */
+  idleYears?: number;
   foundedSlowTick: number;
 }
 
