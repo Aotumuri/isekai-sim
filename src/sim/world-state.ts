@@ -229,6 +229,10 @@ export interface WorldState {
   lastOmenYear?: number;
   /** Year of the last solar eclipse. */
   lastEclipseYear?: number;
+  /** Year of the last amnesty check. */
+  amnestyYear?: number;
+  /** Amnesties granted so far. */
+  amnestyCount?: number;
   /** Year of the last peace-anniversary check. */
   anniversaryYear?: number;
   /** Peace anniversaries celebrated so far. */
