@@ -55,3 +55,5 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 33 | **Plague contagion**: epidemics cross borders into neighbours, more gently. | done |
 | 34 | **Hunger raids**: starving nations raid well-fed neighbours. | done |
 | 35 | **Long reigns end badly**: the death of a ruler after thirty years or more unsettles the realm. | done |
+| 36 | **General's ambition**: three famous victories within fifteen years make an army's favourite eye the throne (unrest). | done |
+| 37 | **Winter campaign**: land units camped on foreign soil lose 4% of their men each winter. | done |

@@ -74,3 +74,5 @@ A quarter of the kingdoms and empires (seeded per nation, `isElectiveMonarchy` i
 - **Plague contagion**: each new epidemic has a 30% chance per neighbouring nation to cross the border, where it kills half as many people; a spread epidemic does not spread again (`src/sim/contagion.ts`).
 - **War aftermath and named treaties**: when a war that lasted at least two years ends, the side that gained more land loses 8 unrest and the other gains 12, and a `Treaty of <place>` entry records it (`src/sim/war-aftermath.ts`). A famous battle also shifts 4 unrest from the side that lost fewer soldiers to the other.
 - **Long reigns end badly**: when a ruler who reigned 30 years or more dies, the nation gains 10 unrest and a `Long reign ends` entry is recorded.
+- **General's ambition**: a nation that wins three famous battles within 15 years gains 10 unrest and a `General's ambition` entry.
+- **Winter campaign**: on the first slow tick of each winter, land units standing on foreign soil lose 4% of their manpower, and the worst-hit nation (400 or more lost) is noted (`src/sim/winter-attrition.ts`).
