@@ -115,3 +115,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 83 | **Wildfires**: drought years can set a district ablaze (8% of its people lost, fire mark on the map). | done |
 | 84 | **Baby boom**: a long world peace also grows every district's population by 3%. | done |
 | 85 | **Brain drain**: scholars and artists flee turbulent nations for calm friendly ones, moving their prestige with them. | done |
+| 86 | **Phoenix cities**: a rich nation at peace rebuilds a city on a ruined capital it owns. | done |

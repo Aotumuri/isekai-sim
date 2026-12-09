@@ -133,6 +133,10 @@ export interface WorldState {
   /** Grand Games held so far, for diagnostics. */
   gamesCount?: number;
   harborYear?: number;
+  /** Year of the last phoenix-city check. */
+  phoenixYear?: number;
+  /** Ruined capitals rebuilt so far. */
+  phoenixCount?: number;
   /** Harbors founded so far, for diagnostics. */
   harborCount?: number;
   scorchedYear?: number;

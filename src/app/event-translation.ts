@@ -65,6 +65,7 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Mutiny in A: unpaid troops refuse to march.", pattern: /^Mutiny in (.+?): unpaid troops refuse to march\.$/, ja: "反乱：$1の軍で、給料の出ない兵が行軍を拒んだ。" },
   { sample: "Mutiny in A: war-weary troops refuse to march.", pattern: /^Mutiny in (.+?): war-weary troops refuse to march\.$/, ja: "反乱：$1の軍で、戦争に疲れた兵が行軍を拒んだ。" },
   { sample: "Scorched earth: A burns Korvel rather than leave it to B.", pattern: /^Scorched earth: (.+?) burns (.+?) rather than leave it to (.+?)\.$/, ja: "焦土作戦：$1は$2を$3に渡すくらいなら、と焼き払った。" },
+  { sample: "Phoenix city: A rebuilds Korvel from the ruins.", pattern: /^Phoenix city: (.+?) rebuilds (.+?) from the ruins\.$/, ja: "不死鳥の都市：$1が廃墟から$2を再建した。" },
   { sample: "Harbor founded: A raises the port of Korvel.", pattern: /^Harbor founded: (.+?) raises the port of (.+?)\.$/, ja: "港の建設：$1が$2に港を築いた。" },
   { sample: "Arms for the resistance: A ships weapons to B.", pattern: /^Arms for the resistance: (.+?) ships weapons to (.+?)\.$/, ja: "抵抗への武器支援：$1が$2へ武器を送った。" },
   { sample: "Grand Games: A hosts a festival for B, C.", pattern: /^Grand Games: (.+?) hosts a festival for (.+?)\.$/, ja: "大祭典：$1が$2を招いて祭典を催した。" },
