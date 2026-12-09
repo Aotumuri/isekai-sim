@@ -229,6 +229,10 @@ export interface WorldState {
   lastOmenYear?: number;
   /** Year of the last solar eclipse. */
   lastEclipseYear?: number;
+  /** Year of the last peace-anniversary check. */
+  anniversaryYear?: number;
+  /** Peace anniversaries celebrated so far. */
+  anniversaryCount?: number;
   lastProductionSlowTick?: number;
   irrigatedDistricts?: Set<MesoRegionId>;
   agriculturalLand?: Map<MesoRegionId, AgriculturalLand>;

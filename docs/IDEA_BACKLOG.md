@@ -120,3 +120,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 88 | **Tsunamis**: an earthquake can send the sea over one coastal district (10% of its people lost, map mark). | done |
 | 89 | **Great walls**: the richer side of an eternal rivalry pays 400 for a wall that cools their tension every year; drawn as a grey bar on the rivalry line. | done |
 | 90 | **Solar eclipses**: in 2% of years the sun goes dark and every relation with tension 30+ cools by 12. | done |
+| 91 | **Peace anniversaries**: thirty years after two nations' last war, if they like each other, they celebrate (+6 opinion, treaty arrow). | done |
