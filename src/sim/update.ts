@@ -24,6 +24,7 @@ import { updateScorchedEarth } from "./scorched-earth";
 import { updateHarbors } from "./harbors";
 import { updateGrandGames } from "./grand-games";
 import { updateWarLoans } from "./war-loans";
+import { updateWildfires } from "./wildfires";
 import { updateBorderAmbition } from "./border-ambition";
 import { updatePeakTerritory } from "./peak-territory";
 import { updateFreeCities } from "./free-cities";
@@ -348,6 +349,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   updateHarbors(world);
   updateGrandGames(world);
   updateWarLoans(world);
+  updateWildfires(world);
   updateBorderAmbition(world);
   updatePeakTerritory(world);
   updateFreeCities(world);
