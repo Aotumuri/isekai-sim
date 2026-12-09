@@ -9,8 +9,8 @@ import { getOwnerByMesoId } from "./world-cache";
 import type { WorldState } from "./world-state";
 
 /** Yearly chance (percent) that an occupied district rises, without and with a resistance pledge. */
-export const PARTISAN_PERCENT = 3;
-export const PLEDGED_PARTISAN_PERCENT = 12;
+export const PARTISAN_PERCENT = 2;
+export const PLEDGED_PARTISAN_PERCENT = 8;
 
 /** Most districts liberated by partisans in one year across the world. */
 export const MAX_LIBERATIONS_PER_YEAR = 2;
