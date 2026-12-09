@@ -49,6 +49,8 @@ A busy hub founds a guild (`guild-founded`). The guild's wealth grows with traff
 
 While wars rage, free companies form (`mercenary-founded`). A nation that is outgunned by its enemies and can afford the wage hires one for three years (`mercenary-hired`); every quarter the company refills the weakest land units of its employer. It costs its wage each year and may lose strength in war (`mercenary-destroyed`). An unpaid company switches to a richer enemy (`mercenary-defected`) or plunders its employer and leaves (`mercenary-plunder`).
 
+A company that stays without an employer for 3 years has a 40% yearly chance to turn bandit (`mercenary-bandits`): it disbands, a random nation loses 8% of its treasury and gains 8 unrest.
+
 ## Customs unions
 
 Trading partners with a decayed trade volume of 150 or more and opinion of 40 or more form a customs union with a 25% yearly chance (`customs-union`): hub tolls between them are waived. The union ends (`customs-union-ended`) in war, under an embargo or when opinion falls below 0.
