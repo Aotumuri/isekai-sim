@@ -519,3 +519,16 @@ test("short wars are not given a name", () => {
   observeChronicle(world, chronicle);
   assert.equal(chronicle.entries.some((entry) => entry.kind === "war-remembered"), false);
 });
+
+test("coups, famous battles and eternal rivalries enter the chronicle as their own kinds", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const id = world.nations[0]!.id;
+  world.events = [
+    { tick: 5, category: "politics", nationIds: [id], message: "Coup in A: General X seized power from Y." },
+    { tick: 5, category: "military", nationIds: [id], message: "Battle of Korvel: A and B lose 1500 soldiers in a single clash." },
+    { tick: 5, category: "diplomacy", nationIds: [id], message: "Eternal rivalry: A and B, after 2 wars, become sworn rivals." }];
+  observeChronicle(world, chronicle);
+  for (const kind of ["coup", "famous-battle", "eternal-rivalry"]) assert.equal(chronicle.entries.filter((entry) => entry.kind === kind).length, 1, kind);
+});
