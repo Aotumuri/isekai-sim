@@ -24,8 +24,24 @@ export function getRevolutionRisk(world: WorldState, id: NationId): number {
   if (!item || world.time.slowTick < item.cooldownUntilSlowTick) return 0;
   return Math.min(1, Math.max(item.pressure / 100, item.lowSupportSlowTicks / WORLD_BALANCE.war.civilWar.minimumCrisisSlowTicks * 0.8));
 }
+/** Share of the world's land above which a nation is overstretched, and the unrest per slow tick for each unit of share above it. */
+export const OVERSTRETCH_SHARE = 0.4;
+export const OVERSTRETCH_UNREST = 6;
+
+/**
+ * Returns the unrest per slow tick a nation suffers from holding too large a share of the world.
+ *
+ * @param nationLand Regions the nation holds.
+ * @param worldLand Regions held by every active nation.
+ * @returns Zero below the overstretch share.
+ */
+export function getOverstretchUnrest(nationLand: number, worldLand: number): number {
+  return worldLand > 0 ? Math.max(0, nationLand / worldLand - OVERSTRETCH_SHARE) * OVERSTRETCH_UNREST : 0;
+}
+
 export function updateDomesticUnrest(world: WorldState): void {
   const balance = WORLD_BALANCE.war.civilWar;
+  const worldLand = hasPoliticalTurbulence(world) ? world.nations.reduce((sum, nation) => sum + (isNationActive(nation) ? nation.macroRegionIds.length : 0), 0) : 0;
   for (const nation of world.nations) {
     const item = getDomesticUnrest(world, nation.id), previousTick = item.lastSlowTick, elapsed = Math.max(0, world.time.slowTick - previousTick);
     item.lastSlowTick = world.time.slowTick;
@@ -44,7 +60,7 @@ export function updateDomesticUnrest(world: WorldState): void {
     const active = isNationActive(nation);
     if (active) {
       item.pressure += elapsed * taxUnrestPerTick(nation.treasury);
-      if (hasPoliticalTurbulence(world)) item.pressure += elapsed * getGovernanceUnrest(nation);
+      if (hasPoliticalTurbulence(world)) item.pressure += elapsed * (getGovernanceUnrest(nation) + getOverstretchUnrest(nation.macroRegionIds.length, worldLand));
       if (hasPoliticalTurbulence(world) && (nation.politics?.suppression?.until ?? 0) > world.time.slowTick) {
         item.pressure += elapsed * 1.05;
       }

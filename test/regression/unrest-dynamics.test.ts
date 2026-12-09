@@ -1,7 +1,7 @@
 // Verifies revolutionary waves across borders and monarchs' pre-emptive reforms.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getDomesticUnrest, REVOLUTIONARY_WAVE_UNREST, spreadRevolutionaryWave } from "../../src/sim/domestic-unrest";
+import { getDomesticUnrest, getOverstretchUnrest, REVOLUTIONARY_WAVE_UNREST, spreadRevolutionaryWave } from "../../src/sim/domestic-unrest";
 import { installSubjectGovernment } from "../../src/sim/subject-governments";
 import { checkReform, installHeir, REFORM_MAX_UNREST, REFORM_MIN_UNREST, VASSAL_EMBOLDEN_UNREST } from "../../src/sim/rulers";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
@@ -56,4 +56,11 @@ test("a disputed succession in an overlord raises unrest in its vassals", () => 
   installHeir(world, overlord!, 10, 100);
   assert(getDomesticUnrest(world, vassal!.id).pressure >= VASSAL_EMBOLDEN_UNREST);
   assert(world.events!.some((event) => event.message.startsWith("Vassals stir: ")));
+});
+
+test("only nations holding more than their share of the world are overstretched", () => {
+  assert.equal(getOverstretchUnrest(30, 100), 0);
+  assert.equal(getOverstretchUnrest(40, 100), 0);
+  assert(getOverstretchUnrest(70, 100) > getOverstretchUnrest(50, 100));
+  assert.equal(getOverstretchUnrest(10, 0), 0);
 });

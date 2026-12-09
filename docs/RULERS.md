@@ -62,3 +62,4 @@ A hereditary nation has a ruling house (`nation.dynasty`). A disputed succession
 - **Revolutionary wave**: when a revolution founds a new nation, every neighbor of the parent and of the rebels gains 12 unrest and a `revolutionary-wave` entry is recorded.
 - **Reform**: each year a monarchy whose unrest is between 50 and 80 has a 6% chance that the ruler concedes reforms (−25 unrest); 40% of those reforms grant a constitution and the monarchy becomes a republic.
 - **Vassals stir**: a disputed succession or a child ruler adds 20 unrest to each of the overlord's subjects.
+- **Imperial overstretch**: with political turbulence on, a nation holding more than 40% of the world's land gains unrest each slow tick in proportion to the excess (`getOverstretchUnrest`). A long observation of four 80-year small worlds showed the churn rise (18–21 nations created instead of 6–10) while the world still settles into 2–3 powers, so it neither collapses nor stagnates.

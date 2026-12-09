@@ -41,7 +41,7 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 24 | **Pre-emptive reform**: a monarch facing a restless realm concedes rights, or grants a constitution that turns the monarchy into a republic. | done |
 | 25 | **Vassals stir**: a disputed succession or child ruler in an overlord raises unrest in its subjects, feeding existing uprisings. | done |
 | 26 | **Arms race**: neighbors with rising tension raise military output, which raises tension further. | idea |
-| 27 | **Imperial overstretch**: a hegemon's unrest grows with its size and number of fronts. | idea |
+| 27 | **Imperial overstretch**: a hegemon's unrest grows with its size and number of fronts. | done |
 | 28 | **Refugee bargains**: asylum offers trade influence for opinion between neighbors. | idea |
 | 29 | **Free companies**: after a long war, disbanded armies turn to banditry in poor districts. | idea |
 | 30 | **Trade-route wars**: a blockade of a trade hub triggers its partners to join the war. | idea |
