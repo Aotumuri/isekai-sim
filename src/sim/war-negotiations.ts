@@ -1,5 +1,6 @@
 import { razeConqueredCities } from "./razed-cities";
 import { holdVictoryParade } from "./victory-parades";
+import { swearRevengeVow } from "./revenge-vows";
 import { getResistanceResolve } from "./resistance-pledges";
 import { DEFAULT_TRUCE_DAYS, EXTENDED_PEACE_DAYS, MAX_TRUCE_DAYS } from "./diplomatic-time";
 import { getWarTerritorialDemand } from "./territorial-claim-objective";
@@ -393,6 +394,7 @@ export function acceptPeaceOffer(world: WorldState, recipient: NationId, propose
   // Victors sometimes burn the cities they take.
   if (!localPlan && terms.demandedRegionIds.length) razeConqueredCities(world, proposer, terms.demandedRegionIds);
   if (!localPlan && terms.demandedRegionIds.length) holdVictoryParade(world, proposer, recipient, terms.demandedRegionIds.length);
+  if (!localPlan && terms.demandedRegionIds.length) swearRevengeVow(world, recipient, proposer, terms.demandedRegionIds.length);
   // A humiliating peace shakes the loser's government in proportion to the land it gave up.
   if (terms.demandedRegionIds.length && !terms.localSubject) {
     const unrest = getDomesticUnrest(world, recipient);

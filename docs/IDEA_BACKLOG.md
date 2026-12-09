@@ -125,3 +125,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 93 | **Buried hoards**: the owner of a standing ruin has a 5% yearly chance to unearth a hoard worth 120 cash. | done |
 | 94 | **Harvest festivals**: a nation with a bumper harvest has a 40% chance to feast, easing unrest by 6. | done |
 | 95 | **Victory parades**: a victor that takes 3+ districts in a peace settlement parades through its capital (unrest -8, golden ring). | done |
+| 96 | **Revenge vows**: a nation forced to give up 3+ districts swears revenge (grievance +12 toward the victor, white resistance ring). | done |

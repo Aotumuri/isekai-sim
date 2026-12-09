@@ -75,6 +75,7 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Buried hoard: A unearths a treasure in the ruins of Korvel.", pattern: /^Buried hoard: (.+?) unearths a treasure in the ruins of (.+?)\.$/, ja: "埋もれた財宝：$1が$2の廃墟で財宝を掘り当てた。" },
   { sample: "Harvest festival: A feasts on a bumper harvest.", pattern: /^Harvest festival: (.+?) feasts on a bumper harvest\.$/, ja: "収穫祭：$1が豊作を祝って宴を開いた。" },
   { sample: "Victory parade: A marches through its capital after taking 3 districts from B.", pattern: /^Victory parade: (.+?) marches through its capital after taking (\d+) districts from (.+?)\.$/, ja: "凱旋式：$1が$3から$2地区を得て、首都で凱旋行進を行った。" },
+  { sample: "Revenge vow: A swears to win back its lost lands from B.", pattern: /^Revenge vow: (.+?) swears to win back its lost lands from (.+?)\.$/, ja: "復讐の誓い：$1が$2から失った土地を取り戻すと誓った。" },
   { sample: "Harbor founded: A raises the port of Korvel.", pattern: /^Harbor founded: (.+?) raises the port of (.+?)\.$/, ja: "港の建設：$1が$2に港を築いた。" },
   { sample: "Arms for the resistance: A ships weapons to B.", pattern: /^Arms for the resistance: (.+?) ships weapons to (.+?)\.$/, ja: "抵抗への武器支援：$1が$2へ武器を送った。" },
   { sample: "Grand Games: A hosts a festival for B, C.", pattern: /^Grand Games: (.+?) hosts a festival for (.+?)\.$/, ja: "大祭典：$1が$2を招いて祭典を催した。" },

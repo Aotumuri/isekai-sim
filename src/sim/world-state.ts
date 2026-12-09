@@ -231,6 +231,8 @@ export interface WorldState {
   lastEclipseYear?: number;
   /** Victory parades held so far. */
   paradeCount?: number;
+  /** Revenge vows sworn so far. */
+  vowCount?: number;
   /** Year of the last harvest-festival check. */
   festivalYear?: number;
   /** Harvest festivals held so far. */
