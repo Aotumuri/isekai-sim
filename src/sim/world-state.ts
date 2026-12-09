@@ -119,6 +119,9 @@ export interface WorldState {
   borderAmbitionYear?: number;
   /** Diagnostics: lengths in days of ended wars, with and without a resistance pledge. */
   warLengthStats?: { starts: Map<string, number>; pledgedDays: number[]; otherDays: number[] };
+  mutinyYear?: number;
+  /** Mutinies so far, for diagnostics. */
+  mutinyCount?: number;
   partisanYear?: number;
   /** Districts liberated by partisans so far, for diagnostics. */
   partisanCount?: number;
