@@ -129,3 +129,16 @@ test("dissolution shares the federal fund among the survivors", () => {
   assert.equal(a.treasury!.balance, 100);
   assert.equal(faction.federal, undefined);
 });
+
+test("the federal fund pays a war chest to a member at war", () => {
+  const { world, faction, a, b } = scene();
+  faction.federalSince = 0;
+  getFederalState(faction).fund = 100;
+  a.treasury!.balance = 0; b.treasury!.balance = 0;
+  world.wars.push({ nationAId: a.id, nationBId: "enemy" } as never);
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  review(world, 36);
+  observeChronicle(world, chronicle);
+  assert(chronicle.entries.some((entry) => entry.kind === "federal-mobilization" && entry.names.length === 2));
+});

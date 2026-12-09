@@ -226,7 +226,8 @@ export function getFactionDefenders(world: WorldState, nationId: NationId): Nati
 function callMembers(world: WorldState, war: WarState, principal: NationId, enemy: NationId, defensive: boolean): { id: NationId; forced: boolean }[] {
   const result = [{ id: principal, forced: false }], faction = getNationFaction(world, principal);
   if (!faction) return result;
-  const obligation = defensive ? faction.charter.defensiveObligation : faction.charter.offensiveObligation;
+  // Federations always defend a member state that is attacked.
+  const obligation = defensive ? (faction.federalSince !== undefined ? "mandatory" : faction.charter.defensiveObligation) : faction.charter.offensiveObligation;
   if (obligation === "none") return result;
   const state = getFactionState(world);
   for (const member of faction.memberIds) {

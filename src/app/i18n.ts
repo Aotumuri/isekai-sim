@@ -104,6 +104,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "federal-presidency": "{0}が{1}の議長国を引き継いだ。",
     "federal-act": "{0}の連邦議会が「{1}」を{2}対{3}で可決した。",
     "federal-reform": "{0}は{1}となった。",
+    "federal-mobilization": "{1}が{0}の戦費を連邦基金から支出した。",
     "federal-accession": "{0}が{1}に加盟した。",
     "abdication": "{0}の{1}が国内の不満を受けて退位した。",
     "recognition": "{0}は{2}に対抗し、離脱した{1}を国家として承認した。",

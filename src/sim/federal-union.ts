@@ -36,6 +36,8 @@ export const MAX_FEDERATION_SIZE = 6;
 export const ACCESSION_PERCENT = 15;
 /** Average opinion an outsider needs toward the members to accede. */
 export const ACCESSION_MIN_OPINION = 35;
+/** Cash the federal fund sends to a member at war each year. */
+export const WAR_CHEST_CASH = 25;
 /** Treasury cash below which a member pays no federal levy. */
 export const LEVY_FLOOR = 60;
 /** Unrest pressure added to a member each year while autonomy is crushed, and the autonomy under which it happens. */
@@ -185,6 +187,25 @@ function considerAccession(world: WorldState, faction: Faction): void {
 }
 
 /**
+ * Pays a war chest from the federal fund to every member state that is at war.
+ *
+ * @param world World to update.
+ * @param faction A federated faction.
+ * @param members Active members.
+ */
+function mobilizeFederalArmy(world: WorldState, faction: Faction, members: NationRuntime[]): void {
+  const federal = getFederalState(faction);
+  for (const member of members) {
+    if (federal.fund < WAR_CHEST_CASH || !member.treasury) continue;
+    if (!world.wars.some((war) => war.nationAId === member.id || war.nationBId === member.id)) continue;
+    federal.fund -= WAR_CHEST_CASH;
+    member.treasury.balance += WAR_CHEST_CASH;
+    recordSimulationEvent(world, { category: "politics", nationIds: [member.id],
+      message: `Federal mobilization: ${faction.name} funds the war effort of ${member.id}.` });
+  }
+}
+
+/**
  * Runs the yearly federal layer: levy, council, accession, resentment of centralism and confederal drift.
  *
  * @param world World to update.
@@ -194,6 +215,7 @@ function considerAccession(world: WorldState, faction: Faction): void {
 export function updateFederalUnion(world: WorldState, faction: Faction, members: NationRuntime[]): void {
   const federal = getFederalState(faction);
   collectLevy(members, federal);
+  mobilizeFederalArmy(world, faction, members);
   if (members.length >= 2) holdFederalCouncil(world, faction, members);
   if (federal.autonomy <= CENTRALISM_AUTONOMY) for (const member of members) {
     const unrest = world.domesticUnrest?.byNationId.get(member.id);

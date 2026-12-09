@@ -21,3 +21,4 @@ A federation is more than a label: it has a federal government above its member 
 - **Confederation.** At 70 autonomy or more the union is renamed "<leader> Confederation"; below 70 it becomes a Federation again (`federal-reform`).
 - **Accession.** A free, cooperative outsider that likes the members (average opinion 35+) accedes with a 15% yearly chance, up to six members (`federal-accession`).
 - **Map.** Borders between member states of one federation are drawn as a light-gold federal line over the national borders.
+- **Federal army.** A federation always defends an attacked member state (the defensive obligation is mandatory whatever the charter says), and each year the fund pays a 25-cash war chest to every member at war (`federal-mobilization`).
