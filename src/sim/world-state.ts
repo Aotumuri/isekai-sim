@@ -119,6 +119,9 @@ export interface WorldState {
   borderAmbitionYear?: number;
   /** Diagnostics: lengths in days of ended wars, with and without a resistance pledge. */
   warLengthStats?: { starts: Map<string, number>; pledgedDays: number[]; otherDays: number[] };
+  brainDrainYear?: number;
+  /** Great people who emigrated so far, for diagnostics. */
+  brainDrainCount?: number;
   wildfireYear?: number;
   /** Wildfires so far, for diagnostics. */
   wildfireCount?: number;
