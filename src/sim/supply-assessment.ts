@@ -168,6 +168,23 @@ export function getSupplySources(
   return nation && isNationActive(nation) ? [nation.capitalMesoId] : [];
 }
 
+/** Slow ticks between maritime re-plans while territory, occupation and buildings are unchanged. */
+const MARITIME_REPLAN_SLOW_TICKS = 3;
+
+const transportSignatureByWorld = new WeakMap<WorldState, string>();
+
+/** Summarizes which transports can currently sail, so a change forces an immediate re-plan. */
+function getTransportSignature(world: WorldState): string {
+  let sailing = 0;
+  let total = 0;
+  for (const unit of world.units) {
+    if (unit.type !== "TransportShip") continue;
+    total += 1;
+    if (unit.manpower > 0 && Number.isFinite(unit.moveTicksPerRegion)) sailing += 1;
+  }
+  return `${total}:${sailing}`;
+}
+
 export function updateSupplyAssessment(world: WorldState): void {
   const state = world.supplyAssessment;
   const startedAt = world.instrumentation ? performance.now() : 0;
@@ -198,12 +215,18 @@ export function updateSupplyAssessment(world: WorldState): void {
   }
 
   refreshStrengthDiagnostics(world);
-  propagateMaritimeSupply(
-    world,
-    previousComponentByCurrentId,
-    dirty,
-  );
-  refreshStrengthDiagnostics(world);
+  // With an unchanged map, maritime logistics are re-planned on a staggered cadence.
+  const transportSignature = getTransportSignature(world);
+  const transportsChanged = transportSignatureByWorld.get(world) !== transportSignature;
+  transportSignatureByWorld.set(world, transportSignature);
+  if (dirty || transportsChanged || world.time.slowTick % MARITIME_REPLAN_SLOW_TICKS === 0) {
+    propagateMaritimeSupply(
+      world,
+      previousComponentByCurrentId,
+      dirty,
+    );
+    refreshStrengthDiagnostics(world);
+  }
   state.version += 1;
   if (world.instrumentation) {
     world.instrumentation.recordDuration(
