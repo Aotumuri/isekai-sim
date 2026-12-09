@@ -45,6 +45,7 @@ import { updateFamousBattles } from "./famous-battles";
 import { updatePeaceAnniversaries } from "./peace-anniversaries";
 import { updateAmnesties } from "./amnesties";
 import { updateRuinTreasures } from "./ruin-treasures";
+import { updateHarvestFestivals } from "./harvest-festivals";
 import { updateSolarEclipses } from "./solar-eclipses";
 import { updateWorldOmens } from "./world-omens";
 import { updateBudgetPolicies } from "./budget-policy";
@@ -346,6 +347,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   updateGreatWorks(world);
   updateWorldOmens(world);
   updateSolarEclipses(world);
+  updateHarvestFestivals(world);
   updateRuinTreasures(world);
   updateAmnesties(world);
   updatePeaceAnniversaries(world);

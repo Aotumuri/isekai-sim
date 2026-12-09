@@ -73,6 +73,7 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Peace anniversary: A and B mark thirty years without war.", pattern: /^Peace anniversary: (.+?) and (.+?) mark thirty years without war\.$/, ja: "平和三十周年：$1と$2が戦争のない三十年を祝った。" },
   { sample: "Amnesty: A pardons its rebels to calm the people.", pattern: /^Amnesty: (.+?) pardons its rebels to calm the people\.$/, ja: "大赦：$1が反乱者を赦し、民心を鎮めた。" },
   { sample: "Buried hoard: A unearths a treasure in the ruins of Korvel.", pattern: /^Buried hoard: (.+?) unearths a treasure in the ruins of (.+?)\.$/, ja: "埋もれた財宝：$1が$2の廃墟で財宝を掘り当てた。" },
+  { sample: "Harvest festival: A feasts on a bumper harvest.", pattern: /^Harvest festival: (.+?) feasts on a bumper harvest\.$/, ja: "収穫祭：$1が豊作を祝って宴を開いた。" },
   { sample: "Harbor founded: A raises the port of Korvel.", pattern: /^Harbor founded: (.+?) raises the port of (.+?)\.$/, ja: "港の建設：$1が$2に港を築いた。" },
   { sample: "Arms for the resistance: A ships weapons to B.", pattern: /^Arms for the resistance: (.+?) ships weapons to (.+?)\.$/, ja: "抵抗への武器支援：$1が$2へ武器を送った。" },
   { sample: "Grand Games: A hosts a festival for B, C.", pattern: /^Grand Games: (.+?) hosts a festival for (.+?)\.$/, ja: "大祭典：$1が$2を招いて祭典を催した。" },
