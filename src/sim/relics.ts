@@ -1,7 +1,11 @@
 // Relics: some nations guard a sacred relic in their capital; whoever takes the capital carries the relic home and gains prestige.
+import { getRelation } from "./diplomacy";
 import { getDomesticUnrest } from "./domestic-unrest";
+import { getWeatherYear } from "./harvest-weather";
+import { isNationActive } from "./nation-active";
+import { recordEventMark } from "./outbreaks";
 import { getNationName, identityHash } from "./nation-identity";
-import { recordSimulationEvent } from "./simulation-settings";
+import { hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
 import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
@@ -57,4 +61,35 @@ export function captureRelics(world: WorldState, fallenId: NationId, conquerorId
       message: `Relic captured: ${getNationName(world, conquerorId)} carries off the ${name} of ${getNationName(world, origin)}.` });
   }
   return taken.length;
+}
+
+/** Yearly chance (percent) that a friendly holder returns a captured relic, and the opinion the gesture earns. */
+export const RELIC_RETURN_PERCENT = 4;
+export const RELIC_RETURN_MIN_OPINION = 20;
+export const RELIC_RETURN_OPINION = 15;
+
+/**
+ * Once a year lets holders who now like the relic's origin hand it back as a gift.
+ *
+ * @param world World to update.
+ */
+export function updateRelicReturns(world: WorldState): void {
+  if (!hasPoliticalTurbulence(world) || world.time.slowTick === 0 || !world.relicHolders?.size) return;
+  const year = getWeatherYear(world);
+  if (world.relicReturnYear === year) return;
+  world.relicReturnYear = year;
+  const seed = world.worldSeed ?? 0;
+  for (const [origin, holder] of [...world.relicHolders].sort(([x], [y]) => (x < y ? -1 : 1))) {
+    if (origin === holder) continue;
+    const origNation = world.nations.find((nation) => nation.id === origin), holdNation = world.nations.find((nation) => nation.id === holder);
+    if (!origNation || !holdNation || !isNationActive(origNation) || !isNationActive(holdNation)) continue;
+    const relation = getRelation(world, origin, holder);
+    if (relation.opinion < RELIC_RETURN_MIN_OPINION || identityHash(`${seed}:relic-return:${origin}:${year}`) % 100 >= RELIC_RETURN_PERCENT) continue;
+    world.relicHolders.set(origin, origin);
+    relation.opinion = Math.min(100, relation.opinion + RELIC_RETURN_OPINION);
+    world.relicReturnCount = (world.relicReturnCount ?? 0) + 1;
+    recordEventMark(world, { kind: "treaty", fromId: holdNation.capitalMesoId, toId: origNation.capitalMesoId });
+    recordSimulationEvent(world, { category: "diplomacy", nationIds: [holder, origin],
+      message: `Relic returned: ${getNationName(world, holder)} gives back the relic of ${getNationName(world, origin)} as a gesture of friendship.` });
+  }
 }

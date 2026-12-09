@@ -235,6 +235,10 @@ export interface WorldState {
   relicHolders?: Map<import("../worldgen/nation").NationId, import("../worldgen/nation").NationId>;
   /** Relics captured so far. */
   relicCaptureCount?: number;
+  /** Year of the last relic-return check. */
+  relicReturnYear?: number;
+  /** Relics returned so far. */
+  relicReturnCount?: number;
   /** Revenge vows sworn so far. */
   vowCount?: number;
   /** Year of the last harvest-festival check. */
