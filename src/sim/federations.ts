@@ -6,6 +6,7 @@ import { isNationActive } from "./nation-active";
 import { getNationName, identityHash } from "./nation-identity";
 import { getWarDeclarationMode, recordSimulationEvent } from "./simulation-settings";
 import type { WorldState } from "./world-state";
+import { dissolveFederalUnion, getFederalName, getFederalState, updateFederalUnion } from "./federal-union";
 
 /** Slow ticks between federation reviews (one in-world year). */
 export const FEDERATION_REVIEW_INTERVAL = 36;
@@ -113,7 +114,8 @@ export function updateFederations(world: WorldState): void {
     if (!isFederation(faction)) {
       if (!isEligible(world, faction) || identityHash(`${world.worldSeed ?? 0}:${faction.id}:federate:${world.time.slowTick}`) % 100 >= FEDERATION_FORMATION_PERCENT) continue;
       faction.federalSince = world.time.slowTick;
-      faction.name = `${getNationName(world, faction.leaderId, "short")} Federation`;
+      getFederalState(faction);
+      faction.name = getFederalName(world, faction);
       getFactionState(world).version += 1;
       recordSimulationEvent(world, { category: "politics", nationIds: [...faction.memberIds],
         message: `Federation formed: ${faction.name} unites ${faction.memberIds.length} nations.` });
@@ -131,15 +133,20 @@ export function updateFederations(world: WorldState): void {
       if (member.treasury) member.treasury.balance += COMMON_MARKET_CASH * (members.length - 1);
     }
     bailOutRestlessMembers(world, members);
+    updateFederalUnion(world, faction, members);
     for (const member of members) {
       const unrest = world.domesticUnrest?.byNationId.get(member.id);
       if (!unrest || unrest.pressure < SECESSION_UNREST || faction.memberIds.length < 2) continue;
-      if (identityHash(`${world.worldSeed ?? 0}:${member.id}:secede:${world.time.slowTick}`) % 100 >= SECESSION_PERCENT) continue;
+      if (identityHash(`${world.worldSeed ?? 0}:${member.id}:secede:${world.time.slowTick}`) % 100 >= SECESSION_PERCENT + Math.round((getFederalState(faction).autonomy - 50) / 5)) continue;
       const name = faction.name;
       leaveFaction(world, member.id, "secession");
+      // A secession scare pushes the survivors to devolve power.
+      const federal = getFederalState(faction);
+      federal.autonomy = Math.min(100, federal.autonomy + 10);
       recordSimulationEvent(world, { category: "politics", nationIds: [member.id, ...faction.memberIds],
         message: `Secession from federation: ${member.id} breaks away from ${name}.` });
       if (faction.memberIds.length < 2) {
+        dissolveFederalUnion(world, faction);
         delete faction.federalSince;
         recordSimulationEvent(world, { category: "politics", nationIds: [...faction.memberIds],
           message: `Federation dissolved: ${name} no longer has enough members.` });

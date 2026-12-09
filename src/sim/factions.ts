@@ -25,6 +25,8 @@ export interface Faction {
   charter: FactionCharter; createdAtSlowTick: number;
   /** Slow tick at which the members federated, when they have. */
   federalSince?: number;
+  /** Federal layer (autonomy, fund, council) once the faction has federated. */
+  federal?: import("./federal-union").FederalState;
 }
 export interface FactionState {
   factions: Faction[]; factionByNationId: Map<NationId, Faction>; nextFactionNumber: number;

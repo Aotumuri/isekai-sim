@@ -102,6 +102,9 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "famine-relief": "{0}は飢饉に苦しむ{1}へ穀物を送った。",
     "federal-bailout": "{0}が連邦の資金で不穏な{1}を支えた。",
     "federal-presidency": "{0}が{1}の議長国を引き継いだ。",
+    "federal-act": "{0}の連邦議会が「{1}」を{2}対{3}で可決した。",
+    "federal-reform": "{0}は{1}となった。",
+    "federal-accession": "{0}が{1}に加盟した。",
     "abdication": "{0}の{1}が国内の不満を受けて退位した。",
     "recognition": "{0}は{2}に対抗し、離脱した{1}を国家として承認した。",
     "regency": "{0}では幼い君主{1}が即位し、摂政{2}が政務を執ることになった。",
@@ -168,6 +171,7 @@ const WONDER_NAMES_JA: Readonly<Record<string, string>> = { "great-library": "�
 
 const RULER_EPITHETS_JA: Readonly<Record<string, string>> = { unlucky: "不運王", conqueror: "征服王", hapless: "失地王", builder: "建設王", wise: "賢王", steady: "堅実王" };
 
+const FEDERAL_ACTS_JA: Readonly<Record<string, string>> = { centralise: "権限の中央集約", devolve: "構成国への権限委譲", invest: "連邦基金の全構成国への投資" };
 const DOCTRINE_NAMES_JA: Readonly<Record<string, string>> = { expansionist: "拡張主義", merchant: "商業重視", technocrat: "技術官僚", guardian: "守護", pragmatist: "現実主義", isolationist: "孤立主義" };
 
 const HEAD_TITLES_JA: Readonly<Record<string, string>> = { kingdom: "国王", empire: "皇帝", republic: "大統領", theocracy: "教主", federation: "連邦首相" };
@@ -214,6 +218,8 @@ export function translateHeadline(language: UiLanguage, kind: string, names: rea
   if (kind === "shipment-raided" && names.length === 3) return template.replace("{0}", names[0]!).replace("{1}", names[1]!).replace("{2}", RESOURCE_NAMES_JA[names[2]!] ?? names[2]!);
   if ((kind === "price-surge" || kind === "price-crash") && names.length === 2) return template.replace("{0}", RESOURCE_NAMES_JA[names[0]!] ?? names[0]!).replace("{1}", names[1]!);
   if (kind === "war-remembered" && names.length === 5) return template.replace("{0}", names[0]!).replace("{1}", names[1]!).replace("{2}", names[2]!).replace("{3}", WAR_ADJECTIVES_JA[names[3]!] ?? names[3]!).replace("{4}", WAR_NOUNS_JA[names[4]!] ?? names[4]!);
+  if (kind === "federal-act" && names.length === 4) return template.replace("{0}", names[0]!).replace("{1}", FEDERAL_ACTS_JA[names[1]!] ?? names[1]!).replace("{2}", names[2]!).replace("{3}", names[3]!);
+  if (kind === "federal-reform" && names.length === 2) return template.replace("{0}", names[0]!).replace("{1}", names[1] === "confederation" ? "国家連合" : "連邦");
   if (kind === "doctrine-shift" && names.length === 2) return template.replace("{0}", names[0]!).replace("{1}", DOCTRINE_NAMES_JA[names[1]!] ?? names[1]!);
   if (kind === "research-first" && names.length === 3) {
     const branch = RESEARCH_BRANCH_MESSAGE_KEYS[names[1]!];

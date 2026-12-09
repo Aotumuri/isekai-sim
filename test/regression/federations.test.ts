@@ -4,6 +4,7 @@ import test from "node:test";
 import { getRelation } from "../../src/sim/diplomacy";
 import { getFactionState, type Faction } from "../../src/sim/factions";
 import { FEDERATION_BOND_FLOOR, FEDERATION_MIN_AGE, isFederation, updateFederations } from "../../src/sim/federations";
+import { dissolveFederalUnion, getFederalState, isConfederation } from "../../src/sim/federal-union";
 import { getGovernmentForm } from "../../src/sim/government-forms";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { createSeededWorld } from "../helpers/seeded-world";
@@ -88,4 +89,43 @@ test("a rich federal peer bails out a restless member before it secedes", () => 
   assert(world.domesticUnrest.byNationId.get(b.id)!.pressure < 55);
   assert(b.treasury!.balance >= 30);
   assert(chronicle.entries.some((entry) => entry.kind === "federal-bailout" && entry.names.length === 2));
+});
+
+test("a federation has a federal layer whose fund fills and whose council passes acts", () => {
+  const { world, faction, a, b } = scene();
+  faction.federalSince = 0;
+  a.treasury!.balance = 500; b.treasury!.balance = 500;
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  for (let year = 1; year <= 12; year++) review(world, year * 36);
+  const federal = getFederalState(faction);
+  assert(federal.actsPassed >= 1);
+  assert(federal.autonomy >= 0 && federal.autonomy <= 100);
+  observeChronicle(world, chronicle);
+  assert(chronicle.entries.some((entry) => entry.kind === "federal-act" && entry.names.length === 4));
+});
+
+test("high autonomy turns the union into a confederation and crushed autonomy breeds unrest", () => {
+  const { world, faction, a } = scene();
+  faction.federalSince = 0;
+  faction.name = "Test Federation";
+  getFederalState(faction).autonomy = 90;
+  review(world, 36);
+  assert.equal(isConfederation(faction), true);
+  assert.match(faction.name, /Confederation$/);
+  getFederalState(faction).autonomy = 10;
+  world.domesticUnrest = { byNationId: new Map([[a.id, { pressure: 0, lowSupportSlowTicks: 0, lastSlowTick: 0, cooldownUntilSlowTick: 0, phase: "stable", revolutions: 0 }]]) };
+  review(world, 72);
+  assert(world.domesticUnrest!.byNationId.get(a.id)!.pressure > 0);
+  assert.match(faction.name, /Federation$/);
+});
+
+test("dissolution shares the federal fund among the survivors", () => {
+  const { world, faction, a } = scene();
+  faction.memberIds = [a.id];
+  getFederalState(faction).fund = 100;
+  a.treasury!.balance = 0;
+  dissolveFederalUnion(world, faction);
+  assert.equal(a.treasury!.balance, 100);
+  assert.equal(faction.federal, undefined);
 });
