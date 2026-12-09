@@ -92,3 +92,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 60 | **Razed cities**: when a peace settlement hands districts to the victor, each ceded non-capital city has a 35% chance of being burned to the ground (it becomes an empty district with a fire mark). | done |
 | 61 | **Alliance lines**: a thin green line with end dots joins the capitals of allied nations (toggleable overlay, legend row). | done |
 | 62 | **Royal marriage lines**: a pink line joins the capitals of nations bound by a dynastic treaty (shares the alliance-lines toggle). | done |
+| 63 | **Famine marks**: when a famine begins, a withered brown ring with an X marks the nation's capital for a year (event-marks overlay). | done |

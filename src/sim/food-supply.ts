@@ -10,7 +10,7 @@ import { recordSimulationEvent } from "./simulation-settings";
 import { getOwnerByMesoId } from "./world-cache";
 import type { WorldState } from "./world-state";
 import { abandonCity, foundBoomtown } from "./boomtowns";
-import { recordEpidemic } from "./outbreaks";
+import { recordEpidemic, recordEventMark } from "./outbreaks";
 import { getDistrictWeatherFactor } from "./district-weather";
 import { EPIDEMIC_MORTALITY, getHarvestWeather, getWeatherYear, EARTHQUAKE_MORTALITY, EARTHQUAKE_REPAIR_COST, ERUPTION_MORTALITY, getVolcanicWinterFactor, hasEruption, getWonderHarvestFactor, GOLD_RUSH_CASH, GOLDEN_AGE_CASH, GOLDEN_AGE_UNREST_RELIEF, HARVEST_WEATHER_FACTORS, hasEarthquake, hasEpidemic, hasGoldenAge, hasGoldRush, hasLocustSwarm, LOCUST_STOCK_LOSS } from "./harvest-weather";
 import { sendDisasterRelief } from "./disaster-relief";
@@ -181,6 +181,7 @@ export function updateFoodSupply(world: WorldState): void {
       food.deaths += applyFamineDeaths(world, ids, severity * 0.035);
       world.populationRevision = (world.populationRevision ?? 0) + 1;
     }
+    if (famine && !wasFamine) recordEventMark(world, { kind: "famine", fromId: nation.capitalMesoId });
     if (famine !== wasFamine) recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: famine ? `Famine in ${nation.id}: only ${Math.round(food.rationCoverage * 100)}% of rations were supplied.`
         : `Food deliveries have eased the famine in ${nation.id}.` });

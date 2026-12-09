@@ -230,6 +230,14 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
       graphics.endFill();
       continue;
     }
+    if (mark.kind === "famine") {
+      // A withered brown ring with an X: hunger has taken hold of the capital.
+      graphics.lineStyle(3, 0x9a6a2a, 0.85 * (1 - age));
+      graphics.drawCircle(from.x, from.y, 18);
+      graphics.moveTo(from.x - 8, from.y - 8); graphics.lineTo(from.x + 8, from.y + 8);
+      graphics.moveTo(from.x + 8, from.y - 8); graphics.lineTo(from.x - 8, from.y + 8);
+      continue;
+    }
     if (mark.kind === "freecity") {
       graphics.lineStyle(3, 0xffd35a, 0.9 * (1 - age));
       graphics.drawCircle(from.x, from.y, 20 + age * 8);
