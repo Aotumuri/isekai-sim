@@ -60,3 +60,11 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 38 | **Coin debasement**: a war-time nation with an empty treasury clips its coinage for cash at the price of unrest. | done |
 | 39 | **Treaty settlement**: named treaties cool the pair's tension and leave revenge in the loser. | done |
 | 40 | **Great fires**: a capital occasionally burns, costing 10% of its people and 15% of the treasury. | done |
+
+## Round 6 (quiet years and aftermath)
+
+| # | Idea | Status |
+| --- | --- | --- |
+| 41 | **Long peace**: five years without any war pay every treasury once. | done |
+| 42 | **Border fairs**: friendly neighbours with old grievances sometimes hold a fair that eases them. | done |
+| 43 | **Rout**: the loser of a famous battle sees its land units desert. | done |
