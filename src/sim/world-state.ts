@@ -227,6 +227,8 @@ export interface WorldState {
   lastFoodTick?: number;
   /** In-world year of the last announced comet. */
   lastOmenYear?: number;
+  /** Year of the last solar eclipse. */
+  lastEclipseYear?: number;
   lastProductionSlowTick?: number;
   irrigatedDistricts?: Set<MesoRegionId>;
   agriculturalLand?: Map<MesoRegionId, AgriculturalLand>;

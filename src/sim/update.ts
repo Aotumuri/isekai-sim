@@ -42,6 +42,7 @@ import { updateWarAftermath } from "./war-aftermath";
 import { updateContagion, updateWarTyphus } from "./contagion";
 import { updateHungerRaids } from "./hunger-raids";
 import { updateFamousBattles } from "./famous-battles";
+import { updateSolarEclipses } from "./solar-eclipses";
 import { updateWorldOmens } from "./world-omens";
 import { updateBudgetPolicies } from "./budget-policy";
 import { updatePublicWorks } from "./public-works";
@@ -341,6 +342,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   updateFoodSupply(world);
   updateGreatWorks(world);
   updateWorldOmens(world);
+  updateSolarEclipses(world);
   updateRulers(world);
   updateProphecies(world);
   updateArmsRaces(world);
