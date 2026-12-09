@@ -77,7 +77,7 @@ With **Wide brush** checked, a map tool also applies to every district bordering
 
 ## Painted weather and monsters
 
-- **Paint drought / rain / blizzard** (`src/sim/district-weather.ts`): paints weather on a district for 365 days. Harvest of that district is multiplied by 0.4 / 1.25 / 0.55 (`getDistrictWeatherFactor`, used by the food supply). Painted districts show a translucent disc on the map. Unit movement is not affected.
+- **Paint drought / rain / blizzard** (`src/sim/district-weather.ts`): paints weather on a district for 365 days. Harvest of that district is multiplied by 0.4 / 1.25 / 0.55 (`getDistrictWeatherFactor`, used by the food supply). Painted districts show a translucent disc on the map. Marching units cross a district at 0.8× (rain) or 0.5× (blizzard) speed (`getMovementWeatherFactor`, applied by the land movement pass).
 - **Spawn monster** (`src/sim/creatures.ts`): places a monster in a district. Once a year every monster kills 5% of the district's people, may roam to a neighboring land district (50%), and may be slain by heroes of the afflicted nation (15% + 4% per year of its life). At most six exist at once. When natural events are enabled, a monster also appears by itself with a 3% yearly chance. Monsters are chronicled as `monster` entries and drawn as purple diamonds.
 
 ```mermaid
