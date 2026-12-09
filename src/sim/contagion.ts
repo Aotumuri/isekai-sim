@@ -46,3 +46,30 @@ export function updateContagion(world: WorldState): void {
     }
   }
 }
+
+/** Yearly chance (percent) that a nation fighting two or more wars at once is struck by camp fever, and its mortality share. */
+export const TYPHUS_PERCENT = 4;
+
+/**
+ * Once a year lets camp fever strike nations that fight on several fronts.
+ *
+ * @param world World to update.
+ */
+export function updateWarTyphus(world: WorldState): void {
+  if (!world.wars.length || world.time.slowTick === 0) return;
+  const year = Math.floor(world.time.slowTick / 36);
+  if (world.warTyphusYear === year) return;
+  world.warTyphusYear = year;
+  const seed = world.worldSeed ?? 0;
+  const districts = collectFoodDistricts(world);
+  for (const nation of world.nations) {
+    const fronts = world.wars.filter((war) => war.nationAId === nation.id || war.nationBId === nation.id).length;
+    const ids = districts.get(nation.id)?.ids;
+    if (fronts < 2 || !ids || !isNationActive(nation) || identityHash(`${seed}:typhus:${nation.id}:${year}`) % 100 >= TYPHUS_PERCENT) continue;
+    applyFamineDeaths(world, ids, EPIDEMIC_MORTALITY * CONTAGION_MORTALITY_SHARE);
+    world.populationRevision = (world.populationRevision ?? 0) + 1;
+    recordEpidemic(world, nation.id);
+    recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+      message: `Camp fever in ${getNationName(world, nation.id)}: armies on ${fronts} fronts carry sickness home.` });
+  }
+}

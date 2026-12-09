@@ -1,7 +1,7 @@
 // Verifies winter attrition: land units on foreign soil lose men once per winter, units at home do not.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { WINTER_ATTRITION, updateWinterAttrition } from "../../src/sim/winter-attrition";
+import { STORM_ATTRITION, WINTER_ATTRITION, updateAutumnStorms, updateWinterAttrition } from "../../src/sim/winter-attrition";
 import { createUnitForType } from "../../src/sim/create-units";
 import { createUnitId } from "../../src/sim/unit";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
@@ -28,4 +28,21 @@ test("units on foreign soil lose men once per winter and home units are spared",
   const after = foreign.manpower;
   updateWinterAttrition(world);
   assert.equal(foreign.manpower, after, "only once per winter");
+});
+
+test("autumn storms thin navies once a year", () => {
+  const world = createSeededWorld({ quick: true });
+  world.settings = createSimulationSettings({ politicalTurbulenceEnabled: true });
+  const nation = world.nations[0]!;
+  const ship = createUnitForType(createUnitId(world.unitIdCounter++), nation.id, nation.capitalMesoId, "CombatShip");
+  world.units = [ship];
+  const before = ship.manpower;
+  for (let tick = 0; tick < 4000 && ship.manpower === before; tick++) {
+    world.time.fastTick = tick;
+    updateAutumnStorms(world);
+  }
+  assert(Math.abs(ship.manpower - before * (1 - STORM_ATTRITION)) < 1e-6);
+  const after = ship.manpower;
+  updateAutumnStorms(world);
+  assert.equal(ship.manpower, after, "only once per autumn");
 });

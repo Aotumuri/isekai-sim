@@ -78,6 +78,12 @@ export interface WorldState {
   districtWeather?: Map<MesoRegionId, import("./district-weather").DistrictWeather>;
   /** Ruins of vanished nations' capitals. */
   ruins?: import("./ruins").Ruin[];
+  /** Bread-riot bookkeeping: hungry years in a row and the year of the last riot, per nation. */
+  breadRiots?: { lastYear: number; hungryYears: Map<string, number>; lastRiotYear: Map<string, number> };
+  /** In-world year autumn storms last ran. */
+  autumnStormYear?: number;
+  /** Slow-tick year camp fever last ran. */
+  warTyphusYear?: number;
   /** Years of world peace so far, and the year last counted. */
   peaceDividends?: { lastYear: number; peaceYears: number };
   /** In-world year great fires last ran. */
