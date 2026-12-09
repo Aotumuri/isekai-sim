@@ -1,7 +1,9 @@
 // Verifies famous battles: a bloody clash is named once after its district and remembered.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { AMBITION_VICTORIES, BATTLE_MORALE_SWING, FAMOUS_BATTLE_LOSSES, updateFamousBattles } from "../../src/sim/famous-battles";
+import { createUnitForType } from "../../src/sim/create-units";
+import { createUnitId } from "../../src/sim/unit";
+import { ROUT_DESERTION, AMBITION_VICTORIES, BATTLE_MORALE_SWING, FAMOUS_BATTLE_LOSSES, updateFamousBattles } from "../../src/sim/famous-battles";
 import { createBattleId, type BattleState } from "../../src/sim/battles";
 import { getDomesticUnrest } from "../../src/sim/domestic-unrest";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
@@ -37,7 +39,11 @@ test("the side that bled less is heartened and the other side unsettled", () => 
   getDomesticUnrest(world, battle.attackerNationId).pressure = 20;
   getDomesticUnrest(world, battle.defenderNationId).pressure = 20;
   world.battles = [battle];
+  const unit = createUnitForType(createUnitId(world.unitIdCounter++), battle.defenderNationId, battle.mesoId, "Infantry");
+  world.units = [unit];
+  const manpower = unit.manpower;
   updateFamousBattles(world);
+  assert(Math.abs(unit.manpower - manpower * (1 - ROUT_DESERTION)) < 1e-6, "the loser's army deserts in the rout");
   assert.equal(getDomesticUnrest(world, battle.attackerNationId).pressure, 20 - BATTLE_MORALE_SWING);
   assert.equal(getDomesticUnrest(world, battle.defenderNationId).pressure, 20 + BATTLE_MORALE_SWING);
 });

@@ -34,6 +34,9 @@ export const AMBITION_VICTORIES = 3;
 export const AMBITION_WINDOW_DAYS = 365 * 15;
 export const AMBITION_UNREST = 10;
 
+/** Share of manpower the losing nation's land units desert in the rout after a famous battle. */
+export const ROUT_DESERTION = 0.03;
+
 /**
  * Names battles whose losses passed the threshold; each battle is named once.
  *
@@ -60,6 +63,7 @@ export function updateFamousBattles(world: WorldState): void {
       const victorUnrest = getDomesticUnrest(world, victor), loserUnrest = getDomesticUnrest(world, loser);
       victorUnrest.pressure = Math.max(0, victorUnrest.pressure - BATTLE_MORALE_SWING);
       loserUnrest.pressure = Math.min(100, loserUnrest.pressure + BATTLE_MORALE_SWING);
+      for (const unit of world.units) if (unit.nationId === loser && unit.domain === "land") unit.manpower *= 1 - ROUT_DESERTION;
     }
     const newest = list[list.length - 1]!;
     if (hasPoliticalTurbulence(world) && newest.victorId) {
