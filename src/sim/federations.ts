@@ -6,7 +6,7 @@ import { isNationActive } from "./nation-active";
 import { getNationName, identityHash } from "./nation-identity";
 import { getWarDeclarationMode, recordSimulationEvent } from "./simulation-settings";
 import type { WorldState } from "./world-state";
-import { dissolveFederalUnion, getFederalName, getFederalState, updateFederalUnion } from "./federal-union";
+import { COURT_SECESSION_RELIEF, dissolveFederalUnion, getFederalName, getFederalState, updateFederalUnion } from "./federal-union";
 
 /** Slow ticks between federation reviews (one in-world year). */
 export const FEDERATION_REVIEW_INTERVAL = 36;
@@ -130,14 +130,14 @@ export function updateFederations(world: WorldState): void {
       relation.tension = 0;
     }
     for (const member of members) {
-      if (member.treasury) member.treasury.balance += COMMON_MARKET_CASH * (members.length - 1);
+      if (member.treasury) member.treasury.balance += COMMON_MARKET_CASH * (members.length - 1) * (getFederalState(faction).customsUnion ? 2 : 1);
     }
     bailOutRestlessMembers(world, members);
     updateFederalUnion(world, faction, members);
     for (const member of members) {
       const unrest = world.domesticUnrest?.byNationId.get(member.id);
       if (!unrest || unrest.pressure < SECESSION_UNREST || faction.memberIds.length < 2) continue;
-      if (identityHash(`${world.worldSeed ?? 0}:${member.id}:secede:${world.time.slowTick}`) % 100 >= SECESSION_PERCENT + Math.round((getFederalState(faction).autonomy - 50) / 5)) continue;
+      if (identityHash(`${world.worldSeed ?? 0}:${member.id}:secede:${world.time.slowTick}`) % 100 >= SECESSION_PERCENT + Math.round((getFederalState(faction).autonomy - 50) / 5) - (getFederalState(faction).court ? COURT_SECESSION_RELIEF : 0)) continue;
       const name = faction.name;
       leaveFaction(world, member.id, "secession");
       // A secession scare pushes the survivors to devolve power.

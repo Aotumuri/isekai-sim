@@ -5,6 +5,7 @@ import { getRelation } from "../../src/sim/diplomacy";
 import { getFactionState, type Faction } from "../../src/sim/factions";
 import { FEDERATION_BOND_FLOOR, FEDERATION_MIN_AGE, isFederation, updateFederations } from "../../src/sim/federations";
 import { dissolveFederalUnion, getFederalState, isConfederation } from "../../src/sim/federal-union";
+import { createDoctrineCharacter } from "../../src/sim/nation-character";
 import { getGovernmentForm } from "../../src/sim/government-forms";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { createSeededWorld } from "../helpers/seeded-world";
@@ -141,4 +142,33 @@ test("the federal fund pays a war chest to a member at war", () => {
   review(world, 36);
   observeChronicle(world, chronicle);
   assert(chronicle.entries.some((entry) => entry.kind === "federal-mobilization" && entry.names.length === 2));
+});
+
+test("a federation with near-zero autonomy unifies into a single state", () => {
+  const { world, faction, a, b } = scene();
+  faction.federalSince = 0;
+  getFederalState(faction).autonomy = 0;
+  a.character = createDoctrineCharacter("merchant"); b.character = createDoctrineCharacter("merchant");
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  for (let year = 1; year <= 10 && b.macroRegionIds.length; year++) { getFederalState(faction).autonomy = Math.min(getFederalState(faction).autonomy, 5); review(world, year * 36); }
+  assert.equal(b.macroRegionIds.length, 0);
+  assert.equal(b.integratedIntoId, a.id);
+  assert(a.macroRegionIds.length > 0);
+  assert.equal(isFederation(faction), false);
+  observeChronicle(world, chronicle);
+  assert(chronicle.entries.some((entry) => entry.kind === "federal-unification" && entry.names.length === 2));
+});
+
+test("the council founds a customs union, then a federal court once members are aggrieved", () => {
+  const { world, faction, a, b } = scene();
+  faction.federalSince = 0;
+  a.character = createDoctrineCharacter("merchant"); b.character = createDoctrineCharacter("merchant");
+  world.domesticUnrest = { byNationId: new Map() };
+  review(world, 36);
+  assert.equal(getFederalState(faction).customsUnion, true);
+  const unrest = { pressure: 30, lowSupportSlowTicks: 0, lastSlowTick: 0, cooldownUntilSlowTick: 0, phase: "stable" as const, revolutions: 0 };
+  world.domesticUnrest = { byNationId: new Map([[a.id, { ...unrest }], [b.id, { ...unrest }]]) };
+  review(world, 72);
+  assert.equal(getFederalState(faction).court, true);
 });

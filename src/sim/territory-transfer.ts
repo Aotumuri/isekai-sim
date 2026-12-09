@@ -90,11 +90,11 @@ function isValidRedistribution(world: WorldState, leg: TerritoryTransfer): boole
 
 /** Both sides of a swap validate before any ownership, cost or military state changes. */
 export function transferTerritories(world: WorldState, legs: TerritoryTransfer[],
-  reason: "agreement" | "ultimatum" | "unilateral" | "integration" | "redistribution" = "agreement", founding?: FoundingTransfer): boolean {
+  reason: "agreement" | "ultimatum" | "unilateral" | "integration" | "unification" | "redistribution" = "agreement", founding?: FoundingTransfer): boolean {
   if (reason === "redistribution" && (founding || legs.length !== 1 || !isValidRedistribution(world, legs[0]))) return false;
-  const integration = reason === "integration" ? legs[0] : undefined;
-  if (reason === "integration" && (!integration || founding || legs.length !== 1 ||
-    getSubjectIntegrationIssue(world, integration.to, integration.from))) return false;
+  const integration = reason === "integration" || reason === "unification" ? legs[0] : undefined;
+  if ((reason === "integration" || reason === "unification") && (!integration || founding || legs.length !== 1 ||
+    (reason === "integration" && getSubjectIntegrationIssue(world, integration.to, integration.from)))) return false;
   if (!validateTerritoryTransfers(world, legs, founding, integration?.from)) return false;
   updateTerritorialClaims(world);
   const previousOwners = getOwnerByMesoId(world);
@@ -164,7 +164,7 @@ export function transferTerritories(world: WorldState, legs: TerritoryTransfer[]
       if (annexation?.owner === from) annexation.owner = to;
     }
   }
-  if (integration) {
+  if (integration && reason === "integration") {
     const former = world.nations.find(({ id }) => id === integration.from)!;
     const successor = world.nations.find(({ id }) => id === integration.to)!;
     inheritIntegratedGovernment(world, former, successor);
