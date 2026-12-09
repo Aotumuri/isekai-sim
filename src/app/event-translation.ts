@@ -29,6 +29,8 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Land sunk in A: a district vanishes beneath the waves.", pattern: /^Land sunk in (.+?): a district vanishes beneath the waves\.$/, ja: "$1の一地区が波の下に沈んだ。" },
   { sample: "Volcano in A: a mountain erupts over a district and 25% of its people are buried.", pattern: /^Volcano in (.+?): a mountain erupts over a district and (\d+)% of its people are buried\.$/, ja: "$1の一地区で火山が噴火し、住民の$2%が埋もれた。" },
   { sample: "City founded in A: a new city rises in a district.", pattern: /^City founded in (.+?): a new city rises in a district\.$/, ja: "$1の一地区に新しい都市が興った。" },
+  { sample: "Alliance decreed: A and B are bound together.", pattern: /^Alliance decreed: (.+?) and (.+?) are bound together\.$/, ja: "$1と$2が同盟で結ばれた。" },
+  { sample: "Marriage decreed: the houses of A and B are wed.", pattern: /^Marriage decreed: the houses of (.+?) and (.+?) are wed\.$/, ja: "$1と$2の王家が婚姻で結ばれた。" },
   { sample: "Meteor strike in A: a meteor falls on a district and 35% of its people die.", pattern: /^Meteor strike in (.+?): a meteor falls on a district and (\d+)% of its people die\.$/, ja: "$1の一地区に隕石が落ち、住民の$2%が死んだ。" },
   { sample: "Flood in A: the waters swallow a district and 15% of its people drown.", pattern: /^Flood in (.+?): the waters swallow a district and (\d+)% of its people drown\.$/, ja: "$1の一地区が水没し、住民の$2%が溺れた。" },
   { sample: "Wildfire in A: flames sweep a district and 10% of its people perish.", pattern: /^Wildfire in (.+?): flames sweep a district and (\d+)% of its people perish\.$/, ja: "$1の一地区を山火事が襲い、住民の$2%が命を落とした。" },

@@ -47,6 +47,7 @@ Sandbox-style tools with no cost. Press a tool in the God mode panel (or Alt+1..
 | city | Founds a city in a district without a building. |
 | volcano | Kills 25% of the district's people. |
 | city | Founds a city in a district without a building. |
+| ally / marry / declare-war | Between the selected nation and the owner of the clicked district: a decreed alliance, a royal marriage, or a war (truces and treaties are ignored). |
 | blessing | Grows the district's population by 15%. |
 | annex | Hands the district to the currently selected nation (select the receiver first, then click the district). |
 | settle | 30% of the district becomes people of the selected nation (ancestry, culture, faith). |

@@ -3,8 +3,10 @@ import { recordSimulationEvent } from "./simulation-settings";
 import { applyFamineDeaths, collectFoodDistricts } from "./food-supply";
 import { EARTHQUAKE_MORTALITY, EARTHQUAKE_REPAIR_COST, EPIDEMIC_MORTALITY, GOLDEN_AGE_CASH, GOLDEN_AGE_UNREST_RELIEF, getWeatherYear, LOCUST_STOCK_LOSS } from "./harvest-weather";
 import { isNationActive } from "./nation-active";
-import { getRelation } from "./diplomacy";
-import { startDiplomaticWar } from "./diplomatic-crises";
+import { getDiplomacyState, getRelation } from "./diplomacy";
+import { TREATY_DURATION_SLOW_TICKS } from "./diplomatic-time";
+import { findWar } from "./war-state";
+import { startDecreedWar, startDiplomaticWar } from "./diplomatic-crises";
 import { concludePeace } from "./diplomatic-peace";
 import { getAdjacentNationPairs } from "./world-cache";
 import { raiseDistrict, sinkDistrict } from "./terrain-edits";
@@ -128,7 +130,7 @@ export function invokeDivinePower(world: WorldState, nationId: NationId, power: 
 }
 
 /** Every tool a god can apply to one clicked district of the map. */
-export const DISTRICT_TOOLS = ["meteor", "flood", "wildfire", "blessing", "annex", "found-nation", "settle", "sink", "raise", "volcano", "city"] as const;
+export const DISTRICT_TOOLS = ["meteor", "flood", "wildfire", "blessing", "annex", "found-nation", "settle", "sink", "raise", "volcano", "city", "ally", "marry", "declare-war"] as const;
 
 /** One district tool key. */
 export type DistrictTool = (typeof DISTRICT_TOOLS)[number];
@@ -140,6 +142,25 @@ export const BLESSING_GROWTH = 0.15;
 /** Share of a district's people replaced by settlers of the selected nation's majority group. */
 export const SETTLER_SHARE = 0.3;
 
+function decreeBetweenNations(world: WorldState, districtId: MesoRegionId, tool: "ally" | "marry" | "declare-war", sourceId?: NationId | null): boolean {
+  const targetId = getOwnerByMesoId(world).get(districtId);
+  if (!sourceId || !targetId || sourceId === targetId || !canInvokeDivinePower(world, sourceId) || !canInvokeDivinePower(world, targetId)) return false;
+  if (tool === "declare-war") return startDecreedWar(world, sourceId, targetId);
+  if (findWar(world.wars, sourceId, targetId)) return false;
+  const type = tool === "ally" ? "alliance" : "dynastic";
+  const relation = getRelation(world, sourceId, targetId);
+  relation.crisis = null;
+  relation.opinion = Math.max(relation.opinion, 60);
+  relation.trust = Math.max(relation.trust, 60);
+  relation.tension = 0;
+  relation.treaties = relation.treaties.filter((treaty) => treaty.type !== type);
+  relation.treaties.push({ type, expiresAtSlowTick: world.time.slowTick + TREATY_DURATION_SLOW_TICKS[type] });
+  getDiplomacyState(world).treatiesSigned += 1;
+  recordSimulationEvent(world, { category: "diplomacy", nationIds: [sourceId, targetId],
+    message: tool === "ally" ? `Alliance decreed: ${sourceId} and ${targetId} are bound together.` : `Marriage decreed: the houses of ${sourceId} and ${targetId} are wed.` });
+  return true;
+}
+
 /**
  * Applies a district tool to one district of the map and records it in the chronicle.
  *
@@ -150,6 +171,7 @@ export const SETTLER_SHARE = 0.3;
  * @returns True when the tool took effect.
  */
 export function useDistrictTool(world: WorldState, districtId: MesoRegionId, tool: DistrictTool, targetNationId?: NationId | null): boolean {
+  if (tool === "ally" || tool === "marry" || tool === "declare-war") return decreeBetweenNations(world, districtId, tool, targetNationId);
   if (tool === "raise") return raiseDistrict(world, districtId);
   if (tool === "sink") return sinkDistrict(world, districtId);
   const ownerId = getOwnerByMesoId(world).get(districtId);

@@ -183,6 +183,20 @@ export function startPlayerWar(world: WorldState, targetId: NationId): boolean {
   return createDiplomaticWar(world, aggressorId, targetId, cause);
 }
 
+/**
+ * Starts a war between two nations by outside decree, ignoring truces and treaties.
+ *
+ * @param world World to update.
+ * @param aggressorId Nation that attacks.
+ * @param targetId Nation attacked.
+ * @returns True when a new war began.
+ */
+export function startDecreedWar(world: WorldState, aggressorId: NationId, targetId: NationId): boolean {
+  if (aggressorId === targetId || ![aggressorId, targetId].every((id) => world.nations.some((nation) => nation.id === id && isNationActive(nation)))) return false;
+  if (findWar(world.wars, aggressorId, targetId)) return false;
+  return createDiplomaticWar(world, aggressorId, targetId, "player-declaration");
+}
+
 /** True when the aggressor ceded land to the target in a recent settlement and the grievance still festers. */
 function isRevanche(world: WorldState, aggressorId: NationId, targetId: NationId): boolean {
   if (getRelation(world, aggressorId, targetId).grievance < 20) return false;
