@@ -106,6 +106,8 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "federal-reform": "{0}は{1}となった。",
     "federal-mobilization": "{1}が{0}の戦費を連邦基金から支出した。",
     "federal-unification": "{0}が{1}を併合し、連邦は単一の国家となった。",
+    "tribute-established": "{0}は{1}の朝貢国となり、保護と引き換えに貢納を始めた。",
+    "tribute-ended": "{0}は{1}への朝貢を拒んだ。",
     "federal-accession": "{0}が{1}に加盟した。",
     "abdication": "{0}の{1}が国内の不満を受けて退位した。",
     "recognition": "{0}は{2}に対抗し、離脱した{1}を国家として承認した。",

@@ -120,6 +120,8 @@ export interface WorldState {
   /** The most recent coalition against an overwhelming power. */
   lastCoalition?: { hegemonId: import("../worldgen/nation").NationId; year: number };
   /** Hidden pacts between nations that have not yet been revealed. */
+  /** Tributary relationships between powers and weak neighbours. */
+  tributes?: import("./tribute").Tribute[];
   secretPacts?: import("./secret-pacts").SecretPact[];
   lastMediationYear?: number;
   lastCongressCheckYear?: number;

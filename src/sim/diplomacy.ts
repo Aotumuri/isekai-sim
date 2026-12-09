@@ -128,7 +128,7 @@ export function hasExileConflict(world: WorldState, a: NationId, b: NationId): b
   return hostile(a, b) || hostile(b, a);
 }
 export function isDiplomaticallyProtected(world: WorldState, a: NationId, b: NationId): boolean {
-  return areSubjectPartners(world, a, b) || areFactionPartners(world, a, b) || !!getDefensePact(world, a, b) ||
+  return areSubjectPartners(world, a, b) || areFactionPartners(world, a, b) || !!world.tributes?.some((t) => (t.overlordId === a && t.tributaryId === b) || (t.overlordId === b && t.tributaryId === a)) || !!getDefensePact(world, a, b) ||
     (["truce", "non-aggression", "alliance"] as const).some((type) => hasTreaty(world, a, b, type));
 }
 
