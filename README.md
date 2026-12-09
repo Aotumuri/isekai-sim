@@ -28,6 +28,8 @@ Open `http://localhost:5173/?map=world-map` (or `?map=japan-scale`). Speed keys:
 
 In development mode, add `&scenario=war` (for example `?map=japan-scale&scenario=war`) to start four wars a few seconds after load, which is handy for checking war displays and chronicle headlines.
 
+Likewise `&scenario=federation` federates two neighbouring nations a couple of seconds after load, so the federal border lines can be checked.
+
 ## Important CLIs
 
 | Command | Purpose |

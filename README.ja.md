@@ -28,6 +28,8 @@ npm run dev
 
 開発モードでは、URL に `&scenario=war`（例: `?map=japan-scale&scenario=war`）を付けると、読み込みの数秒後に 4 つの戦争が始まります。戦争表示や年代記の見出しの確認に便利です。
 
+同様に `&scenario=federation` を付けると、読み込みの数秒後に隣接する2国が連邦を結成し、連邦の境界線を確認できます。
+
 ## 主な CLI
 
 | コマンド | 用途 |
