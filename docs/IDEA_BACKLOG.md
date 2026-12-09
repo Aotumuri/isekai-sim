@@ -30,3 +30,18 @@ Ideas for making the idle simulation more fun to watch and the sandbox richer. S
 | 20 | **Famous battles**: the bloodiest battle of a war is named after its district. | idea |
 | 21 | **Treaty names**: major peace settlements get a name ("Treaty of A") that later grievances can cite. | idea |
 | 22 | **Capital moves**: already present (`capitals.ts` evacuates the government to the safest city when a capital falls). | done |
+
+## Round 3 (deeper dynamics that create emergent drama)
+
+Many dynamics already exist (economic cycles that spread along trade, hegemon coalitions, civil wars, colonial independence); these add new feedback loops on top.
+
+| # | Idea | Status |
+| --- | --- | --- |
+| 23 | **Revolutionary wave**: a revolution adds unrest to the nations bordering the parent and the rebels. | done |
+| 24 | **Pre-emptive reform**: a monarch facing a restless realm concedes rights, or grants a constitution that turns the monarchy into a republic. | done |
+| 25 | **Vassals stir**: a disputed succession or child ruler in an overlord raises unrest in its subjects, feeding existing uprisings. | done |
+| 26 | **Arms race**: neighbors with rising tension raise military output, which raises tension further. | idea |
+| 27 | **Imperial overstretch**: a hegemon's unrest grows with its size and number of fronts. | idea |
+| 28 | **Refugee bargains**: asylum offers trade influence for opinion between neighbors. | idea |
+| 29 | **Free companies**: after a long war, disbanded armies turn to banditry in poor districts. | idea |
+| 30 | **Trade-route wars**: a blockade of a trade hub triggers its partners to join the war. | idea |

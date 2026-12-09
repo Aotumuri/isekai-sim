@@ -56,3 +56,9 @@ Each year a ruler has a 1% chance of dying in an accident (`checkMishap`: huntin
 ## Dynasties and rivalries
 
 A hereditary nation has a ruling house (`nation.dynasty`). A disputed succession ends the house 40% of the time, and a crowned pretender always brings a new house; each change is chronicled as `dynasty-change` ("the House of A ends after N years and the House of B takes the throne"). The Hall of records also names the **bitterest rivalry**: the pair of nations that fought the most wars against each other (at least two).
+
+## Unrest dynamics
+
+- **Revolutionary wave**: when a revolution founds a new nation, every neighbor of the parent and of the rebels gains 12 unrest and a `revolutionary-wave` entry is recorded.
+- **Reform**: each year a monarchy whose unrest is between 50 and 80 has a 6% chance that the ruler concedes reforms (−25 unrest); 40% of those reforms grant a constitution and the monarchy becomes a republic.
+- **Vassals stir**: a disputed succession or a child ruler adds 20 unrest to each of the overlord's subjects.
