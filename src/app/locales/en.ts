@@ -959,6 +959,8 @@ export const EN_MESSAGES = {
   godToolBlessing: "Blessing",
   godToolAnnex: "Give land to selected nation",
   godToolSettle: "Settle selected nation's people",
+  godToolSink: "Sink land",
+  godToolRaise: "Raise land",
   godToolFoundNation: "Raise new nation",
   godToolArmed: "Armed: {0}. Click a district; click the tool again to disarm.",
   godIncite: "Incite war",

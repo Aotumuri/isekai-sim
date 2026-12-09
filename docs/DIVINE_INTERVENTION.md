@@ -46,4 +46,6 @@ Sandbox-style tools with no cost. Press a tool in the God mode panel to arm it, 
 | blessing | Grows the district's population by 15%. |
 | annex | Hands the district to the currently selected nation (select the receiver first, then click the district). |
 | settle | 30% of the district becomes people of the selected nation (ancestry, culture, faith). |
+| sink | Drowns a land district: it leaves its nation, people and buildings vanish, land units are lost (capitals and a nation's last district are protected). |
+| raise | Turns a sea district into unclaimed land. |
 | found-nation | Splits the district off as a brand-new nation. |

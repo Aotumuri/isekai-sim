@@ -167,12 +167,18 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   let lastShockwaveVersion = updateChronicle.chronicle.version;
   let lastOccupationVersion = world.occupation.version;
   let lastTerritoryVersion = world.territoryVersion;
+  let lastTerrainVersion = world.terrainVersion ?? 0;
   let lastBuildingVersion = world.buildingVersion;
   let lastBlocTick = -1;
 
   renderer.app.ticker.add(() => {
     updateSimulation(world, clock, renderer.app.ticker.deltaMS);
     let shouldRedrawIcons = false;
+    if ((world.terrainVersion ?? 0) !== lastTerrainVersion) {
+      lastTerrainVersion = world.terrainVersion ?? 0;
+      drawMicroRegions(renderer.worldLayers.layers.MicroTerrain, world.microRegions);
+      drawMesoBorders(renderer.worldLayers.layers.MesoBorder, world.microRegions);
+    }
     if (world.territoryVersion !== lastTerritoryVersion) {
       drawNationBorders(
         renderer.worldLayers.layers.NationFill,

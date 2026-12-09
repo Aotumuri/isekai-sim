@@ -960,6 +960,8 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   godToolBlessing: "祝福",
   godToolAnnex: "選択中の国へ領地を与える",
   godToolSettle: "選択中の国の民を入植させる",
+  godToolSink: "陸地を沈める",
+  godToolRaise: "海を陸地にする",
   godToolFoundNation: "新国家を興す",
   godToolArmed: "使用中: {0}。地区をクリック。もう一度押すと解除。",
   godIncite: "戦争をけしかける",
