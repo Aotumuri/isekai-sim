@@ -10,3 +10,14 @@ A faction (`src/sim/factions.ts`) whose members stay close for a long time feder
 - **Secession.** A member whose domestic unrest pressure is 60 or more leaves with a 20% chance per review (`federation-secession`). When fewer than two members remain, the federation dissolves (`federation-dissolved`) and the survivors remain an ordinary faction.
 - **Rotating presidency.** Every four years the faction's leader passes to the next member in id order (`federal-presidency` headline), so the chair of the federation changes hands.
 - **Bailout.** A member with 50 or more unrest pressure is steadied each review by the richest peer holding at least 130 cash: 30 cash moves over and the unrest drops by 20 (`federal-bailout` headline), so many strains never reach the secession threshold.
+
+## Federal layer
+
+A federation is more than a label: it has a federal government above its member states (`src/sim/federal-union.ts`, state in `faction.federal`). Member states stay full nations with their own names, territory and rulers; the federal layer decides how much power they share.
+
+- **Autonomy** (0–100, starts at 50) is the members' self-rule. Below 30 every member gains 4 unrest pressure a year (resentment of the centre). Secession chance rises with autonomy (20% at 50, up to 30% at 100). A secession scare adds 10 autonomy.
+- **Federal fund.** Each year every member pays a levy on the cash above 60: 1% at full autonomy up to 5% at none. The fund finances investment and is shared among the survivors if the federation dissolves.
+- **Federal council.** Each year the members vote on an act, by character and unrest: *centralise* (−12 autonomy), *devolve* (+12 autonomy) or *invest* (spend 60 from the fund, shared among members, −5 unrest each). The plurality wins, ties by a seeded roll; the losing side gains 6 unrest. Headline `federal-act`.
+- **Confederation.** At 70 autonomy or more the union is renamed "<leader> Confederation"; below 70 it becomes a Federation again (`federal-reform`).
+- **Accession.** A free, cooperative outsider that likes the members (average opinion 35+) accedes with a 15% yearly chance, up to six members (`federal-accession`).
+- **Map.** Borders between member states of one federation are drawn as a light-gold federal line over the national borders.

@@ -8,6 +8,7 @@ import type { MicroRegion } from "../worldgen/micro-region";
 import type { NationId } from "../worldgen/nation";
 import { getNationName } from "../sim/nation-identity";
 import { getNationFaction } from "../sim/factions";
+import { isFederation } from "../sim/federations";
 import { getWarBlocs, type WarBlocs } from "../sim/war-blocs";
 import { getSubjectOverlord } from "../sim/subject-governments";
 import { clearLayer } from "./clear-layer";
@@ -32,6 +33,10 @@ export function attachPlayerMap(renderer: Renderer, world: WorldState): { update
   const layer = renderer.worldLayers.layers.PlayerMap;
   const fills = new Map<NationId, Graphics>(), borders = new Map<NationId, Graphics>();
   const outlines = new Map<NationId, Segment[]>();
+  /** Shared border segments of every neighbouring nation pair, keyed "a|b" in id order. */
+  const pairBorders = new Map<string, Segment[]>();
+  let federalBorders = new Graphics();
+  let federalKey = "";
   const labelPriority = new Map<Text, number>();
   const labels = new Container(), selection = new Graphics(), parcelSelection = new Graphics();
   const districtOutlines = new Map<MesoRegionId, Segment[]>();
@@ -69,9 +74,19 @@ export function attachPlayerMap(renderer: Renderer, world: WorldState): { update
   const stroke = (graphics: Graphics, segments: readonly Segment[]) => {
     for (const segment of segments) { graphics.moveTo(segment.a.x, segment.a.y); graphics.lineTo(segment.b.x, segment.b.y); }
   };
+  // Member states of one federation keep their own borders, drawn as a lighter federal line between them.
+  const drawFederalBorders = () => {
+    federalBorders.clear();
+    federalBorders.lineStyle(2.6, 0xf3d98b, 0.95);
+    for (const [key, segments] of pairBorders) {
+      const [a, b] = key.split("|") as [NationId, NationId];
+      const faction = getNationFaction(world, a);
+      if (faction && isFederation(faction) && faction === getNationFaction(world, b)) stroke(federalBorders, segments);
+    }
+  };
   const rebuild = () => {
     if (agriculture?.parent === layer) layer.removeChild(agriculture);
-    clearLayer(layer); fills.clear(); borders.clear(); outlines.clear(); occupationEntries.clear(); microByMeso.clear(); districtOutlines.clear();
+    clearLayer(layer); fills.clear(); borders.clear(); outlines.clear(); pairBorders.clear(); federalKey = ""; occupationEntries.clear(); microByMeso.clear(); districtOutlines.clear();
     populationLayer = new Container(); populationKey = ""; populationEntries.clear(); populationDots.clear();
     occupationLayer = new Container(); occupationKey = "";
     claimLayer = new Container(); demandOutline = new Graphics(); claimEntries.clear(); claimKey = "";
@@ -115,6 +130,7 @@ export function attachPlayerMap(renderer: Renderer, world: WorldState): { update
         }
         if (kind === "national") {
           for (const id of [owner, otherOwner]) if (id) { const list = outlines.get(id) ?? []; list.push(...segments); outlines.set(id, list); }
+          if (owner && otherOwner) { const key = owner < otherOwner ? `${owner}|${otherOwner}` : `${otherOwner}|${owner}`; const list = pairBorders.get(key) ?? []; list.push(...segments); pairBorders.set(key, list); }
           if (owner) stroke(borders.get(owner)!, segments); if (otherOwner) stroke(borders.get(otherOwner)!, segments); }
         else if (kind === "province") stroke(provinces, segments);
         else stroke(districts, segments);
@@ -128,6 +144,7 @@ export function attachPlayerMap(renderer: Renderer, world: WorldState): { update
     provinces.name = "PlayerProvinces"; districts.name = "PlayerDistricts";
     layer.addChild(provinces, districts);
     for (const border of borders.values()) layer.addChild(border);
+    federalBorders = new Graphics(); layer.addChild(federalBorders);
     layer.addChild(demandOutline);
     // Labels live in a separate layer so geometry rebuilds cannot destroy them.
     colorKey = ""; labelKey = "";
@@ -222,6 +239,8 @@ export function attachPlayerMap(renderer: Renderer, world: WorldState): { update
     }
     (layer.getChildByName("PlayerProvinces") as Graphics).visible = view.provinceBorders;
     (layer.getChildByName("PlayerDistricts") as Graphics).visible = view.districtBorders;
+    const nextFederal = `${nextGeometry}:${world.factions?.version ?? 0}`;
+    if (nextFederal !== federalKey) { federalKey = nextFederal; drawFederalBorders(); }
     const nextColors = `${nextGeometry}:${view.revision}:${world.time.slowTick}:${world.factions?.version ?? 0}:${subjectRevision}`;
     if (nextColors !== colorKey) {
       colorKey = nextColors;
