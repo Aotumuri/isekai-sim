@@ -61,3 +61,29 @@ export function getDistrictWeatherFactor(world: WorldState, districtId: MesoRegi
   const weather = getDistrictWeather(world, districtId);
   return weather ? DISTRICT_WEATHER_FACTORS[weather.kind] : 1;
 }
+
+/** Share of normal marching speed in each painted weather. */
+export const DISTRICT_WEATHER_SPEED: Readonly<Record<DistrictWeatherKind, number>> = { drought: 1, rain: 0.8, blizzard: 0.5 };
+
+let movementWorld: WorldState | null = null;
+
+/**
+ * Sets the world whose painted weather slows marches until cleared; the movement pass calls this around itself.
+ *
+ * @param world World to read, or null to clear.
+ */
+export function setMovementWeather(world: WorldState | null): void {
+  movementWorld = world?.districtWeather?.size ? world : null;
+}
+
+/**
+ * Returns the marching speed multiplier of the district a unit is entering.
+ *
+ * @param districtId District being crossed.
+ * @returns 1 when no weather is painted there.
+ */
+export function getMovementWeatherFactor(districtId: MesoRegionId): number {
+  if (!movementWorld) return 1;
+  const weather = getDistrictWeather(movementWorld, districtId);
+  return weather ? DISTRICT_WEATHER_SPEED[weather.kind] : 1;
+}

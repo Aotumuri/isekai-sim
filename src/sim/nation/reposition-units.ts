@@ -1,3 +1,4 @@
+import { getMovementWeatherFactor, setMovementWeather } from "../district-weather";
 import { isAmphibiousOwnedUnit } from "../amphibious";
 import { captureCampaignMarchLegs, clearCampaignMarchMissions, discardChangedMarchMissions, retainedRetargetProgress, type MovementLeg } from "./movement-continuity";
 import { getPlayerNation, type PlayerNation } from "../player-nation";
@@ -107,6 +108,16 @@ interface SharedPathContext {
 const landAiRuntimeByWorld = new WeakMap<WorldState, LandAiRuntime>();
 
 export function repositionUnits(world: WorldState, dtMs: number): void {
+  // Painted weather slows marches only while this pass runs.
+  setMovementWeather(world);
+  try {
+    repositionLandUnits(world, dtMs);
+  } finally {
+    setMovementWeather(null);
+  }
+}
+
+function repositionLandUnits(world: WorldState, dtMs: number): void {
   if (world.units.length === 0 || world.mesoRegions.length === 0) {
     clearCampaignMarchMissions(world);
     return;
@@ -1370,7 +1381,7 @@ function moveUnitTowardTarget(
     return true;
   }
 
-  unit.moveProgressMs += dtMs;
+  unit.moveProgressMs += dtMs * getMovementWeatherFactor(unit.moveToId ?? unit.regionId);
   if (!ensureMoveLeg(unit, neighborsById, isAllowed, pathContext)) {
     unit.moveTargetId = null;
     unit.moveFromId = null;

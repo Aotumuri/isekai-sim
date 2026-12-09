@@ -5,7 +5,7 @@ import test from "node:test";
 import { invokeDivinePower, runChaos, setChaos, useDistrictTool } from "../../src/sim/divine-powers";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { collectFoodDistricts } from "../../src/sim/food-supply";
-import { getDistrictWeatherFactor } from "../../src/sim/district-weather";
+import { getDistrictWeatherFactor, getMovementWeatherFactor, setMovementWeather } from "../../src/sim/district-weather";
 import { getMonsters, updateCreatures } from "../../src/sim/creatures";
 import { getOwnerByMesoId } from "../../src/sim/world-cache";
 import { hasTreaty } from "../../src/sim/diplomacy";
@@ -160,4 +160,15 @@ test("a spawned monster ravages its district every year until it is slain", () =
   assert(world.regionalPopulations!.get(districtId)!.size < before || getMonsters(world)[0]!.districtId !== districtId || world.events!.some((e) => e.message.startsWith("Monster")));
   for (let year = 0; year < 40; year++) { world.time.fastTick += 365; updateCreatures(world); }
   assert.equal(getMonsters(world).length <= 6, true);
+});
+
+test("a blizzard halves marching speed only while the movement pass is active", () => {
+  const { world, nation } = scene();
+  const districtId = [...getOwnerByMesoId(world)].find(([, owner]) => owner === nation.id)![0];
+  useDistrictTool(world, districtId, "blizzard");
+  assert.equal(getMovementWeatherFactor(districtId), 1);
+  setMovementWeather(world);
+  assert.equal(getMovementWeatherFactor(districtId), 0.5);
+  setMovementWeather(null);
+  assert.equal(getMovementWeatherFactor(districtId), 1);
 });
