@@ -57,7 +57,7 @@ Sandbox-style tools with no cost. Press a tool in the God mode panel (or Alt+1..
 
 ## World actions
 
-The panel's **World** section restarts the page: **New world** returns to the scale chooser, and **Replay this seed** reloads the same map with `?seed=<worldSeed>` so history starts again from year 0 (a `seed` query parameter works on any `?map=` URL). Live worlds are not serialized, so god edits are not saved. A `warmup=<years>` query parameter (at most 100) simulates that many in-world years before the first frame, which is handy for inspecting mid-game history, for example `?map=japan-scale&seed=33&warmup=40`; it blocks the page for a while on large maps. In the dev server the live world is also exposed as `window.__isekaiWorld` so browser scripts can stage scenes.
+The panel's **World** section restarts the page: **New world** returns to the scale chooser, and **Replay this seed** reloads the same map with `?seed=<worldSeed>` so history starts again from year 0 (a `seed` query parameter works on any `?map=` URL). Live worlds are not serialized, so god edits are not saved. A `warmup=<years>` query parameter (at most 100) simulates that many in-world years before the first frame, which is handy for inspecting mid-game history, for example `?map=japan-scale&seed=33&warmup=40`; it runs in time slices behind a progress overlay, so large maps take a while but the page stays responsive. In the dev server the live world is also exposed as `window.__isekaiWorld` so browser scripts can stage scenes.
 
 ## Chronicle
 
