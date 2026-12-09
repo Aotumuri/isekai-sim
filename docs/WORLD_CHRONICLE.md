@@ -138,3 +138,9 @@ The rarely used controls (auto-follow, auto-pace, chime and copy history) sit in
 - Epidemics (natural or sent by a god) tint every district of the stricken nation green for 240 days (`src/sim/outbreaks.ts`).
 - After each migration round the 12 strongest cross-border refugee flows are drawn as yellow arrows for 100 days.
 - Once a year, with political turbulence on, seers may foretell a nation's **rise** or **ruin** (8% per year, at most 3 alive, `src/sim/prophecies.ts`). Eight years later it is judged: a rise needs 25% more land, a ruin needs 25% less land or a fallen capital. Both outcomes are chronicled as `prophecy` entries.
+
+## Highlight reel, decade swings, anniversaries and population milestones
+
+- `chronicle.highlights` keeps the 60 most memorable entries (`HIGHLIGHT_KINDS`) beyond the rolling 200-entry window. The **Highlights** panel in the left column lists the latest 12; clicking one jumps to its nation.
+- At each decade mark a nation that doubled its land (8+ regions) gets `meteoric-rise`, and one that lost half gets `great-decline`.
+- Every 50 years since its founding a nation gets a `nation-anniversary`; the world's growth beyond its early population is announced in 50% steps as `world-population`.
