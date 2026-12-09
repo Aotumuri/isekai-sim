@@ -2,6 +2,7 @@
 import { recordSimulationEvent } from "./simulation-settings";
 import { applyFamineDeaths, collectFoodDistricts } from "./food-supply";
 import { EARTHQUAKE_MORTALITY, EARTHQUAKE_REPAIR_COST, EPIDEMIC_MORTALITY, GOLDEN_AGE_CASH, GOLDEN_AGE_UNREST_RELIEF, getWeatherYear, LOCUST_STOCK_LOSS } from "./harvest-weather";
+import { fastTicksToDays } from "./time";
 import { isNationActive } from "./nation-active";
 import { getRelation } from "./diplomacy";
 import { startDiplomaticWar } from "./diplomatic-crises";
@@ -26,6 +27,39 @@ export const BOUNTY_HARVEST_YEARS = 1;
 /** Share of heirs (percent) disputed after a ruler is smitten. */
 export const SMITE_DISPUTE_PERCENT = 50;
 
+/** Faith points each power costs. */
+export const DIVINE_POWER_COSTS: Readonly<Record<DivinePower, number>> = {
+  plague: 4, earthquake: 4, locusts: 3, "golden-age": 3, bounty: 2, unrest: 2, calm: 1, "smite-ruler": 5, "incite-war": 4, peace: 3,
+};
+
+/** Most faith points a god can hold, the in-world days to earn one, and the starting amount. */
+export const FAITH_CAP = 10;
+export const FAITH_DAYS_PER_POINT = 30;
+export const FAITH_START = 5;
+
+/** The god's store of faith, refilled by the passing of in-world time. */
+export interface DivineFaith {
+  points: number;
+  /** Fast tick at which the points were last settled. */
+  tick: number;
+}
+
+/**
+ * Settles and returns the faith the god holds now.
+ *
+ * @param world World whose clock refills the faith.
+ * @returns Whole faith points available.
+ */
+export function getFaithPoints(world: WorldState): number {
+  const faith = world.divineFaith ??= { points: FAITH_START, tick: world.time.fastTick };
+  const earned = Math.floor(fastTicksToDays(world.time.fastTick - faith.tick) / FAITH_DAYS_PER_POINT);
+  if (earned > 0) {
+    faith.points = Math.min(FAITH_CAP, faith.points + earned);
+    faith.tick = world.time.fastTick;
+  }
+  return Math.floor(faith.points);
+}
+
 /**
  * Tells whether a nation can be the target of divine powers.
  *
@@ -48,9 +82,16 @@ function shiftUnrest(world: WorldState, nationId: NationId, delta: number): void
  * @param world World to change.
  * @param nationId Nation the power falls upon.
  * @param power Power to invoke.
- * @returns True when the power took effect.
+ * @returns True when the power took effect; false when faith is short or it cannot apply.
  */
 export function invokeDivinePower(world: WorldState, nationId: NationId, power: DivinePower): boolean {
+  if (getFaithPoints(world) < DIVINE_POWER_COSTS[power]) return false;
+  const applied = applyDivinePower(world, nationId, power);
+  if (applied) world.divineFaith!.points -= DIVINE_POWER_COSTS[power];
+  return applied;
+}
+
+function applyDivinePower(world: WorldState, nationId: NationId, power: DivinePower): boolean {
   const nation = world.nations.find((item) => item.id === nationId);
   if (!nation || !isNationActive(nation)) return false;
   const districts = collectFoodDistricts(world).get(nationId)?.ids ?? [];

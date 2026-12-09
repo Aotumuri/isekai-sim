@@ -67,10 +67,13 @@ import type { StrategicThreatObservationState } from "./strategic-threat-observa
 import type { WarIntentState } from "./war-intent";
 import type { CommonThreatCoalitionState } from "./common-threat-coalitions";
 
+import type { DivineFaith } from "./divine-powers";
+
 export interface WorldState {
   defeatedFormations?: DefeatedFormations;
   warCampaigns?: WarCampaignState;
   playerNation?: PlayerNation;
+  divineFaith?: DivineFaith;
   domesticUnrest?: DomesticUnrestState;
   peaceConferences?: PeaceConference[];
   nextPeaceConferenceId?: number;

@@ -10,6 +10,8 @@ The world runs fully on its own by default. Two opt-in modes let a person step i
 | Possession | Select a nation, press **Take control** | The existing nation-play panels (diplomacy, military, government) control that nation. **Return to observer mode** or the AI-delegation checkbox hands it back. |
 | God mode | Open the **God mode** panel (bottom left) with a nation selected | Invoke a one-shot power on that nation. |
 
+Powers cost faith points (start 5, cap 10, +1 per 30 in-world days), so a god cannot spam them. Costs are in `DIVINE_POWER_COSTS`.
+
 ## God powers (`src/sim/divine-powers.ts`)
 
 `invokeDivinePower(world, nationId, power)` applies the effect immediately and writes a chronicle entry (`Divine ...` / `Ruler smitten ...`, translated in `src/app/event-translation.ts`).

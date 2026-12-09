@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { declareWar, findWar } from "../../src/sim/war-state";
 import test from "node:test";
-import { invokeDivinePower } from "../../src/sim/divine-powers";
+import { getFaithPoints, invokeDivinePower } from "../../src/sim/divine-powers";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { createSeededWorld } from "../helpers/seeded-world";
 
@@ -49,4 +49,14 @@ test("peace ends the wars of a nation at war", () => {
   declareWar(world.wars, nation.id, other.id, 0);
   assert(invokeDivinePower(world, nation.id, "peace"));
   assert.equal(findWar(world.wars, nation.id, other.id) ?? undefined, undefined);
+});
+
+test("powers cost faith, which refills with time", () => {
+  const { world, nation } = scene();
+  nation.ruler = { name: "Old", enthronedYear: 0, diesYear: 99, startLand: 1, startWonders: 0, startCapitalFalls: 0, startResearch: 0 };
+  assert(invokeDivinePower(world, nation.id, "smite-ruler"));
+  assert.equal(invokeDivinePower(world, nation.id, "plague"), false);
+  world.time.fastTick += 60 * 24 * 365;
+  assert(getFaithPoints(world) >= 4);
+  assert(invokeDivinePower(world, nation.id, "plague"));
 });

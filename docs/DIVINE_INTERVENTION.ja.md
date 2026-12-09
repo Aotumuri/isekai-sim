@@ -10,6 +10,8 @@
 | 憑依 | 国を選び **Take control** を押す | 既存の国家操作パネル（外交・軍事・政府）でその国を動かす。「観戦に戻る」かAI委任で手放せる。 |
 | 神モード | 国を選んで左下の **神モード** を開く | 選んだ国に一度きりの力を使う。 |
 
+神の力は信仰ポイントを消費する（初期5、上限10、ゲーム内30日で1回復）。コストは `DIVINE_POWER_COSTS`。
+
 ## 神の力（`src/sim/divine-powers.ts`）
 
 `invokeDivinePower(world, nationId, power)` は効果をすぐ反映し、年代記に記録する（日本語訳は `src/app/event-translation.ts`）。
