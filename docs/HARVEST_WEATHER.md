@@ -55,3 +55,7 @@ Wonders also earn admiration: each completed wonder of either nation adds 2 to t
 ## Volcanic eruptions
 
 In 2% of nation-years a volcano erupts and kills 4% of the population (`hasEruption`, `eruption` headline). The ash cools the next year: harvests of that nation and its land neighbors are multiplied by 0.85 (`getVolcanicWinterFactor`).
+
+## Climate eras
+
+The world cycles through 40-year climate eras (`getClimateEra` in `src/sim/climate.ts`), decided deterministically from the seed: 20% cold, 20% warm, 60% temperate, and always temperate for the first 40 years. A cold era ("little ice age") adds 8 points to the drought chance and removes 6 from the bumper chance; a warm era removes 4 from the drought chance and adds 8 to the bumper chance. The change of era is announced once as a `climate` headline (`updateClimate`).

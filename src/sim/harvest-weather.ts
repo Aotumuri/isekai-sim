@@ -1,4 +1,5 @@
 // Decides each nation's yearly harvest weather (drought, normal, bumper) deterministically from the world seed.
+import { CLIMATE_SHIFT_PERCENT, getClimateEra } from "./climate";
 import { identityHash } from "./nation-identity";
 import { DAYS_PER_YEAR, fastTicksToDays } from "./time";
 import type { NationId } from "../worldgen/nation";
@@ -39,8 +40,9 @@ export function getWeatherYear(world: WorldState): number {
 export function getHarvestWeather(world: WorldState, nationId: NationId, year: number): HarvestWeather {
   if (world.settings?.harvestWeatherEnabled !== true) return "normal";
   const roll = identityHash(`${world.worldSeed ?? 0}:${nationId}:weather:${year}`) % 100;
-  if (roll < DROUGHT_PERCENT) return "drought";
-  if (roll >= 100 - BUMPER_PERCENT) return "bumper";
+  const shift = CLIMATE_SHIFT_PERCENT[getClimateEra(world, year)];
+  if (roll < DROUGHT_PERCENT + shift.drought) return "drought";
+  if (roll >= 100 - (BUMPER_PERCENT + shift.bumper)) return "bumper";
   return "normal";
 }
 

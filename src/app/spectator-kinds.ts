@@ -14,7 +14,7 @@ export const CINEMA_HEADLINE_KINDS: ReadonlySet<ChronicleEntryKind> = new Set([.
 
 /** Headline kinds listed as turning points on the timeline. */
 export const TURNING_POINT_KINDS: ReadonlySet<ChronicleEntryKind> = new Set([
-  "era-began", "tech-era", "nation-risen", "nation-fell", "capital-fell", "world-war", "eternal-rivalry", "coup", "famous-battle", "hegemon", "federation-formed", "revolution", "cold-war", "personal-union", "world-congress", "wonder-built",
+  "era-began", "tech-era", "nation-risen", "nation-fell", "capital-fell", "world-war", "climate", "eternal-rivalry", "coup", "famous-battle", "hegemon", "federation-formed", "revolution", "cold-war", "personal-union", "world-congress", "wonder-built",
   "holy-war", "holy-city-taken", "faith-founded", "faith-schism", "hub-captured", "blockade-began", "world-depression", "world-boom",
   "colony-founded", "colony-independence", "colony-self-rule", "naval-supremacy", "governorate-independence", "federation-secession", "federation-dissolved",
 ]);

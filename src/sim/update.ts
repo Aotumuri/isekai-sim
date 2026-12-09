@@ -15,6 +15,7 @@ import { updateRulers } from "./rulers";
 import { updateProphecies } from "./prophecies";
 import { updateArmsRaces } from "./arms-race";
 import { updateRivalries } from "./rivalries";
+import { updateClimate } from "./climate";
 import { updatePeakTerritory } from "./peak-territory";
 import { updateFreeCities } from "./free-cities";
 import { updateCapitalMoves } from "./capital-moves";
@@ -329,6 +330,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   updateProphecies(world);
   updateArmsRaces(world);
   updateRivalries(world);
+  updateClimate(world);
   updatePeakTerritory(world);
   updateFreeCities(world);
   updateCapitalMoves(world);

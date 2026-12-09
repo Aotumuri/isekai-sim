@@ -115,6 +115,7 @@ export interface WorldState {
   asylumLedger?: Map<string, number>;
   refugeeFlows?: import("./outbreaks").RefugeeFlow[];
   /** Arms races between tense neighbours. */
+  climateEra?: import("./climate").ClimateEra;
   rivalries?: import("./rivalries").RivalryState;
   armsRaces?: { list: import("./arms-race").ArmsRace[]; lastYear: number };
   /** Prophecies awaiting judgment. */
