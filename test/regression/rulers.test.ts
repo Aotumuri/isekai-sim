@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { getNationCharacter } from "../../src/sim/nation-character";
 import { getNationalPolitics } from "../../src/sim/politics";
-import { drawRulerName, judgeReign, updateRulers } from "../../src/sim/rulers";
+import { drawRulerName, installHeir, isElectiveMonarchy, judgeReign, updateRulers } from "../../src/sim/rulers";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { createSeededWorld } from "../helpers/seeded-world";
 import { createChronicle, observeChronicle } from "../../src/sim/chronicle";
@@ -318,4 +318,22 @@ test("a coup in a single-province nation can still seize power cleanly", () => {
   runUntilCoup(world, nation.id, /^Coup in /);
   assert((world.events ?? []).some((event) => event.message.startsWith("Coup in ")));
   assert.notEqual(nation.ruler, before);
+});
+
+test("an elective monarchy elects its ruler without a regency", () => {
+  const world = createSeededWorld({ quick: true });
+  world.settings = createSimulationSettings({ politicalTurbulenceEnabled: true, diplomacyEnabled: true });
+  for (const item of world.nations) getNationalPolitics(world, item).system = "monarchy";
+  let nation = undefined as (typeof world.nations)[number] | undefined;
+  for (let seed = 0; seed < 200 && !nation; seed++) {
+    world.worldSeed = seed;
+    nation = world.nations.find((item) => isElectiveMonarchy(world, item));
+  }
+  assert(nation);
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  installHeir(world, nation, 10, 0);
+  observeChronicle(world, chronicle);
+  assert(chronicle.entries.some((entry) => entry.kind === "succession" && entry.text.includes(nation!.ruler!.name.split(" ")[0]!)));
+  assert.equal(nation.ruler?.regent, undefined);
 });

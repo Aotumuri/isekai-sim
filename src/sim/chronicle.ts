@@ -276,7 +276,7 @@ const NOTABLE_EVENTS: { pattern: RegExp; kind: ChronicleEntryKind }[] = [
   { pattern: /^Assassination blamed: /, kind: "assassination-blamed" },
   { pattern: /^Empire fragments in /, kind: "empire-fragmented" },
   { pattern: /^Coming of age in /, kind: "came-of-age" },
-  { pattern: /^Succession in /, kind: "succession" },
+  { pattern: /^(?:Elective s|S)uccession in /, kind: "succession" },
   { pattern: /^Comet in year /, kind: "comet" },
   { pattern: /^Disaster relief: /, kind: "disaster-relief" },
   { pattern: /^Wonder abandoned in /, kind: "wonder-lost" },

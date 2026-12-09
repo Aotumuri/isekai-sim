@@ -333,7 +333,25 @@ function emboldenVassals(world: WorldState, nation: NationRuntime): void {
     message: `Vassals stir: the shaky crown of ${nation.id} emboldens ${vassals.slice(0, 3).map((vassal) => vassal.id).join(", ")}.` });
 }
 
+/** Share of monarchies (percent) whose crown is elective, and the dispute share of an election. */
+export const ELECTIVE_MONARCHY_PERCENT = 25;
+export const ELECTION_DISPUTE_PERCENT = 8;
+
+/**
+ * Tells whether a nation's crown is chosen by electors instead of inherited.
+ *
+ * @param world World that names the seed and form of government.
+ * @param nation Nation to test.
+ * @returns True for kingdoms and empires whose seeded constitution is elective.
+ */
+export function isElectiveMonarchy(world: WorldState, nation: NationRuntime): boolean {
+  const form = getGovernmentForm(world, nation);
+  return (form === "kingdom" || form === "empire") && identityHash(`${world.worldSeed ?? 0}:${nation.id}:elective`) % 100 < ELECTIVE_MONARCHY_PERCENT;
+}
+
 export function installHeir(world: WorldState, nation: NationRuntime, year: number, disputePercent: number, legacy?: RulerEpithet): void {
+  const elective = isElectiveMonarchy(world, nation);
+  if (elective) disputePercent = Math.min(disputePercent, ELECTION_DISPUTE_PERCENT);
   const heir = createRuler(world, nation, nation.rulerCount ?? 1, year);
   nation.rulerCount = (nation.rulerCount ?? 1) + 1;
   nation.ruler = heir;
@@ -351,9 +369,9 @@ export function installHeir(world: WorldState, nation: NationRuntime, year: numb
     if (!fragmentEmpire(world, nation)) changeGovernmentAfterCrisis(world, nation, unrest?.pressure ?? 0);
   } else {
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
-      message: `Succession in ${nation.id}: ${heir.name} takes the throne.` });
+      message: elective ? `Elective succession in ${nation.id}: ${heir.name} is chosen by the electors.` : `Succession in ${nation.id}: ${heir.name} takes the throne.` });
     holdCoronation(world, nation);
-    if (!formPersonalUnion(world, nation) && !isElectedForm(getGovernmentForm(world, nation))) beginRegency(world, nation, heir, year);
+    if (!elective && !formPersonalUnion(world, nation) && !isElectedForm(getGovernmentForm(world, nation))) beginRegency(world, nation, heir, year);
   }
 }
 
