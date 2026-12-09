@@ -106,3 +106,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 74 | **Partisans**: occupied districts of a warring owner may rise and liberate themselves, four times likelier (2% and 8% a year, trimmed after seed 22 showed 45 liberations in 100 years) when the owner pledged total resistance. | done |
 | 75 | **Mutinies**: troops of a nation long at war and restless (more often with an empty treasury) refuse to march, losing 10% manpower. | done |
 | 76 | **Scorched earth**: a resistance-sworn nation may burn an occupied city rather than lose it intact. | done |
+| 77 | **Harbors**: rich peaceful nations raise ports in empty coastal districts, widening trade and naval reach. | done |

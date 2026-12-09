@@ -119,6 +119,9 @@ export interface WorldState {
   borderAmbitionYear?: number;
   /** Diagnostics: lengths in days of ended wars, with and without a resistance pledge. */
   warLengthStats?: { starts: Map<string, number>; pledgedDays: number[]; otherDays: number[] };
+  harborYear?: number;
+  /** Harbors founded so far, for diagnostics. */
+  harborCount?: number;
   scorchedYear?: number;
   /** Cities burned by scorched earth so far, for diagnostics. */
   scorchedCount?: number;
