@@ -16,7 +16,7 @@ export const AMNESTY_COST = 150;
 export const AMNESTY_UNREST_RELIEF = 15;
 
 /** Yearly chance (percent) that an eligible nation grants an amnesty. */
-export const AMNESTY_PERCENT = 20;
+export const AMNESTY_PERCENT = 8;
 
 /**
  * Once a year lets restless, solvent nations grant an amnesty.
