@@ -131,6 +131,8 @@ export interface WorldState {
   /** Trade leagues built on chains of customs unions. */
   tradeLeagues?: import("./trade-leagues").TradeLeague[];
   /** Holy orders founded by nations with a state faith. */
+  /** Slow tick at which each nation last lost its holy order. */
+  holyOrderCooldowns?: Map<import("../worldgen/nation").NationId, number>;
   holyOrders?: import("./holy-orders").HolyOrder[];
   /** Tributary relationships between powers and weak neighbours. */
   tributes?: import("./tribute").Tribute[];
