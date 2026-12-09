@@ -1,5 +1,6 @@
 // Draws colony and unclaimed-land names, expeditions at sea and pirate havens on a dedicated map layer.
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
+import { getRuinAge, getRuins } from "../../sim/ruins";
 import { getMonsters } from "../../sim/creatures";
 import { getDistrictWeather } from "../../sim/district-weather";
 import { getColonies } from "../../sim/colonies";
@@ -120,7 +121,7 @@ export function createFrontierMarkers(layer: Container): FrontierMarkers {
 const MONSTER_PURPLE = 0x9a1fd6;
 const WEATHER_COLORS = { drought: 0xe0b040, rain: 0x4a90d9, blizzard: 0xdff3ff } as const;
 
-// Draws painted weather as translucent discs and monsters as purple spiked diamonds.
+// Draws painted weather as translucent discs, ruins as broken pillars and monsters as purple spiked diamonds.
 function drawSandboxMarkers(graphics: Graphics, world: WorldState): void {
   const regions = getMesoById(world);
   for (const id of world.districtWeather?.keys() ?? []) {
@@ -130,6 +131,18 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState): void {
     graphics.lineStyle(0);
     graphics.beginFill(WEATHER_COLORS[weather.kind], 0.28);
     graphics.drawCircle(center.x, center.y, 16);
+    graphics.endFill();
+  }
+  // Ruins: three broken pillars that fade as the memory of the nation does.
+  for (const ruin of getRuins(world)) {
+    const center = regions.get(ruin.districtId)?.center;
+    if (!center) continue;
+    const alpha = 0.85 * (1 - getRuinAge(world, ruin));
+    graphics.lineStyle(0);
+    graphics.beginFill(0xb9b2a0, alpha);
+    graphics.drawRect(center.x - 8, center.y - 5, 4, 10);
+    graphics.drawRect(center.x - 2, center.y - 9, 4, 14);
+    graphics.drawRect(center.x + 4, center.y - 3, 4, 8);
     graphics.endFill();
   }
   for (const monster of getMonsters(world)) {

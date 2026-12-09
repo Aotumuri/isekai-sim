@@ -78,6 +78,8 @@ export interface WorldState {
   districtWeather?: Map<MesoRegionId, import("./district-weather").DistrictWeather>;
   /** Monsters roaming the map. */
   creatures?: import("./creatures").CreatureState;
+  /** Ruins of vanished nations' capitals. */
+  ruins?: import("./ruins").Ruin[];
   chaos?: { enabled: boolean; nextDay: number };
   domesticUnrest?: DomesticUnrestState;
   peaceConferences?: PeaceConference[];

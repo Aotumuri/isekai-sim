@@ -1,4 +1,5 @@
 // Derives a bounded, human-readable world chronicle by diffing observable world state each tick.
+import { recordRuin } from "./ruins";
 import { getNationName } from "./nation-identity";
 import { getWarBlocs } from "./war-blocs";
 import { getLandRanking } from "./land-ranking";
@@ -319,6 +320,7 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
     for (const id of chronicle.activeNationIds) if (!active.has(id)) {
       const years = Math.floor(fastTicksToDays(tick - (chronicle.firstSeenTick.get(id) ?? tick)) / DAYS_PER_YEAR);
       const record = world.nations.find((nation) => nation.id === id);
+      if (!baseline) recordRuin(world, id);
       append(chronicle, tick, "epitaph", `Epitaph of ${name(id)}: ${years} years, at most ${chronicle.peakLand?.get(id) ?? 0} regions, ${record?.rulerCount ?? 1} rulers, the last was ${record?.ruler?.name ?? "unknown"}.`, [id],
         [name(id), String(years), String(chronicle.peakLand?.get(id) ?? 0), String(record?.rulerCount ?? 1), record?.ruler?.name ?? "unknown"]);
       append(chronicle, tick, "nation-fell", years >= 1 ? `${name(id)} has vanished from the map after ${years} years.` : `${name(id)} has vanished from the map.`, [id], years >= 1 ? [name(id), String(years)] : [name(id)]);

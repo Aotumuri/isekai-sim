@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { getRuins } from "../../src/sim/ruins";
 import { createChronicle, filterChronicleByNation, formatChronicleText, observeChronicle } from "../../src/sim/chronicle";
 import { translateHeadline } from "../../src/app/i18n";
 import { getRelation } from "../../src/sim/diplomacy";
@@ -429,4 +430,17 @@ test("every hundredth year closes with a century recap", () => {
   const recap = chronicle.entries.find((entry) => entry.kind === "century");
   assert(recap);
   assert(translateHeadline("ja", "century", recap.names, recap.text).includes("世紀回顧"));
+});
+
+test("a vanished nation leaves a ruin that fades after its lifespan", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const nation = world.nations[0]!;
+  nation.macroRegionIds = [];
+  observeChronicle(world, chronicle);
+  assert.equal(getRuins(world).length, 1);
+  assert.equal(getRuins(world)[0]!.districtId, nation.capitalMesoId);
+  world.time.fastTick += 365 * 41;
+  assert.equal(getRuins(world).length, 0);
 });
