@@ -2,8 +2,9 @@
 import assert from "node:assert/strict";
 import { declareWar, findWar } from "../../src/sim/war-state";
 import test from "node:test";
-import { getFaithPoints, invokeDivinePower } from "../../src/sim/divine-powers";
+import { invokeDivinePower, useDistrictTool } from "../../src/sim/divine-powers";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
+import { getOwnerByMesoId } from "../../src/sim/world-cache";
 import { createSeededWorld } from "../helpers/seeded-world";
 
 function scene() {
@@ -51,12 +52,22 @@ test("peace ends the wars of a nation at war", () => {
   assert.equal(findWar(world.wars, nation.id, other.id) ?? undefined, undefined);
 });
 
-test("powers cost faith, which refills with time", () => {
+test("a meteor kills part of a district's people and a blessing restores growth", () => {
   const { world, nation } = scene();
-  nation.ruler = { name: "Old", enthronedYear: 0, diesYear: 99, startLand: 1, startWonders: 0, startCapitalFalls: 0, startResearch: 0 };
-  assert(invokeDivinePower(world, nation.id, "smite-ruler"));
-  assert.equal(invokeDivinePower(world, nation.id, "plague"), false);
-  world.time.fastTick += 60 * 24 * 365;
-  assert(getFaithPoints(world) >= 4);
-  assert(invokeDivinePower(world, nation.id, "plague"));
+  const districtId = [...(world.regionalPopulations?.keys() ?? [])].find((id) => getOwnerByMesoId(world).get(id) === nation.id)!;
+  const population = world.regionalPopulations!.get(districtId)!;
+  const before = population.size;
+  assert(useDistrictTool(world, districtId, "meteor"));
+  assert(population.size < before * 0.7);
+  const hurt = population.size;
+  assert(useDistrictTool(world, districtId, "blessing"));
+  assert(population.size > hurt);
+});
+
+test("a district can be handed to another nation", () => {
+  const { world, nation } = scene();
+  const other = world.nations.find((item) => item.id !== nation.id)!;
+  const districtId = [...getOwnerByMesoId(world)].find(([id, owner]) => owner === nation.id && id !== nation.capitalMesoId)![0];
+  assert(useDistrictTool(world, districtId, "annex", other.id));
+  assert.equal(getOwnerByMesoId(world).get(districtId), other.id);
 });

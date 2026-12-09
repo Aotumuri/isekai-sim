@@ -2,12 +2,15 @@
 import { recordSimulationEvent } from "./simulation-settings";
 import { applyFamineDeaths, collectFoodDistricts } from "./food-supply";
 import { EARTHQUAKE_MORTALITY, EARTHQUAKE_REPAIR_COST, EPIDEMIC_MORTALITY, GOLDEN_AGE_CASH, GOLDEN_AGE_UNREST_RELIEF, getWeatherYear, LOCUST_STOCK_LOSS } from "./harvest-weather";
-import { fastTicksToDays } from "./time";
 import { isNationActive } from "./nation-active";
 import { getRelation } from "./diplomacy";
 import { startDiplomaticWar } from "./diplomatic-crises";
 import { concludePeace } from "./diplomatic-peace";
 import { getAdjacentNationPairs } from "./world-cache";
+import { foundBreakawayNation } from "./nation-founding";
+import { transferTerritories } from "./territory-transfer";
+import { getOwnerByMesoId } from "./world-cache";
+import type { MesoRegionId } from "../worldgen/meso-region";
 import { installHeir } from "./rulers";
 import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
@@ -26,39 +29,6 @@ export const BOUNTY_HARVEST_YEARS = 1;
 
 /** Share of heirs (percent) disputed after a ruler is smitten. */
 export const SMITE_DISPUTE_PERCENT = 50;
-
-/** Faith points each power costs. */
-export const DIVINE_POWER_COSTS: Readonly<Record<DivinePower, number>> = {
-  plague: 4, earthquake: 4, locusts: 3, "golden-age": 3, bounty: 2, unrest: 2, calm: 1, "smite-ruler": 5, "incite-war": 4, peace: 3,
-};
-
-/** Most faith points a god can hold, the in-world days to earn one, and the starting amount. */
-export const FAITH_CAP = 10;
-export const FAITH_DAYS_PER_POINT = 30;
-export const FAITH_START = 5;
-
-/** The god's store of faith, refilled by the passing of in-world time. */
-export interface DivineFaith {
-  points: number;
-  /** Fast tick at which the points were last settled. */
-  tick: number;
-}
-
-/**
- * Settles and returns the faith the god holds now.
- *
- * @param world World whose clock refills the faith.
- * @returns Whole faith points available.
- */
-export function getFaithPoints(world: WorldState): number {
-  const faith = world.divineFaith ??= { points: FAITH_START, tick: world.time.fastTick };
-  const earned = Math.floor(fastTicksToDays(world.time.fastTick - faith.tick) / FAITH_DAYS_PER_POINT);
-  if (earned > 0) {
-    faith.points = Math.min(FAITH_CAP, faith.points + earned);
-    faith.tick = world.time.fastTick;
-  }
-  return Math.floor(faith.points);
-}
 
 /**
  * Tells whether a nation can be the target of divine powers.
@@ -82,16 +52,9 @@ function shiftUnrest(world: WorldState, nationId: NationId, delta: number): void
  * @param world World to change.
  * @param nationId Nation the power falls upon.
  * @param power Power to invoke.
- * @returns True when the power took effect; false when faith is short or it cannot apply.
+ * @returns True when the power took effect; false when it cannot apply.
  */
 export function invokeDivinePower(world: WorldState, nationId: NationId, power: DivinePower): boolean {
-  if (getFaithPoints(world) < DIVINE_POWER_COSTS[power]) return false;
-  const applied = applyDivinePower(world, nationId, power);
-  if (applied) world.divineFaith!.points -= DIVINE_POWER_COSTS[power];
-  return applied;
-}
-
-function applyDivinePower(world: WorldState, nationId: NationId, power: DivinePower): boolean {
   const nation = world.nations.find((item) => item.id === nationId);
   if (!nation || !isNationActive(nation)) return false;
   const districts = collectFoodDistricts(world).get(nationId)?.ids ?? [];
@@ -157,6 +120,67 @@ function applyDivinePower(world: WorldState, nationId: NationId, power: DivinePo
       if (!ruler) return false;
       note(`Ruler smitten in ${nationId}: ${ruler.name} is struck down by the gods.`);
       installHeir(world, nation, getWeatherYear(world), SMITE_DISPUTE_PERCENT);
+      return true;
+    }
+  }
+}
+
+/** Every tool a god can apply to one clicked district of the map. */
+export const DISTRICT_TOOLS = ["meteor", "flood", "wildfire", "blessing", "annex", "found-nation"] as const;
+
+/** One district tool key. */
+export type DistrictTool = (typeof DISTRICT_TOOLS)[number];
+
+/** Share of a district's people each destructive tool kills, and the growth a blessing brings. */
+export const DISTRICT_TOOL_MORTALITY: Readonly<Record<"meteor" | "flood" | "wildfire", number>> = { meteor: 0.35, flood: 0.15, wildfire: 0.1 };
+export const BLESSING_GROWTH = 0.15;
+
+/**
+ * Applies a district tool to one district of the map and records it in the chronicle.
+ *
+ * @param world World to change.
+ * @param districtId District the tool is applied to.
+ * @param tool Tool to apply.
+ * @param targetNationId Nation that receives the district for the annex tool.
+ * @returns True when the tool took effect.
+ */
+export function useDistrictTool(world: WorldState, districtId: MesoRegionId, tool: DistrictTool, targetNationId?: NationId | null): boolean {
+  const ownerId = getOwnerByMesoId(world).get(districtId);
+  const owner = world.nations.find((nation) => nation.id === ownerId);
+  if (!owner || !isNationActive(owner)) return false;
+  const note = (message: string, extra: NationId[] = []) => recordSimulationEvent(world, { category: "politics", nationIds: [owner.id, ...extra], message });
+  switch (tool) {
+    case "meteor":
+    case "flood":
+    case "wildfire": {
+      const mortality = DISTRICT_TOOL_MORTALITY[tool];
+      applyFamineDeaths(world, [districtId], mortality);
+      world.populationRevision = (world.populationRevision ?? 0) + 1;
+      const pct = Math.round(mortality * 100);
+      note(tool === "meteor" ? `Meteor strike in ${owner.id}: a meteor falls on a district and ${pct}% of its people die.`
+        : tool === "flood" ? `Flood in ${owner.id}: the waters swallow a district and ${pct}% of its people drown.`
+          : `Wildfire in ${owner.id}: flames sweep a district and ${pct}% of its people perish.`);
+      return true;
+    }
+    case "blessing": {
+      const population = world.regionalPopulations?.get(districtId);
+      if (!population) return false;
+      population.size *= 1 + BLESSING_GROWTH;
+      world.populationRevision = (world.populationRevision ?? 0) + 1;
+      note(`Blessing in ${owner.id}: a district flourishes and its people grow by ${Math.round(BLESSING_GROWTH * 100)}%.`);
+      return true;
+    }
+    case "annex": {
+      const target = world.nations.find((nation) => nation.id === targetNationId);
+      if (!target || target.id === owner.id || !isNationActive(target)) return false;
+      if (!transferTerritories(world, [{ from: owner.id, to: target.id, regionIds: [districtId] }], "unilateral")) return false;
+      note(`Land moved in ${owner.id}: a district is handed to ${target.id}.`, [target.id]);
+      return true;
+    }
+    case "found-nation": {
+      const founded = foundBreakawayNation(world, owner, [districtId]);
+      if (!founded) return false;
+      note(`Nation raised in ${owner.id}: ${founded.id} rises from a single district.`, [founded.id]);
       return true;
     }
   }
