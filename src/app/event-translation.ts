@@ -66,6 +66,7 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Mutiny in A: war-weary troops refuse to march.", pattern: /^Mutiny in (.+?): war-weary troops refuse to march\.$/, ja: "反乱：$1の軍で、戦争に疲れた兵が行軍を拒んだ。" },
   { sample: "Scorched earth: A burns Korvel rather than leave it to B.", pattern: /^Scorched earth: (.+?) burns (.+?) rather than leave it to (.+?)\.$/, ja: "焦土作戦：$1は$2を$3に渡すくらいなら、と焼き払った。" },
   { sample: "Harbor founded: A raises the port of Korvel.", pattern: /^Harbor founded: (.+?) raises the port of (.+?)\.$/, ja: "港の建設：$1が$2に港を築いた。" },
+  { sample: "Arms for the resistance: A ships weapons to B.", pattern: /^Arms for the resistance: (.+?) ships weapons to (.+?)\.$/, ja: "抵抗への武器支援：$1が$2へ武器を送った。" },
   { sample: "Razed city: the conquerors of A burn Korvel to the ground.", pattern: /^Razed city: the conquerors of (.+?) burn (.+?) to the ground\.$/, ja: "都市の破壊：$1の征服者が$2を焼き払った。" },
   { sample: "Boomtown in A: prospectors raise the city of Korvel.", pattern: /^Boomtown in (.+?): prospectors raise the city of (.+?)\.$/, ja: "$1に新興都市：山師たちが$2の街を築いた。" },
   { sample: "Boomtown in A: the golden age founds the city of Korvel.", pattern: /^Boomtown in (.+?): the golden age founds the city of (.+?)\.$/, ja: "$1に新興都市：黄金時代が$2の街を興した。" },

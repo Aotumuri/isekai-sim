@@ -107,3 +107,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 75 | **Mutinies**: troops of a nation long at war and restless (more often with an empty treasury) refuse to march, losing 10% manpower. | done |
 | 76 | **Scorched earth**: a resistance-sworn nation may burn an occupied city rather than lose it intact. | done |
 | 77 | **Harbors**: rich peaceful nations raise ports in empty coastal districts, widening trade and naval reach. | done |
+| 78 | **Arms for the resistance**: friendly nations answer a resistance pledge by shipping weapons to the defender (and cool toward the aggressor). | done |

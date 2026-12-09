@@ -1,11 +1,14 @@
 // Fight to the last: a smaller defender that is losing ground may pledge total resistance, steeling its government against peace terms for as long as the war lasts.
+import { getRelation } from "./diplomacy";
 import { getDomesticUnrest } from "./domestic-unrest";
+import { changeResource } from "./international-trade";
 import { isNationActive } from "./nation-active";
 import { getNationName, identityHash } from "./nation-identity";
 import { recordEventMark } from "./outbreaks";
 import { hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
 import { getOwnerByMesoId } from "./world-cache";
 import type { NationId } from "../worldgen/nation";
+import type { NationRuntime } from "./nation-runtime";
 import type { WarId } from "./war-state";
 import type { WorldState } from "./world-state";
 
@@ -25,6 +28,15 @@ export const RESISTANCE_RALLY_RELIEF = 8;
 
 /** How many times larger the aggressor must be, at least, for the defender to see its cause as desperate. */
 export const RESISTANCE_SIZE_RATIO = 1.4;
+
+/** Opinion a friend needs toward the pledging nation to send arms, the arms sent, and the opinion shifts that follow. */
+export const SOLIDARITY_MIN_OPINION = 25;
+export const SOLIDARITY_WEAPONS = 12;
+export const SOLIDARITY_OPINION = 6;
+export const SOLIDARITY_ENEMY_OPINION = -6;
+
+/** Most friends that answer one pledge. */
+export const MAX_SOLIDARITY_SENDERS = 2;
 
 /** Chance (percent) that a desperate defender makes the pledge. */
 export const RESISTANCE_PERCENT = 70;
@@ -78,7 +90,28 @@ export function updateResistancePledges(world: WorldState): void {
     const unrest = getDomesticUnrest(world, defender.id);
     unrest.pressure = Math.max(0, unrest.pressure - RESISTANCE_RALLY_RELIEF);
     recordEventMark(world, { kind: "resist", fromId: defender.capitalMesoId });
+    sendSolidarity(world, defender, aggressor);
     recordSimulationEvent(world, { category: "military", nationIds: [defender.id, aggressor.id],
       message: `Resistance pledge: ${getNationName(world, defender.id)} vows to fight to the last against ${getNationName(world, aggressor.id)}.` });
+  }
+}
+
+/** Friendly nations answer a pledge by sending arms, which warms their ties with the defender and cools them toward the aggressor. */
+function sendSolidarity(world: WorldState, defender: NationRuntime, aggressor: NationRuntime): void {
+  let sent = 0;
+  for (const friend of [...world.nations].sort((a, b) => a.id.localeCompare(b.id))) {
+    if (sent >= MAX_SOLIDARITY_SENDERS) break;
+    if (friend.id === defender.id || friend.id === aggressor.id || !isNationActive(friend)) continue;
+    if (world.wars.some((war) => (war.nationAId === friend.id || war.nationBId === friend.id) && (war.nationAId === defender.id || war.nationBId === defender.id))) continue;
+    const relation = getRelation(world, friend.id, defender.id);
+    if (relation.opinion < SOLIDARITY_MIN_OPINION || friend.resources.weapons < SOLIDARITY_WEAPONS * 2) continue;
+    changeResource(friend, "weapons", -SOLIDARITY_WEAPONS);
+    changeResource(defender, "weapons", SOLIDARITY_WEAPONS);
+    relation.opinion = Math.min(100, relation.opinion + SOLIDARITY_OPINION);
+    const enemy = getRelation(world, friend.id, aggressor.id);
+    enemy.opinion = Math.max(-100, enemy.opinion + SOLIDARITY_ENEMY_OPINION);
+    sent += 1;
+    recordSimulationEvent(world, { category: "aid", nationIds: [friend.id, defender.id],
+      message: `Arms for the resistance: ${getNationName(world, friend.id)} ships weapons to ${getNationName(world, defender.id)}.` });
   }
 }
