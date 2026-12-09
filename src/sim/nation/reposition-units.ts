@@ -1639,10 +1639,14 @@ function findNextStepAndPopulateCache(
   const startedAt = instrumentation ? performance.now() : 0;
   const target = mesoById.get(targetId);
   const stepLength = getMaxStepLength(mesoById);
+  const targetX = target?.center.x ?? 0;
+  const targetY = target?.center.y ?? 0;
   const heuristic = (id: MesoRegionId): number => {
     const region = mesoById.get(id);
     if (!region || !target) return 0;
-    return Math.hypot(region.center.x - target.center.x, region.center.y - target.center.y) / stepLength;
+    const dx = region.center.x - targetX;
+    const dy = region.center.y - targetY;
+    return Math.sqrt(dx * dx + dy * dy) / stepLength;
   };
   const bestCost = searchBestCost;
   const previous = searchPrevious;
