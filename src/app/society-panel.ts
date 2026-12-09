@@ -17,6 +17,7 @@ import { attachExileControls } from "./exile-controls";
 import { attachMilitaryCooperationControls } from "./military-cooperation-controls";
 import { attachMobilizationControls } from "./mobilization-controls";
 import { attachTerritoryControls, districtName } from "./territory-controls";
+import { attachRankingTab } from "./ranking-tab";
 import { attachFactionControls } from "./faction-controls";
 import { getNationName, getNationIdeology } from "../sim/nation-identity";
 import { getMapView, setMapMode, selectMapNation } from "../render/map-view-state";
@@ -71,7 +72,7 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
       </details>
       <div class="society-selectors"><label>${tr("selectedNation")}<select data-control="nation" aria-label="${tr("selectedNation")}"></select></label><label>${tr("diplomaticPartner")}<select data-control="partner" aria-label="${tr("diplomaticPartner")}"></select></label></div>
       <div class="society-country" data-view="country"></div><div data-exile-ui></div>
-      <nav class="society-tabs" aria-label="${tr("infoViews")}"><button type="button" data-tab="diplomacy" aria-pressed="true">${tr("tabDiplomacy")}</button><button type="button" data-tab="politics" aria-pressed="false">${tr("tabPolitics")}</button><button type="button" data-tab="territory" aria-pressed="false">${tr("tabTerritory")}</button><button type="button" data-tab="military" aria-pressed="false">${tr("tabMilitary")}</button><button type="button" data-tab="food" aria-pressed="false">${tr("tabFood")}</button><button type="button" data-tab="treasury" aria-pressed="false">${tr("tabTreasury")}</button><button type="button" data-tab="research" aria-pressed="false">${tr("tabResearch")}</button><button type="button" data-tab="factions" aria-pressed="false">${tr("tabFactions")}</button><button type="button" data-tab="history" aria-pressed="false">${tr("tabHistory")}</button></nav>
+      <nav class="society-tabs" aria-label="${tr("infoViews")}"><button type="button" data-tab="diplomacy" aria-pressed="true">${tr("tabDiplomacy")}</button><button type="button" data-tab="politics" aria-pressed="false">${tr("tabPolitics")}</button><button type="button" data-tab="territory" aria-pressed="false">${tr("tabTerritory")}</button><button type="button" data-tab="military" aria-pressed="false">${tr("tabMilitary")}</button><button type="button" data-tab="food" aria-pressed="false">${tr("tabFood")}</button><button type="button" data-tab="treasury" aria-pressed="false">${tr("tabTreasury")}</button><button type="button" data-tab="research" aria-pressed="false">${tr("tabResearch")}</button><button type="button" data-tab="factions" aria-pressed="false">${tr("tabFactions")}</button><button type="button" data-tab="history" aria-pressed="false">${tr("tabHistory")}</button><button type="button" data-tab="rankings" aria-pressed="false">${tr("tabRankings")}</button></nav>
       <p class="society-feedback" role="status" aria-live="polite">${tr("socDefaultFeedback")}</p>
       <section data-pane="diplomacy"><p class="society-map-prompt">${tr("socSelectPartner")}</p>
         <div data-view="relation"></div><div data-view="truce-extension"></div>
@@ -101,6 +102,7 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
         <h2>${tr("techLicensing")}</h2><div class="society-trade-form"><label>${tr("techToLicense")}<select data-control="license" aria-label="${tr("licensedTechAria")}">${branchOptions}</select></label><button type="button" data-action="license">${tr("actLicense")}</button></div><p class="society-note">${tr("licenseNote")}</p>
       </section>
       <section data-pane="factions" hidden><div data-faction-ui></div></section>
+      <section data-pane="rankings" hidden><div data-ranking-ui></div></section>
       <section data-pane="history" hidden>
         <div class="society-selectors"><label>${tr("eventCategory")}<select data-control="event-category">
           <option value="">${tr("allCategories")}</option><option value="military">${tr("catMilitary")}</option>
@@ -128,6 +130,8 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
     getActor, () => partnerSelect.value as NationId, (message) => { feedback.textContent = translateSimText(message); });
   const treasury = attachTreasuryControls(wrapper.querySelector<HTMLElement>("[data-treasury-ui]")!, world,
     getActor, () => partnerSelect.value as NationId, (message) => { feedback.textContent = translateSimText(message); });
+  const rankingsPane = wrapper.querySelector<HTMLElement>("[data-pane=rankings]")!;
+  const rankings = attachRankingTab(wrapper.querySelector<HTMLElement>("[data-ranking-ui]")!, world);
   const conference = attachPeaceConferenceControls(wrapper.querySelector<HTMLElement>("[data-peace-conference-ui]")!, world,
     getActor, () => partnerSelect.value as NationId, (message) => { feedback.textContent = translateSimText(message); });
   const peaceControls = attachPeaceControls(wrapper.querySelector<HTMLElement>("[data-peace-ui]")!, world, getActor, () => partnerSelect.value as NationId, (message) => { feedback.textContent = translateSimText(message); update(true); });
@@ -150,6 +154,7 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
   const update = (force = false) => {
     if ((!visible && !embeddedHost) || (!force && performance.now() - lastRender < 750)) return;
     lastRender = performance.now();
+    if (!rankingsPane.hidden) rankings(force);
     const active = world.nations.filter((nation) => isNationPresent(world, nation)), ids = active.map((nation) => `${n(nation.id)}:${nation.id}:${world.exileGovernments?.byNationId.get(nation.id)?.status ?? "home"}`).join("|");
     if (ids !== cachedNationIds) {
       const a = nationSelect.value, b = partnerSelect.value;
@@ -361,7 +366,7 @@ export function attachSocietyPanel(root: HTMLElement, world: WorldState, clock: 
   };
   const tabNames = (): Record<string, string> => ({
     diplomacy: tr("tabDiplomacyEmbedded"), politics: tr("tabPolitics"), territory: tr("tabTerritoryEmbedded"), military: tr("tabMilitary"),
-    food: tr("tabFood"), treasury: tr("tabTreasury"), research: tr("tabResearch"), factions: tr("tabFactions"), history: tr("tabHistoryEmbedded"),
+    food: tr("tabFood"), treasury: tr("tabTreasury"), research: tr("tabResearch"), factions: tr("tabFactions"), history: tr("tabHistoryEmbedded"), rankings: tr("tabRankings"),
   });
   const tabButtons = [...wrapper.querySelectorAll<HTMLButtonElement>("[data-tab]")];
   const originalTabNames = tabButtons.map((button) => button.textContent);

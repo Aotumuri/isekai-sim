@@ -457,3 +457,14 @@ body.cinema-card-on .cinema-caption { opacity: 0; }
 .unit-legend .legend-section { margin-top: 6px; }
 .unit-legend .legend-section summary { font-size: 12px; font-weight: 600; }
 .unit-legend h2 { font-size: 12px; font-weight: 600; margin: 10px 0 4px; }
+
+.ranking-card { margin: 12px 0; }
+.ranking-card h2 { margin: 0 0 6px; font-size: 13px; color: #a0b7d2; }
+.ranking-card ol { margin: 0; padding: 0; list-style: none; }
+.ranking-card li { position: relative; display: grid; grid-template-columns: 26px 1fr auto; gap: 6px; align-items: center; height: 24px; margin-bottom: 3px; padding: 0 8px 0 4px; border-radius: 4px; background: linear-gradient(90deg, color-mix(in srgb, var(--bar-color, #8aa4c4) 55%, #0f1a28) var(--bar-share, 0%), #1a2b40 var(--bar-share, 0%)); font-size: 12px; }
+.ranking-card .ranking-clickable { cursor: pointer; }
+.ranking-card .ranking-clickable:hover { outline: 1px solid #83b3f5; }
+.ranking-card .ranking-rank { text-align: center; color: #cfe0f5; }
+.ranking-card .ranking-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 2px #000a; }
+.ranking-card .ranking-value { color: #e7edf6; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #000a; }
+.ranking-card .ranking-empty { display: block; background: none; color: #7f94ad; }
