@@ -157,6 +157,19 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState): void {
     graphics.moveTo(to.x, to.y);
     graphics.lineTo(to.x - ux * 8 + uy * 4, to.y - uy * 8 - ux * 4);
   }
+  // Arms races: a dashed red line between the two capitals, bolder as the race escalates.
+  const nations = new Map(world.nations.map((nation) => [nation.id, nation]));
+  for (const race of world.armsRaces?.list ?? []) {
+    const from = regions.get(nations.get(race.nationAId)?.capitalMesoId as never)?.center, to = regions.get(nations.get(race.nationBId)?.capitalMesoId as never)?.center;
+    if (!from || !to) continue;
+    const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+    graphics.lineStyle(1 + race.level * 0.6, 0xd8342b, 0.55);
+    for (let at = 0; at < length; at += 18) {
+      const end = Math.min(length, at + 9);
+      graphics.moveTo(from.x + (to.x - from.x) * at / length, from.y + (to.y - from.y) * at / length);
+      graphics.lineTo(from.x + (to.x - from.x) * end / length, from.y + (to.y - from.y) * end / length);
+    }
+  }
   // Famous battles: crossed swords that fade over twenty-five years.
   for (const battle of world.famousBattles ?? []) {
     const center = regions.get(battle.mesoId)?.center;
