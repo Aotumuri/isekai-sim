@@ -68,6 +68,8 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Harbor founded: A raises the port of Korvel.", pattern: /^Harbor founded: (.+?) raises the port of (.+?)\.$/, ja: "港の建設：$1が$2に港を築いた。" },
   { sample: "Arms for the resistance: A ships weapons to B.", pattern: /^Arms for the resistance: (.+?) ships weapons to (.+?)\.$/, ja: "抵抗への武器支援：$1が$2へ武器を送った。" },
   { sample: "Grand Games: A hosts a festival for B, C.", pattern: /^Grand Games: (.+?) hosts a festival for (.+?)\.$/, ja: "大祭典：$1が$2を招いて祭典を催した。" },
+  { sample: "War loan: A lends 40 to war-torn B.", pattern: /^War loan: (.+?) lends (\d+) to war-torn (.+?)\.$/, ja: "戦時公債：$1が戦火にあえぐ$3に$2を貸し付けた。" },
+  { sample: "Loan repaid: A settles its war debt to B.", pattern: /^Loan repaid: (.+?) settles its war debt to (.+?)\.$/, ja: "債務の完済：$1が$2への戦時債務を返し終えた。" },
   { sample: "Razed city: the conquerors of A burn Korvel to the ground.", pattern: /^Razed city: the conquerors of (.+?) burn (.+?) to the ground\.$/, ja: "都市の破壊：$1の征服者が$2を焼き払った。" },
   { sample: "Boomtown in A: prospectors raise the city of Korvel.", pattern: /^Boomtown in (.+?): prospectors raise the city of (.+?)\.$/, ja: "$1に新興都市：山師たちが$2の街を築いた。" },
   { sample: "Boomtown in A: the golden age founds the city of Korvel.", pattern: /^Boomtown in (.+?): the golden age founds the city of (.+?)\.$/, ja: "$1に新興都市：黄金時代が$2の街を興した。" },

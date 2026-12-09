@@ -111,3 +111,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 79 | **Climate tint**: the map gets a faint cold-blue vignette in a little ice age and an amber one in a warm era. | done |
 | 80 | **City sizes**: city squares scale with the district population relative to the median city (0.75x to 1.6x), refreshed yearly, so metropolises stand out. | done |
 | 81 | **Grand Games**: every 20 years the richest peaceful nation hosts a festival for friendly neighbours, warming ties and easing grievances. | done |
+| 82 | **War loans**: rich friends lend to poor nations at war, repaid with 25% interest in yearly instalments. | done |
