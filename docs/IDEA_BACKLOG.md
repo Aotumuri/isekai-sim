@@ -75,3 +75,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 48 | **Free cities**: a busy trade port in a restless nation declares independence as a new city-state. | done |
 | 49 | **Battle markers**: famous battles appear on the map as crossed swords that fade over twenty-five years. | done |
 | 50 | **Arms-race lines**: each running arms race is drawn as a dashed red line between the two capitals. | done |
+| 51 | **Fire and raid marks**: a great fire glows orange over the burnt capital and a hunger raid is a red arrow, both fading over a year. | done |

@@ -87,3 +87,4 @@ A quarter of the kingdoms and empires (seeded per nation, `isElectiveMonarchy` i
 - **Capital moves**: each year a nation holding 6 or more districts whose capital borders two or more foreign districts has a 5% chance to move the capital to its safest own city (at least 2 fewer foreign neighbours); the old capital becomes an ordinary city and a `Capital moved` entry is recorded (`src/sim/capital-moves.ts`).
 - **Battle markers**: each famous battle is drawn on the map as crossed golden swords in a red ring, fading over 25 years (`getFamousBattleAge`, drawn by `src/render/draw/frontier-markers.ts`).
 - **Arms-race lines**: every running arms race is drawn as a dashed red line between the two capitals, thicker as the level rises.
+- **Fire and raid marks**: great fires glow orange over the capital and hunger raids are red arrows between the two capitals, fading over one year (`recordEventMark` in `src/sim/outbreaks.ts`, drawn by `src/render/draw/frontier-markers.ts`).
