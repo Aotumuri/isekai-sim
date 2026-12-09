@@ -1,3 +1,4 @@
+import { recordRefugeeFlows } from "./outbreaks";
 import { daysToSlowTicks } from "./time";
 import type { MesoRegionId } from "../worldgen/meso-region";
 import { hasTreaty } from "./diplomacy";
@@ -34,6 +35,7 @@ export function updatePopulationMigration(world: WorldState): void {
   }]));
   for (const nation of world.nations) if (nation.food) nation.food.refugeesReceived = 0;
   const arrivals = new Map<string, number>();
+  const flows: { fromId: MesoRegionId; toId: MesoRegionId; amount: number }[] = [];
   const taxes = new Map(world.nations.map((nation) => [nation.id, nation.treasury?.taxRate ?? 15]));
   const occupied = (id: MesoRegionId) => {
     const controller = world.occupation.mesoById.get(id);
@@ -62,10 +64,12 @@ export function updatePopulationMigration(world: WorldState): void {
       movePopulation(source, next.get(id)!, next.get(targetId)!, source.size * (rate + displaced) / region.neighbors.length);
       if (otherOwner && displaced > 0) {
         arrivals.set(otherOwner, (arrivals.get(otherOwner) ?? 0) + source.size * displaced / region.neighbors.length);
+        flows.push({ fromId: id, toId: targetId, amount: source.size * displaced / region.neighbors.length });
       }
     }
   }
   for (const nation of world.nations) if (nation.food) nation.food.refugeesReceived = arrivals.get(nation.id) ?? 0;
+  recordRefugeeFlows(world, flows);
   world.regionalPopulations = next;
   world.populationRevision = (world.populationRevision ?? 0) + 1;
 }

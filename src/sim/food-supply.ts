@@ -9,6 +9,7 @@ import { POPULATION_DIMENSIONS } from "./regional-population";
 import { recordSimulationEvent } from "./simulation-settings";
 import { getOwnerByMesoId } from "./world-cache";
 import type { WorldState } from "./world-state";
+import { recordEpidemic } from "./outbreaks";
 import { getDistrictWeatherFactor } from "./district-weather";
 import { EPIDEMIC_MORTALITY, getHarvestWeather, getWeatherYear, EARTHQUAKE_MORTALITY, EARTHQUAKE_REPAIR_COST, ERUPTION_MORTALITY, getVolcanicWinterFactor, hasEruption, getWonderHarvestFactor, GOLD_RUSH_CASH, GOLDEN_AGE_CASH, GOLDEN_AGE_UNREST_RELIEF, HARVEST_WEATHER_FACTORS, hasEarthquake, hasEpidemic, hasGoldenAge, hasGoldRush, hasLocustSwarm, LOCUST_STOCK_LOSS } from "./harvest-weather";
 import { sendDisasterRelief } from "./disaster-relief";
@@ -115,6 +116,7 @@ export function updateFoodSupply(world: WorldState): void {
     }
     if (announceWeather && hasEpidemic(world, nation.id, year)) {
       applyFamineDeaths(world, ids, EPIDEMIC_MORTALITY);
+      recordEpidemic(world, nation.id);
       world.populationRevision = (world.populationRevision ?? 0) + 1;
       recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
         message: `Epidemic in ${nation.id}: a plague takes ${Math.round(EPIDEMIC_MORTALITY * 100)}% of the population.` });

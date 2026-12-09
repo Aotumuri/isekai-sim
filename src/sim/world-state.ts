@@ -78,6 +78,11 @@ export interface WorldState {
   districtWeather?: Map<MesoRegionId, import("./district-weather").DistrictWeather>;
   /** Ruins of vanished nations' capitals. */
   ruins?: import("./ruins").Ruin[];
+  /** Recent epidemics and refugee flows, for map display. */
+  epidemics?: import("./outbreaks").Epidemic[];
+  refugeeFlows?: import("./outbreaks").RefugeeFlow[];
+  /** Prophecies awaiting judgment. */
+  prophecies?: { list: import("./prophecies").Prophecy[]; lastYear: number };
   chaos?: { enabled: boolean; nextDay: number };
   domesticUnrest?: DomesticUnrestState;
   peaceConferences?: PeaceConference[];

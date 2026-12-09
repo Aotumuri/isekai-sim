@@ -12,6 +12,7 @@ import { startDecreedWar, startDiplomaticWar } from "./diplomatic-crises";
 import { concludePeace } from "./diplomatic-peace";
 import { getAdjacentNationPairs } from "./world-cache";
 import { paintDistrictWeather, type DistrictWeatherKind } from "./district-weather";
+import { recordEpidemic } from "./outbreaks";
 import { raiseDistrict, sinkDistrict } from "./terrain-edits";
 import { foundBreakawayNation } from "./nation-founding";
 import { transferTerritories } from "./territory-transfer";
@@ -73,6 +74,7 @@ export function invokeDivinePower(world: WorldState, nationId: NationId, power: 
   switch (power) {
     case "plague":
       mourn(EPIDEMIC_MORTALITY);
+      recordEpidemic(world, nationId);
       note(`Divine plague in ${nationId}: the gods send a sickness that takes ${Math.round(EPIDEMIC_MORTALITY * 100)}% of the population.`);
       return true;
     case "earthquake":

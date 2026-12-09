@@ -1,5 +1,6 @@
 // Draws colony and unclaimed-land names, expeditions at sea and pirate havens on a dedicated map layer.
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
+import { getVisibleEpidemics, getVisibleFlows } from "../../sim/outbreaks";
 import { getRuinAge, getRuins } from "../../sim/ruins";
 import { getDistrictWeather } from "../../sim/district-weather";
 import { getColonies } from "../../sim/colonies";
@@ -8,7 +9,7 @@ import { getExpeditionPosition } from "../../sim/exploration";
 import { getFrontierLands } from "../../sim/frontier";
 import { getPirateHavens } from "../../sim/piracy";
 import { SEA_BATTLE_MARKER_DAYS } from "../../sim/sea-battles";
-import { getMesoById } from "../../sim/world-cache";
+import { getMesoById, getOwnerByMesoId } from "../../sim/world-cache";
 import type { NationId } from "../../worldgen/nation";
 import type { WorldState } from "../../sim/world-state";
 
@@ -130,6 +131,30 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState): void {
     graphics.beginFill(WEATHER_COLORS[weather.kind], 0.28);
     graphics.drawCircle(center.x, center.y, 16);
     graphics.endFill();
+  }
+  // Epidemics tint the districts of the stricken nation green; refugee flows are arrows between districts.
+  const owners = getOwnerByMesoId(world);
+  for (const { epidemic, age } of getVisibleEpidemics(world)) {
+    graphics.lineStyle(0);
+    graphics.beginFill(0x7ad03a, 0.3 * (1 - age));
+    for (const [id, owner] of owners) {
+      const center = owner === epidemic.nationId ? regions.get(id)?.center : undefined;
+      if (center) graphics.drawCircle(center.x, center.y, 9);
+    }
+    graphics.endFill();
+  }
+  for (const { flow, age } of getVisibleFlows(world)) {
+    const from = regions.get(flow.fromId)?.center, to = regions.get(flow.toId)?.center;
+    if (!from || !to) continue;
+    const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+    const ux = (to.x - from.x) / length, uy = (to.y - from.y) / length;
+    graphics.lineStyle(2, 0xffe28a, 0.85 * (1 - age));
+    graphics.moveTo(from.x, from.y);
+    graphics.lineTo(to.x, to.y);
+    graphics.moveTo(to.x, to.y);
+    graphics.lineTo(to.x - ux * 8 - uy * 4, to.y - uy * 8 + ux * 4);
+    graphics.moveTo(to.x, to.y);
+    graphics.lineTo(to.x - ux * 8 + uy * 4, to.y - uy * 8 - ux * 4);
   }
   // Ruins: three broken pillars that fade as the memory of the nation does.
   for (const ruin of getRuins(world)) {

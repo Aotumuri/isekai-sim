@@ -8,6 +8,7 @@ import { collectFoodDistricts } from "../../src/sim/food-supply";
 import { getDistrictWeatherFactor, getMovementWeatherFactor, setMovementWeather } from "../../src/sim/district-weather";
 import { getOwnerByMesoId } from "../../src/sim/world-cache";
 import { hasTreaty } from "../../src/sim/diplomacy";
+import { getVisibleEpidemics, getVisibleFlows, recordRefugeeFlows } from "../../src/sim/outbreaks";
 import { createSeededWorld } from "../helpers/seeded-world";
 
 function scene() {
@@ -156,4 +157,20 @@ test("a blizzard halves marching speed only while the movement pass is active", 
   assert.equal(getMovementWeatherFactor(districtId), 0.5);
   setMovementWeather(null);
   assert.equal(getMovementWeatherFactor(districtId), 1);
+});
+
+test("an epidemic is remembered for the map and fades away", () => {
+  const { world, nation } = scene();
+  invokeDivinePower(world, nation.id, "plague");
+  assert.equal(getVisibleEpidemics(world).length, 1);
+  world.time.fastTick += 300;
+  assert.equal(getVisibleEpidemics(world).length, 0);
+});
+
+test("only the strongest refugee flows of a round are kept", () => {
+  const { world } = scene();
+  const flows = Array.from({ length: 30 }, (_, i) => ({ fromId: `a${i}` as never, toId: `b${i}` as never, amount: i }));
+  recordRefugeeFlows(world, flows);
+  assert.equal(getVisibleFlows(world).length, 12);
+  assert.equal(getVisibleFlows(world)[0]!.flow.amount, 29);
 });

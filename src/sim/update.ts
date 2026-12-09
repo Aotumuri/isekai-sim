@@ -12,6 +12,7 @@ import { updateFoodTrade } from "./food-trade";
 import { updateFoodSupply } from "./food-supply";
 import { updateGreatWorks } from "./great-works";
 import { updateRulers } from "./rulers";
+import { updateProphecies } from "./prophecies";
 import { updateWorldOmens } from "./world-omens";
 import { updateBudgetPolicies } from "./budget-policy";
 import { updatePublicWorks } from "./public-works";
@@ -304,6 +305,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   updateGreatWorks(world);
   updateWorldOmens(world);
   updateRulers(world);
+  updateProphecies(world);
   updateTerritorialGovernance(world);
   updateReligiousPersecution(world);
   updateGreatPeople(world);
