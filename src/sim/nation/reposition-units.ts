@@ -1701,9 +1701,11 @@ function findNextStepAndPopulateCache(
     const current = pop();
     if (closed.has(current)) continue;
     closed.add(current);
-    if (current === targetId) {
-      const path: MesoRegionId[] = [targetId];
-      let pathNode: MesoRegionId | null = previous.get(targetId) ?? null;
+    // Joining an already-cached route to the target saves expanding the rest of it.
+    const joinsCachedRoute = current !== targetId && current !== startId && field.nextHopByRegion.has(current);
+    if (current === targetId || joinsCachedRoute) {
+      const path: MesoRegionId[] = [current];
+      let pathNode: MesoRegionId | null = previous.get(current) ?? null;
       while (pathNode) {
         path.push(pathNode);
         pathNode = previous.get(pathNode) ?? null;
