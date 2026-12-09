@@ -9,6 +9,7 @@ import { POPULATION_DIMENSIONS } from "./regional-population";
 import { recordSimulationEvent } from "./simulation-settings";
 import { getOwnerByMesoId } from "./world-cache";
 import type { WorldState } from "./world-state";
+import { abandonCity, foundBoomtown } from "./boomtowns";
 import { recordEpidemic } from "./outbreaks";
 import { getDistrictWeatherFactor } from "./district-weather";
 import { EPIDEMIC_MORTALITY, getHarvestWeather, getWeatherYear, EARTHQUAKE_MORTALITY, EARTHQUAKE_REPAIR_COST, ERUPTION_MORTALITY, getVolcanicWinterFactor, hasEruption, getWonderHarvestFactor, GOLD_RUSH_CASH, GOLDEN_AGE_CASH, GOLDEN_AGE_UNREST_RELIEF, HARVEST_WEATHER_FACTORS, hasEarthquake, hasEpidemic, hasGoldenAge, hasGoldRush, hasLocustSwarm, LOCUST_STOCK_LOSS } from "./harvest-weather";
@@ -120,11 +121,13 @@ export function updateFoodSupply(world: WorldState): void {
       world.populationRevision = (world.populationRevision ?? 0) + 1;
       recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
         message: `Epidemic in ${nation.id}: a plague takes ${Math.round(EPIDEMIC_MORTALITY * 100)}% of the population.` });
+      abandonCity(world, nation, ids);
     }
     if (announceWeather && hasGoldRush(world, nation.id, year)) {
       if (nation.treasury) nation.treasury.balance += GOLD_RUSH_CASH;
       recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
         message: `Gold rush in ${nation.id}: prospectors strike it rich, adding ${GOLD_RUSH_CASH} cash to the treasury.` });
+      foundBoomtown(world, nation, ids, "gold-rush");
     }
     if (announceWeather && hasGoldenAge(world, nation.id, year)) {
       if (nation.treasury) nation.treasury.balance += GOLDEN_AGE_CASH;
@@ -132,6 +135,7 @@ export function updateFoodSupply(world: WorldState): void {
       if (unrest) unrest.pressure = Math.max(0, unrest.pressure - GOLDEN_AGE_UNREST_RELIEF);
       recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
         message: `Golden age in ${nation.id}: art and learning flourish, unrest eases and ${GOLDEN_AGE_CASH} cash is added to the treasury.` });
+      foundBoomtown(world, nation, ids, "golden-age");
     }
     if (announceWeather && hasEruption(world, nation.id, year)) {
       applyFamineDeaths(world, ids, ERUPTION_MORTALITY);
