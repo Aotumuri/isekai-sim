@@ -11,6 +11,7 @@ import { getGovernmentForm, isElectedForm } from "./government-forms";
 import { identityHash } from "./nation-identity";
 import { isNationActive } from "./nation-active";
 import { getWeatherYear } from "./harvest-weather";
+import { getDomesticUnrest } from "./domestic-unrest";
 import { hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
 import { convertGovernmentSystem } from "./politics";
 import { getSubjectOverlord, installSubjectGovernment } from "./subject-governments";
@@ -49,6 +50,10 @@ export interface Ruler {
   /** Name of the regent who governs until then. */
   regent?: string;
 }
+
+/** Years of reign after which a ruler's death unsettles the realm, and the unrest it adds. */
+export const LONG_REIGN_YEARS = 30;
+export const LONG_REIGN_UNREST = 10;
 
 /** Share of calm hereditary successions (percent) in which the heir is a child under a regency. */
 export const REGENCY_PERCENT = 20;
@@ -637,6 +642,12 @@ export function updateRulers(world: WorldState): void {
     const reign = Math.max(1, year - ruler.enthronedYear);
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Ruler died in ${nation.id}: ${ruler.name} the ${RULER_EPITHET_NAMES[epithet]} after ${reign} years.` });
+    if (reign >= LONG_REIGN_YEARS && hasPoliticalTurbulence(world)) {
+      const unrest = getDomesticUnrest(world, nation.id);
+      unrest.pressure = Math.min(100, unrest.pressure + LONG_REIGN_UNREST);
+      recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+        message: `Long reign ends in ${nation.id}: after ${reign} years on the throne, the realm is uneasy without its ruler.` });
+    }
     installHeir(world, nation, year, isElectedForm(getGovernmentForm(world, nation)) ? CONTESTED_ELECTION_PERCENT : DISPUTED_SUCCESSION_PERCENT, epithet);
   }
 }

@@ -337,3 +337,13 @@ test("an elective monarchy elects its ruler without a regency", () => {
   assert(chronicle.entries.some((entry) => entry.kind === "succession" && entry.text.includes(nation!.ruler!.name.split(" ")[0]!)));
   assert.equal(nation.ruler?.regent, undefined);
 });
+
+test("the death of a ruler after a very long reign unsettles the realm", () => {
+  const world = scene();
+  const nation = world.nations[0]!;
+  advance(world, 1);
+  nation.ruler!.enthronedYear = -50;
+  nation.ruler!.diesYear = 2;
+  advance(world, 2);
+  assert((world.events ?? []).some((event) => event.nationIds.includes(nation.id) && event.message.startsWith("Long reign ends in ")));
+});
