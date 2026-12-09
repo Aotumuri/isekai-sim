@@ -14,6 +14,8 @@ export interface WarLoan {
   debtorId: NationId;
   /** Cash still owed, interest included. */
   owed: number;
+  /** Years in a row the debtor could not pay an instalment. */
+  unpaidYears?: number;
 }
 
 /** Cash lent, and the interest factor added to what is owed. */
@@ -31,6 +33,10 @@ export const LOAN_OPINION = 4;
 /** Instalment paid each year when the debtor holds more than INSTALMENT_MIN_BALANCE. */
 export const INSTALMENT = 120;
 export const INSTALMENT_MIN_BALANCE = 800;
+
+/** Unpaid years after which the debtor defaults, and the opinion the creditor loses. */
+export const DEFAULT_AFTER_YEARS = 15;
+export const DEFAULT_OPINION_PENALTY = 25;
 
 /** Most loans outstanding in the world. */
 export const MAX_LOANS = 6;
@@ -55,7 +61,20 @@ export function updateWarLoans(world: WorldState): void {
     const dead = !creditor || !debtor || !isNationActive(creditor) || !isNationActive(debtor) ||
       world.wars.some((war) => (war.nationAId === loan.creditorId && war.nationBId === loan.debtorId) || (war.nationAId === loan.debtorId && war.nationBId === loan.creditorId));
     if (dead) { loans.splice(loans.indexOf(loan), 1); continue; }
-    if (!debtor.treasury || !creditor.treasury || debtor.treasury.balance < INSTALMENT_MIN_BALANCE) continue;
+    if (!debtor.treasury || !creditor.treasury) continue;
+    if (debtor.treasury.balance < INSTALMENT_MIN_BALANCE) {
+      loan.unpaidYears = (loan.unpaidYears ?? 0) + 1;
+      if (loan.unpaidYears >= DEFAULT_AFTER_YEARS) {
+        loans.splice(loans.indexOf(loan), 1);
+        const relation = getRelation(world, creditor.id, debtor.id);
+        relation.opinion = Math.max(-100, relation.opinion - DEFAULT_OPINION_PENALTY);
+        world.loanDefaultCount = (world.loanDefaultCount ?? 0) + 1;
+        recordSimulationEvent(world, { category: "trade", nationIds: [creditor.id, debtor.id],
+          message: `Debt default: ${getNationName(world, debtor.id)} can never repay ${getNationName(world, creditor.id)}, and the loan is written off.` });
+      }
+      continue;
+    }
+    loan.unpaidYears = 0;
     const payment = Math.min(INSTALMENT, loan.owed);
     debtor.treasury.balance -= payment;
     creditor.treasury.balance += payment;

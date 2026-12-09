@@ -131,3 +131,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 99 | **Metropolises**: when another district overtakes the world's most populous one by 10%, it is crowned the largest city (golden ring, event). | done |
 | 100 | **Rebuilt cities**: a razed city held in peace for 8+ years is rebuilt (25% a year, cost 50, golden ring). | done |
 | 101 | **Folk heroes**: a partisan rising gets a named hero (unrest -4); 15 years later the owner may raise a statue (cost 40, golden ring). | done |
+| 102 | **Debt defaults**: a war debtor that cannot pay an instalment for 15 years running defaults; the loan is written off and the creditor's opinion drops by 25. | done |

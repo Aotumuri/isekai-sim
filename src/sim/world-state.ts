@@ -134,6 +134,8 @@ export interface WorldState {
   /** Wildfires so far, for diagnostics. */
   wildfireCount?: number;
   loanYear?: number;
+  /** War loans defaulted so far. */
+  loanDefaultCount?: number;
   warLoans?: import("./war-loans").WarLoan[];
   /** War loans made so far, for diagnostics. */
   loanCount?: number;
