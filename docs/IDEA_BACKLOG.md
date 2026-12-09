@@ -122,3 +122,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 90 | **Solar eclipses**: in 2% of years the sun goes dark and every relation with tension 30+ cools by 12. | done |
 | 91 | **Peace anniversaries**: thirty years after two nations' last war, if they like each other, they celebrate (+6 opinion, treaty arrow). | done |
 | 92 | **Amnesties**: a restless (65+) nation with 500+ cash has a 20% yearly chance to pardon rebels: costs 150, unrest drops 15, golden ring at the capital. | done |
+| 93 | **Buried hoards**: the owner of a standing ruin has a 5% yearly chance to unearth a hoard worth 120 cash. | done |

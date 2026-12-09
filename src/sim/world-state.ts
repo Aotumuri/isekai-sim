@@ -229,6 +229,10 @@ export interface WorldState {
   lastOmenYear?: number;
   /** Year of the last solar eclipse. */
   lastEclipseYear?: number;
+  /** Year of the last ruin-treasure check. */
+  ruinTreasureYear?: number;
+  /** Hoards unearthed so far. */
+  ruinTreasureCount?: number;
   /** Year of the last amnesty check. */
   amnestyYear?: number;
   /** Amnesties granted so far. */
