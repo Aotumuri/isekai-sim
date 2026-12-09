@@ -18,7 +18,7 @@ export const CAPTURE_STYLE: Omit<ShockwaveStyle, "color"> = { durationMs: 1800, 
 /** Colours of the shockwave each map tool plays where it lands. */
 export const TOOL_COLORS: Readonly<Record<string, number>> = {
   meteor: 0xff8a2a, flood: 0x3aa0ff, wildfire: 0xff4d1a, volcano: 0xd62a1f, blessing: 0xfff0a0, city: 0xffffff,
-  sink: 0x2a4a66, raise: 0x7cc46a, settle: 0xc9a0ff, "found-nation": 0xffd24a, annex: 0xffd24a, ally: 0x6cf0a0, marry: 0xff9ad0, "declare-war": 0xff3b2a, monster: 0x9a1fd6, drought: 0xe0b040, rain: 0x4a90d9, blizzard: 0xdff3ff,
+  sink: 0x2a4a66, raise: 0x7cc46a, settle: 0xc9a0ff, "found-nation": 0xffd24a, annex: 0xffd24a, ally: 0x6cf0a0, marry: 0xff9ad0, "declare-war": 0xff3b2a, drought: 0xe0b040, rain: 0x4a90d9, blizzard: 0xdff3ff,
 };
 
 /** Handle returned by createCapitalFallEffect. */

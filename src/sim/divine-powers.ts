@@ -11,7 +11,6 @@ import { findWar } from "./war-state";
 import { startDecreedWar, startDiplomaticWar } from "./diplomatic-crises";
 import { concludePeace } from "./diplomatic-peace";
 import { getAdjacentNationPairs } from "./world-cache";
-import { spawnMonster } from "./creatures";
 import { paintDistrictWeather, type DistrictWeatherKind } from "./district-weather";
 import { raiseDistrict, sinkDistrict } from "./terrain-edits";
 import { foundBreakawayNation } from "./nation-founding";
@@ -134,7 +133,7 @@ export function invokeDivinePower(world: WorldState, nationId: NationId, power: 
 }
 
 /** Every tool a god can apply to one clicked district of the map. */
-export const DISTRICT_TOOLS = ["meteor", "flood", "wildfire", "blessing", "annex", "found-nation", "settle", "sink", "raise", "volcano", "city", "ally", "marry", "declare-war", "monster", "drought", "rain", "blizzard"] as const;
+export const DISTRICT_TOOLS = ["meteor", "flood", "wildfire", "blessing", "annex", "found-nation", "settle", "sink", "raise", "volcano", "city", "ally", "marry", "declare-war", "drought", "rain", "blizzard"] as const;
 
 /** One district tool key. */
 export type DistrictTool = (typeof DISTRICT_TOOLS)[number];
@@ -188,7 +187,6 @@ function decreeBetweenNations(world: WorldState, districtId: MesoRegionId, tool:
  */
 export function useDistrictTool(world: WorldState, districtId: MesoRegionId, tool: DistrictTool, targetNationId?: NationId | null): boolean {
   if (tool === "ally" || tool === "marry" || tool === "declare-war") return decreeBetweenNations(world, districtId, tool, targetNationId);
-  if (tool === "monster") return spawnMonster(world, districtId, true);
   if (tool === "drought" || tool === "rain" || tool === "blizzard") return paintWeather(world, districtId, tool);
   if (tool === "raise") return raiseDistrict(world, districtId);
   if (tool === "sink") return sinkDistrict(world, districtId);

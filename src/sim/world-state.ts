@@ -76,8 +76,6 @@ export interface WorldState {
   divineLog?: import("./divine-log").DivineLogEntry[];
   /** Weather painted onto districts by a god. */
   districtWeather?: Map<MesoRegionId, import("./district-weather").DistrictWeather>;
-  /** Monsters roaming the map. */
-  creatures?: import("./creatures").CreatureState;
   /** Ruins of vanished nations' capitals. */
   ruins?: import("./ruins").Ruin[];
   chaos?: { enabled: boolean; nextDay: number };

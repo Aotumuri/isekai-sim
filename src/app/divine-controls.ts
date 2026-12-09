@@ -17,7 +17,7 @@ const POWER_LABELS: Readonly<Record<DivinePower, MessageKey>> = {
 
 const TOOL_LABELS: Readonly<Record<DistrictTool, MessageKey>> = {
   meteor: "godToolMeteor", flood: "godToolFlood", wildfire: "godToolWildfire", blessing: "godToolBlessing",
-  annex: "godToolAnnex", settle: "godToolSettle", sink: "godToolSink", raise: "godToolRaise", volcano: "godToolVolcano", city: "godToolCity", ally: "godToolAlly", marry: "godToolMarry", "declare-war": "godToolWar", monster: "godToolMonster", drought: "godToolDrought", rain: "godToolRain", blizzard: "godToolBlizzard", "found-nation": "godToolFoundNation",
+  annex: "godToolAnnex", settle: "godToolSettle", sink: "godToolSink", raise: "godToolRaise", volcano: "godToolVolcano", city: "godToolCity", ally: "godToolAlly", marry: "godToolMarry", "declare-war": "godToolWar", drought: "godToolDrought", rain: "godToolRain", blizzard: "godToolBlizzard", "found-nation": "godToolFoundNation",
 };
 
 /** Handle returned by {@link attachDivineControls}. */

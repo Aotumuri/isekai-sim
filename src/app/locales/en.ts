@@ -964,7 +964,6 @@ export const EN_MESSAGES = {
   godToolAlly: "Ally selected nation with district owner",
   godToolMarry: "Marry selected nation into district owner",
   godToolWar: "Selected nation attacks district owner",
-  godToolMonster: "Spawn monster",
   godToolDrought: "Paint drought",
   godToolRain: "Paint rain",
   godToolBlizzard: "Paint blizzard",

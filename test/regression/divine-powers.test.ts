@@ -6,7 +6,6 @@ import { invokeDivinePower, runChaos, setChaos, useDistrictTool } from "../../sr
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { collectFoodDistricts } from "../../src/sim/food-supply";
 import { getDistrictWeatherFactor, getMovementWeatherFactor, setMovementWeather } from "../../src/sim/district-weather";
-import { getMonsters, updateCreatures } from "../../src/sim/creatures";
 import { getOwnerByMesoId } from "../../src/sim/world-cache";
 import { hasTreaty } from "../../src/sim/diplomacy";
 import { createSeededWorld } from "../helpers/seeded-world";
@@ -146,20 +145,6 @@ test("painted weather scales a district's harvest and ends after a year", () => 
   assert(collectFoodDistricts(world).get(nation.id)!.harvest < before);
   world.time.fastTick += 400;
   assert.equal(getDistrictWeatherFactor(world, districtId), 1);
-});
-
-test("a spawned monster ravages its district every year until it is slain", () => {
-  const { world, nation } = scene();
-  world.settings = createSimulationSettings({ politicalTurbulenceEnabled: true, diplomacyEnabled: true, harvestWeatherEnabled: true });
-  const districtId = [...world.regionalPopulations!.keys()].find((id) => getOwnerByMesoId(world).get(id) === nation.id)!;
-  assert(useDistrictTool(world, districtId, "monster"));
-  assert.equal(getMonsters(world).length, 1);
-  const before = world.regionalPopulations!.get(districtId)!.size;
-  world.time.fastTick += 365;
-  updateCreatures(world);
-  assert(world.regionalPopulations!.get(districtId)!.size < before || getMonsters(world)[0]!.districtId !== districtId || world.events!.some((e) => e.message.startsWith("Monster")));
-  for (let year = 0; year < 40; year++) { world.time.fastTick += 365; updateCreatures(world); }
-  assert.equal(getMonsters(world).length <= 6, true);
 });
 
 test("a blizzard halves marching speed only while the movement pass is active", () => {

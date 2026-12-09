@@ -965,7 +965,6 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   godToolAlly: "選択中の国と地区の持ち主を同盟させる",
   godToolMarry: "選択中の国と地区の持ち主を婚姻させる",
   godToolWar: "選択中の国に地区の持ち主を攻めさせる",
-  godToolMonster: "怪物を放つ",
   godToolDrought: "干ばつを描く",
   godToolRain: "雨を描く",
   godToolBlizzard: "吹雪を描く",
