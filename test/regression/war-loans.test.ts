@@ -18,7 +18,7 @@ test("a rich friend lends to a nation at war, which repays in instalments", () =
   const [debtor, enemy, lender] = [world.nations[0]!, world.nations[1]!, world.nations[2]!];
   for (const nation of world.nations) nation.treasury!.balance = 0;
   debtor.treasury!.balance = BORROWER_MAX_BALANCE - 5;
-  lender.treasury!.balance = LENDER_MIN_BALANCE + LOAN_AMOUNT + 50;
+  lender.treasury!.balance = LENDER_MIN_BALANCE + LOAN_AMOUNT + 500;
   getRelation(world, lender.id, debtor.id).opinion = LOAN_MIN_OPINION + 10;
   declareWar(world.wars, enemy.id, debtor.id, 0);
   nextYear(world, 1);
@@ -28,7 +28,7 @@ test("a rich friend lends to a nation at war, which repays in instalments", () =
   assert(debtor.treasury!.balance >= INSTALMENT_MIN_BALANCE);
   nextYear(world, 2);
   assert(lender.treasury!.balance > lenderBalance, "an instalment is repaid");
-  for (let year = 3; year < 20; year++) { debtor.treasury!.balance += 100; nextYear(world, year); }
+  for (let year = 3; year < 20; year++) { debtor.treasury!.balance += 1000; nextYear(world, year); }
   assert.equal(world.warLoans?.length, 0);
   assert((world.events ?? []).some((event) => event.message.startsWith("Loan repaid: ")));
 });

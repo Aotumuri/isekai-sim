@@ -17,20 +17,20 @@ export interface WarLoan {
 }
 
 /** Cash lent, and the interest factor added to what is owed. */
-export const LOAN_AMOUNT = 40;
+export const LOAN_AMOUNT = 400;
 export const LOAN_INTEREST = 1.25;
 
 /** Treasury below which a nation at war seeks a loan, and the surplus a lender must keep after lending. */
-export const BORROWER_MAX_BALANCE = 20;
-export const LENDER_MIN_BALANCE = 120;
+export const BORROWER_MAX_BALANCE = 600;
+export const LENDER_MIN_BALANCE = 2000;
 
 /** Opinion of the lender toward the borrower, and the opinion gained by the lender's friendship. */
-export const LOAN_MIN_OPINION = 30;
+export const LOAN_MIN_OPINION = 25;
 export const LOAN_OPINION = 4;
 
 /** Instalment paid each year when the debtor holds more than INSTALMENT_MIN_BALANCE. */
-export const INSTALMENT = 12;
-export const INSTALMENT_MIN_BALANCE = 40;
+export const INSTALMENT = 120;
+export const INSTALMENT_MIN_BALANCE = 800;
 
 /** Most loans outstanding in the world. */
 export const MAX_LOANS = 6;
