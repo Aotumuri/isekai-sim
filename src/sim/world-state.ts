@@ -229,6 +229,8 @@ export interface WorldState {
   lastOmenYear?: number;
   /** Year of the last solar eclipse. */
   lastEclipseYear?: number;
+  /** Victory parades held so far. */
+  paradeCount?: number;
   /** Year of the last harvest-festival check. */
   festivalYear?: number;
   /** Harvest festivals held so far. */

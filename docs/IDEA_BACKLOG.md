@@ -124,3 +124,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 92 | **Amnesties**: a restless (65+) nation with 500+ cash has a 8% yearly chance to pardon rebels: costs 150, unrest drops 15, golden ring at the capital. | done |
 | 93 | **Buried hoards**: the owner of a standing ruin has a 5% yearly chance to unearth a hoard worth 120 cash. | done |
 | 94 | **Harvest festivals**: a nation with a bumper harvest has a 40% chance to feast, easing unrest by 6. | done |
+| 95 | **Victory parades**: a victor that takes 3+ districts in a peace settlement parades through its capital (unrest -8, golden ring). | done |
