@@ -132,3 +132,9 @@ The rarely used controls (auto-follow, auto-pace, chime and copy history) sit in
 - When a nation vanishes, an `epitaph` entry sums up its life (years, peak regions, rulers, last ruler), followed by the usual `nation-fell` entry.
 - Every hundredth year a `century` entry (shown as a banner) counts the wars, fallen capitals, vanished and risen nations since the last recap.
 - A vanished nation's old capital keeps a **ruin** (`src/sim/ruins.ts`) drawn as three broken pillars that fade over 40 years.
+
+## Epidemic tint, refugee arrows and prophecies
+
+- Epidemics (natural or sent by a god) tint every district of the stricken nation green for 240 days (`src/sim/outbreaks.ts`).
+- After each migration round the 12 strongest cross-border refugee flows are drawn as yellow arrows for 100 days.
+- Once a year, with political turbulence on, seers may foretell a nation's **rise** or **ruin** (8% per year, at most 3 alive, `src/sim/prophecies.ts`). Eight years later it is judged: a rise needs 25% more land, a ruin needs 25% less land or a fallen capital. Both outcomes are chronicled as `prophecy` entries.
