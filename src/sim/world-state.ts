@@ -80,6 +80,8 @@ export interface WorldState {
   ruins?: import("./ruins").Ruin[];
   /** Recent epidemics and refugee flows, for map display. */
   epidemics?: import("./outbreaks").Epidemic[];
+  /** Battles that earned a name, oldest first. */
+  famousBattles?: import("./famous-battles").FamousBattle[];
   /** Slow tick each "source>host" asylum bargain was last announced. */
   asylumLedger?: Map<string, number>;
   refugeeFlows?: import("./outbreaks").RefugeeFlow[];
