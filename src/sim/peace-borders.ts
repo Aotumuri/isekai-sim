@@ -25,11 +25,30 @@ export interface PeaceBorderContext {
   originalByNation: Map<NationId, { ids: Set<MesoRegionId>; groups: MesoRegionId[][] }>;
 }
 
-export function createPeaceBorderContext(world: WorldState): PeaceBorderContext {
-  const before = getOwnerByMesoId(world);
+/** Land topology shared by every context built for the same terrain. */
+interface LandTopology {
+  land: Set<MesoRegionId>;
+  neighbors: Map<MesoRegionId, MesoRegionId[]>;
+}
+
+const topologyByRegions = new WeakMap<object, { terrainVersion: number; topology: LandTopology }>();
+
+/** Returns the land districts and their land neighbours, rebuilt only when the terrain is edited. */
+function getLandTopology(world: WorldState): LandTopology {
+  const terrainVersion = world.terrainVersion ?? 0;
+  const cached = topologyByRegions.get(world.mesoRegions);
+  if (cached && cached.terrainVersion === terrainVersion) return cached.topology;
   const land = new Set(world.mesoRegions.filter((region) => region.type !== "sea").map((region) => region.id));
   const neighbors = new Map(world.mesoRegions.filter((region) => land.has(region.id))
     .map((region) => [region.id, region.neighbors.filter((next) => land.has(next.id)).map((next) => next.id)]));
+  const topology = { land, neighbors };
+  topologyByRegions.set(world.mesoRegions, { terrainVersion, topology });
+  return topology;
+}
+
+export function createPeaceBorderContext(world: WorldState): PeaceBorderContext {
+  const before = getOwnerByMesoId(world);
+  const { land, neighbors } = getLandTopology(world);
   return { before, land, neighbors, originalByNation: new Map() };
 }
 
