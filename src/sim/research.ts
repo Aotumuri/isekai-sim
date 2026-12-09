@@ -10,7 +10,7 @@ import type { UnitType } from "./unit";
 import { getNationCharacter, type NationalDoctrine } from "./nation-character";
 import { isNationActive, isNationPresent } from "./nation-active";
 import type { NationResources, NationRuntime } from "./nation-runtime";
-import { getManualGovernmentId } from "./player-nation";
+import { getManualEconomyId } from "./player-nation";
 import { isNationRegionSupplied } from "./supply-assessment";
 import { recordSimulationEvent } from "./simulation-settings";
 import { getCityTargetsByNation, getPortTargetsByNation } from "./world-cache";
@@ -350,7 +350,7 @@ export function updateResearch(world: WorldState): void {
   state.leaderLevelTotal = leaderTotal;
   const cities = getCityTargetsByNation(world);
   const wars = buildWarAdjacency(world.wars);
-  const manualGovernment = getManualGovernmentId(world);
+  const manualGovernment = getManualEconomyId(world);
   for (const nation of world.nations) {
     if (nation.integratedIntoId || !retained.has(nation.id)) continue;
     const programs = EQUIPMENT_FAMILIES.map((family) => getResearchPortfolio(world, nation.id, family));

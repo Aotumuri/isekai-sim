@@ -6,7 +6,7 @@ import { militaryFundingCost } from "./military-funding";
 import { isNationActive } from "./nation-active";
 import type { NationRuntime } from "./nation-runtime";
 import type { ProcurementExclusionReason } from "./instrumentation";
-import { getManualGovernmentId } from "./player-nation";
+import { getManualEconomyId } from "./player-nation";
 import { assessIndustrialReserve, INDUSTRIAL_RESOURCES, type IndustrialResource } from "./resource-planning";
 import { daysToSlowTicks } from "./time";
 import { isTradeEmbargoed } from "./trade-embargo";
@@ -166,7 +166,7 @@ function runProcurementReview(world: WorldState, state: InternationalTradeState,
     }
   }
   if (busyPairs.size >= 32) return;
-  const wars = buildWarAdjacency(world.wars), manual = getManualGovernmentId(world);
+  const wars = buildWarAdjacency(world.wars), manual = getManualEconomyId(world);
   const plans = new Map<NationId, ProcurementPlan>();
   for (const nation of world.nations) if (nation.id !== manual && nation.treasury && isNationActive(nation)) {
     plans.set(nation.id, planPurchases(world, nation, wars.has(nation.id), arrivals.get(nation.id)));

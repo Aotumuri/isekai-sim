@@ -1,5 +1,5 @@
 import { daysToSlowTicks } from "./time";
-import { getManualGovernmentId } from "./player-nation";
+import { getManualEconomyId } from "./player-nation";
 import type { NationId } from "../worldgen/nation";
 import { isNationActive } from "./nation-active";
 import { getOwnerByMesoId } from "./world-cache";
@@ -78,7 +78,7 @@ export function updateTreasuries(world: WorldState): void {
 }
 
 export function isBudgetDelegated(world: WorldState, nationId: NationId, treasury: NationalTreasury | undefined): boolean {
-  return !!treasury?.automaticBudget && nationId !== getManualGovernmentId(world);
+  return !!treasury?.automaticBudget && nationId !== getManualEconomyId(world);
 }
 
 export function setTaxRate(world: WorldState, id: NationId, rate: number): boolean {

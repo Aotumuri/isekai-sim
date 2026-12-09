@@ -14,7 +14,7 @@ import type { NationId } from "../worldgen/nation";
 import { createUnitForType } from "./create-units";
 import { getAmphibiousNavalProductionDemands } from "./amphibious";
 import { isNationActive } from "./nation-active";
-import { getManualGovernmentId } from "./player-nation";
+import { getManualEconomyId } from "./player-nation";
 import { allocateFuelUpkeep, collectFuelUpkeep, getUnitFuelUse, type UpkeepRequest } from "./fuel-upkeep";
 import { fuelForPrototypes, steelForResearch, weaponReserve } from "./resource-planning";
 import type { NationResourceFlow, NationResources } from "./nation-runtime";
@@ -195,7 +195,7 @@ function updateProductionInternal(world: WorldState): boolean {
   const fuelUpkeep = collectFuelUpkeep(world.units, flowByNation);
   const planning = !!world.settings && world.settings.economicPlanningEnabled !== false;
   const wars = planning ? buildWarAdjacency(world.wars) : undefined;
-  const manualGovernment = planning ? getManualGovernmentId(world) : undefined;
+  const manualGovernment = planning ? getManualEconomyId(world) : undefined;
   const mobilized = allMobilizedUnits(world);
   const unitCountsByNation = collectUnitCountsByNation(mobilized);
   let transportAvailabilityChanged = applyResourceOutputs(

@@ -12,7 +12,7 @@ import { updateWarCampaigns } from "../../src/sim/war-campaign/update";
 import { repositionUnits } from "../../src/sim/nation/reposition-units";
 import { issuePlayerLandOrder, setPlayerCommandMode } from "../../src/sim/player-land-orders";
 import { issuePlayerNavalOrder, updatePlayerNavalOrders } from "../../src/sim/player-naval-orders";
-import { enterPlayerNation, getPlayerNation, leavePlayerNation } from "../../src/sim/player-nation";
+import { enterPlayerNation, getManualEconomyId, getManualGovernmentId, getPlayerNation, leavePlayerNation } from "../../src/sim/player-nation";
 import { createUnitId } from "../../src/sim/unit";
 import { createFixedSocietyWorld, fixedSocietyDistrict } from "../helpers/fixed-society-world";
 
@@ -107,4 +107,18 @@ test("the controlled government must explicitly accept or propose peace", () => 
   assert.equal(negotiation.offers.get(home.id), opening);
   assert(acceptPeaceOffer(world, home.id, foreign.id));
   assert.equal(world.wars.length, 0);
+});
+
+test("delegating the economy keeps diplomacy manual while the AI runs production and research", () => {
+  const world = createFixedSocietyWorld();
+  const [home] = world.nations;
+  assert(enterPlayerNation(world, home.id));
+  assert.equal(getManualEconomyId(world), home.id);
+  assert.equal(getManualGovernmentId(world), home.id);
+  getPlayerNation(world)!.delegateEconomy = true;
+  assert.equal(getManualEconomyId(world), undefined);
+  assert.equal(getManualGovernmentId(world), home.id);
+  getPlayerNation(world)!.delegateEconomy = false;
+  getPlayerNation(world)!.automaticGovernment = true;
+  assert.equal(getManualEconomyId(world), undefined);
 });

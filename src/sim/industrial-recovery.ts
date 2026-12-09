@@ -2,7 +2,7 @@ import type { MesoRegion, MesoRegionId } from "../worldgen/meso-region";
 import type { NationId } from "../worldgen/nation";
 import { seekReconstructionGrant } from "./financial-aid";
 import { changeResource, resourceReserve } from "./international-trade";
-import { getManualGovernmentId } from "./player-nation";
+import { getManualEconomyId } from "./player-nation";
 import { recordSimulationEvent } from "./simulation-settings";
 import { isNationRegionSupplied } from "./supply-assessment";
 import { spendTreasury, TAX_COLLECTION_INTERVAL } from "./treasury";
@@ -54,7 +54,7 @@ export function updateIndustrialRecovery(world: WorldState): void {
     const prior = priorities.get(state.owner);
     if (!prior || score > prior.score || score === prior.score && id < prior.id) priorities.set(state.owner, { id, state, score });
   }
-  const manual = priorities.size ? getManualGovernmentId(world) : undefined;
+  const manual = priorities.size ? getManualEconomyId(world) : undefined;
   const rebuilding = new Set(priorities.keys());
   for (const nation of world.nations) {
     const project = priorities.get(nation.id);

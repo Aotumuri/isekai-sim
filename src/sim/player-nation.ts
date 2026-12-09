@@ -7,6 +7,8 @@ import type { WorldState } from "./world-state";
 export interface PlayerNation {
   nationId: NationId;
   automaticGovernment: boolean;
+  /** When true the AI keeps running the economy, research and procurement while the player still decides diplomacy. */
+  delegateEconomy?: boolean;
   navalOrders: Map<UnitId, MesoRegionId>;
   landOrders: Map<UnitId, MesoRegionId>;
   commandRevision: number;
@@ -41,4 +43,15 @@ export function getManualPlayerNationId(world: WorldState): NationId | undefined
 export function getManualGovernmentId(world: WorldState): NationId | undefined {
   const player = getPlayerNation(world);
   return player && !player.automaticGovernment ? player.nationId : undefined;
+}
+
+/**
+ * Returns the controlled nation when its economy, research and procurement are decided by the player.
+ *
+ * @param world World to read.
+ * @returns The nation id, or undefined when no nation is controlled or the economy is delegated to the AI.
+ */
+export function getManualEconomyId(world: WorldState): NationId | undefined {
+  const player = getPlayerNation(world);
+  return player && !player.automaticGovernment && !player.delegateEconomy ? player.nationId : undefined;
 }
