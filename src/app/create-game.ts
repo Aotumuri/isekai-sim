@@ -1,5 +1,6 @@
 import { getWorldTechEra } from "../sim/tech-era";
 import type { MesoRegionId } from "../worldgen/meso-region";
+import { attachDivineControls } from "./divine-controls";
 import { attachPlayerControls } from "./player-controls";
 import { attachMapControls } from "./map-controls";
 import { getUnitDisplayMode } from "./unit-display";
@@ -54,7 +55,7 @@ const CALM_UNIT_ALPHA = 0.5;
 const CALM_UNIT_SCALE = 0.7;
 /** Most capture pings started by one territory change. */
 const MAX_CAPTURE_PINGS = 12;
-const NATION_PLAY_ENABLED = false;
+const NATION_PLAY_ENABLED = true;
 
 export function createGame(root: HTMLElement, setup: { world?: WorldState; paused?: boolean; preset?: WorldMapPreset; onWorldReady?: (world: WorldState) => void } = {}): void {
   const config = setup.world
@@ -159,6 +160,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const updatePlayerControls = NATION_PLAY_ENABLED
     ? attachPlayerControls(root, world, () => selectedDistrict, societyPanel.setEmbedded, societyPanel.openNegotiations)
     : undefined;
+  const updateDivine = attachDivineControls(root, world);
   playerMap.update();
   let previousOwners = new Map(getOwnerByMesoId(world));
   let lastShockwaveVersion = updateChronicle.chronicle.version;
@@ -245,6 +247,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     yieldDockToDocks(cinema.card, [...rightDocks(), leftColumn]);
     mapControls.update();
     updatePlayerControls?.();
+    updateDivine();
     playerMap.update();
     societyPanel.update();
     updateChronicle();

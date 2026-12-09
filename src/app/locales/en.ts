@@ -941,6 +941,17 @@ export const EN_MESSAGES = {
   teMechanized: "Mechanized",
   teModern: "Modern",
   chimeLabel: "Chime on major headlines",
+  godMode: "God mode",
+  godModeHint: "Select a nation, then act upon it. Leave this closed to simply watch.",
+  godNoNation: "Select a nation first",
+  godPlague: "Plague",
+  godEarthquake: "Earthquake",
+  godLocusts: "Locusts",
+  godGoldenAge: "Golden age",
+  godBounty: "Bounty",
+  godUnrest: "Stir unrest",
+  godCalm: "Calm people",
+  godSmiteRuler: "Smite ruler",
   ...COMMERCE_EN_MESSAGES,
 } as const;
 
