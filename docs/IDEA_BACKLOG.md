@@ -54,3 +54,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 32 | **Battle morale**: a famous battle heartens the side that bled less and unsettles the other at home. | done |
 | 33 | **Plague contagion**: epidemics cross borders into neighbours, more gently. | done |
 | 34 | **Hunger raids**: starving nations raid well-fed neighbours. | done |
+| 35 | **Long reigns end badly**: the death of a ruler after thirty years or more unsettles the realm. | done |
