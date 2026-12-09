@@ -22,6 +22,7 @@ import { updatePartisans } from "./partisans";
 import { updateMutinies } from "./mutinies";
 import { updateScorchedEarth } from "./scorched-earth";
 import { updateHarbors } from "./harbors";
+import { updateGrandGames } from "./grand-games";
 import { updateBorderAmbition } from "./border-ambition";
 import { updatePeakTerritory } from "./peak-territory";
 import { updateFreeCities } from "./free-cities";
@@ -344,6 +345,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   updateMutinies(world);
   updateScorchedEarth(world);
   updateHarbors(world);
+  updateGrandGames(world);
   updateBorderAmbition(world);
   updatePeakTerritory(world);
   updateFreeCities(world);
