@@ -118,6 +118,8 @@ export interface WorldState {
   climateEra?: import("./climate").ClimateEra;
   borderAmbitionYear?: number;
   pilgrimageYear?: number;
+  /** Pilgrimages made so far, for diagnostics. */
+  pilgrimageCount?: number;
   rivalries?: import("./rivalries").RivalryState;
   armsRaces?: { list: import("./arms-race").ArmsRace[]; lastYear: number };
   /** Prophecies awaiting judgment. */

@@ -47,6 +47,7 @@ export function updatePilgrimages(world: WorldState): void {
     const relation = getRelation(world, nation.id, host);
     if (relation.opinion < PILGRIM_MIN_OPINION || identityHash(`${seed}:pilgrim:${nation.id}:${year}`) % 100 >= PILGRIM_PERCENT) continue;
     started += 1;
+    world.pilgrimageCount = (world.pilgrimageCount ?? 0) + 1;
     relation.opinion = Math.min(100, relation.opinion + PILGRIM_OPINION);
     if (hostNation.treasury) hostNation.treasury.balance += PILGRIM_CASH;
     recordEventMark(world, { kind: "pilgrim", fromId: nation.capitalMesoId, toId: holyCity });
