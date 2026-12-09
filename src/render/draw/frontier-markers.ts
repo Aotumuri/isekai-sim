@@ -311,6 +311,22 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
     graphics.lineStyle(2.5 * boost, 0xd8342b, 0.95);
     graphics.moveTo(from.x, from.y); graphics.lineTo(to.x, to.y);
   }
+  // Captured relics: a small gold diamond beside the holder's capital for each relic taken from another nation.
+  if (isOverlayOn("eventMarks")) {
+    const shown = new Map<string, number>();
+    for (const [origin, holder] of world.relicHolders ?? []) {
+      if (origin === holder) continue;
+      const center = regions.get(nations.get(holder)?.capitalMesoId as never)?.center;
+      if (!center) continue;
+      const index = shown.get(holder) ?? 0;
+      shown.set(holder, index + 1);
+      const x = center.x + (12 + index * 9) * boost, y = center.y - 12 * boost, r = 4.5 * boost;
+      graphics.lineStyle(1.5 * boost, 0x6b4a00, 0.95);
+      graphics.beginFill(0xffd35a, 0.95);
+      graphics.moveTo(x, y - r); graphics.lineTo(x + r, y); graphics.lineTo(x, y + r); graphics.lineTo(x - r, y); graphics.closePath();
+      graphics.endFill();
+    }
+  }
   // Border walls: a thick stone-grey bar across the middle of the rivals' line.
   for (const wall of isOverlayOn("armsLines") ? world.borderWalls ?? [] : []) {
     const from = regions.get(nations.get(wall.builderId)?.capitalMesoId as never)?.center, to = regions.get(nations.get(wall.rivalId)?.capitalMesoId as never)?.center;
