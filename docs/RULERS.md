@@ -68,3 +68,4 @@ A hereditary nation has a ruling house (`nation.dynasty`). A disputed succession
 ## Elective monarchies
 
 A quarter of the kingdoms and empires (seeded per nation, `isElectiveMonarchy` in `src/sim/rulers.ts`) have an elective crown. At each succession the electors choose the new ruler (`Elective succession` headline, still the `succession` kind): no child heir or regency, no personal union, and only an 8% chance that the election is disputed.
+- **Asylum bargains**: when a migration round moves at least 30 refugees across one border, the host gains 2 diplomatic influence and the nation they fled gains 4 grievance and 2 tension against it (`src/sim/asylum-bargains.ts`). The same pair is announced at most once every two years.
