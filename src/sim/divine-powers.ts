@@ -128,13 +128,13 @@ export function invokeDivinePower(world: WorldState, nationId: NationId, power: 
 }
 
 /** Every tool a god can apply to one clicked district of the map. */
-export const DISTRICT_TOOLS = ["meteor", "flood", "wildfire", "blessing", "annex", "found-nation", "settle", "sink", "raise"] as const;
+export const DISTRICT_TOOLS = ["meteor", "flood", "wildfire", "blessing", "annex", "found-nation", "settle", "sink", "raise", "volcano", "city"] as const;
 
 /** One district tool key. */
 export type DistrictTool = (typeof DISTRICT_TOOLS)[number];
 
 /** Share of a district's people each destructive tool kills, and the growth a blessing brings. */
-export const DISTRICT_TOOL_MORTALITY: Readonly<Record<"meteor" | "flood" | "wildfire", number>> = { meteor: 0.35, flood: 0.15, wildfire: 0.1 };
+export const DISTRICT_TOOL_MORTALITY: Readonly<Record<"meteor" | "flood" | "wildfire" | "volcano", number>> = { meteor: 0.35, flood: 0.15, wildfire: 0.1, volcano: 0.25 };
 export const BLESSING_GROWTH = 0.15;
 
 /** Share of a district's people replaced by settlers of the selected nation's majority group. */
@@ -159,14 +159,16 @@ export function useDistrictTool(world: WorldState, districtId: MesoRegionId, too
   switch (tool) {
     case "meteor":
     case "flood":
-    case "wildfire": {
+    case "wildfire":
+    case "volcano": {
       const mortality = DISTRICT_TOOL_MORTALITY[tool];
       applyFamineDeaths(world, [districtId], mortality);
       world.populationRevision = (world.populationRevision ?? 0) + 1;
       const pct = Math.round(mortality * 100);
       note(tool === "meteor" ? `Meteor strike in ${owner.id}: a meteor falls on a district and ${pct}% of its people die.`
         : tool === "flood" ? `Flood in ${owner.id}: the waters swallow a district and ${pct}% of its people drown.`
-          : `Wildfire in ${owner.id}: flames sweep a district and ${pct}% of its people perish.`);
+          : tool === "volcano" ? `Volcano in ${owner.id}: a mountain erupts over a district and ${pct}% of its people are buried.`
+            : `Wildfire in ${owner.id}: flames sweep a district and ${pct}% of its people perish.`);
       return true;
     }
     case "blessing": {
@@ -175,6 +177,14 @@ export function useDistrictTool(world: WorldState, districtId: MesoRegionId, too
       population.size *= 1 + BLESSING_GROWTH;
       world.populationRevision = (world.populationRevision ?? 0) + 1;
       note(`Blessing in ${owner.id}: a district flourishes and its people grow by ${Math.round(BLESSING_GROWTH * 100)}%.`);
+      return true;
+    }
+    case "city": {
+      const meso = world.mesoRegions.find((region) => region.id === districtId);
+      if (!meso || meso.type !== "land" || meso.building) return false;
+      meso.building = "city";
+      world.buildingVersion++;
+      note(`City founded in ${owner.id}: a new city rises in a district.`);
       return true;
     }
     case "settle": {

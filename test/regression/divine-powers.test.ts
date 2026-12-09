@@ -92,3 +92,11 @@ test("sinking and raising districts reshape the map and the world keeps running"
   assert.equal(world.mesoRegions.find((region) => region.id === districtId)!.type, "land");
   assert.equal(useDistrictTool(world, nation.capitalMesoId, "sink"), false);
 });
+
+test("a city can be founded in a district without a building", () => {
+  const { world, nation } = scene();
+  const meso = world.mesoRegions.find((region) => region.type === "land" && !region.building && getOwnerByMesoId(world).get(region.id) === nation.id)!;
+  assert(useDistrictTool(world, meso.id, "city"));
+  assert.equal(meso.building, "city");
+  assert.equal(useDistrictTool(world, meso.id, "city"), false);
+});
