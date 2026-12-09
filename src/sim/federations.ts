@@ -84,7 +84,7 @@ function isEligible(world: WorldState, faction: Faction): boolean {
 }
 
 /**
- * Passes the federal presidency to the next member (in id order) once a term has elapsed.
+ * Elects a new federal president from the other members once a term has elapsed.
  *
  * @param world World to update.
  * @param faction A federated faction.
@@ -93,9 +93,12 @@ function rotatePresidency(world: WorldState, faction: Faction): void {
   const termSlowTicks = PRESIDENCY_TERM_YEARS * FEDERATION_REVIEW_INTERVAL;
   if (((world.time.slowTick - faction.federalSince!) / FEDERATION_REVIEW_INTERVAL) % PRESIDENCY_TERM_YEARS !== 0 ||
     world.time.slowTick - faction.federalSince! < termSlowTicks) return;
-  const order = [...faction.memberIds].sort();
-  const next = order[(order.indexOf(faction.leaderId) + 1) % order.length]!;
-  if (next === faction.leaderId) return;
+  // The council elects the next president: weight of land and the other members' goodwill, plus a seeded swing.
+  const score = (id: string) => (world.nations.find((nation) => nation.id === id)?.macroRegionIds.length ?? 0) * 2 +
+    faction.memberIds.filter((other) => other !== id).reduce((sum, other) => sum + getRelation(world, other, id as typeof faction.leaderId).opinion, 0) / Math.max(1, faction.memberIds.length - 1) * 0.2 +
+    identityHash(`${world.worldSeed ?? 0}:${faction.id}:president:${id}:${world.time.slowTick}`) % 10;
+  const next = [...faction.memberIds].filter((id) => id !== faction.leaderId).sort((a, b) => score(b) - score(a) || a.localeCompare(b))[0];
+  if (!next || next === faction.leaderId) return;
   faction.leaderId = next;
   getFactionState(world).version += 1;
   recordSimulationEvent(world, { category: "politics", nationIds: [next],
