@@ -7,6 +7,7 @@ import { getRelation } from "./diplomacy";
 import { startDiplomaticWar } from "./diplomatic-crises";
 import { concludePeace } from "./diplomatic-peace";
 import { getAdjacentNationPairs } from "./world-cache";
+import { raiseDistrict, sinkDistrict } from "./terrain-edits";
 import { foundBreakawayNation } from "./nation-founding";
 import { transferTerritories } from "./territory-transfer";
 import { getOwnerByMesoId } from "./world-cache";
@@ -127,7 +128,7 @@ export function invokeDivinePower(world: WorldState, nationId: NationId, power: 
 }
 
 /** Every tool a god can apply to one clicked district of the map. */
-export const DISTRICT_TOOLS = ["meteor", "flood", "wildfire", "blessing", "annex", "found-nation", "settle"] as const;
+export const DISTRICT_TOOLS = ["meteor", "flood", "wildfire", "blessing", "annex", "found-nation", "settle", "sink", "raise"] as const;
 
 /** One district tool key. */
 export type DistrictTool = (typeof DISTRICT_TOOLS)[number];
@@ -149,6 +150,8 @@ export const SETTLER_SHARE = 0.3;
  * @returns True when the tool took effect.
  */
 export function useDistrictTool(world: WorldState, districtId: MesoRegionId, tool: DistrictTool, targetNationId?: NationId | null): boolean {
+  if (tool === "raise") return raiseDistrict(world, districtId);
+  if (tool === "sink") return sinkDistrict(world, districtId);
   const ownerId = getOwnerByMesoId(world).get(districtId);
   const owner = world.nations.find((nation) => nation.id === ownerId);
   if (!owner || !isNationActive(owner)) return false;

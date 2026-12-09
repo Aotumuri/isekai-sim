@@ -167,6 +167,8 @@ export interface WorldState {
   stalematePressure: StalematePressureState;
   collapseAdvances: CollapseAdvanceState;
   mapVersion: number;
+  /** Bumped when the land/sea shape itself changes, so the terrain can be redrawn. */
+  terrainVersion?: number;
   territoryVersion: number;
   buildingVersion: number;
   units: UnitState[];

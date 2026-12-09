@@ -81,3 +81,14 @@ test("settlers shift a district toward another nation's majority group", () => {
   assert(useDistrictTool(world, districtId, "settle", other.id));
   assert(Math.abs(population.ancestry.reduce((a, b) => a + b, 0) - total) < 1e-6);
 });
+
+test("sinking and raising districts reshape the map and the world keeps running", () => {
+  const { world, nation } = scene();
+  const districtId = [...getOwnerByMesoId(world)].find(([id, owner]) => owner === nation.id && id !== nation.capitalMesoId)![0];
+  assert(useDistrictTool(world, districtId, "sink"));
+  assert.equal(world.mesoRegions.find((region) => region.id === districtId)!.type, "sea");
+  assert.equal(getOwnerByMesoId(world).has(districtId), false);
+  assert(useDistrictTool(world, districtId, "raise"));
+  assert.equal(world.mesoRegions.find((region) => region.id === districtId)!.type, "land");
+  assert.equal(useDistrictTool(world, nation.capitalMesoId, "sink"), false);
+});
