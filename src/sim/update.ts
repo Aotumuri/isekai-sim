@@ -18,6 +18,7 @@ import { updateRivalries } from "./rivalries";
 import { updateClimate } from "./climate";
 import { updatePilgrimages } from "./pilgrimages";
 import { updateResistancePledges } from "./resistance-pledges";
+import { updatePartisans } from "./partisans";
 import { updateBorderAmbition } from "./border-ambition";
 import { updatePeakTerritory } from "./peak-territory";
 import { updateFreeCities } from "./free-cities";
@@ -336,6 +337,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   updateClimate(world);
   updatePilgrimages(world);
   updateResistancePledges(world);
+  updatePartisans(world);
   updateBorderAmbition(world);
   updatePeakTerritory(world);
   updateFreeCities(world);

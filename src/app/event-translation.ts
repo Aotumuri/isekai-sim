@@ -61,6 +61,7 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Climate: the weather settles back to normal across the world.", pattern: /^Climate: the weather settles back to normal across the world\.$/, ja: "気候：天候は世界中で平年並みに戻った。" },
   { sample: "Pilgrimage: believers of A travel to Sunfaith's holy city in B.", pattern: /^Pilgrimage: believers of (.+?) travel to (.+?)'s holy city in (.+?)\.$/, ja: "巡礼：$1の信徒が、$3にある$2の聖都へ旅立った。" },
   { sample: "Resistance pledge: A vows to fight to the last against B.", pattern: /^Resistance pledge: (.+?) vows to fight to the last against (.+?)\.$/, ja: "徹底抗戦：$1は$2に対し、最後まで戦い抜くと誓った。" },
+  { sample: "Partisans: the people of Korvel rise and drive A out of B's land.", pattern: /^Partisans: the people of (.+?) rise and drive (.+?) out of (.+?)'s land\.$/, ja: "パルチザン：$1の民が蜂起し、$2を$3の領土から追い出した。" },
   { sample: "Razed city: the conquerors of A burn Korvel to the ground.", pattern: /^Razed city: the conquerors of (.+?) burn (.+?) to the ground\.$/, ja: "都市の破壊：$1の征服者が$2を焼き払った。" },
   { sample: "Boomtown in A: prospectors raise the city of Korvel.", pattern: /^Boomtown in (.+?): prospectors raise the city of (.+?)\.$/, ja: "$1に新興都市：山師たちが$2の街を築いた。" },
   { sample: "Boomtown in A: the golden age founds the city of Korvel.", pattern: /^Boomtown in (.+?): the golden age founds the city of (.+?)\.$/, ja: "$1に新興都市：黄金時代が$2の街を興した。" },
