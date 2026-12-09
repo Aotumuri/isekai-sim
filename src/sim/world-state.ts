@@ -122,6 +122,10 @@ export interface WorldState {
   brainDrainYear?: number;
   /** Great people who emigrated so far, for diagnostics. */
   brainDrainCount?: number;
+  tsunamiYear?: number;
+  /** Tsunamis so far, for diagnostics. */
+  tsunamiCount?: number;
+  /** Year of the last spring-flood check. */
   floodYear?: number;
   /** Spring floods so far, for diagnostics. */
   floodCount?: number;
