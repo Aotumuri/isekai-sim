@@ -53,3 +53,7 @@ Extras in the overlay: "Compare" shows a split view of the chosen moment (left o
 `src/app/spectator-kinds.ts` lists the headline kinds: the cinematic camera interrupts for the banner kinds plus holy wars, holy cities taken, schisms, eruptions, earthquakes, comets, epidemics, locusts, golden ages, great people, hub captures, blockades, colonial self-rule and independence, naval supremacy, governorate independence, federation secession or dissolution; the timeline lists the major ones as turning points (also ticked on the share chart) and takes an extra territory snapshot for map-changing ones such as colonial independence and federations.
 
 The area outside the map is filled with a sea-matching colour (`VOID_COLOR`), so the camera can drift past the world edge without showing black.
+
+## Seasons
+
+The top bar shows the season of the in-world year (spring, summer, autumn, winter; a quarter of the year each, `src/sim/seasons.ts`) and a faint seasonal wash tints the whole map. The wash shares the **Era tint** switch in Display settings and is purely visual.

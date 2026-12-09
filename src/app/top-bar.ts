@@ -1,4 +1,5 @@
 // Renders the fixed top bar: world date, pause and speed controls, drawer launcher, help and immersive toggle.
+import { getSeason } from "../sim/seasons";
 import { decreaseSpeed, getSpeedMultiplier, increaseSpeed, type SimClock, type SimTime } from "../sim/time";
 import type { WorldTension } from "../sim/world-tension";
 import type { TechEra } from "../sim/tech-era";
@@ -56,9 +57,11 @@ export function attachTopBar(root: HTMLElement, clock: SimClock, toggleDrawer: (
   tension.append(tensionFill, tensionLabel);
   const blocs = Object.assign(document.createElement("span"), { className: "top-bar-blocs", hidden: true });
   const techEra = Object.assign(document.createElement("span"), { className: "top-bar-tech-era" });
-  bar.append(date, pause, group, tension, blocs, techEra, spacer, drawer, help, helpPanel);
+  const season = Object.assign(document.createElement("span"), { className: "top-bar-season" });
+  bar.append(date, season, pause, group, tension, blocs, techEra, spacer, drawer, help, helpPanel);
   root.append(bar);
   const BAND_KEYS = { calm: "tenCalm", uneasy: "tenUneasy", warring: "tenWarring", "world-war": "tenWorldWar" } as const;
+  const SEASON_KEYS = { spring: "seasonSpring", summer: "seasonSummer", autumn: "seasonAutumn", winter: "seasonWinter" } as const;
   const ERA_KEYS = { dawn: "teDawn", early: "teEarly", industrial: "teIndustrial", mechanized: "teMechanized", modern: "teModern" } as const;
   let lastKey = "";
   let dateText = "";
@@ -89,6 +92,9 @@ export function attachTopBar(root: HTMLElement, clock: SimClock, toggleDrawer: (
       const key = `${time.fastTick}|${state.paused}|${state.speedIndex}`;
       if (key === lastKey) return;
       lastKey = key;
+      const currentSeason = getSeason(time.fastTick);
+      season.textContent = tr(SEASON_KEYS[currentSeason]);
+      document.body.dataset.season = currentSeason;
       date.textContent = formatLocalizedDate(getUiLanguage(), time.fastTick);
       dateText = date.textContent;
       refreshTitle();
