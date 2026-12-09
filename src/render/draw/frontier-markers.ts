@@ -1,5 +1,7 @@
 // Draws colony and unclaimed-land names, expeditions at sea and pirate havens on a dedicated map layer.
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
+import { getMonsters } from "../../sim/creatures";
+import { getDistrictWeather } from "../../sim/district-weather";
 import { getColonies } from "../../sim/colonies";
 import { COLONY_MAP_MARKER } from "../political-map-data";
 import { getExpeditionPosition } from "../../sim/exploration";
@@ -68,6 +70,7 @@ export function createFrontierMarkers(layer: Container): FrontierMarkers {
   return {
     update(world, nationColor) {
       graphics.clear();
+      drawSandboxMarkers(graphics, world);
       if (!world.frontier) return;
       const regions = getMesoById(world);
       syncLandLabels(world, regions, nationColor);
@@ -112,4 +115,29 @@ export function createFrontierMarkers(layer: Container): FrontierMarkers {
       }
     },
   };
+}
+
+const MONSTER_PURPLE = 0x9a1fd6;
+const WEATHER_COLORS = { drought: 0xe0b040, rain: 0x4a90d9, blizzard: 0xdff3ff } as const;
+
+// Draws painted weather as translucent discs and monsters as purple spiked diamonds.
+function drawSandboxMarkers(graphics: Graphics, world: WorldState): void {
+  const regions = getMesoById(world);
+  for (const id of world.districtWeather?.keys() ?? []) {
+    const weather = getDistrictWeather(world, id);
+    const center = regions.get(id)?.center;
+    if (!weather || !center) continue;
+    graphics.lineStyle(0);
+    graphics.beginFill(WEATHER_COLORS[weather.kind], 0.28);
+    graphics.drawCircle(center.x, center.y, 16);
+    graphics.endFill();
+  }
+  for (const monster of getMonsters(world)) {
+    const center = regions.get(monster.districtId)?.center;
+    if (!center) continue;
+    graphics.lineStyle(2, OUTLINE, 1);
+    graphics.beginFill(MONSTER_PURPLE, 1);
+    graphics.drawPolygon([center.x, center.y - 10, center.x + 7, center.y, center.x, center.y + 10, center.x - 7, center.y]);
+    graphics.endFill();
+  }
 }
