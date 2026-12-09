@@ -108,3 +108,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 76 | **Scorched earth**: a resistance-sworn nation may burn an occupied city rather than lose it intact. | done |
 | 77 | **Harbors**: rich peaceful nations raise ports in empty coastal districts, widening trade and naval reach. | done |
 | 78 | **Arms for the resistance**: friendly nations answer a resistance pledge by shipping weapons to the defender (and cool toward the aggressor). | done |
+| 79 | **Climate tint**: the map gets a faint cold-blue vignette in a little ice age and an amber one in a warm era. | done |

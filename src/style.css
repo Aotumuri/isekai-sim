@@ -366,6 +366,10 @@ body[data-season="spring"]::before { background: rgba(120, 220, 140, 0.06); }
 body[data-season="summer"]::before { background: rgba(255, 220, 90, 0.07); }
 body[data-season="autumn"]::before { background: rgba(230, 130, 40, 0.09); }
 body[data-season="winter"]::before { background: rgba(190, 220, 255, 0.12); }
+/* Climate eras tint the whole map: a cold wash in a little ice age and an amber one in a warm era. */
+html::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0; transition: opacity 3s, background 4s; }
+html:has(body[data-climate="cold"])::after { background: radial-gradient(ellipse at center, rgba(170, 210, 255, 0.05), rgba(150, 195, 255, 0.2)); opacity: 1; }
+html:has(body[data-climate="warm"])::after { background: radial-gradient(ellipse at center, rgba(255, 200, 100, 0.04), rgba(255, 170, 60, 0.15)); opacity: 1; }
 /* Cinematic spectator camera: toggle button and caption. */
 .top-bar .cinema-active { border-color: #7caafa; background: #263f5e; }
 .cinema-caption { position: fixed; bottom: 92px; left: 50%; transform: translate(-50%, 10px); max-width: min(560px, calc(100vw - 48px)); padding: 8px 20px; border-top: 1px solid #7caafa; border-bottom: 1px solid #7caafa; background: rgba(8, 15, 26, 0.78); color: #f3f7ff; font: 600 15px/1.4 "Noto Sans", system-ui, sans-serif; letter-spacing: 0.04em; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.8s, transform 0.8s; z-index: 14; }

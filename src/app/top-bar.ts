@@ -95,6 +95,7 @@ export function attachTopBar(root: HTMLElement, clock: SimClock, toggleDrawer: (
     setClimate: (era) => {
       climate.hidden = era === "temperate";
       climate.dataset.climate = era;
+      document.body.dataset.climate = era;
       climate.textContent = era === "cold" ? tr("climateCold") : era === "warm" ? tr("climateWarm") : "";
       climate.title = tr("climateTitle");
     },
