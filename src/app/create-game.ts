@@ -76,6 +76,8 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   if (!setup.world && Number.isFinite(warmupYears) && warmupYears > 0) for (let day = 0; day < warmupYears * 365; day += 1) stepSimulationDay(world);
   if (!NATION_PLAY_ENABLED) leavePlayerNation(world);
   setup.onWorldReady?.(world);
+  // The dev server exposes the live world so browser scripts can stage scenes.
+  if (import.meta.env.DEV) (window as unknown as { __isekaiWorld?: WorldState }).__isekaiWorld = world;
   const nationColor = (id: NationId) => getNationColor(id, world);
   drawMicroRegions(renderer.worldLayers.layers.MicroTerrain, world.microRegions);
   drawMesoBorders(renderer.worldLayers.layers.MesoBorder, world.microRegions);

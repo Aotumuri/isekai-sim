@@ -175,13 +175,19 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState): void {
     const center = regions.get(battle.mesoId)?.center;
     const age = getFamousBattleAge(world, battle);
     if (!center || age >= 1) continue;
-    graphics.lineStyle(2.5, 0xffd35a, 0.9 * (1 - age));
-    graphics.moveTo(center.x - 8, center.y - 8);
-    graphics.lineTo(center.x + 8, center.y + 8);
-    graphics.moveTo(center.x + 8, center.y - 8);
-    graphics.lineTo(center.x - 8, center.y + 8);
-    graphics.lineStyle(1.5, 0xd8342b, 0.9 * (1 - age));
-    graphics.drawCircle(center.x, center.y, 11);
+    const fade = 1 - age * 0.6;
+    graphics.lineStyle(7, 0x101820, 0.7 * fade);
+    graphics.moveTo(center.x - 12, center.y - 12);
+    graphics.lineTo(center.x + 12, center.y + 12);
+    graphics.moveTo(center.x + 12, center.y - 12);
+    graphics.lineTo(center.x - 12, center.y + 12);
+    graphics.lineStyle(3.5, 0xffd35a, fade);
+    graphics.moveTo(center.x - 12, center.y - 12);
+    graphics.lineTo(center.x + 12, center.y + 12);
+    graphics.moveTo(center.x + 12, center.y - 12);
+    graphics.lineTo(center.x - 12, center.y + 12);
+    graphics.lineStyle(2.5, 0xd8342b, fade);
+    graphics.drawCircle(center.x, center.y, 16);
   }
   // Ruins: three broken pillars that fade as the memory of the nation does.
   for (const ruin of getRuins(world)) {
