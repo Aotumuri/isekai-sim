@@ -144,3 +144,7 @@ The rarely used controls (auto-follow, auto-pace, chime and copy history) sit in
 - `chronicle.highlights` keeps the 60 most memorable entries (`HIGHLIGHT_KINDS`) beyond the rolling 200-entry window. The **Highlights** panel in the left column lists the latest 12; clicking one jumps to its nation.
 - At each decade mark a nation that doubled its land (8+ regions) gets `meteoric-rise`, and one that lost half gets `great-decline`.
 - Every 50 years since its founding a nation gets a `nation-anniversary`; the world's growth beyond its early population is announced in 50% steps as `world-population`.
+
+## Remembered wars
+
+A war that lasts at least two years earns a name when it ends (`src/sim/war-names.ts`: an adjective plus a noun chosen by the war's cause, e.g. "the Pale Succession War") and a `war-remembered` entry, which also joins the highlight reel.
