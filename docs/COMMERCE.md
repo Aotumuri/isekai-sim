@@ -88,3 +88,7 @@ Shipments in transit appear on the map as faint route lines with a moving dot (b
 ## Tuning
 
 `test/diagnostics/commerce-frequency.ts <seed> <years> [full]` counts commerce headlines per kind. Frequent kinds have cooldowns (`HEADLINE_COOLDOWNS`, price headlines two years, a pair's dispute embargo eight years) so the feed shows commerce a few times a year without flooding it.
+
+## Free cities
+
+Each year a trade hub that has carried at least 150 in traffic, outside its owner's capital, has a 6% chance to break away when the owner holds 5 or more districts and its unrest is 50 or higher (`src/sim/free-cities.ts`). The hub's district becomes a new nation, the owner's unrest drops by 15 and a `Free city` entry is recorded.
