@@ -50,6 +50,7 @@ import { updateSecretPacts } from "./secret-pacts";
 import { updateTribute } from "./tribute";
 import { updateHolyOrders } from "./holy-orders";
 import { updateTradeLeagues } from "./trade-leagues";
+import { updateNationalUnification } from "./national-unification";
 import { updateCoalitions } from "./coalitions";
 import { updateGovernorates } from "./governorates";
 import { updateFrontierWorld } from "./frontier-update";
@@ -270,6 +271,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   updateTribute(world);
   updateHolyOrders(world);
   updateTradeLeagues(world);
+  updateNationalUnification(world);
   updateCoalitions(world);
   updateWarMediation(world);
   updateDefensePacts(world);
