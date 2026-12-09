@@ -64,6 +64,7 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Partisans: the people of Korvel rise and drive A out of B's land.", pattern: /^Partisans: the people of (.+?) rise and drive (.+?) out of (.+?)'s land\.$/, ja: "パルチザン：$1の民が蜂起し、$2を$3の領土から追い出した。" },
   { sample: "Mutiny in A: unpaid troops refuse to march.", pattern: /^Mutiny in (.+?): unpaid troops refuse to march\.$/, ja: "反乱：$1の軍で、給料の出ない兵が行軍を拒んだ。" },
   { sample: "Mutiny in A: war-weary troops refuse to march.", pattern: /^Mutiny in (.+?): war-weary troops refuse to march\.$/, ja: "反乱：$1の軍で、戦争に疲れた兵が行軍を拒んだ。" },
+  { sample: "Scorched earth: A burns Korvel rather than leave it to B.", pattern: /^Scorched earth: (.+?) burns (.+?) rather than leave it to (.+?)\.$/, ja: "焦土作戦：$1は$2を$3に渡すくらいなら、と焼き払った。" },
   { sample: "Razed city: the conquerors of A burn Korvel to the ground.", pattern: /^Razed city: the conquerors of (.+?) burn (.+?) to the ground\.$/, ja: "都市の破壊：$1の征服者が$2を焼き払った。" },
   { sample: "Boomtown in A: prospectors raise the city of Korvel.", pattern: /^Boomtown in (.+?): prospectors raise the city of (.+?)\.$/, ja: "$1に新興都市：山師たちが$2の街を築いた。" },
   { sample: "Boomtown in A: the golden age founds the city of Korvel.", pattern: /^Boomtown in (.+?): the golden age founds the city of (.+?)\.$/, ja: "$1に新興都市：黄金時代が$2の街を興した。" },

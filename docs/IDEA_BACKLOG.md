@@ -105,3 +105,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 73 | **Resistance pledges** (from the user's idea): an outmatched defender that has lost land may vow to fight to the last, steeling its government against peace terms (+30 resolve) and rallying its people (unrest -8); white double ring on its capital, banner headline. | done |
 | 74 | **Partisans**: occupied districts of a warring owner may rise and liberate themselves, four times likelier when the owner pledged total resistance. | done |
 | 75 | **Mutinies**: troops of a nation long at war and restless (more often with an empty treasury) refuse to march, losing 10% manpower. | done |
+| 76 | **Scorched earth**: a resistance-sworn nation may burn an occupied city rather than lose it intact. | done |
