@@ -128,3 +128,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 96 | **Revenge vows**: a nation forced to give up 3+ districts swears revenge (grievance +12 toward the victor, white resistance ring). | done |
 | 97 | **Relics**: half the nations guard a relic; whoever takes the capital carries it off (+100 cash, unrest -5; the loser +5). | done |
 | 98 | **Relic returns**: a holder that now likes a relic's origin (opinion 20+) has a 4% yearly chance to give it back (+15 opinion, treaty arrow). | done |
+| 99 | **Metropolises**: when another district overtakes the world's most populous one by 10%, it is crowned the largest city (golden ring, event). | done |

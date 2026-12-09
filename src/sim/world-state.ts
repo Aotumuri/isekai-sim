@@ -231,6 +231,10 @@ export interface WorldState {
   lastEclipseYear?: number;
   /** Victory parades held so far. */
   paradeCount?: number;
+  /** Year of the last metropolis check. */
+  metropolisYear?: number;
+  /** District currently crowned the world's largest city. */
+  metropolisId?: string;
   /** Current holder of each nation's relic, by the nation it originated with. */
   relicHolders?: Map<import("../worldgen/nation").NationId, import("../worldgen/nation").NationId>;
   /** Relics captured so far. */

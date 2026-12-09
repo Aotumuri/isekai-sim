@@ -78,6 +78,7 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Revenge vow: A swears to win back its lost lands from B.", pattern: /^Revenge vow: (.+?) swears to win back its lost lands from (.+?)\.$/, ja: "復讐の誓い：$1が$2から失った土地を取り戻すと誓った。" },
   { sample: "Relic captured: A carries off the Sunstone of B.", pattern: /^Relic captured: (.+?) carries off the (Sunstone|Crown of Ash|Bell of Dawn|Iron Throne|Moon Chalice|Sword of Oaths) of (.+?)\.$/, ja: "聖遺物の奪取：$1が$3の聖遺物「$2」を持ち去った。" },
   { sample: "Relic returned: A gives back the relic of B as a gesture of friendship.", pattern: /^Relic returned: (.+?) gives back the relic of (.+?) as a gesture of friendship\.$/, ja: "聖遺物の返還：$1が友好の証として$2の聖遺物を返した。" },
+  { sample: "Metropolis: Korvel in A becomes the largest city in the world.", pattern: /^Metropolis: (.+?) in (.+?) becomes the largest city in the world\.$/, ja: "大都市：$2の$1が世界最大の都市になった。" },
   { sample: "Harbor founded: A raises the port of Korvel.", pattern: /^Harbor founded: (.+?) raises the port of (.+?)\.$/, ja: "港の建設：$1が$2に港を築いた。" },
   { sample: "Arms for the resistance: A ships weapons to B.", pattern: /^Arms for the resistance: (.+?) ships weapons to (.+?)\.$/, ja: "抵抗への武器支援：$1が$2へ武器を送った。" },
   { sample: "Grand Games: A hosts a festival for B, C.", pattern: /^Grand Games: (.+?) hosts a festival for (.+?)\.$/, ja: "大祭典：$1が$2を招いて祭典を催した。" },
