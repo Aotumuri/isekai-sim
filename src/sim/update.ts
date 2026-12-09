@@ -14,6 +14,7 @@ import { updateGreatWorks } from "./great-works";
 import { updateRulers } from "./rulers";
 import { updateProphecies } from "./prophecies";
 import { updateArmsRaces } from "./arms-race";
+import { updateBorderWalls } from "./border-walls";
 import { updateRivalries } from "./rivalries";
 import { updateClimate } from "./climate";
 import { updatePilgrimages } from "./pilgrimages";
@@ -344,6 +345,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   updateProphecies(world);
   updateArmsRaces(world);
   updateRivalries(world);
+  updateBorderWalls(world);
   updateClimate(world);
   updatePilgrimages(world);
   updateResistancePledges(world);

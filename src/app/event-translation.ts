@@ -68,6 +68,7 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Phoenix city: A rebuilds Korvel from the ruins.", pattern: /^Phoenix city: (.+?) rebuilds (.+?) from the ruins\.$/, ja: "不死鳥の都市：$1が廃墟から$2を再建した。" },
   { sample: "Spring floods in A: the river bursts its banks at Korvel.", pattern: /^Spring floods in (.+?): the river bursts its banks at (.+?)\.$/, ja: "春の洪水（$1）：川が氾濫し$2が水に浸かった。" },
   { sample: "Tsunami in A: the sea surges over Korvel.", pattern: /^Tsunami in (.+?): the sea surges over (.+?)\.$/, ja: "津波（$1）：海が$2に押し寄せた。" },
+  { sample: "Great wall: A raises a wall against B.", pattern: /^Great wall: (.+?) raises a wall against (.+?)\.$/, ja: "長城：$1が$2に対して城壁を築いた。" },
   { sample: "Harbor founded: A raises the port of Korvel.", pattern: /^Harbor founded: (.+?) raises the port of (.+?)\.$/, ja: "港の建設：$1が$2に港を築いた。" },
   { sample: "Arms for the resistance: A ships weapons to B.", pattern: /^Arms for the resistance: (.+?) ships weapons to (.+?)\.$/, ja: "抵抗への武器支援：$1が$2へ武器を送った。" },
   { sample: "Grand Games: A hosts a festival for B, C.", pattern: /^Grand Games: (.+?) hosts a festival for (.+?)\.$/, ja: "大祭典：$1が$2を招いて祭典を催した。" },

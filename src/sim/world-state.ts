@@ -162,6 +162,10 @@ export interface WorldState {
   pilgrimageYear?: number;
   /** Pilgrimages made so far, for diagnostics. */
   pilgrimageCount?: number;
+  /** Walls raised against rivals. */
+  borderWalls?: import("./border-walls").BorderWall[];
+  /** Year of the last border-wall check. */
+  wallYear?: number;
   rivalries?: import("./rivalries").RivalryState;
   armsRaces?: { list: import("./arms-race").ArmsRace[]; lastYear: number };
   /** Prophecies awaiting judgment. */

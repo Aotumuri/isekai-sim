@@ -311,6 +311,16 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
     graphics.lineStyle(2.5 * boost, 0xd8342b, 0.95);
     graphics.moveTo(from.x, from.y); graphics.lineTo(to.x, to.y);
   }
+  // Border walls: a thick stone-grey bar across the middle of the rivals' line.
+  for (const wall of isOverlayOn("armsLines") ? world.borderWalls ?? [] : []) {
+    const from = regions.get(nations.get(wall.builderId)?.capitalMesoId as never)?.center, to = regions.get(nations.get(wall.rivalId)?.capitalMesoId as never)?.center;
+    if (!from || !to) continue;
+    const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+    const px = -(to.y - from.y) / length, py = (to.x - from.x) / length;
+    const mx = from.x + (to.x - from.x) * 0.4, my = from.y + (to.y - from.y) * 0.4;
+    graphics.lineStyle(10 * boost, 0xc4c8ce, 1);
+    graphics.moveTo(mx - px * 24 * boost, my - py * 24 * boost); graphics.lineTo(mx + px * 24 * boost, my + py * 24 * boost);
+  }
   // Alliances (green) and royal marriages (pink): a thin line with a dot at each end between the capitals.
   if (isOverlayOn("allianceLines")) {
     for (const relation of world.diplomacy?.relations.values() ?? []) {

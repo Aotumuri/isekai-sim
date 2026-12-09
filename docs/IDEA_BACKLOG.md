@@ -118,3 +118,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 86 | **Phoenix cities**: a rich nation at peace rebuilds a city on a ruined capital it owns. | done |
 | 87 | **Spring floods**: bumper-rain years can make a river burst its banks over a district (5% of its people lost, flood ripples on the map). | done |
 | 88 | **Tsunamis**: an earthquake can send the sea over one coastal district (10% of its people lost, map mark). | done |
+| 89 | **Great walls**: the richer side of an eternal rivalry pays 400 for a wall that cools their tension every year; drawn as a grey bar on the rivalry line. | done |
