@@ -29,6 +29,7 @@ export function updateScorchedEarth(world: WorldState): void {
     if (getResistanceResolve(world, owner, occupier) === 0) continue;
     if (identityHash(`${seed}:scorched:${id}:${year}`) % 100 >= SCORCHED_PERCENT) continue;
     burned.add(owner);
+    world.scorchedCount = (world.scorchedCount ?? 0) + 1;
     region.building = null;
     world.buildingVersion += 1;
     recordEventMark(world, { kind: "fire", fromId: id });

@@ -120,6 +120,8 @@ export interface WorldState {
   /** Diagnostics: lengths in days of ended wars, with and without a resistance pledge. */
   warLengthStats?: { starts: Map<string, number>; pledgedDays: number[]; otherDays: number[] };
   scorchedYear?: number;
+  /** Cities burned by scorched earth so far, for diagnostics. */
+  scorchedCount?: number;
   mutinyYear?: number;
   /** Mutinies so far, for diagnostics. */
   mutinyCount?: number;
