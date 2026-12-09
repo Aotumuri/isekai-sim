@@ -411,7 +411,7 @@ function proclaimHolyWar(world: WorldState, state: ReligionState, year: number, 
     const heresy = enemy.parentId === faith.id || faith.parentId === enemy.id ? 0.3 : 0;
     const holyCityLost = faith.holyCity && owners.get(faith.holyCity) === b ? 0.45 : 0;
     const motive = faith.zeal / 100 * 0.5 + heresy + holyCityLost;
-    if (identityHash(`${seed}:holy-war:${year}:${a}:${b}`) % 1000 >= motive * 120) continue;
+    if (identityHash(`${seed}:holy-war:${year}:${a}:${b}`) % 1000 >= motive * 90) continue;
     if (!startDiplomaticWar(world, a, b, "holy-war")) continue;
     state.holyWars.push({ aggressor: a, defender: b, faithId: faith.id, enemyFaithId: enemy.id });
     recordSimulationEvent(world, { category: "military", nationIds: [a, b],

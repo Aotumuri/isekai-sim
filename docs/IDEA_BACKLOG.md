@@ -100,3 +100,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 68 | **Climate eras**: every 40 years the world may enter a little ice age (more droughts) or a warm era (more bumper harvests), announced as a world headline; the first 40 years are always temperate. | done |
 | 69 | **Border ambition**: a strong, aggressive nation raises tension with a much weaker unprotected neighbour every year (up to 60). Observed over 100 years on seed 11: declarations 38 to 62 and crises 21 to 46, with 6 nations and the largest at 33%. | done |
 | 70 | **Climate badge**: the top bar shows a blue "Little ice age" or amber "Warm era" badge while a non-temperate climate era lasts. | done |
+| 71 | **Fewer holy wars**: the yearly holy-war chance per tense faith border is cut by a quarter (motive x 9% instead of x 12%), after seed 33 showed 47 holy wars in 100 years. | done |
