@@ -107,6 +107,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "federal-mobilization": "{1}が{0}の戦費を連邦基金から支出した。",
     "federal-unification": "{0}が{1}を併合し、連邦は単一の国家となった。",
     "league-founded": "{1}か国の交易国が関税なしの同盟を結び、{0}が誕生した。",
+    "trade-war": "{0}が{1}を相手に貿易戦争で優位に立った。",
     "league-dissolved": "{0}は結びつきを失って解消された。",
     "order-founded": "{0}が{1}の宗教騎士団を創設した。",
     "order-disbanded": "{0}の{1}騎士団は解散した。",

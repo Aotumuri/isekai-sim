@@ -57,7 +57,9 @@ Trading partners with a decayed trade volume of 150 or more and opinion of 40 or
 
 ### Trade leagues
 
-Three or more nations linked in a chain of customs unions form a **trade league** (`updateTradeLeagues` in `src/sim/trade-leagues.ts`, `world.tradeLeagues`; `league-founded`). Each year every member earns 3 cash per other member (at most 12) and gains 1 opinion of each fellow member. The league follows its chain of unions and dissolves when fewer than three linked members remain (`league-dissolved`).
+Customs-union partners form a **trade league** (`updateTradeLeagues` in `src/sim/trade-leagues.ts`, `world.tradeLeagues`; `league-founded`). A league has three to six members and each nation belongs to at most one, so a world holds several rival leagues. Every year a league admits the free nation most linked to it while it has room, drops members that lost all their unions and dissolves below three members (`league-dissolved`). Each member earns 3 cash per other member (at most 12) and gains 1 opinion of each fellow member.
+
+**Rivalry.** Members of different leagues that border each other lose 1 opinion a year, and each pair of bordering leagues has an 8% yearly chance of a **trade war** (`trade-war`): the league with the larger treasury takes up to 5 cash from every member of the other.
 
 ## Loans
 

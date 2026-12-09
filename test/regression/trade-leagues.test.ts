@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createChronicle, observeChronicle } from "../../src/sim/chronicle";
 import { getCommerceState, pairKey } from "../../src/sim/commerce-state";
-import { getTradeLeagues, LEAGUE_REVIEW_OFFSET, updateTradeLeagues } from "../../src/sim/trade-leagues";
+import { getTradeLeagues, LEAGUE_MAX_MEMBERS, LEAGUE_REVIEW_OFFSET, updateTradeLeagues } from "../../src/sim/trade-leagues";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { createSeededWorld } from "../helpers/seeded-world";
 
@@ -46,11 +46,23 @@ test("a broken chain dissolves the league", () => {
   assert(chronicle.entries.some((entry) => entry.kind === "league-dissolved"));
 });
 
-test("two leagues that come to share one chain are merged", () => {
-  const { world, a, b } = scene();
-  getTradeLeagues(world).push({ id: "x", name: "Old League", memberIds: [a.id, b.id], foundedSlowTick: 0 },
-    { id: "y", name: "Other League", memberIds: [b.id], foundedSlowTick: 1 });
+test("a league never grows beyond six members and each nation joins one league", () => {
+  const { world, unions } = scene();
+  const ids = world.nations.map((nation) => nation.id);
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) unions.add(pairKey(ids[i]!, ids[j]!));
   review(world, 1);
-  assert.equal(getTradeLeagues(world).length, 1);
-  assert.equal(getTradeLeagues(world)[0]!.name, "Old League");
+  const leagues = getTradeLeagues(world);
+  assert(leagues.length >= 1);
+  assert(leagues.every((league) => league.memberIds.length <= LEAGUE_MAX_MEMBERS && league.memberIds.length >= 3));
+  const all = leagues.flatMap((league) => league.memberIds);
+  assert.equal(new Set(all).size, all.length);
+});
+
+test("a member that loses its unions is dropped from the league", () => {
+  const { world, a, b, c, unions } = scene();
+  review(world, 1);
+  unions.delete(pairKey(b.id, c.id));
+  unions.delete(pairKey(a.id, b.id));
+  review(world, 2);
+  assert.equal(getTradeLeagues(world).length, 0);
 });
