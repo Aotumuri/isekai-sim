@@ -45,6 +45,7 @@ import { getFrontlineAssignment, getFrontlineTargetForUnit, getOrderedFrontlineR
 import type { CollapseAdvance } from "../collapse-advance";
 
 const LAND_TARGET_REASSIGN_INTERVAL_TICKS = 10;
+const SOFT_REASSIGN_MIN_TICKS = 10;
 const MAX_SHARED_PATH_FIELDS = 256;
 
 interface LandMovementGroup {
@@ -175,10 +176,12 @@ function repositionLandUnits(world: WorldState, dtMs: number): void {
   const periodicReassignmentDue =
     world.time.fastTick - runtime.lastAssignmentFastTick >=
     LAND_TARGET_REASSIGN_INTERVAL_TICKS;
+  // Arrivals and invalidated orders alone only trigger a rebuild after a short cooldown.
+  const softTriggerDue =
+    world.time.fastTick - runtime.lastAssignmentFastTick >= SOFT_REASSIGN_MIN_TICKS;
   const shouldReassign =
-    runtime.forceReassignment ||
+    (softTriggerDue && (runtime.forceReassignment || expectedTargetWasCleared)) ||
     runtime.player !== player || runtime.playerCommandRevision !== player?.commandRevision ||
-    expectedTargetWasCleared ||
     territoryChanged ||
     occupationChanged ||
     buildingChanged ||

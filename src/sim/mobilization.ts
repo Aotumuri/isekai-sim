@@ -80,12 +80,23 @@ export function getArmyLimits(world: WorldState, nation: NationRuntime, item = g
   const standing = Math.min(maximum, isMilitaryFunded(world, nation.treasury) ? Math.ceil(baselineStanding * 1.25) : baselineStanding);
   return { populationCapacity, standing, maximum, authorized: Math.max(standing, Math.floor(standing + (maximum - standing) * item.readiness)) };
 }
+/** Groups units by the nation they count against (volunteers count for their origin). */
+function groupUnitsByOwner(units: UnitState[]): Map<NationId, UnitState[]> {
+  const byOwner = new Map<NationId, UnitState[]>();
+  for (const unit of units) {
+    const ownerId = unit.volunteerOriginId ?? unit.nationId;
+    const list = byOwner.get(ownerId);
+    if (list) list.push(unit);
+    else byOwner.set(ownerId, [unit]);
+  }
+  return byOwner;
+}
 export function updateMobilization(world: WorldState): void {
   if (!world.settings?.mobilizationEnabled) {
     for (const item of world.mobilization?.byNationId.values() ?? []) { item.lastSlowTick = world.time.slowTick; item.quietSinceSlowTick = world.time.slowTick; }
     return;
   }
-  const units = allMobilizedUnits(world);
+  const unitsByOwnerId = groupUnitsByOwner(allMobilizedUnits(world));
   const wars = buildWarAdjacency(world.wars);
   const threats = collectMobilizationThreats(world, world.nations
     .filter((nation) => nation.macroRegionIds.length).map(({ id }) => id), wars);
@@ -106,7 +117,7 @@ export function updateMobilization(world: WorldState): void {
     if (item.threat >= 0.7) item.quietSinceSlowTick = world.time.slowTick;
     const limits = getArmyLimits(world, nation, item);
     item.standingArmy = limits.standing; item.maximumArmy = limits.maximum; item.authorizedArmy = limits.authorized;
-    const ownUnits = units.filter((unit) => (unit.volunteerOriginId ?? unit.nationId) === nation.id);
+    const ownUnits = unitsByOwnerId.get(nation.id) ?? [];
     item.landUnits = ownUnits.filter((unit) => unit.domain === "land" && unit.manpower > 0).length;
     item.deployedManpower = ownUnits.reduce((sum, unit) => sum + Math.max(0, unit.manpower) * (unit.domain === "naval" ? 0.5 : 1), 0);
     const support = clamp(nation.warCooperation), safeShare = atWar ? 0.3 + support * 0.2 : 0.12;
