@@ -14,4 +14,4 @@ Ideas for making the idle simulation more fun to watch and the sandbox richer. S
 | 8 | **History charts**: line charts of land share, population and wealth per nation over time. | idea |
 | 9 | **Named wars**: each war gets a name ("War of the Pale Throne") used in the chronicle. | idea |
 | 10 | **Omens and prophecies**: an early omen that foreshadows a coming event, then resolves later. | done |
-| 12 | **Story of the decade**: a one-paragraph recap generated from the strongest chronicle entries. | idea |
+| 12 | **Story of the decade**: a one-paragraph recap generated from the strongest chronicle entries. | done |

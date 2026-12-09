@@ -130,7 +130,7 @@ The rarely used controls (auto-follow, auto-pace, chime and copy history) sit in
 ## Epitaphs, century recaps and ruins
 
 - When a nation vanishes, an `epitaph` entry sums up its life (years, peak regions, rulers, last ruler), followed by the usual `nation-fell` entry.
-- Every hundredth year a `century` entry (shown as a banner) counts the wars, fallen capitals, vanished and risen nations since the last recap.
+- Every tenth year a minor `decade` recap does the same count; every hundredth year a `century` entry (shown as a banner) counts the wars, fallen capitals, vanished and risen nations since the last recap.
 - A vanished nation's old capital keeps a **ruin** (`src/sim/ruins.ts`) drawn as three broken pillars that fade over 40 years.
 
 ## Epidemic tint, refugee arrows and prophecies

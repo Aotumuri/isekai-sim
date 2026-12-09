@@ -444,3 +444,16 @@ test("a vanished nation leaves a ruin that fades after its lifespan", () => {
   world.time.fastTick += 365 * 41;
   assert.equal(getRuins(world).length, 0);
 });
+
+test("every tenth year closes with a decade recap but a century gets only the century recap", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  world.time.fastTick = 10 * 365 + 5;
+  observeChronicle(world, chronicle);
+  assert(chronicle.entries.some((entry) => entry.kind === "decade"));
+  world.time.fastTick = 100 * 365 + 5;
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.filter((entry) => entry.kind === "decade").length, 1);
+  assert(chronicle.entries.some((entry) => entry.kind === "century"));
+});

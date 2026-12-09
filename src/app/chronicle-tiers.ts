@@ -10,7 +10,7 @@ export const MINOR_KINDS: ReadonlySet<string> = new Set([
   "earthquake", "eruption", "gold-rush", "golden-age", "wonder-begun", "guarantee", "trade-fair", "mercenary-hired", "great-person",
   "shipment-raided", "trade-embargo", "governorate-integrated", "governorate-founded", "federal-presidency", "came-of-age",
   "doctrine-shift", "succession", "ruler-friendship", "ruler-feud", "regency", "recognition", "comet", "disaster-relief",
-  "faith-faded", "unrest", "politics", "diplomacy", "research-milestone", "commander-cautious", "commander-bold", "year-summary",
+  "faith-faded", "unrest", "politics", "diplomacy", "research-milestone", "commander-cautious", "commander-bold", "year-summary", "decade",
 ]);
 
 /**

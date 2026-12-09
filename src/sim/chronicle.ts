@@ -19,7 +19,7 @@ import { describeFaithEvent, FAITH_CHRONICLE_KINDS, FAITH_NOTABLE_EVENTS, isFait
 import { RESEARCH_BRANCHES, RESEARCH_BRANCH_NAMES, type ResearchBranch } from "./research";
 
 /** Every headline kind, for exhaustive checks. */
-export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "eruption", "golden-age", "wonder-begun", "wonder-built", "wonder-lost", "disaster-relief", "comet", "ruler-died", "ruler-slain", "cold-war", "cold-war-ended", "mediation", "personal-union", "ruler-friendship", "ruler-feud", "world-congress", "world-games", "coronation", "jubilee", "coup", "coup-civil-war", "ruler-mishap", "bloc-war", "coalition", "secret-pact-honoured", "secret-pact-leaked", "pretender-sheltered", "pretender-war", "pretender-crowned", "pretender-faded", "hostage-exchange", "envoy-apology", "envoy-scandal", "regime-republic", "regime-crown", "governorate-founded", "governorate-revolt", "governorate-self-rule", "governorate-crackdown", "governorate-integrated", "governorate-independence", "federation-formed", "federal-presidency", "federal-bailout", "famine-relief", "federation-secession", "federation-dissolved", "doctrine-shift", "succession", "succession-dispute", "regency", "came-of-age", "ruler-assassinated", "assassination-blamed", "recognition", "abdication", "empire-fragmented", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "epitaph", "century", "prophecy", "divine", "guarantee", ...FRONTIER_CHRONICLE_KINDS, ...COMMERCE_HEADLINE_KINDS, ...FAITH_CHRONICLE_KINDS] as const;
+export const CHRONICLE_KINDS = ["war-declared", "war-ended", "nation-fell", "nation-risen", "capital-fell", "new-leader", "alliance-formed", "alliance-ended", "exile-began", "exile-ended", "politics", "diplomacy", "revolution", "ultimatum", "puppet", "peace-signed", "unrest", "year-summary", "era-began", "rivalry", "tech-leader", "research-milestone", "research-pact", "royal-marriage", "drought", "bumper-harvest", "epidemic", "breakthrough", "spoils", "gold-rush", "locust-swarm", "earthquake", "eruption", "golden-age", "wonder-begun", "wonder-built", "wonder-lost", "disaster-relief", "comet", "ruler-died", "ruler-slain", "cold-war", "cold-war-ended", "mediation", "personal-union", "ruler-friendship", "ruler-feud", "world-congress", "world-games", "coronation", "jubilee", "coup", "coup-civil-war", "ruler-mishap", "bloc-war", "coalition", "secret-pact-honoured", "secret-pact-leaked", "pretender-sheltered", "pretender-war", "pretender-crowned", "pretender-faded", "hostage-exchange", "envoy-apology", "envoy-scandal", "regime-republic", "regime-crown", "governorate-founded", "governorate-revolt", "governorate-self-rule", "governorate-crackdown", "governorate-integrated", "governorate-independence", "federation-formed", "federal-presidency", "federal-bailout", "famine-relief", "federation-secession", "federation-dissolved", "doctrine-shift", "succession", "succession-dispute", "regency", "came-of-age", "ruler-assassinated", "assassination-blamed", "recognition", "abdication", "empire-fragmented", "research-first", "world-war", "hegemon", "tech-edge", "espionage", "tech-era", "commander-cautious", "commander-bold", "epitaph", "century", "decade", "prophecy", "divine", "guarantee", ...FRONTIER_CHRONICLE_KINDS, ...COMMERCE_HEADLINE_KINDS, ...FAITH_CHRONICLE_KINDS] as const;
 
 /** Kinds of headline the chronicle can record. */
 export type ChronicleEntryKind = (typeof CHRONICLE_KINDS)[number];
@@ -64,6 +64,8 @@ export interface Chronicle {
   peakLand?: Map<NationId, number>;
   /** Counts of headline kinds since the last century recap. */
   centuryStats?: Record<string, number>;
+  /** Counts of headline kinds since the last decade recap. */
+  decadeStats?: Record<string, number>;
   /** Land (macro region count) of both sides when each war was first observed. */
   warStartLand: Map<string, [number, number]>;
   /** Nation holding the highest national research total once the lead was announced. */
@@ -149,6 +151,8 @@ export function createChronicle(): Chronicle {
 function append(chronicle: Chronicle, fastTick: number, kind: ChronicleEntryKind, text: string, nationIds: NationId[], names: string[] = []): void {
   const stats = chronicle.centuryStats ??= {};
   stats[kind] = (stats[kind] ?? 0) + 1;
+  const decade = chronicle.decadeStats ??= {};
+  decade[kind] = (decade[kind] ?? 0) + 1;
   chronicle.entries.push({ fastTick, kind, text, nationId: nationIds[0], nationIds, names });
   if (chronicle.entries.length > CHRONICLE_LIMIT) chronicle.entries.splice(0, chronicle.entries.length - CHRONICLE_LIMIT);
   chronicle.version += 1;
@@ -513,6 +517,12 @@ export function observeChronicle(world: WorldState, chronicle: Chronicle): void 
         [top.nationId], [String(year), String(stats["war-declared"] ?? 0), String(stats["capital-fell"] ?? 0), String(stats["nation-fell"] ?? 0), String(stats["nation-risen"] ?? 0), top.name]);
       chronicle.centuryStats = {};
     }
+    if (top && year > 0 && year % 10 === 0 && year % 100 !== 0) {
+      const stats = chronicle.decadeStats ?? {};
+      append(chronicle, tick, "decade", `Decade recap, year ${year}: ${stats["war-declared"] ?? 0} wars, ${stats["capital-fell"] ?? 0} fallen capitals, ${stats["nation-fell"] ?? 0} nations vanished, ${stats["nation-risen"] ?? 0} arose, and ${top.name} stands largest.`,
+        [top.nationId], [String(year), String(stats["war-declared"] ?? 0), String(stats["capital-fell"] ?? 0), String(stats["nation-fell"] ?? 0), String(stats["nation-risen"] ?? 0), top.name]);
+    }
+    if (year > 0 && year % 10 === 0) chronicle.decadeStats = {};
     if (top) append(chronicle, tick, "year-summary", `Year ${year} ended: ${active.size} nations, ${wars.size} wars, largest is ${top.name} (${Math.round(top.share * 100)}%).`, [top.nationId], [String(year), String(active.size), String(wars.size), top.name, String(Math.round(top.share * 100))]);
   }
   const peaks = chronicle.peakLand ??= new Map();
