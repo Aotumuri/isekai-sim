@@ -100,7 +100,7 @@ When a negotiated peace transfers districts, a `spoils` headline names the taker
 
 ## World war
 
-When at least three wars involve at least five nations at once, a `world-war` headline announces it. It re-arms once no more than two nations are fighting.
+When at least three wars involve at least five nations at once, a `world-war` headline announces it. It re-arms once no more than two nations are fighting. When the fighting subsides, a `world-war-ended` headline records how many years it lasted and the most nations at war at its height.
 
 ## Hegemon
 
