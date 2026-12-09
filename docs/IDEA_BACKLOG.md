@@ -6,7 +6,7 @@ Ideas for making the idle simulation more fun to watch and the sandbox richer. S
 | --- | --- | --- |
 | 1 | **Nation epitaph**: when a nation vanishes, a chronicle entry sums up its life (years, peak size, rulers, last ruler). | done |
 | 2 | **Century recap**: every hundredth year, a banner entry counts wars, fallen capitals and nations that vanished or arose. | done |
-| 3 | **Ruins**: a vanished nation leaves a ruin marker on its old capital that fades slowly and can be named in later stories. | next |
+| 3 | **Ruins**: a vanished nation leaves a ruin marker on its old capital that fades slowly and can be named in later stories. | done |
 | 4 | **Legendary heroes and artifacts**: a rare hero (tied to a nation) boosts one field (war, trade, research) for a lifetime; an artifact passes to the conqueror when a capital falls. | idea |
 | 5 | **Migrations**: refugee waves drawn as arrows between districts after famine, plague or monster raids. | idea |
 | 6 | **Plague spread visuals**: epidemics shown as a spreading tint from the first district. | idea |

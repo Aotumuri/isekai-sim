@@ -126,3 +126,9 @@ When the two largest factions (at least two members each) hold an average opinio
 The panel ranks headline kinds into three tiers (`src/app/chronicle-tiers.ts`): tier 3 is the banner-worthy set (`MAJOR_KINDS`, bold with a gold edge), tier 1 is routine background news such as weather, research pacts, successions and governorate bookkeeping (dimmed), and everything else is tier 2. The **Major events only** checkbox (remembered between visits) hides all but tier 3. Repetitive headlines of the same kind in the same in-world year (`MERGEABLE_KINDS` in `src/sim/chronicle-merge.ts`, e.g. droughts, bumper harvests, land sightings) fold into the newest row with a "(+N more)" suffix, so a burst does not bury the big moments. The feed looks at the latest 80 headlines and shows 12 rows.
 
 The rarely used controls (auto-follow, auto-pace, chime and copy history) sit in a folded **More options** section so the panel leaves more of the map visible; **Selected nation only** and **Major events only** stay on top.
+
+## Epitaphs, century recaps and ruins
+
+- When a nation vanishes, an `epitaph` entry sums up its life (years, peak regions, rulers, last ruler), followed by the usual `nation-fell` entry.
+- Every hundredth year a `century` entry (shown as a banner) counts the wars, fallen capitals, vanished and risen nations since the last recap.
+- A vanished nation's old capital keeps a **ruin** (`src/sim/ruins.ts`) drawn as three broken pillars that fade over 40 years.
