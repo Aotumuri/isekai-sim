@@ -284,6 +284,7 @@ function formPersonalUnion(world: WorldState, nation: NationRuntime): boolean {
 function beginRegency(world: WorldState, nation: NationRuntime, heir: Ruler, year: number): void {
   if (identityHash(`${world.worldSeed ?? 0}:${nation.id}:regency:${world.time.fastTick}`) % 100 >= REGENCY_PERCENT) return;
   heir.regencyUntilYear = year + REGENCY_YEARS;
+  emboldenVassals(world, nation);
   heir.regent = drawRulerName(world, `${nation.id}:regent`, identityHash(`${nation.id}:${year}`) % 1000);
   if (Number.isFinite(nation.nextWarDeclarationTick)) {
     nation.nextWarDeclarationTick = Math.max(nation.nextWarDeclarationTick, world.time.slowTick + REGENCY_YEARS * SLOW_TICKS_PER_YEAR);
@@ -312,6 +313,26 @@ export function changeDynasty(world: WorldState, nation: NationRuntime, year: nu
     message: `Dynasty change in ${nation.id}: the House of ${old.house} ends after ${Math.max(1, year - old.sinceYear)} years and the House of ${house} takes the throne.` });
 }
 
+/** Unrest pressure an overlord's succession crisis adds to each of its subjects. */
+export const VASSAL_EMBOLDEN_UNREST = 20;
+
+/**
+ * Lets a shaky throne embolden the nations that are its subjects.
+ *
+ * @param world World to update.
+ * @param nation Overlord whose crown is disputed or held by a child.
+ */
+function emboldenVassals(world: WorldState, nation: NationRuntime): void {
+  const vassals = world.nations.filter((other) => isNationActive(other) && getSubjectOverlord(world, other.id) === nation.id);
+  if (!vassals.length) return;
+  for (const vassal of vassals) {
+    const unrest = world.domesticUnrest?.byNationId.get(vassal.id);
+    if (unrest) unrest.pressure = Math.min(100, unrest.pressure + VASSAL_EMBOLDEN_UNREST);
+  }
+  recordSimulationEvent(world, { category: "politics", nationIds: [nation.id, ...vassals.slice(0, 2).map((vassal) => vassal.id)],
+    message: `Vassals stir: the shaky crown of ${nation.id} emboldens ${vassals.slice(0, 3).map((vassal) => vassal.id).join(", ")}.` });
+}
+
 export function installHeir(world: WorldState, nation: NationRuntime, year: number, disputePercent: number, legacy?: RulerEpithet): void {
   const heir = createRuler(world, nation, nation.rulerCount ?? 1, year);
   nation.rulerCount = (nation.rulerCount ?? 1) + 1;
@@ -324,6 +345,7 @@ export function installHeir(world: WorldState, nation: NationRuntime, year: numb
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Succession dispute in ${nation.id}: ${heir.name} claims the throne amid unrest.` });
     pressSuccessionClaims(world, nation);
+    emboldenVassals(world, nation);
     if (identityHash(`${world.worldSeed ?? 0}:${nation.id}:house:${world.time.fastTick}`) % 100 < DYNASTY_CHANGE_PERCENT) changeDynasty(world, nation, year);
     if (!isElectedForm(getGovernmentForm(world, nation))) raisePretender(world, nation, year, nation.rulerCount ?? 1);
     if (!fragmentEmpire(world, nation)) changeGovernmentAfterCrisis(world, nation, unrest?.pressure ?? 0);
@@ -482,6 +504,37 @@ function checkAbdication(world: WorldState, nation: NationRuntime, ruler: Ruler,
   return true;
 }
 
+/** Unrest band, yearly chance (percent) and relief of a monarch's concessions, and the share (percent) that grant a constitution. */
+export const REFORM_MIN_UNREST = 50;
+export const REFORM_MAX_UNREST = 80;
+export const REFORM_PERCENT = 6;
+export const REFORM_RELIEF = 25;
+export const CONSTITUTION_PERCENT = 40;
+
+/**
+ * Lets a monarch facing a restless realm concede reforms before revolt breaks out, sometimes granting a constitution.
+ *
+ * @param world World to update.
+ * @param nation Nation whose monarch may reform.
+ * @param ruler The reigning ruler.
+ * @param year Current in-world year.
+ * @returns True when a reform was made.
+ */
+export function checkReform(world: WorldState, nation: NationRuntime, ruler: Ruler, year: number): boolean {
+  if (nation.politics?.system !== "monarchy" || isElectedForm(getGovernmentForm(world, nation))) return false;
+  const unrest = world.domesticUnrest?.byNationId.get(nation.id);
+  if (!unrest || unrest.pressure < REFORM_MIN_UNREST || unrest.pressure > REFORM_MAX_UNREST ||
+    identityHash(`${world.worldSeed ?? 0}:${nation.id}:reform:${year}`) % 100 >= REFORM_PERCENT) return false;
+  unrest.pressure = Math.max(0, unrest.pressure - REFORM_RELIEF);
+  if (identityHash(`${world.worldSeed ?? 0}:${nation.id}:constitution:${year}`) % 100 < CONSTITUTION_PERCENT) {
+    convertGovernmentSystem(world, nation, "democracy");
+    recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+      message: `Constitutional reform in ${nation.id}: ${ruler.name} grants a constitution and the monarchy gives way to a republic.` });
+  } else recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+    message: `Reform in ${nation.id}: ${ruler.name} concedes new rights to calm the restless realm.` });
+  return true;
+}
+
 /** Unrest, yearly chance (percent) and relief of a military coup. */
 export const COUP_UNREST = 65;
 export const COUP_PERCENT = 8;
@@ -559,7 +612,7 @@ export function updateRulers(world: WorldState): void {
     }
     if (year < ruler.diesYear) {
       celebrateJubilee(world, nation, ruler, year);
-      if (!checkMishap(world, nation, ruler, year) && !checkAssassination(world, nation, ruler, year) && !checkAbdication(world, nation, ruler, year) && !checkCoup(world, nation, ruler, year)) reviewRealmUnrest(world, nation);
+      if (!checkMishap(world, nation, ruler, year) && !checkAssassination(world, nation, ruler, year) && !checkAbdication(world, nation, ruler, year) && !checkReform(world, nation, ruler, year) && !checkCoup(world, nation, ruler, year)) reviewRealmUnrest(world, nation);
       continue;
     }
     const epithet = judgeReign(world, nation, ruler);

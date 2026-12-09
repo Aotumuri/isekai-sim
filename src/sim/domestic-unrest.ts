@@ -6,6 +6,7 @@ import type { WorldState } from "./world-state";
 import { isNationActive } from "./nation-active";
 import { getNationName } from "./nation-identity";
 import { hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
+import { getAdjacentNationPairs } from "./world-cache";
 import { getGovernanceUnrest } from "./territorial-governance";
 export interface NationalUnrest {
   pressure: number; lowSupportSlowTicks: number; lastSlowTick: number; cooldownUntilSlowTick: number;
@@ -71,7 +72,34 @@ export function canRevolt(world: WorldState, id: NationId): boolean {
     unrest.lowSupportSlowTicks >= balance.minimumCrisisSlowTicks && world.time.slowTick >= unrest.cooldownUntilSlowTick &&
     world.wars.some((war) => war.nationAId === id || war.nationBId === id);
 }
+/** Unrest pressure a revolution next door adds to each neighbor, and the pressure above which a nation is already restless. */
+export const REVOLUTIONARY_WAVE_UNREST = 12;
+
+/**
+ * Lets a revolution stir unrest in the nations bordering the parent and the rebels.
+ *
+ * @param world World to update.
+ * @param parent Nation that lost land to the revolt.
+ * @param rebel Nation founded by the rebels.
+ */
+export function spreadRevolutionaryWave(world: WorldState, parent: NationId, rebel: NationId): void {
+  const touched: NationId[] = [];
+  for (const [a, b] of getAdjacentNationPairs(world)) {
+    for (const [self, other] of [[a, b], [b, a]] as const) {
+      if ((self !== parent && self !== rebel) || other === parent || other === rebel || touched.includes(other)) continue;
+      const neighbor = world.nations.find((nation) => nation.id === other);
+      if (!neighbor || !isNationActive(neighbor)) continue;
+      const unrest = getDomesticUnrest(world, other);
+      unrest.pressure = Math.min(100, unrest.pressure + REVOLUTIONARY_WAVE_UNREST);
+      touched.push(other);
+    }
+  }
+  if (touched.length) recordSimulationEvent(world, { category: "politics", nationIds: [parent, ...touched.slice(0, 3)],
+    message: `Revolutionary wave: the revolt in ${parent} stirs unrest in ${touched.slice(0, 3).join(", ")}.` });
+}
+
 export function recordRevolution(world: WorldState, parent: NationId, rebel: NationId): void {
+  spreadRevolutionaryWave(world, parent, rebel);
   for (const id of [parent, rebel]) {
     const unrest = getDomesticUnrest(world, id); unrest.pressure = 0; unrest.lowSupportSlowTicks = 0;
     unrest.cooldownUntilSlowTick = world.time.slowTick + WORLD_BALANCE.war.civilWar.revolutionCooldownSlowTicks; unrest.phase = "stable";
