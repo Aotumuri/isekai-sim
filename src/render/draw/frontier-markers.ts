@@ -265,13 +265,15 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
       graphics.lineTo(from.x + (to.x - from.x) * end / length, from.y + (to.y - from.y) * end / length);
     }
   }
-  // Alliances: a thin green line with a dot at each end between allied capitals.
+  // Alliances (green) and royal marriages (pink): a thin line with a dot at each end between the capitals.
   if (isOverlayOn("allianceLines")) {
     for (const relation of world.diplomacy?.relations.values() ?? []) {
-      if (!relation.treaties.some((treaty) => treaty.type === "alliance" && treaty.expiresAtSlowTick > world.time.slowTick)) continue;
+      const active = (type: string) => relation.treaties.some((treaty) => treaty.type === type && treaty.expiresAtSlowTick > world.time.slowTick);
+      const isAllied = active("alliance"), isWed = active("dynastic");
+      if (!isAllied && !isWed) continue;
       const from = regions.get(nations.get(relation.nationAId)?.capitalMesoId as never)?.center, to = regions.get(nations.get(relation.nationBId)?.capitalMesoId as never)?.center;
       if (!from || !to) continue;
-      graphics.lineStyle(2, 0x3fbf6a, 0.65);
+      graphics.lineStyle(2, isAllied ? 0x3fbf6a : 0xe08ac8, 0.65);
       graphics.moveTo(from.x, from.y);
       graphics.lineTo(to.x, to.y);
       graphics.drawCircle(from.x, from.y, 4);
