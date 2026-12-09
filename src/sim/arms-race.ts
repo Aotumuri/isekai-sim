@@ -25,7 +25,10 @@ export const ARMS_RACE_END_TENSION = 25;
 
 /** Highest intensity, and the tension added to the pair each year per intensity step. */
 export const MAX_ARMS_LEVEL = 5;
-export const ARMS_TENSION_PER_LEVEL = 1.5;
+export const ARMS_TENSION_PER_LEVEL = 0.6;
+
+/** Years after which exhausted treasuries force a race to end. */
+export const ARMS_RACE_MAX_YEARS = 12;
 
 /** Unrest per slow tick a racing nation suffers per intensity step. */
 export const ARMS_UNREST_PER_LEVEL = 0.25;
@@ -53,7 +56,7 @@ function isRaceOver(world: WorldState, race: ArmsRace): boolean {
   const a = world.nations.find((nation) => nation.id === race.nationAId);
   const b = world.nations.find((nation) => nation.id === race.nationBId);
   if (!a || !b || !isNationActive(a) || !isNationActive(b)) return true;
-  if (isDiplomaticallyProtected(world, a.id, b.id)) return true;
+  if (race.years >= ARMS_RACE_MAX_YEARS || isDiplomaticallyProtected(world, a.id, b.id)) return true;
   return getRelation(world, a.id, b.id).tension < ARMS_RACE_END_TENSION;
 }
 
