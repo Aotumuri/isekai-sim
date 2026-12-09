@@ -47,7 +47,7 @@ export function attachSpectatorOptions(controls: HTMLElement): void {
   if (!details) return;
   addBodyClassSwitch(details, "frontPulse", "optFrontPulse", FRONT_PULSE_OFF_CLASS);
   const overlayLabels: ReadonlyArray<[OverlayKey, MessageKey]> = [["tradeLines", "optOverlayTrade"], ["capitalTrail", "optOverlayCapitals"], ["armsLines", "optOverlayArms"],
-    ["battleMarks", "optOverlayBattles"], ["eventMarks", "optOverlayEvents"], ["peakGhosts", "optOverlayPeak"]];
+    ["battleMarks", "optOverlayBattles"], ["eventMarks", "optOverlayEvents"], ["peakGhosts", "optOverlayPeak"], ["unrestRings", "optOverlayUnrest"]];
   for (const [overlay, label] of overlayLabels) addBodyClassSwitch(details, `overlay-${overlay}`, label, getOverlayOffClass(overlay));
   addBodyClassSwitch(details, "titleCards", "optTitleCards", TITLE_CARDS_OFF_CLASS);
   addBodyClassSwitch(details, "cardSlow", "optCardSlow", CARD_SLOW_OFF_CLASS);

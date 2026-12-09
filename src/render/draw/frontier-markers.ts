@@ -20,6 +20,15 @@ const WILD_NAME = 0xe3ead2;
 
 /** Trade volume between two nations above which a golden route line joins their capitals. */
 const TRADE_ROUTE_MIN_VOLUME = 40;
+
+/** Most golden route lines drawn at once, so the map stays readable. */
+const TRADE_ROUTE_MAX_LINES = 8;
+
+/** Domestic unrest above which a capital shows a warning ring. */
+const UNREST_RING_PRESSURE = 70;
+
+/** Most story marks (arrows, rings) drawn at once, newest first. */
+const MAX_DRAWN_MARKS = 14;
 const PIRATE_RED = 0xd8342b;
 const OUTLINE = 0x000000;
 
@@ -129,6 +138,7 @@ const WEATHER_COLORS = { drought: 0xe0b040, rain: 0x4a90d9, blizzard: 0xdff3ff }
 // Draws painted weather as translucent discs, ruins as broken pillars.
 function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: (id: NationId) => number): void {
   const regions = getMesoById(world);
+  const nations = new Map(world.nations.map((nation) => [nation.id, nation]));
   for (const id of world.districtWeather?.keys() ?? []) {
     const weather = getDistrictWeather(world, id);
     const center = regions.get(id)?.center;
@@ -162,6 +172,14 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
     graphics.moveTo(to.x, to.y);
     graphics.lineTo(to.x - ux * 8 + uy * 4, to.y - uy * 8 - ux * 4);
   }
+  // Restless capitals: a pulsing red ring warns that a nation is close to revolution.
+  if (isOverlayOn("unrestRings")) for (const [id, state] of world.domesticUnrest?.byNationId ?? []) {
+    if (state.pressure < UNREST_RING_PRESSURE) continue;
+    const center = regions.get(nations.get(id)?.capitalMesoId as never)?.center;
+    if (!center) continue;
+    graphics.lineStyle(2.5, 0xff3b2a, 0.55 + 0.35 * Math.sin(world.time.fastTick / 6));
+    graphics.drawCircle(center.x, center.y, 18 + (state.pressure - UNREST_RING_PRESSURE) / 4);
+  }
   // Peak ghosts: small hollow rings in a nation's colour over the lands it held at its peak and has since lost.
   let ghostBudget = 400;
   if (isOverlayOn("peakGhosts")) for (const nation of world.nations) {
@@ -176,12 +194,13 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
   }
   // Trade routes: faint golden lines between the capitals of nations that trade heavily.
   const capitals = new Map(world.nations.map((nation) => [nation.id, regions.get(nation.capitalMesoId)?.center]));
-  for (const [key, volume] of isOverlayOn("tradeLines") ? world.commerce?.partnerVolume ?? [] : []) {
-    if (volume < TRADE_ROUTE_MIN_VOLUME) continue;
+  const busiestRoutes = isOverlayOn("tradeLines") ? [...world.commerce?.partnerVolume ?? []].filter(([, volume]) => volume >= TRADE_ROUTE_MIN_VOLUME)
+    .sort(([, x], [, y]) => y - x).slice(0, TRADE_ROUTE_MAX_LINES) : [];
+  for (const [key, volume] of busiestRoutes) {
     const [a, b] = key.split("|") as [NationId, NationId];
     const from = capitals.get(a), to = capitals.get(b);
     if (!from || !to) continue;
-    graphics.lineStyle(Math.min(5, 1 + Math.log10(volume / TRADE_ROUTE_MIN_VOLUME) * 2.5), 0xffd35a, 0.5);
+    graphics.lineStyle(Math.min(5, 1 + Math.log10(volume / TRADE_ROUTE_MIN_VOLUME) * 2.5), 0xffd35a, 0.4);
     graphics.moveTo(from.x, from.y);
     graphics.lineTo(to.x, to.y);
   }
@@ -198,7 +217,7 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
     graphics.closePath();
   }
   // Fires glow orange over a capital; raids are red arrows from the hungry capital to its victim.
-  for (const { mark, age } of isOverlayOn("eventMarks") ? getVisibleMarks(world) : []) {
+  for (const { mark, age } of isOverlayOn("eventMarks") ? getVisibleMarks(world).slice(-MAX_DRAWN_MARKS) : []) {
     const from = regions.get(mark.fromId)?.center;
     if (!from) continue;
     if (mark.kind === "fire") {
@@ -235,7 +254,6 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
     graphics.lineTo(to.x - ux * 14 + uy * 7, to.y - uy * 14 - ux * 7);
   }
   // Arms races: a dashed red line between the two capitals, bolder as the race escalates.
-  const nations = new Map(world.nations.map((nation) => [nation.id, nation]));
   for (const race of isOverlayOn("armsLines") ? world.armsRaces?.list ?? [] : []) {
     const from = regions.get(nations.get(race.nationAId)?.capitalMesoId as never)?.center, to = regions.get(nations.get(race.nationBId)?.capitalMesoId as never)?.center;
     if (!from || !to) continue;
