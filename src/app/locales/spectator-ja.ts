@@ -22,6 +22,7 @@ export const SPECTATOR_JA: Record<keyof typeof SPECTATOR_EN, string> = {
   symOldCapital: "かつての首都",
   symPeakGhost: "最盛期から失った領土",
   symUnrestRing: "不穏な首都（革命が近い）",
+  symCoup: "首都でのクーデターや革命",
   symFamine: "首都を襲う飢饉",
   symFire: "大火",
   symRaid: "飢餓の略奪",

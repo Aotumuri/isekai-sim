@@ -67,6 +67,7 @@ const HISTORY_ROWS: readonly LegendRow[] = [
 
 /** Event mark samples that mirror the one-year marks of `draw/frontier-markers.ts`. */
 const EVENT_ROWS: readonly LegendRow[] = [
+  { shape: `<path d="M0 -7V-3M0 3V7M-7 0H-3M3 0H7M-5 -5L-2 -2M2 2L5 5M5 -5L2 -2M-2 2L-5 5" stroke="#b04aff" stroke-width="2"/>`, label: "symCoup" },
   { shape: `<circle r="6" fill="none" stroke="#9a6a2a" stroke-width="2"/><path d="M-4 -4L4 4M4 -4L-4 4" stroke="#9a6a2a" stroke-width="2"/>`, label: "symFamine" },
   { shape: `<circle r="7" fill="#ff7a1a" opacity="0.7"/><circle r="3.5" fill="#ffd35a"/>`, label: "symFire" },
   { shape: `<path d="M-7 3L6 -3M6 -3L1 -4M6 -3L2 1" stroke="#ff4a3a" stroke-width="2" fill="none"/>`, label: "symRaid" },

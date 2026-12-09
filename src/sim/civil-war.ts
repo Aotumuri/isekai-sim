@@ -1,3 +1,4 @@
+import { recordEventMark } from "./outbreaks";
 import { STRATEGIC_RESOURCES } from "../data/strategic-resources";
 import { isFamineRevolution, splitFoodSupply } from "./food-supply";
 import { splitTreasury } from "./treasury";
@@ -162,6 +163,7 @@ export function updateCivilWar(world: WorldState): void {
     world.nations.push(newNation);
     establishRevolutionaryGovernment(world, nation, newNation);
     recordRevolution(world, nation.id, newNationId);
+    recordEventMark(world, { kind: "coup", fromId: nation.capitalMesoId });
     const cause = origin
       ? `over ${origin.dimension === "faith" ? "religious" : origin.dimension === "ancestry" ? "ancestry-based" : "cultural"} tensions involving ${POPULATION_GROUPS[origin.dimension][origin.group]}`
       : "after sustained domestic unrest";

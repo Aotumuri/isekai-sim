@@ -1,4 +1,5 @@
 // Gives every nation a named ruler whose reign, epithet and succession become part of the world's story.
+import { recordEventMark } from "./outbreaks";
 import { holdCoronation } from "./coronation";
 import { raisePretender, updatePretender } from "./pretenders";
 import { fragmentEmpire, pickBreakawayDistricts, reviewRealmUnrest } from "./imperial-fragmentation";
@@ -597,6 +598,7 @@ function checkCoup(world: WorldState, nation: NationRuntime, ruler: Ruler, year:
     return true;
   }
   nation.ruler = strongman;
+  recordEventMark(world, { kind: "coup", fromId: nation.capitalMesoId });
   unrest.pressure = Math.max(0, unrest.pressure - COUP_RELIEF);
   recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
     message: `Coup in ${nation.id}: General ${strongman.name} seized power from ${ruler.name}.` });

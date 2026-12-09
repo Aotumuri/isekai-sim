@@ -21,6 +21,7 @@ export const SPECTATOR_EN = {
   symOldCapital: "Former capital",
   symPeakGhost: "Land lost since the nation's peak",
   symUnrestRing: "Restless capital (revolution near)",
+  symCoup: "Coup or revolution at a capital",
   symFamine: "Famine strikes a capital",
   symFire: "Great fire",
   symRaid: "Hunger raid",

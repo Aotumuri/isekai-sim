@@ -93,3 +93,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 61 | **Alliance lines**: a thin green line with end dots joins the capitals of allied nations (toggleable overlay, legend row). | done |
 | 62 | **Royal marriage lines**: a pink line joins the capitals of nations bound by a dynastic treaty (shares the alliance-lines toggle). | done |
 | 63 | **Famine marks**: when a famine begins, a withered brown ring with an X marks the nation's capital for a year (event-marks overlay). | done |
+| 64 | **Coup starbursts**: a coup or revolution marks the capital with a violet starburst for a year (event-marks overlay). | done |

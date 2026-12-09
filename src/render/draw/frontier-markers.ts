@@ -231,6 +231,16 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
       graphics.endFill();
       continue;
     }
+    if (mark.kind === "coup") {
+      // A violet starburst: the government has been overthrown at the capital.
+      graphics.lineStyle(3 * boost, 0xb04aff, 0.9 * (1 - age));
+      for (let spoke = 0; spoke < 8; spoke++) {
+        const angle = spoke * Math.PI / 4;
+        graphics.moveTo(from.x + Math.cos(angle) * 8 * boost, from.y + Math.sin(angle) * 8 * boost);
+        graphics.lineTo(from.x + Math.cos(angle) * 18 * boost, from.y + Math.sin(angle) * 18 * boost);
+      }
+      continue;
+    }
     if (mark.kind === "famine") {
       // A withered brown ring with an X: hunger has taken hold of the capital.
       graphics.lineStyle(3 * boost, 0x9a6a2a, 0.85 * (1 - age));
