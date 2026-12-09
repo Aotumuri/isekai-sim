@@ -80,6 +80,8 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Relic returned: A gives back the relic of B as a gesture of friendship.", pattern: /^Relic returned: (.+?) gives back the relic of (.+?) as a gesture of friendship\.$/, ja: "聖遺物の返還：$1が友好の証として$2の聖遺物を返した。" },
   { sample: "Metropolis: Korvel in A becomes the largest city in the world.", pattern: /^Metropolis: (.+?) in (.+?) becomes the largest city in the world\.$/, ja: "大都市：$2の$1が世界最大の都市になった。" },
   { sample: "Rebuilt city: A raises Korvel again from its ashes.", pattern: /^Rebuilt city: (.+?) raises (.+?) again from its ashes\.$/, ja: "都市の再建：$1が灰の中から$2を再び築いた。" },
+  { sample: "Folk hero: Mara leads the rising at Korvel and is hailed across A.", pattern: /^Folk hero: (.+?) leads the rising at (.+?) and is hailed across (.+?)\.$/, ja: "民衆の英雄：$1が$2の蜂起を率い、$3中で称えられた。" },
+  { sample: "Statue raised: A honours Mara, hero of Korvel.", pattern: /^Statue raised: (.+?) honours (.+?), hero of (.+?)\.$/, ja: "像の建立：$1が$3の英雄$2を称える像を建てた。" },
   { sample: "Harbor founded: A raises the port of Korvel.", pattern: /^Harbor founded: (.+?) raises the port of (.+?)\.$/, ja: "港の建設：$1が$2に港を築いた。" },
   { sample: "Arms for the resistance: A ships weapons to B.", pattern: /^Arms for the resistance: (.+?) ships weapons to (.+?)\.$/, ja: "抵抗への武器支援：$1が$2へ武器を送った。" },
   { sample: "Grand Games: A hosts a festival for B, C.", pattern: /^Grand Games: (.+?) hosts a festival for (.+?)\.$/, ja: "大祭典：$1が$2を招いて祭典を催した。" },

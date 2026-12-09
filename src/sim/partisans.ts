@@ -3,6 +3,7 @@ import { createPlaceName } from "./commerce-state";
 import { getResistanceResolve } from "./resistance-pledges";
 import { getWeatherYear } from "./harvest-weather";
 import { identityHash } from "./nation-identity";
+import { raiseFolkHero } from "./folk-heroes";
 import { recordEventMark } from "./outbreaks";
 import { hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
 import { getOwnerByMesoId } from "./world-cache";
@@ -41,5 +42,6 @@ export function updatePartisans(world: WorldState): void {
     recordEventMark(world, { kind: "resist", fromId: id });
     recordSimulationEvent(world, { category: "military", nationIds: [owner, occupier],
       message: `Partisans: the people of ${createPlaceName(world, id)} rise and drive ${occupier} out of ${owner}'s land.` });
+    raiseFolkHero(world, id, owner);
   }
 }

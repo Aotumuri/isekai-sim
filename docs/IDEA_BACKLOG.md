@@ -130,3 +130,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 98 | **Relic returns**: a holder that now likes a relic's origin (opinion 20+) has a 4% yearly chance to give it back (+15 opinion, treaty arrow). | done |
 | 99 | **Metropolises**: when another district overtakes the world's most populous one by 10%, it is crowned the largest city (golden ring, event). | done |
 | 100 | **Rebuilt cities**: a razed city held in peace for 8+ years is rebuilt (25% a year, cost 50, golden ring). | done |
+| 101 | **Folk heroes**: a partisan rising gets a named hero (unrest -4); 15 years later the owner may raise a statue (cost 40, golden ring). | done |

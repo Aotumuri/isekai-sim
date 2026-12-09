@@ -231,6 +231,12 @@ export interface WorldState {
   lastEclipseYear?: number;
   /** Victory parades held so far. */
   paradeCount?: number;
+  /** Heroes of risings waiting for statues. */
+  folkHeroes?: import("./folk-heroes").FolkHero[];
+  /** Year of the last statue check. */
+  statueYear?: number;
+  /** Statues raised so far. */
+  statueCount?: number;
   /** Razed cities waiting to be rebuilt. */
   razedCities?: import("./rebuilt-cities").RazedCity[];
   /** Year of the last rebuilding check. */
