@@ -44,6 +44,7 @@ export function attachDivineControls(root: HTMLElement, world: WorldState, onStr
   panel.innerHTML = `<summary data-title></summary><p data-hint></p><p data-target></p>
     <strong data-nation-heading></strong><div data-powers></div>
     <strong data-map-heading></strong><div data-tools></div><p data-armed></p>
+    <label><input type="checkbox" data-wide> <span data-wide-label></span></label>
     <label><input type="checkbox" data-chaos> <span data-chaos-label></span></label>
     <strong data-log-heading></strong><ol data-log></ol>
     <strong data-world-heading style="display:block"></strong><div data-world></div>`;
@@ -101,6 +102,7 @@ export function attachDivineControls(root: HTMLElement, world: WorldState, onStr
       return item;
     }));
   };
+  const wide = panel.querySelector<HTMLInputElement>("[data-wide]")!;
   let armed: DistrictTool | null = null;
   const toolButtons = new Map<DistrictTool, HTMLButtonElement>();
   for (const tool of DISTRICT_TOOLS) {
@@ -135,6 +137,7 @@ export function attachDivineControls(root: HTMLElement, world: WorldState, onStr
     q("[data-map-heading]").textContent = tr("godMapTools");
     for (const [power, button] of powerButtons) { button.textContent = tr(POWER_LABELS[power]); button.disabled = !id; }
     for (const [tool, button] of toolButtons) { const slot = DISTRICT_TOOLS.indexOf(tool) + 1; button.textContent = `${tr(TOOL_LABELS[tool])}${slot <= 9 ? ` [Alt+${slot}]` : ""}`; button.setAttribute("aria-pressed", String(armed === tool)); }
+    q("[data-wide-label]").textContent = tr("godWideBrush");
     q("[data-chaos-label]").textContent = tr("godChaos");
     q("[data-world-heading]").textContent = tr("godWorld");
     for (const [key, button] of worldButtons) button.textContent = tr(key);
@@ -142,7 +145,11 @@ export function attachDivineControls(root: HTMLElement, world: WorldState, onStr
   };
   const clickDistrict = (districtId: MesoRegionId | null) => {
     if (!armed || !districtId || !panel.open) return;
-    if (useDistrictTool(world, districtId, armed, getMapView(world).selectedNationId)) strike(districtId, armed);
+    // A wide brush also hits every district bordering the clicked one.
+    const neighborIds = wide.checked ? world.mesoRegions.find((region) => region.id === districtId)?.neighbors.map((neighbor) => neighbor.id) ?? [] : [];
+    for (const id of [districtId, ...neighborIds]) {
+      if (useDistrictTool(world, id, armed, getMapView(world).selectedNationId)) strike(id, armed);
+    }
   };
   return { update, clickDistrict };
 }

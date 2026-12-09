@@ -70,3 +70,7 @@ The **Random interventions** checkbox (off by default) fires a random meteor, fl
 ## Timeline
 
 The panel lists the latest eight interventions (`world.divineLog`, kept to 40 by `recordDivineEvent`); clicking one moves the camera to the nation involved.
+
+## Wide brush
+
+With **Wide brush** checked, a map tool also applies to every district bordering the clicked one.

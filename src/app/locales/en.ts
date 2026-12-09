@@ -970,6 +970,7 @@ export const EN_MESSAGES = {
   godToolArmed: "Armed: {0}. Click a district; click the tool again to disarm.",
   godChaos: "Random interventions every few months",
   godTimeline: "Timeline of interventions",
+  godWideBrush: "Wide brush (also hits neighboring districts)",
   godWorld: "World",
   godNewWorld: "New world",
   godReplaySeed: "Replay this seed from the start",
