@@ -38,11 +38,15 @@ sequenceDiagram
 
 ## Map tools
 
-Sandbox-style tools with no cost. Press a tool in the God mode panel to arm it, then click a district on the map (press it again to disarm). Implemented by `useDistrictTool`.
+Sandbox-style tools with no cost. Press a tool in the God mode panel (or Alt+1..9; Escape disarms) to arm it, then click a district on the map (press it again to disarm). Implemented by `useDistrictTool`.
 
 | Tool | Effect |
 | --- | --- |
 | meteor / flood / wildfire | Kills 35% / 15% / 10% of the district's people. |
+| volcano | Kills 25% of the district's people. |
+| city | Founds a city in a district without a building. |
+| volcano | Kills 25% of the district's people. |
+| city | Founds a city in a district without a building. |
 | blessing | Grows the district's population by 15%. |
 | annex | Hands the district to the currently selected nation (select the receiver first, then click the district). |
 | settle | 30% of the district becomes people of the selected nation (ancestry, culture, faith). |

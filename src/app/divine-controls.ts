@@ -14,7 +14,7 @@ const POWER_LABELS: Readonly<Record<DivinePower, MessageKey>> = {
 
 const TOOL_LABELS: Readonly<Record<DistrictTool, MessageKey>> = {
   meteor: "godToolMeteor", flood: "godToolFlood", wildfire: "godToolWildfire", blessing: "godToolBlessing",
-  annex: "godToolAnnex", settle: "godToolSettle", sink: "godToolSink", raise: "godToolRaise", "found-nation": "godToolFoundNation",
+  annex: "godToolAnnex", settle: "godToolSettle", sink: "godToolSink", raise: "godToolRaise", volcano: "godToolVolcano", city: "godToolCity", "found-nation": "godToolFoundNation",
 };
 
 /** Handle returned by {@link attachDivineControls}. */
@@ -57,10 +57,19 @@ export function attachDivineControls(root: HTMLElement, world: WorldState): Divi
   for (const tool of DISTRICT_TOOLS) {
     const button = document.createElement("button");
     button.type = "button";
-    button.onclick = () => { armed = armed === tool ? null : tool; shownKey = ""; update(); };
+    button.onclick = () => toggleTool(tool);
     toolButtons.set(tool, button);
     q("[data-tools]").append(button);
   }
+  // Alt+1..9 arms the first nine map tools while the panel is open; Escape disarms.
+  const toggleTool = (tool: DistrictTool) => { armed = armed === tool ? null : tool; shownKey = ""; update(); };
+  window.addEventListener("keydown", (event) => {
+    if (!panel.open || event.repeat || (event.target instanceof HTMLElement && event.target.closest("input,select,textarea"))) return;
+    if (event.code === "Escape" && armed) { armed = null; shownKey = ""; update(); return; }
+    const index = event.altKey ? Number(/^Digit([1-9])$/.exec(event.code)?.[1] ?? 0) - 1 : -1;
+    const tool = DISTRICT_TOOLS[index];
+    if (tool) { event.preventDefault(); toggleTool(tool); }
+  });
   let shownKey = "";
   const update = () => {
     const id = getMapView(world).selectedNationId;
@@ -73,7 +82,7 @@ export function attachDivineControls(root: HTMLElement, world: WorldState): Divi
     q("[data-nation-heading]").textContent = tr("godNationTools");
     q("[data-map-heading]").textContent = tr("godMapTools");
     for (const [power, button] of powerButtons) { button.textContent = tr(POWER_LABELS[power]); button.disabled = !id; }
-    for (const [tool, button] of toolButtons) { button.textContent = tr(TOOL_LABELS[tool]); button.setAttribute("aria-pressed", String(armed === tool)); }
+    for (const [tool, button] of toolButtons) { const slot = DISTRICT_TOOLS.indexOf(tool) + 1; button.textContent = `${tr(TOOL_LABELS[tool])}${slot <= 9 ? ` [Alt+${slot}]` : ""}`; button.setAttribute("aria-pressed", String(armed === tool)); }
     q("[data-armed]").textContent = armed ? tr("godToolArmed", tr(TOOL_LABELS[armed])) : "";
   };
   const clickDistrict = (districtId: MesoRegionId | null) => {
