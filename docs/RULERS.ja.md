@@ -88,3 +88,4 @@
 - **戦場の印**：名高い戦いは、赤い輪の中の金色の交差した剣として地図に描かれ、25年かけて薄れる（`getFamousBattleAge`、描画は `src/render/draw/frontier-markers.ts`）。
 - **軍拡競争の線**：進行中の軍拡競争は、2国の首都を結ぶ赤い破線で描かれ、レベルが上がるほど太くなる。
 - **大火と略奪の印**：大火は首都にオレンジの光として、飢餓の略奪は2国の首都を結ぶ赤い矢印として、1年かけて薄れながら描かれる（`src/sim/outbreaks.ts` の `recordEventMark`、描画は `src/render/draw/frontier-markers.ts`）。
+- **交易路の線と首都の足跡**：取引量が40以上の国どうしは首都を金色の線で結ばれ（量が多いほど太い）、かつて首都だった地区（遷都・陥落、`src/sim/ruins.ts` の `recordOldCapital`、最新60件）には白抜きの星が残る。

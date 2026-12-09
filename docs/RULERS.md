@@ -88,3 +88,4 @@ A quarter of the kingdoms and empires (seeded per nation, `isElectiveMonarchy` i
 - **Battle markers**: each famous battle is drawn on the map as crossed golden swords in a red ring, fading over 25 years (`getFamousBattleAge`, drawn by `src/render/draw/frontier-markers.ts`).
 - **Arms-race lines**: every running arms race is drawn as a dashed red line between the two capitals, thicker as the level rises.
 - **Fire and raid marks**: great fires glow orange over the capital and hunger raids are red arrows between the two capitals, fading over one year (`recordEventMark` in `src/sim/outbreaks.ts`, drawn by `src/render/draw/frontier-markers.ts`).
+- **Trade route lines and capital trail**: nations whose trade volume is 40 or more are joined by a golden line between their capitals (thicker with volume), and every former capital (moved or fallen, `recordOldCapital` in `src/sim/ruins.ts`, latest 60) keeps a hollow white star.

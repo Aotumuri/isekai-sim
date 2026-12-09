@@ -76,3 +76,5 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 49 | **Battle markers**: famous battles appear on the map as crossed swords that fade over twenty-five years. | done |
 | 50 | **Arms-race lines**: each running arms race is drawn as a dashed red line between the two capitals. | done |
 | 51 | **Fire and raid marks**: a great fire glows orange over the burnt capital and a hunger raid is a red arrow, both fading over a year. | done |
+| 52 | **Trade route lines**: golden lines join the capitals of nations that trade heavily, thicker with volume. | done |
+| 53 | **Capital trail**: a hollow ghost star marks every district that used to be a capital (moved or fallen). | done |
