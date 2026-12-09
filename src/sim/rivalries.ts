@@ -35,8 +35,9 @@ export const RIVALRY_WINDOW_YEARS = 40;
 export const RIVALRY_GRIEVANCE = 35;
 export const RIVALRY_TENSION = 50;
 
-/** Most simultaneous rivalries in the world. */
+/** Most simultaneous rivalries in the world, and the most one nation may be part of. */
 export const MAX_RIVALRIES = 3;
+export const MAX_RIVALRIES_PER_NATION = 1;
 
 /** Years of peace after which a feud fades. */
 export const RIVALRY_FADE_YEARS = 25;
@@ -88,6 +89,8 @@ export function updateRivalries(world: WorldState): void {
     if (state.list.length >= MAX_RIVALRIES) break;
     if (state.list.some((item) => item.key === key)) continue;
     const [nationAId, nationBId] = key.split("|") as [NationId, NationId];
+    const busy = (id: NationId) => state.list.filter((item) => item.nationAId === id || item.nationBId === id).length >= MAX_RIVALRIES_PER_NATION;
+    if (busy(nationAId) || busy(nationBId)) continue;
     const recent = years.filter((item) => year - item <= RIVALRY_WINDOW_YEARS).length;
     const relation = getRelation(world, nationAId, nationBId, true);
     // Two wars make a feud; so does one war that left deep grievance and tension.
