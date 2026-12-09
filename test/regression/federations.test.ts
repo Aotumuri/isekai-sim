@@ -172,3 +172,11 @@ test("the council founds a customs union, then a federal court once members are 
   review(world, 72);
   assert.equal(getFederalState(faction).court, true);
 });
+
+test("a federation left with one member dissolves at the next review", () => {
+  const { world, faction, a } = scene();
+  faction.federalSince = 0;
+  faction.memberIds = [a.id];
+  review(world, 36);
+  assert.equal(isFederation(faction), false);
+});

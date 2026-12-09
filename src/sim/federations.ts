@@ -18,7 +18,7 @@ export const FEDERATION_MIN_AGE = 288;
 export const FEDERATION_MIN_BOND = 45;
 
 /** Share of eligible factions (percent) that federate in a review. */
-export const FEDERATION_FORMATION_PERCENT = 30;
+export const FEDERATION_FORMATION_PERCENT = 10;
 
 /** Opinion and trust floor between federated members. */
 export const FEDERATION_BOND_FLOOR = 70;
@@ -119,6 +119,15 @@ export function updateFederations(world: WorldState): void {
       getFactionState(world).version += 1;
       recordSimulationEvent(world, { category: "politics", nationIds: [...faction.memberIds],
         message: `Federation formed: ${faction.name} unites ${faction.memberIds.length} nations.` });
+      continue;
+    }
+    if (faction.memberIds.length < 2) {
+      // A federation left with a single member is only a name.
+      const name = faction.name;
+      dissolveFederalUnion(world, faction);
+      delete faction.federalSince;
+      recordSimulationEvent(world, { category: "politics", nationIds: [...faction.memberIds],
+        message: `Federation dissolved: ${name} no longer has enough members.` });
       continue;
     }
     const members = faction.memberIds.map((id) => world.nations.find((nation) => nation.id === id)!).filter(Boolean);
