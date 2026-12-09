@@ -53,6 +53,8 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Autumn storms: gales drown 200 sailors of A.", pattern: /^Autumn storms: gales drown (\d+) sailors of (.+?)\.$/, ja: "秋の嵐：暴風が$2の水兵$1人を海に沈めた。" },
   { sample: "Capital moved: A shifts its seat of government from the frontier to Korvel.", pattern: /^Capital moved: (.+?) shifts its seat of government from the frontier to (.+?)\.$/, ja: "遷都：$1は政府を国境の都から$2へ移した。" },
   { sample: "Free city: the trade port Korvel breaks away from A and rules itself as B.", pattern: /^Free city: the trade port (.+?) breaks away from (.+?) and rules itself as (.+?)\.$/, ja: "自由都市：交易港$1が$2から離脱し、$3として自らを治め始めた。" },
+  { sample: "Eternal rivalry: A and B, after 3 wars, become sworn rivals.", pattern: /^Eternal rivalry: (.+?) and (.+?), after (\d+) wars, become sworn rivals\.$/, ja: "宿命の敵：$1と$2は$3度の戦争を経て、互いを宿敵と見なすようになった。" },
+  { sample: "Rivalry fades: A and B let their old feud rest.", pattern: /^Rivalry fades: (.+?) and (.+?) let their old feud rest\.$/, ja: "宿敵関係の終わり：$1と$2は古い確執を水に流した。" },
   { sample: "Razed city: the conquerors of A burn Korvel to the ground.", pattern: /^Razed city: the conquerors of (.+?) burn (.+?) to the ground\.$/, ja: "都市の破壊：$1の征服者が$2を焼き払った。" },
   { sample: "Boomtown in A: prospectors raise the city of Korvel.", pattern: /^Boomtown in (.+?): prospectors raise the city of (.+?)\.$/, ja: "$1に新興都市：山師たちが$2の街を築いた。" },
   { sample: "Boomtown in A: the golden age founds the city of Korvel.", pattern: /^Boomtown in (.+?): the golden age founds the city of (.+?)\.$/, ja: "$1に新興都市：黄金時代が$2の街を興した。" },

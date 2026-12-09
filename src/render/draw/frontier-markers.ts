@@ -284,6 +284,15 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
       graphics.lineTo(from.x + (to.x - from.x) * end / length, from.y + (to.y - from.y) * end / length);
     }
   }
+  // Eternal rivalries: a solid dark line with a red core between the two capitals.
+  for (const rivalry of isOverlayOn("armsLines") ? world.rivalries?.list ?? [] : []) {
+    const from = regions.get(nations.get(rivalry.nationAId)?.capitalMesoId as never)?.center, to = regions.get(nations.get(rivalry.nationBId)?.capitalMesoId as never)?.center;
+    if (!from || !to) continue;
+    graphics.lineStyle(6 * boost, 0x101820, 0.7);
+    graphics.moveTo(from.x, from.y); graphics.lineTo(to.x, to.y);
+    graphics.lineStyle(2.5 * boost, 0xd8342b, 0.95);
+    graphics.moveTo(from.x, from.y); graphics.lineTo(to.x, to.y);
+  }
   // Alliances (green) and royal marriages (pink): a thin line with a dot at each end between the capitals.
   if (isOverlayOn("allianceLines")) {
     for (const relation of world.diplomacy?.relations.values() ?? []) {

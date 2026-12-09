@@ -46,6 +46,7 @@ export const SPECTATOR_EN = {
   symTradeHub: "Trade hub (red while blockaded)",
   symFamousBattle: "Famous battle (fades over 25 years)",
   symMarriageLine: "Royal marriage between two capitals",
+  symRivalry: "Eternal rivalry between two capitals",
   symAllianceLine: "Alliance between two capitals",
   symArmsRace: "Arms race between two capitals",
   unitLegendTitle: "What are the marks on the map?",
