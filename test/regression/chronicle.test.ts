@@ -484,3 +484,33 @@ test("highlights outlive the rolling headline window", () => {
   chronicle.entries.length = 0;
   assert(chronicle.highlights!.length > 0);
 });
+
+test("a war that lasts years is remembered under a name, in both languages", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const [a, b] = world.nations;
+  const war = declareWar(world.wars, a!.id, b!.id, world.time.fastTick)!;
+  observeChronicle(world, chronicle);
+  world.time.fastTick += 365 * 3;
+  world.wars.splice(world.wars.indexOf(war), 1);
+  observeChronicle(world, chronicle);
+  const remembered = chronicle.entries.find((entry) => entry.kind === "war-remembered");
+  assert(remembered);
+  assert.match(remembered.text, /^The \w+ \w+ War between /);
+  assert(translateHeadline("ja", "war-remembered", remembered.names, remembered.text).includes("戦争"));
+  assert(chronicle.highlights!.some((entry) => entry.kind === "war-remembered"));
+});
+
+test("short wars are not given a name", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const [a, b] = world.nations;
+  const war = declareWar(world.wars, a!.id, b!.id, world.time.fastTick)!;
+  observeChronicle(world, chronicle);
+  world.time.fastTick += 100;
+  world.wars.splice(world.wars.indexOf(war), 1);
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.some((entry) => entry.kind === "war-remembered"), false);
+});

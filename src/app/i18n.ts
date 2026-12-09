@@ -26,6 +26,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     "great-decline": "大衰退：{0}が10年で領土の半分を失った（{1}州から{2}州）。",
     "nation-anniversary": "記念日：{0}は建国から{1}年を迎えた。",
     "world-population": "世界の人口が初期より{0}%増えた。",
+    "war-remembered": "{3}の{4}戦争（{0}対{1}）は{2}年続いて終わった。",
     decade: "{0}年の十年回顧：戦争{1}件、首都陥落{2}件、消えた国{3}か国、興った国{4}か国、現在の最大国は{5}。",
     century: "{0}年の世紀回顧：戦争{1}件、首都陥落{2}件、消えた国{3}か国、興った国{4}か国、現在の最大国は{5}。",
     "nation-fell:2": "{0}が建国から{1}年で地図から消えた。",
@@ -212,6 +213,7 @@ export function translateHeadline(language: UiLanguage, kind: string, names: rea
   if (kind === "world-congress" && names.length === 3) return template.replace("{0}", names[0]!).replace("{1}", CONGRESS_OUTCOMES_JA[names[1]!] ?? names[1]!).replace("{2}", names[2]!);
   if (kind === "shipment-raided" && names.length === 3) return template.replace("{0}", names[0]!).replace("{1}", names[1]!).replace("{2}", RESOURCE_NAMES_JA[names[2]!] ?? names[2]!);
   if ((kind === "price-surge" || kind === "price-crash") && names.length === 2) return template.replace("{0}", RESOURCE_NAMES_JA[names[0]!] ?? names[0]!).replace("{1}", names[1]!);
+  if (kind === "war-remembered" && names.length === 5) return template.replace("{0}", names[0]!).replace("{1}", names[1]!).replace("{2}", names[2]!).replace("{3}", WAR_ADJECTIVES_JA[names[3]!] ?? names[3]!).replace("{4}", WAR_NOUNS_JA[names[4]!] ?? names[4]!);
   if (kind === "doctrine-shift" && names.length === 2) return template.replace("{0}", names[0]!).replace("{1}", DOCTRINE_NAMES_JA[names[1]!] ?? names[1]!);
   if (kind === "research-first" && names.length === 3) {
     const branch = RESEARCH_BRANCH_MESSAGE_KEYS[names[1]!];
@@ -266,6 +268,9 @@ export function formatLocalizedDate(language: UiLanguage, fastTick: number): str
   const days = fastTicksToDays(fastTick);
   return `第${Math.floor(days / DAYS_PER_YEAR) + 1}年 ${days % DAYS_PER_YEAR + 1}日目`;
 }
+
+const WAR_ADJECTIVES_JA: Readonly<Record<string, string>> = { Long: "長き", Grey: "灰色", Bitter: "苦き", Iron: "鉄", Pale: "蒼ざめた", Silent: "沈黙", Crimson: "紅", Weary: "疲弊" };
+const WAR_NOUNS_JA: Readonly<Record<string, string>> = { Succession: "継承", Crown: "王冠", Toll: "関税", Harbor: "港", Faith: "信仰", Altar: "祭壇", Revenge: "復讐", Reckoning: "清算", Border: "国境", Frontier: "辺境", River: "河", Plains: "平原" };
 
 const HUD_KEY_LINES: Record<UiLanguage, readonly string[]> = {
   en: ["Keys [ ] or 1-8", "Hold Space: Region / naval orders", "E: Diplomacy · C: Claims · F: Debug", "D: Debug settings · P: Pause", "V: Cinema camera (N: next shot) · T: Timeline · H: Hide panels", "God mode open: Alt+1-9 arm a map tool · Esc disarm"],
