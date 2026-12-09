@@ -291,7 +291,7 @@ function beginRegency(world: WorldState, nation: NationRuntime, heir: Ruler, yea
     message: `Regency in ${nation.id}: child ruler ${heir.name} reigns under regent ${heir.regent}.` });
 }
 
-function installHeir(world: WorldState, nation: NationRuntime, year: number, disputePercent: number, legacy?: RulerEpithet): void {
+export function installHeir(world: WorldState, nation: NationRuntime, year: number, disputePercent: number, legacy?: RulerEpithet): void {
   const heir = createRuler(world, nation, nation.rulerCount ?? 1, year);
   nation.rulerCount = (nation.rulerCount ?? 1) + 1;
   nation.ruler = heir;

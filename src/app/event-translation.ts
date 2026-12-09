@@ -23,6 +23,14 @@ const status = (value: string) => ({ accepted: "受諾", declined: "拒否", rej
 
 /** Rules tried in order; the first match wins, so specific patterns come before generic ones. */
 export const EVENT_RULES: readonly EventRule[] = [
+  { sample: "Divine plague in A: the gods send a sickness that takes 3% of the population.", pattern: /^Divine plague in (.+?): the gods send a sickness that takes (\d+)% of the population\.$/, ja: "$1に神罰の疫病が広がり、人口の$2%が失われた。" },
+  { sample: "Divine earthquake in A: the ground splits, 2% of the population dies and repairs cost 60 cash.", pattern: /^Divine earthquake in (.+?): the ground splits, (\d+)% of the population dies and repairs cost (\d+) cash\.$/, ja: "$1を神の地震が襲い、人口の$2%が死に、復旧に$3の資金がかかった。" },
+  { sample: "Divine locusts in A: a swarm devours 50% of the grain reserve.", pattern: /^Divine locusts in (.+?): a swarm devours (\d+)% of the grain reserve\.$/, ja: "$1にイナゴの群れが現れ、備蓄穀物の$2%を食い尽くした。" },
+  { sample: "Divine golden age in A: the gods smile, unrest eases and 60 cash fills the treasury.", pattern: /^Divine golden age in (.+?): the gods smile, unrest eases and (\d+) cash fills the treasury\.$/, ja: "$1に神の恵みで黄金時代が訪れ、不満が和らぎ国庫に$2の資金が入った。" },
+  { sample: "Divine bounty in A: the granaries overflow with a miraculous harvest.", pattern: /^Divine bounty in (.+?): the granaries overflow with a miraculous harvest\.$/, ja: "$1の穀倉が奇跡の豊作であふれた。" },
+  { sample: "Divine discontent in A: whispers of rebellion spread among the people.", pattern: /^Divine discontent in (.+?): whispers of rebellion spread among the people\.$/, ja: "$1の民の間に反乱のささやきが広がった。" },
+  { sample: "Divine peace in A: a calm descends upon the people.", pattern: /^Divine peace in (.+?): a calm descends upon the people\.$/, ja: "$1の民に静けさが降りた。" },
+  { sample: "Ruler smitten in A: Aldis is struck down by the gods.", pattern: /^Ruler smitten in (.+?): (\w+) is struck down by the gods\.$/, ja: "$1の統治者$2が神に打たれて倒れた。" },
   { sample: "Land discovered in A: Captain Eldor sighted unclaimed Aurland.", pattern: /^Land discovered in (.+?): Captain (\w+) sighted unclaimed (\w+)\.$/, ja: "$1の船長$2が未開の地$3を発見した。" },
   { sample: "Expedition arrived in A: Captain Eldor reached Aurland, already known to others.", pattern: /^Expedition arrived in (.+?): Captain (\w+) reached (\w+), already known to others\.$/, ja: "$1の船長$2が既知の地$3に到達した。" },
   { sample: "Expedition lost in A: Captain Eldor and the ships bound for the unknown coast vanished at sea.", pattern: /^Expedition lost in (.+?): Captain (\w+) and the ships bound for the unknown coast vanished at sea\.$/, ja: "$1の船長$2と未知の海岸へ向かった船団が海で消息を絶った。" },

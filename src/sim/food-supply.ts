@@ -41,7 +41,7 @@ interface FoodDistricts {
   demand: number;
 }
 
-function collectFoodDistricts(world: WorldState): Map<NationId, FoodDistricts> {
+export function collectFoodDistricts(world: WorldState): Map<NationId, FoodDistricts> {
   const totals = new Map<NationId, FoodDistricts>();
   for (const [id, owner] of getOwnerByMesoId(world)) {
     const population = world.regionalPopulations?.get(id);
@@ -74,7 +74,7 @@ function updateReserveWarning(world: WorldState, id: NationId, food: NationalFoo
     message: `${id}'s grain reserve will last about ${days} more days at current harvest and ration levels.` });
 }
 
-function applyFamineDeaths(world: WorldState, districts: MesoRegionId[], mortality: number): number {
+export function applyFamineDeaths(world: WorldState, districts: MesoRegionId[], mortality: number): number {
   let deaths = 0;
   for (const id of districts) {
     const population = world.regionalPopulations?.get(id);
