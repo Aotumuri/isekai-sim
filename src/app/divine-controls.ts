@@ -1,9 +1,11 @@
 // Offers an optional, closed-by-default sandbox toolbar: powers on the selected nation and tools applied to a clicked district.
-import { tr } from "./i18n";
+import { formatLocalizedDate, getUiLanguage, tr } from "./i18n";
+import { translateEventMessage } from "./event-translation";
 import type { MessageKey } from "./locales/en";
 import { getMapView } from "../render/map-view-state";
 import { getNationName } from "../sim/nation-identity";
 import { DIVINE_POWERS, DISTRICT_TOOLS, invokeDivinePower, runChaos, setChaos, useDistrictTool, type DistrictTool, type DivinePower } from "../sim/divine-powers";
+import type { NationId } from "../worldgen/nation";
 import type { Vec2 } from "../utils/vector";
 import type { MesoRegionId } from "../worldgen/meso-region";
 import type { WorldState } from "../sim/world-state";
@@ -31,10 +33,11 @@ export interface DivineControls {
  *
  * @param root Element the panel is appended to.
  * @param world World the tools act on.
+ * @param focusNation Moves the camera to a nation when its timeline entry is clicked.
  * @param onStrike Called with the district center and tool whenever a map tool lands, for visual effects.
  * @returns Handlers to refresh the panel and to deliver map clicks.
  */
-export function attachDivineControls(root: HTMLElement, world: WorldState, onStrike?: (center: Vec2, tool: DistrictTool) => void): DivineControls {
+export function attachDivineControls(root: HTMLElement, world: WorldState, onStrike?: (center: Vec2, tool: DistrictTool) => void, focusNation?: (id: NationId) => void): DivineControls {
   const panel = document.createElement("details");
   panel.className = "map-controls divine-controls";
   Object.assign(panel.style, { top: "auto", right: "auto", left: "12px", bottom: "12px", width: "260px", maxHeight: "calc(100dvh - 70px)", overflow: "auto" });
@@ -42,6 +45,7 @@ export function attachDivineControls(root: HTMLElement, world: WorldState, onStr
     <strong data-nation-heading></strong><div data-powers></div>
     <strong data-map-heading></strong><div data-tools></div><p data-armed></p>
     <label><input type="checkbox" data-chaos> <span data-chaos-label></span></label>
+    <strong data-log-heading></strong><ol data-log></ol>
     <strong data-world-heading style="display:block"></strong><div data-world></div>`;
   root.append(panel);
   const q = (selector: string) => panel.querySelector<HTMLElement>(selector)!;
@@ -79,6 +83,24 @@ export function attachDivineControls(root: HTMLElement, world: WorldState, onStr
     const center = world.mesoRegions.find((region) => region.id === districtId)?.center;
     if (center) onStrike?.(center, tool);
   };
+  let loggedCount = -1;
+  const renderLog = () => {
+    const log = world.divineLog ?? [];
+    const key = log.length + (log[log.length - 1]?.tick ?? 0);
+    if (key === loggedCount) return;
+    loggedCount = key;
+    const language = getUiLanguage();
+    q("[data-log-heading]").textContent = tr("godTimeline");
+    q("[data-log]").replaceChildren(...log.slice(-8).reverse().map((entry) => {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = `${formatLocalizedDate(language, entry.tick)} — ${translateEventMessage(language, entry.message)}`;
+      button.onclick = () => { const id = entry.nationIds[0]; if (id) focusNation?.(id as NationId); };
+      item.append(button);
+      return item;
+    }));
+  };
   let armed: DistrictTool | null = null;
   const toolButtons = new Map<DistrictTool, HTMLButtonElement>();
   for (const tool of DISTRICT_TOOLS) {
@@ -99,6 +121,7 @@ export function attachDivineControls(root: HTMLElement, world: WorldState, onStr
   });
   let shownKey = "";
   const update = () => {
+    renderLog();
     const fired = runChaos(world);
     if (fired?.districtId && fired.tool) strike(fired.districtId, fired.tool);
     const id = getMapView(world).selectedNationId;

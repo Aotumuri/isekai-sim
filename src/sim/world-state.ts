@@ -72,6 +72,8 @@ export interface WorldState {
   warCampaigns?: WarCampaignState;
   playerNation?: PlayerNation;
   /** Optional random interventions; absent or disabled by default. */
+  /** Timeline of the sandbox player's interventions. */
+  divineLog?: import("./divine-log").DivineLogEntry[];
   chaos?: { enabled: boolean; nextDay: number };
   domesticUnrest?: DomesticUnrestState;
   peaceConferences?: PeaceConference[];

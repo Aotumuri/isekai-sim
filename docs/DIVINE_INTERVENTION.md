@@ -66,3 +66,7 @@ Every intervention appears as a `divine` chronicle entry (shown in the cinematic
 ## Random interventions and effects
 
 The **Random interventions** checkbox (off by default) fires a random meteor, flood, wildfire, volcano, blessing or city every 120 in-world days, picked deterministically from the world seed (`setChaos` / `runChaos`). Every map tool that lands plays a coloured shockwave on the map (`TOOL_COLORS`).
+
+## Timeline
+
+The panel lists the latest eight interventions (`world.divineLog`, kept to 40 by `recordDivineEvent`); clicking one moves the camera to the nation involved.

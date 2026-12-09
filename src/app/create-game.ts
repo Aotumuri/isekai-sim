@@ -136,7 +136,8 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   if (import.meta.env.DEV) (window as unknown as { __isekai?: unknown }).__isekai = { world, renderer, config, clock };
   const societyPanel = attachSocietyPanel(root, world, clock);
   attachTimeControls(clock);
-  const updateChronicle = attachChroniclePanel(root, world, clock, createCameraFocus(renderer, world, Math.min(0.5, overviewScale ?? 0.5)));
+  const focusNation = createCameraFocus(renderer, world, Math.min(0.5, overviewScale ?? 0.5));
+  const updateChronicle = attachChroniclePanel(root, world, clock, focusNation);
   // Left-column panels stack in one container so they never overlap each other.
   const leftColumn = Object.assign(document.createElement("div"), { className: "left-column" });
   root.append(leftColumn);
@@ -164,7 +165,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const updatePlayerControls = NATION_PLAY_ENABLED
     ? attachPlayerControls(root, world, () => selectedDistrict, societyPanel.setEmbedded, societyPanel.openNegotiations)
     : undefined;
-  divine = attachDivineControls(root, world, (center, tool) => capitalFall.trigger(center, performance.now(), { ...CAPTURE_STYLE, maxRadius: 60, durationMs: 2400, rings: 2, color: TOOL_COLORS[tool] ?? 0xffffff }));
+  divine = attachDivineControls(root, world, (center, tool) => capitalFall.trigger(center, performance.now(), { ...CAPTURE_STYLE, maxRadius: 60, durationMs: 2400, rings: 2, color: TOOL_COLORS[tool] ?? 0xffffff }), focusNation);
   playerMap.update();
   let previousOwners = new Map(getOwnerByMesoId(world));
   let lastShockwaveVersion = updateChronicle.chronicle.version;

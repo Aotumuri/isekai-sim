@@ -1,5 +1,5 @@
 // Reshapes the land/sea map at runtime: raising sea districts into unclaimed land and drowning land districts.
-import { recordSimulationEvent } from "./simulation-settings";
+import { recordDivineEvent } from "./divine-log";
 import { getOwnerByMesoId } from "./world-cache";
 import type { MesoRegionId } from "../worldgen/meso-region";
 import type { WorldState } from "./world-state";
@@ -76,6 +76,6 @@ export function sinkDistrict(world: WorldState, districtId: MesoRegionId): boole
     if (unit.moveToId === districtId) { unit.moveToId = null; unit.moveFromId = null; unit.moveProgressMs = 0; }
   }
   refreshAfterTerrainChange(world);
-  if (owner) recordSimulationEvent(world, { category: "politics", nationIds: [owner.id], message: `Land sunk in ${owner.id}: a district vanishes beneath the waves.` });
+  if (owner) recordDivineEvent(world, { category: "politics", nationIds: [owner.id], message: `Land sunk in ${owner.id}: a district vanishes beneath the waves.` });
   return true;
 }

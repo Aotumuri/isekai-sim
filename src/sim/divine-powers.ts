@@ -1,5 +1,5 @@
 // Lets an outside observer act as a god: strike or bless a nation, stir or calm its people, or end its ruler's life.
-import { recordSimulationEvent } from "./simulation-settings";
+import { recordDivineEvent } from "./divine-log";
 import { applyFamineDeaths, collectFoodDistricts } from "./food-supply";
 import { EARTHQUAKE_MORTALITY, EARTHQUAKE_REPAIR_COST, EPIDEMIC_MORTALITY, GOLDEN_AGE_CASH, GOLDEN_AGE_UNREST_RELIEF, getWeatherYear, LOCUST_STOCK_LOSS } from "./harvest-weather";
 import { fastTicksToDays } from "./time";
@@ -64,7 +64,7 @@ export function invokeDivinePower(world: WorldState, nationId: NationId, power: 
   const nation = world.nations.find((item) => item.id === nationId);
   if (!nation || !isNationActive(nation)) return false;
   const districts = collectFoodDistricts(world).get(nationId)?.ids ?? [];
-  const note = (message: string) => recordSimulationEvent(world, { category: "politics", nationIds: [nationId], message });
+  const note = (message: string) => recordDivineEvent(world, { category: "politics", nationIds: [nationId], message });
   const mourn = (mortality: number) => {
     applyFamineDeaths(world, districts, mortality);
     world.populationRevision = (world.populationRevision ?? 0) + 1;
@@ -158,7 +158,7 @@ function decreeBetweenNations(world: WorldState, districtId: MesoRegionId, tool:
   relation.treaties = relation.treaties.filter((treaty) => treaty.type !== type);
   relation.treaties.push({ type, expiresAtSlowTick: world.time.slowTick + TREATY_DURATION_SLOW_TICKS[type] });
   getDiplomacyState(world).treatiesSigned += 1;
-  recordSimulationEvent(world, { category: "diplomacy", nationIds: [sourceId, targetId],
+  recordDivineEvent(world, { category: "diplomacy", nationIds: [sourceId, targetId],
     message: tool === "ally" ? `Alliance decreed: ${sourceId} and ${targetId} are bound together.` : `Marriage decreed: the houses of ${sourceId} and ${targetId} are wed.` });
   return true;
 }
@@ -179,7 +179,7 @@ export function useDistrictTool(world: WorldState, districtId: MesoRegionId, too
   const ownerId = getOwnerByMesoId(world).get(districtId);
   const owner = world.nations.find((nation) => nation.id === ownerId);
   if (!owner || !isNationActive(owner)) return false;
-  const note = (message: string, extra: NationId[] = []) => recordSimulationEvent(world, { category: "politics", nationIds: [owner.id, ...extra], message });
+  const note = (message: string, extra: NationId[] = []) => recordDivineEvent(world, { category: "politics", nationIds: [owner.id, ...extra], message });
   switch (tool) {
     case "meteor":
     case "flood":

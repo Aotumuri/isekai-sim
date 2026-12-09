@@ -127,3 +127,10 @@ test("chaos is off by default and fires only after it is enabled and time passes
   }
   assert(struck);
 });
+
+test("interventions are kept in a bounded timeline", () => {
+  const { world, nation } = scene();
+  for (let i = 0; i < 50; i++) invokeDivinePower(world, nation.id, "calm");
+  assert.equal(world.divineLog?.length, 40);
+  assert(world.divineLog![0]!.message.startsWith("Divine peace in "));
+});

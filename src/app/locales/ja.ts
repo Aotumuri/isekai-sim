@@ -970,6 +970,7 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   godToolFoundNation: "新国家を興す",
   godToolArmed: "使用中: {0}。地区をクリック。もう一度押すと解除。",
   godChaos: "数か月ごとにランダムな介入を起こす",
+  godTimeline: "介入の年表",
   godWorld: "世界",
   godNewWorld: "新しい世界",
   godReplaySeed: "同じシードで最初からやり直す",
