@@ -58,4 +58,4 @@ In 2% of nation-years a volcano erupts and kills 4% of the population (`hasErupt
 
 ## Climate eras
 
-The world cycles through 40-year climate eras (`getClimateEra` in `src/sim/climate.ts`), decided deterministically from the seed: 20% cold, 20% warm, 60% temperate, and always temperate for the first 40 years. A cold era ("little ice age") adds 8 points to the drought chance and removes 6 from the bumper chance; a warm era removes 4 from the drought chance and adds 8 to the bumper chance. The change of era is announced once as a `climate` headline (`updateClimate`).
+The world cycles through 40-year climate eras (`getClimateEra` in `src/sim/climate.ts`), decided deterministically from the seed: 20% cold, 20% warm, 60% temperate, and always temperate for the first 40 years. A cold era ("little ice age") adds 8 points to the drought chance and removes 6 from the bumper chance; a warm era removes 4 from the drought chance and adds 8 to the bumper chance. The change of era is announced once as a `climate` headline (`updateClimate`). The top bar shows a "Little ice age" or "Warm era" badge while such an era lasts.

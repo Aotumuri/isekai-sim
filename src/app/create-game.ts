@@ -246,6 +246,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
       topBar.setBlocs(blocs ? tr("blocLabel", getNationName(world, blocs.blocs[0].leaderId, "short"), blocs.blocs[0].memberIds.length, getNationName(world, blocs.blocs[1].leaderId, "short"), blocs.blocs[1].memberIds.length) : "");
     }
     topBar.setTechEra(getWorldTechEra(world));
+    topBar.setClimate(world.climateEra ?? "temperate");
     if (societyDrawer) yieldDocksToDrawer(societyDrawer, rightDocks());
     // On narrow screens the right docks win the space over the left column.
     if (!document.body.classList.contains("drawer-open")) yieldDockToDocks(leftColumn, rightDocks());

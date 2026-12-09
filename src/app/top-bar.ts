@@ -3,6 +3,7 @@ import { getSeason } from "../sim/seasons";
 import { decreaseSpeed, getSpeedMultiplier, increaseSpeed, type SimClock, type SimTime } from "../sim/time";
 import type { WorldTension } from "../sim/world-tension";
 import type { TechEra } from "../sim/tech-era";
+import type { ClimateEra } from "../sim/climate";
 import { formatLocalizedDate, getHudKeyLines, getUiLanguage, tr } from "./i18n";
 
 /** Handles returned by the top bar. */
@@ -17,6 +18,8 @@ export interface TopBar {
   setBlocs: (text: string) => void;
   /** Refreshes the technological age badge. */
   setTechEra: (era: TechEra) => void;
+  /** Shows the cold or warm climate era, or hides the badge in a temperate era. */
+  setClimate: (era: ClimateEra) => void;
 }
 
 /**
@@ -57,8 +60,9 @@ export function attachTopBar(root: HTMLElement, clock: SimClock, toggleDrawer: (
   tension.append(tensionFill, tensionLabel);
   const blocs = Object.assign(document.createElement("span"), { className: "top-bar-blocs", hidden: true });
   const techEra = Object.assign(document.createElement("span"), { className: "top-bar-tech-era" });
+  const climate = Object.assign(document.createElement("span"), { className: "top-bar-climate", hidden: true });
   const season = Object.assign(document.createElement("span"), { className: "top-bar-season" });
-  bar.append(date, season, pause, group, tension, blocs, techEra, spacer, drawer, help, helpPanel);
+  bar.append(date, season, pause, group, tension, blocs, techEra, climate, spacer, drawer, help, helpPanel);
   root.append(bar);
   const BAND_KEYS = { calm: "tenCalm", uneasy: "tenUneasy", warring: "tenWarring", "world-war": "tenWorldWar" } as const;
   const SEASON_KEYS = { spring: "seasonSpring", summer: "seasonSummer", autumn: "seasonAutumn", winter: "seasonWinter" } as const;
@@ -87,6 +91,12 @@ export function attachTopBar(root: HTMLElement, clock: SimClock, toggleDrawer: (
       techEra.textContent = tr("techEraBadge", tr(ERA_KEYS[era]));
       techEra.title = tr("techEraTitle");
       document.body.dataset.techEra = era;
+    },
+    setClimate: (era) => {
+      climate.hidden = era === "temperate";
+      climate.dataset.climate = era;
+      climate.textContent = era === "cold" ? tr("climateCold") : era === "warm" ? tr("climateWarm") : "";
+      climate.title = tr("climateTitle");
     },
     update: (time, state) => {
       const key = `${time.fastTick}|${state.paused}|${state.speedIndex}`;

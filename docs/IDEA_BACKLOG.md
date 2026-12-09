@@ -99,3 +99,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 67 | **Spectator highlights**: coups, famous battles and eternal rivalries are now chronicle kinds of their own; they appear as banner headlines and timeline turning points, and the cinema camera cuts to them. | done |
 | 68 | **Climate eras**: every 40 years the world may enter a little ice age (more droughts) or a warm era (more bumper harvests), announced as a world headline; the first 40 years are always temperate. | done |
 | 69 | **Border ambition**: a strong, aggressive nation raises tension with a much weaker unprotected neighbour every year (up to 60). Observed over 100 years on seed 11: declarations 38 to 62 and crises 21 to 46, with 6 nations and the largest at 33%. | done |
+| 70 | **Climate badge**: the top bar shows a blue "Little ice age" or amber "Warm era" badge while a non-temperate climate era lasts. | done |
