@@ -406,3 +406,27 @@ test("chronicle names the temperament of a commander who breaks off an offensive
   const bold = chronicle.entries.at(-1)!;
   assert.match(translateHeadline("ja", "commander-bold", bold.names, bold.text), /果敢/);
 });
+
+test("a fallen nation gets an epitaph with its peak size", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  const peak = world.nations[0]!.macroRegionIds.length;
+  world.nations[0]!.macroRegionIds = [];
+  observeChronicle(world, chronicle);
+  const epitaph = chronicle.entries.find((entry) => entry.kind === "epitaph");
+  assert(epitaph);
+  assert.equal(epitaph.names[2], String(peak));
+  assert(translateHeadline("ja", "epitaph", epitaph.names, epitaph.text).includes("墓碑銘"));
+});
+
+test("every hundredth year closes with a century recap", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  world.time.fastTick = 100 * 365 + 5;
+  observeChronicle(world, chronicle);
+  const recap = chronicle.entries.find((entry) => entry.kind === "century");
+  assert(recap);
+  assert(translateHeadline("ja", "century", recap.names, recap.text).includes("世紀回顧"));
+});

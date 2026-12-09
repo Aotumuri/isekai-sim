@@ -18,7 +18,7 @@ const TOAST_DURATION_MS = 6000;
 /** Fast ticks in one in-world year, used to group same-year headlines. */
 const TICKS_PER_YEAR = DAYS_PER_YEAR / DAYS_PER_FAST_TICK;
 /** Headline kinds important enough for a banner, a chime and a cinematic shot. */
-export const MAJOR_KINDS: ReadonlySet<ChronicleEntryKind> = new Set(["war-declared", "capital-fell", "nation-fell", "nation-risen", "new-leader", "revolution", "era-began", "tech-era", "research-first", "wonder-built", "ruler-slain", "cold-war", "personal-union", "world-congress", "bloc-war", "coup", "coup-civil-war", "coalition", "secret-pact-honoured", "pretender-war", "pretender-crowned", "regime-republic", "regime-crown", "federation-formed", "world-war", "hegemon", ...FAITH_MAJOR_KINDS, ...COMMERCE_MAJOR_KINDS as ChronicleEntryKind[]]);
+export const MAJOR_KINDS: ReadonlySet<ChronicleEntryKind> = new Set(["war-declared", "capital-fell", "nation-fell", "nation-risen", "century", "new-leader", "revolution", "era-began", "tech-era", "research-first", "wonder-built", "ruler-slain", "cold-war", "personal-union", "world-congress", "bloc-war", "coup", "coup-civil-war", "coalition", "secret-pact-honoured", "pretender-war", "pretender-crowned", "regime-republic", "regime-crown", "federation-formed", "world-war", "hegemon", ...FAITH_MAJOR_KINDS, ...COMMERCE_MAJOR_KINDS as ChronicleEntryKind[]]);
 
 /**
  * Attaches a headline feed to the page and returns its per-frame updater.
