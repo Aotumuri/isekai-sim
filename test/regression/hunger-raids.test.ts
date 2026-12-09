@@ -21,6 +21,7 @@ test("a starving nation raids a well-fed unprotected neighbour", () => {
   updateHungerRaids(world);
   assert(getRelation(world, hungry!.id, fed!.id).tension >= before + RAID_TENSION - 0.001 || getRelation(world, hungry!.id, fed!.id).tension === 100);
   assert((world.events ?? []).some((event) => event.message.startsWith("Hunger raids:")));
+  assert((world.eventMarks ?? []).some((mark) => mark.kind === "raid" && mark.toId), "a raid leaves a map arrow");
   world.time.fastTick += 365; world.time.slowTick += 36;
   const raids = world.events!.filter((event) => event.message.startsWith("Hunger raids:")).length;
   updateHungerRaids(world);

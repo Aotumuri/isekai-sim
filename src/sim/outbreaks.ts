@@ -68,3 +68,39 @@ export function getVisibleFlows(world: WorldState): { flow: RefugeeFlow; age: nu
   return (world.refugeeFlows ?? []).map((flow) => ({ flow, age: fastTicksToDays(world.time.fastTick - flow.tick) / FLOW_VISIBLE_DAYS }))
     .filter(({ age }) => age >= 0 && age <= 1);
 }
+
+/** A short-lived mark on the map: a fire in a capital or a raid from one district into another. */
+export interface EventMark {
+  kind: "fire" | "raid";
+  fromId: MesoRegionId;
+  /** Target district of a raid; unused for fires. */
+  toId?: MesoRegionId;
+  tick: number;
+}
+
+/** In-world days an event mark stays drawn (one year), and the most marks kept. */
+export const MARK_VISIBLE_DAYS = 365;
+export const MAX_MARKS = 30;
+
+/**
+ * Remembers an event mark for the map.
+ *
+ * @param world World to update.
+ * @param mark The mark without its tick.
+ */
+export function recordEventMark(world: WorldState, mark: Omit<EventMark, "tick">): void {
+  const marks = world.eventMarks ??= [];
+  marks.push({ ...mark, tick: world.time.fastTick });
+  if (marks.length > MAX_MARKS) marks.splice(0, marks.length - MAX_MARKS);
+}
+
+/**
+ * Lists event marks still drawn, each with how faded it is.
+ *
+ * @param world World to read.
+ * @returns Marks with an age from 0 (new) to 1 (fading out).
+ */
+export function getVisibleMarks(world: WorldState): { mark: EventMark; age: number }[] {
+  return (world.eventMarks ?? []).map((mark) => ({ mark, age: fastTicksToDays(world.time.fastTick - mark.tick) / MARK_VISIBLE_DAYS }))
+    .filter(({ age }) => age >= 0 && age <= 1);
+}

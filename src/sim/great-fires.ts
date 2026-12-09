@@ -3,6 +3,7 @@ import { applyFamineDeaths } from "./food-supply";
 import { getWeatherYear } from "./harvest-weather";
 import { isNationActive } from "./nation-active";
 import { getNationName, identityHash } from "./nation-identity";
+import { recordEventMark } from "./outbreaks";
 import { hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
 import type { WorldState } from "./world-state";
 
@@ -27,6 +28,7 @@ export function updateGreatFires(world: WorldState): void {
     applyFamineDeaths(world, [nation.capitalMesoId], FIRE_MORTALITY);
     world.populationRevision = (world.populationRevision ?? 0) + 1;
     if (nation.treasury) nation.treasury.balance *= 1 - FIRE_REBUILD_SHARE;
+    recordEventMark(world, { kind: "fire", fromId: nation.capitalMesoId });
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Great fire in ${getNationName(world, nation.id)}: flames sweep the capital and its people rebuild from the ashes.` });
   }

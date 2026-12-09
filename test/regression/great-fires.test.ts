@@ -18,6 +18,7 @@ test("fires strike capitals over the centuries and cost the treasury", () => {
   const fires = (world.events ?? []).filter((event) => event.message.startsWith("Great fire in "));
   assert(fires.length > 0, "400 years should see a fire");
   assert(world.nations.some((nation) => nation.treasury!.balance < 1000));
+  assert((world.eventMarks ?? []).some((mark) => mark.kind === "fire"), "a fire leaves a map mark");
 });
 
 test("no fires without political turbulence", () => {

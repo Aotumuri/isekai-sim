@@ -1,6 +1,6 @@
 // Draws colony and unclaimed-land names, expeditions at sea and pirate havens on a dedicated map layer.
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
-import { getVisibleEpidemics, getVisibleFlows } from "../../sim/outbreaks";
+import { getVisibleEpidemics, getVisibleFlows, getVisibleMarks } from "../../sim/outbreaks";
 import { getFamousBattleAge } from "../../sim/famous-battles";
 import { getRuinAge, getRuins } from "../../sim/ruins";
 import { getDistrictWeather } from "../../sim/district-weather";
@@ -156,6 +156,31 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState): void {
     graphics.lineTo(to.x - ux * 8 - uy * 4, to.y - uy * 8 + ux * 4);
     graphics.moveTo(to.x, to.y);
     graphics.lineTo(to.x - ux * 8 + uy * 4, to.y - uy * 8 - ux * 4);
+  }
+  // Fires glow orange over a capital; raids are red arrows from the hungry capital to its victim.
+  for (const { mark, age } of getVisibleMarks(world)) {
+    const from = regions.get(mark.fromId)?.center;
+    if (!from) continue;
+    if (mark.kind === "fire") {
+      graphics.lineStyle(0);
+      graphics.beginFill(0xff7a1a, 0.5 * (1 - age));
+      graphics.drawCircle(from.x, from.y, 22 + age * 10);
+      graphics.endFill();
+      graphics.beginFill(0xffd35a, 0.7 * (1 - age));
+      graphics.drawCircle(from.x, from.y, 10);
+      graphics.endFill();
+      continue;
+    }
+    const to = mark.toId ? regions.get(mark.toId)?.center : undefined;
+    if (!to) continue;
+    const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+    const ux = (to.x - from.x) / length, uy = (to.y - from.y) / length;
+    graphics.lineStyle(3, 0xff4a3a, 0.8 * (1 - age));
+    graphics.moveTo(from.x, from.y);
+    graphics.lineTo(to.x, to.y);
+    graphics.lineTo(to.x - ux * 14 - uy * 7, to.y - uy * 14 + ux * 7);
+    graphics.moveTo(to.x, to.y);
+    graphics.lineTo(to.x - ux * 14 + uy * 7, to.y - uy * 14 - ux * 7);
   }
   // Arms races: a dashed red line between the two capitals, bolder as the race escalates.
   const nations = new Map(world.nations.map((nation) => [nation.id, nation]));

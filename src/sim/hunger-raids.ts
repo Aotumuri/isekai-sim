@@ -4,6 +4,7 @@ import { getWeatherYear } from "./harvest-weather";
 import { isNationActive } from "./nation-active";
 import { getNationName } from "./nation-identity";
 import { hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
+import { recordEventMark } from "./outbreaks";
 import { getAdjacentNationPairs } from "./world-cache";
 import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
@@ -52,6 +53,8 @@ export function updateHungerRaids(world: WorldState): void {
     const relation = getRelation(world, hungry, fed);
     relation.tension = Math.min(100, relation.tension + RAID_TENSION);
     relation.grievance = Math.min(100, relation.grievance + RAID_GRIEVANCE);
+    const hungryCapital = world.nations.find((nation) => nation.id === hungry)?.capitalMesoId, fedCapital = world.nations.find((nation) => nation.id === fed)?.capitalMesoId;
+    if (hungryCapital && fedCapital) recordEventMark(world, { kind: "raid", fromId: hungryCapital, toId: fedCapital });
     recordSimulationEvent(world, { category: "diplomacy", nationIds: [hungry, fed],
       message: `Hunger raids: starving ${getNationName(world, hungry)} plunders the granaries of ${getNationName(world, fed)}.` });
   }
