@@ -53,6 +53,7 @@ const HEADLINES: Record<UiLanguage, Partial<Record<string, string>>> = {
     breakthrough: "{0}の科学者が飛躍的な発見をした。",
     "bloc-war": "{0}陣営（{2}か国）と{1}陣営（{3}か国）が全面戦争に突入した。",
     "world-war": "世界大戦が勃発した。{0}か国が戦争状態にある。",
+    "world-war-ended": "{0}年にわたる世界大戦が終結した。最大で{1}か国が戦争状態にあった。",
     hegemon: "{0}が覇権国に成長した。周辺の国々は警戒を強めている。",
     "gold-rush": "{0}でゴールドラッシュが起き、国庫が潤った。",
     "wonder-begun": "{0}が{1}の建設に着手した。",

@@ -334,6 +334,11 @@ test("chronicle announces a world war once when many nations fight at once", asy
   observeChronicle(world, chronicle);
   observeChronicle(world, chronicle);
   assert.equal(chronicle.entries.filter((entry) => entry.kind === "world-war").length, 1);
+  world.wars.length = 0;
+  world.time.fastTick += 365 * 4;
+  observeChronicle(world, chronicle);
+  observeChronicle(world, chronicle);
+  assert.equal(chronicle.entries.filter((entry) => entry.kind === "world-war-ended").length, 1);
 });
 
 test("chronicle announces a hegemon once when one nation dominates the land", async () => {
