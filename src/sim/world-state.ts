@@ -74,6 +74,10 @@ export interface WorldState {
   /** Optional random interventions; absent or disabled by default. */
   /** Timeline of the sandbox player's interventions. */
   divineLog?: import("./divine-log").DivineLogEntry[];
+  /** Weather painted onto districts by a god. */
+  districtWeather?: Map<MesoRegionId, import("./district-weather").DistrictWeather>;
+  /** Monsters roaming the map. */
+  creatures?: import("./creatures").CreatureState;
   chaos?: { enabled: boolean; nextDay: number };
   domesticUnrest?: DomesticUnrestState;
   peaceConferences?: PeaceConference[];

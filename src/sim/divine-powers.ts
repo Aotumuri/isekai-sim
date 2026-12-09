@@ -11,6 +11,8 @@ import { findWar } from "./war-state";
 import { startDecreedWar, startDiplomaticWar } from "./diplomatic-crises";
 import { concludePeace } from "./diplomatic-peace";
 import { getAdjacentNationPairs } from "./world-cache";
+import { spawnMonster } from "./creatures";
+import { paintDistrictWeather, type DistrictWeatherKind } from "./district-weather";
 import { raiseDistrict, sinkDistrict } from "./terrain-edits";
 import { foundBreakawayNation } from "./nation-founding";
 import { transferTerritories } from "./territory-transfer";
@@ -132,7 +134,7 @@ export function invokeDivinePower(world: WorldState, nationId: NationId, power: 
 }
 
 /** Every tool a god can apply to one clicked district of the map. */
-export const DISTRICT_TOOLS = ["meteor", "flood", "wildfire", "blessing", "annex", "found-nation", "settle", "sink", "raise", "volcano", "city", "ally", "marry", "declare-war"] as const;
+export const DISTRICT_TOOLS = ["meteor", "flood", "wildfire", "blessing", "annex", "found-nation", "settle", "sink", "raise", "volcano", "city", "ally", "marry", "declare-war", "monster", "drought", "rain", "blizzard"] as const;
 
 /** One district tool key. */
 export type DistrictTool = (typeof DISTRICT_TOOLS)[number];
@@ -143,6 +145,18 @@ export const BLESSING_GROWTH = 0.15;
 
 /** Share of a district's people replaced by settlers of the selected nation's majority group. */
 export const SETTLER_SHARE = 0.3;
+
+function paintWeather(world: WorldState, districtId: MesoRegionId, kind: DistrictWeatherKind): boolean {
+  const meso = world.mesoRegions.find((region) => region.id === districtId);
+  if (!meso || meso.type === "sea") return false;
+  paintDistrictWeather(world, districtId, kind);
+  const ownerId = getOwnerByMesoId(world).get(districtId);
+  recordDivineEvent(world, { category: "politics", nationIds: ownerId ? [ownerId] : [],
+    message: kind === "drought" ? `Painted drought in ${ownerId ?? "the wilds"}: the sun scorches a district for a year.`
+      : kind === "rain" ? `Painted rain in ${ownerId ?? "the wilds"}: gentle rains soak a district for a year.`
+        : `Painted blizzard in ${ownerId ?? "the wilds"}: snow buries a district for a year.` });
+  return true;
+}
 
 function decreeBetweenNations(world: WorldState, districtId: MesoRegionId, tool: "ally" | "marry" | "declare-war", sourceId?: NationId | null): boolean {
   const targetId = getOwnerByMesoId(world).get(districtId);
@@ -174,6 +188,8 @@ function decreeBetweenNations(world: WorldState, districtId: MesoRegionId, tool:
  */
 export function useDistrictTool(world: WorldState, districtId: MesoRegionId, tool: DistrictTool, targetNationId?: NationId | null): boolean {
   if (tool === "ally" || tool === "marry" || tool === "declare-war") return decreeBetweenNations(world, districtId, tool, targetNationId);
+  if (tool === "monster") return spawnMonster(world, districtId, true);
+  if (tool === "drought" || tool === "rain" || tool === "blizzard") return paintWeather(world, districtId, tool);
   if (tool === "raise") return raiseDistrict(world, districtId);
   if (tool === "sink") return sinkDistrict(world, districtId);
   const ownerId = getOwnerByMesoId(world).get(districtId);

@@ -37,7 +37,7 @@ test("HUD hint lines match in length across languages", () => {
 
 test("every chronicle kind with structured names has a Japanese template", () => {
   // Kinds below carry free English text from simulation events and intentionally have no template.
-  const freeText = new Set(["politics", "diplomacy", "divine"]);
+  const freeText = new Set(["politics", "diplomacy", "divine", "monster"]);
   for (const kind of CHRONICLE_KINDS) {
     if (freeText.has(kind)) continue;
     assert.ok(catalog.headlines.ja[kind], `missing Japanese template for chronicle kind ${kind}`);

@@ -9,6 +9,7 @@ import { POPULATION_DIMENSIONS } from "./regional-population";
 import { recordSimulationEvent } from "./simulation-settings";
 import { getOwnerByMesoId } from "./world-cache";
 import type { WorldState } from "./world-state";
+import { getDistrictWeatherFactor } from "./district-weather";
 import { EPIDEMIC_MORTALITY, getHarvestWeather, getWeatherYear, EARTHQUAKE_MORTALITY, EARTHQUAKE_REPAIR_COST, ERUPTION_MORTALITY, getVolcanicWinterFactor, hasEruption, getWonderHarvestFactor, GOLD_RUSH_CASH, GOLDEN_AGE_CASH, GOLDEN_AGE_UNREST_RELIEF, HARVEST_WEATHER_FACTORS, hasEarthquake, hasEpidemic, hasGoldenAge, hasGoldRush, hasLocustSwarm, LOCUST_STOCK_LOSS } from "./harvest-weather";
 import { sendDisasterRelief } from "./disaster-relief";
 import { daysToSlowTicks, slowTicksToDays } from "./time";
@@ -52,7 +53,7 @@ export function collectFoodDistricts(world: WorldState): Map<NationId, FoodDistr
     const occupier = world.occupation.mesoById.get(id);
     if (!occupier || occupier === owner) {
       total.harvest += (world.agriculturalLand?.get(id)?.harvest ?? 0) * annexedOutputFactor(world, owner, id) *
-        (world.irrigatedDistricts?.has(id) ? IRRIGATION_MULTIPLIER : 1);
+        (world.irrigatedDistricts?.has(id) ? IRRIGATION_MULTIPLIER : 1) * getDistrictWeatherFactor(world, id);
     }
     totals.set(owner, total);
   }
