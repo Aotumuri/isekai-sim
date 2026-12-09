@@ -56,6 +56,8 @@ export interface NationEconomy {
   sinceSlowTick: number;
   /** Consecutive years with an empty treasury. */
   brokeYears?: number;
+  /** Slow tick of the last coin debasement. */
+  debasedSlowTick?: number;
 }
 
 /** A guild of merchants based in a trade hub. */

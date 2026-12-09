@@ -317,6 +317,20 @@ test("an empty treasury for years ends in bankruptcy", () => {
   assert(world.units[0]!.manpower < manpower);
 });
 
+test("a war-time nation with an empty treasury debases its coin once, then cools down", () => {
+  const { world, a, b } = scene();
+  declareWar(world.wars, a.id, b.id, 0);
+  a.treasury!.balance = 0;
+  world.time.slowTick = COMMERCE_YEAR;
+  updateEconomicCycles(world);
+  assert(a.treasury!.balance >= 60);
+  assert((world.events ?? []).some((event) => event.message.startsWith("Coin debased in ")));
+  a.treasury!.balance = 0;
+  world.time.slowTick = COMMERCE_YEAR * 2;
+  updateEconomicCycles(world);
+  assert.equal((world.events ?? []).filter((event) => event.message.startsWith("Coin debased in ")).length, 1);
+});
+
 test("rich friends lend to poor nations at war and defaulted loans sour relations", async () => {
   const { updateStateLoans, STATE_LOAN_DEFAULT_YEARS } = await import("../../src/sim/state-loans");
   const { proposeTreaty, getDiplomacyState } = await import("../../src/sim/diplomacy");

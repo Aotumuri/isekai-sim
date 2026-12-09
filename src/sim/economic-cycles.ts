@@ -4,7 +4,8 @@ import { COMMERCE_YEAR, drawUnit, getCommerceState, recordCommerceHeadline, type
 import { getDomesticUnrest } from "./domestic-unrest";
 import { getHarvestWeather, getWeatherYear } from "./harvest-weather";
 import { isNationActive } from "./nation-active";
-import { hasPoliticalTurbulence } from "./simulation-settings";
+import { getNationName } from "./nation-identity";
+import { hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
 import type { WorldState } from "./world-state";
 
 /** Tax revenue multiplier of each phase. */
@@ -25,6 +26,11 @@ export const WORLD_MOOD_SHARE = 0.3;
 /** Treasury balance below which a nation counts as broke, years of that before bankruptcy, and the bankruptcy toll. */
 export const BROKE_BALANCE = 3;
 export const BANKRUPTCY_YEARS = 3;
+
+/** Cash a debased coinage raises, the unrest it causes, and the slow ticks before a nation may debase again (ten years). */
+export const DEBASEMENT_CASH = 60;
+export const DEBASEMENT_UNREST = 7;
+export const DEBASEMENT_COOLDOWN = COMMERCE_YEAR * 10;
 export const BANKRUPTCY_DESERTION = 0.15;
 export const BANKRUPTCY_UNREST = 15;
 
@@ -99,6 +105,16 @@ export function updateEconomicCycles(world: WorldState): void {
     }
     // A treasury that stays empty for years ends in bankruptcy: soldiers desert and unrest spreads.
     economy.brokeYears = nation.treasury && nation.treasury.balance < BROKE_BALANCE ? (economy.brokeYears ?? 0) + 1 : 0;
+    // A war-time nation with an empty treasury first clips its coinage, trading cash now for unrest.
+    const atWar = world.wars.some((war) => war.nationAId === nation.id || war.nationBId === nation.id);
+    if (nation.treasury && atWar && economy.brokeYears === 1 && world.time.slowTick - (economy.debasedSlowTick ?? -DEBASEMENT_COOLDOWN) >= DEBASEMENT_COOLDOWN) {
+      economy.debasedSlowTick = world.time.slowTick;
+      economy.brokeYears = 0;
+      nation.treasury.balance += DEBASEMENT_CASH;
+      if (hasPoliticalTurbulence(world)) { const unrest = getDomesticUnrest(world, nation.id); unrest.pressure = Math.min(100, unrest.pressure + DEBASEMENT_UNREST); }
+      recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+        message: `Coin debased in ${getNationName(world, nation.id)}: an empty treasury clips the coinage to pay for the war.` });
+    }
     if (economy.brokeYears >= BANKRUPTCY_YEARS) {
       economy.brokeYears = 0;
       for (const unit of world.units) if (unit.nationId === nation.id && unit.domain === "land") unit.manpower *= 1 - BANKRUPTCY_DESERTION;

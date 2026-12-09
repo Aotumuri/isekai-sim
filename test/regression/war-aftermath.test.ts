@@ -1,7 +1,8 @@
 // Verifies war aftermath: a long war's end relieves the victor, unsettles the loser and names a treaty.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { AFTERMATH_MIN_DAYS, DEFEAT_UNREST, updateWarAftermath } from "../../src/sim/war-aftermath";
+import { AFTERMATH_MIN_DAYS, DEFEAT_UNREST, TREATY_CALM, updateWarAftermath } from "../../src/sim/war-aftermath";
+import { getRelation } from "../../src/sim/diplomacy";
 import { getDomesticUnrest } from "../../src/sim/domestic-unrest";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { declareWar } from "../../src/sim/war-state";
@@ -24,7 +25,9 @@ test("a long war's end shifts unrest to the loser and names a treaty", () => {
   world.time.fastTick += Math.ceil(AFTERMATH_MIN_DAYS / 1) + 10;
   world.wars.length = 0;
   const before = getDomesticUnrest(world, b.id).pressure;
+  getRelation(world, a.id, b.id).tension = 50;
   updateWarAftermath(world);
+  assert.equal(getRelation(world, a.id, b.id).tension, 50 - TREATY_CALM);
   assert.equal(getDomesticUnrest(world, b.id).pressure, Math.min(100, before + DEFEAT_UNREST));
   assert(world.events!.some((event) => event.message.startsWith("Treaty of ")));
 });

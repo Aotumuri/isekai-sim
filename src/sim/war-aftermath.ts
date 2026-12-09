@@ -1,5 +1,6 @@
 // Turns the end of a long war into domestic fallout: the victor parades, the loser looks for traitors, and the peace gets a name.
 import { createPlaceName } from "./commerce-state";
+import { getRelation } from "./diplomacy";
 import { getDomesticUnrest } from "./domestic-unrest";
 import { isNationActive } from "./nation-active";
 import { getNationName } from "./nation-identity";
@@ -21,6 +22,10 @@ export interface WatchedWar {
 export const AFTERMATH_MIN_DAYS = 730;
 export const VICTORY_RELIEF = 8;
 export const DEFEAT_UNREST = 12;
+
+/** Tension a treaty removes from the pair, and the grievance of revenge it leaves in the loser. */
+export const TREATY_CALM = 20;
+export const TREATY_REVANCHISM = 10;
 
 function getLand(world: WorldState, id: NationId): number {
   const nation = world.nations.find((item) => item.id === id);
@@ -57,6 +62,9 @@ export function updateWarAftermath(world: WorldState): void {
       const loserUnrest = getDomesticUnrest(world, loser);
       loserUnrest.pressure = Math.min(100, loserUnrest.pressure + DEFEAT_UNREST);
     }
+    const relation = getRelation(world, winner, loser);
+    relation.tension = Math.max(0, relation.tension - TREATY_CALM);
+    relation.grievance = Math.min(100, relation.grievance + TREATY_REVANCHISM);
     const treaty = createPlaceName(world, winnerNation.capitalMesoId);
     recordSimulationEvent(world, { category: "diplomacy", nationIds: [winner, loser],
       message: `Treaty of ${treaty}: ${getNationName(world, winner)} celebrates victory over ${getNationName(world, loser)}, whose people hunt for traitors.` });
