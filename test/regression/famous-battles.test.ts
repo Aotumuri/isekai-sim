@@ -1,8 +1,10 @@
 // Verifies famous battles: a bloody clash is named once after its district and remembered.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FAMOUS_BATTLE_LOSSES, updateFamousBattles } from "../../src/sim/famous-battles";
+import { BATTLE_MORALE_SWING, FAMOUS_BATTLE_LOSSES, updateFamousBattles } from "../../src/sim/famous-battles";
 import { createBattleId, type BattleState } from "../../src/sim/battles";
+import { getDomesticUnrest } from "../../src/sim/domestic-unrest";
+import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { getOwnerByMesoId } from "../../src/sim/world-cache";
 import { createSeededWorld } from "../helpers/seeded-world";
 
@@ -24,4 +26,18 @@ test("a battle is named once its losses pass the threshold", () => {
   updateFamousBattles(world);
   assert.equal(world.famousBattles!.length, 1);
   assert.equal(world.events!.filter((event) => event.message.startsWith("Battle of ")).length, 1);
+});
+
+test("the side that bled less is heartened and the other side unsettled", () => {
+  const world = createSeededWorld({ quick: true });
+  world.settings = createSimulationSettings({ politicalTurbulenceEnabled: true });
+  const battle = makeBattle(world, FAMOUS_BATTLE_LOSSES + 100);
+  battle.attackerManpowerLoss = 100;
+  battle.defenderManpowerLoss = FAMOUS_BATTLE_LOSSES;
+  getDomesticUnrest(world, battle.attackerNationId).pressure = 20;
+  getDomesticUnrest(world, battle.defenderNationId).pressure = 20;
+  world.battles = [battle];
+  updateFamousBattles(world);
+  assert.equal(getDomesticUnrest(world, battle.attackerNationId).pressure, 20 - BATTLE_MORALE_SWING);
+  assert.equal(getDomesticUnrest(world, battle.defenderNationId).pressure, 20 + BATTLE_MORALE_SWING);
 });
