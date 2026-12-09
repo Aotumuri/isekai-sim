@@ -117,6 +117,8 @@ export interface WorldState {
   /** Arms races between tense neighbours. */
   climateEra?: import("./climate").ClimateEra;
   borderAmbitionYear?: number;
+  /** Diagnostics: lengths in days of ended wars, with and without a resistance pledge. */
+  warLengthStats?: { starts: Map<string, number>; pledgedDays: number[]; otherDays: number[] };
   resistancePledges?: import("./resistance-pledges").ResistancePledge[];
   /** Resistance pledges made so far, for diagnostics. */
   resistancePledgeCount?: number;

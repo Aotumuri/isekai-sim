@@ -50,6 +50,14 @@ export function updateResistancePledges(world: WorldState): void {
   if (!hasPoliticalTurbulence(world) || world.time.slowTick === 0) return;
   const pledges = world.resistancePledges ??= [];
   const open = new Set(world.wars.map((war) => war.id));
+  // Diagnostics: war lengths in days, split by whether the defender pledged.
+  const stats = world.warLengthStats ??= { starts: new Map(), pledgedDays: [], otherDays: [] };
+  for (const war of world.wars) if (!stats.starts.has(war.id)) stats.starts.set(war.id, world.time.fastTick);
+  for (const [id, start] of [...stats.starts]) {
+    if (open.has(id as WarId)) continue;
+    stats.starts.delete(id);
+    (pledges.some((pledge) => pledge.warId === id && pledge.nationId) ? stats.pledgedDays : stats.otherDays).push(world.time.fastTick - start);
+  }
   for (let index = pledges.length - 1; index >= 0; index--) if (!open.has(pledges[index]!.warId)) pledges.splice(index, 1);
   if (!world.wars.length) return;
   const owners = getOwnerByMesoId(world), seed = world.worldSeed ?? 0;
