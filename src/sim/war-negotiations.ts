@@ -30,7 +30,7 @@ import { daysToSlowTicks, fastTicksToDays, yearsToDays } from "./time";
 import { getNationCharacter } from "./nation-character";
 import { getNationName } from "./nation-identity";
 import { getDomesticUnrest, getRevolutionRisk } from "./domestic-unrest";
-import { allFieldUnits } from "./mobilization";
+import { forEachFieldUnit } from "./mobilization";
 import { getUnitCombatStrength } from "./unit-strength";
 import { getForeignClaims } from "./territorial-claims";
 import { canTransferTerritories, transferTerritories, type TerritoryTransfer } from "./territory-transfer";
@@ -60,7 +60,11 @@ export function getWarNegotiationState(world: WorldState): WarNegotiationState {
   return world.warNegotiations ??= { active: new Map(), settlements: [], lastAISlowTick: -10 };
 }
 function nationalPower(world: WorldState, id: NationId): number {
-  return allFieldUnits(world).reduce((sum, unit) => sum + (unit.nationId === id ? getUnitCombatStrength(unit) * (unit.type === "TransportShip" ? 0.1 : 1) : 0), 0);
+  let sum = 0;
+  forEachFieldUnit(world, (unit) => {
+    if (unit.nationId === id) sum += getUnitCombatStrength(unit) * (unit.type === "TransportShip" ? 0.1 : 1);
+  });
+  return sum;
 }
 const ownedLandCache = new WeakMap<Map<MesoRegionId, NationId>, Map<NationId, MesoRegionId[]>>();
 /** Lists a nation's land regions, indexed once per owner map. */

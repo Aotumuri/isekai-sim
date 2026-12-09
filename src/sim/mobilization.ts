@@ -44,15 +44,34 @@ export function getMobilization(world: WorldState, nationId: NationId): National
   }
   return item;
 }
+/** Visits every field unit exactly once, without allocating when no cargo or side pools exist. */
+export function forEachFieldUnit(world: WorldState, visit: (unit: UnitState) => void): void {
+  if (isFlatUnitList(world)) {
+    for (const unit of world.units) visit(unit);
+    return;
+  }
+  for (const unit of allFieldUnits(world)) visit(unit);
+}
+function isFlatUnitList(world: WorldState): boolean {
+  if ((world.volunteers?.missions.length ?? 0) > 0 || (world.exileGovernments?.byNationId.size ?? 0) > 0) return false;
+  for (const unit of world.units) if (unit.cargoUnits.length > 0) return false;
+  return true;
+}
 export function allFieldUnits(world: WorldState): UnitState[] {
+  const missions = world.volunteers?.missions ?? [];
+  const exiles = world.exileGovernments?.byNationId;
+  let isSimple = missions.length === 0 && (exiles?.size ?? 0) === 0;
+  if (isSimple) for (const unit of world.units) if (unit.cargoUnits.length > 0) { isSimple = false; break; }
+  // Without cargo or side pools every unit is listed once, so no de-duplication is needed.
+  if (isSimple) return world.units.slice();
   const result: UnitState[] = [], seen = new Set<string>();
   const visit = (unit: UnitState) => {
     if (seen.has(unit.id)) return; seen.add(unit.id); result.push(unit);
     for (const cargo of unit.cargoUnits) visit(cargo);
   };
   for (const unit of world.units) visit(unit);
-  for (const mission of world.volunteers?.missions ?? []) for (const unit of mission.transitUnits) visit(unit);
-  for (const record of world.exileGovernments?.byNationId.values() ?? []) for (const unit of record.reserveUnits) visit(unit);
+  for (const mission of missions) for (const unit of mission.transitUnits) visit(unit);
+  for (const record of exiles?.values() ?? []) for (const unit of record.reserveUnits) visit(unit);
   return result;
 }
 export function allMobilizedUnits(world: WorldState): UnitState[] {

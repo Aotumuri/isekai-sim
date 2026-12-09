@@ -346,18 +346,18 @@ export function updateNavalStrategy(world: WorldState): void {
 
 function buildCandidates(world: WorldState, nationId: NationId): MissionCandidate[] {
   const result: MissionCandidate[] = [];
+  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const ownCombatShips = world.units.filter((unit) => isOperationalCombatShip(unit, nationId));
   const friendlyLinks = new Map(world.supplyAssessment.maritimeLinks
     .filter((link) => link.nationId === nationId).map((link) => [link.id, link]));
   for (const raid of world.supplyAssessment.maritimeInterdiction.assignments) {
     const link = friendlyLinks.get(raid.maritimeLinkId);
-    const raider = world.units.find((unit) => unit.id === raid.combatShipId);
+    const raider = unitById.get(raid.combatShipId);
     if (!link || !raider) continue;
     const transportId = world.supplyAssessment.convoys.convoyByLinkId.get(link.id)?.transportId;
-    const transport = transportId ? world.units.find((unit) => unit.id === transportId) : undefined;
-    if (transport && world.units.some((unit) =>
-      isOperationalCombatShip(unit, nationId) && unit.regionId === transport.regionId
-    )) continue;
-    const local = world.units.filter((unit) => isOperationalCombatShip(unit, nationId)).some((ship) => {
+    const transport = transportId ? unitById.get(transportId) : undefined;
+    if (transport && ownCombatShips.some((unit) => unit.regionId === transport.regionId)) continue;
+    const local = ownCombatShips.some((ship) => {
       const route = buildNavalPositioningRoute(world, ship.regionId, [raider.regionId]);
       return route.length > 0 && route.length - 1 <= WORLD_BALANCE.unit.naval.strategy.localInterceptRouteSteps;
     });
@@ -375,13 +375,13 @@ function buildCandidates(world: WorldState, nationId: NationId): MissionCandidat
   const mesoById = getMesoById(world);
   for (const convoy of world.supplyAssessment.convoys.convoys) {
     if (convoy.mission !== "amphibious" || convoy.state === "suspended") continue;
-    const transport = world.units.find((unit) => unit.id === convoy.transportId);
+    const transport = convoy.transportId ? unitById.get(convoy.transportId) : undefined;
     if (!transport || transport.manpower <= 0 ||
       !isAtWar(nationId, transport.nationId, warAdjacency) ||
       (world.occupation.mesoById.get(convoy.route.destinationPortId) ?? ownerById.get(convoy.route.destinationPortId)) !== nationId ||
       mesoById.get(transport.regionId)?.type !== "sea") continue;
-    const canIntercept = world.units.some((ship) => {
-      if (!isOperationalCombatShip(ship, nationId) || isAmphibiousOwnedUnit(world, ship.id)) return false;
+    const canIntercept = ownCombatShips.some((ship) => {
+      if (isAmphibiousOwnedUnit(world, ship.id)) return false;
       const route = buildNavalPositioningRoute(world, ship.regionId, [transport.regionId]);
       return route.length > 0 && route.length - 1 <= WORLD_BALANCE.unit.naval.strategy.localInterceptRouteSteps;
     });
