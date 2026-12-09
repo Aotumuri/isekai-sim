@@ -82,3 +82,10 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 55 | **Overlay switches**: trade lines, capital trail, arms-race lines, battle marks, fire and raid marks and peak ghosts can each be switched off in the display settings. | done |
 | 56 | **Story marks**: a plague crossing a border is a green arrow, a capital move a blue arrow, a named treaty a white link between the two capitals and a new free city a golden ring, each fading over a year. | done |
 | 57 | **Restless capitals**: a pulsing red ring around the capital of a nation whose unrest is 70 or more warns that a revolution is near. | done |
+
+## Round 7 (the map reshaped by fortune and plague)
+
+| # | Idea | Status |
+| --- | --- | --- |
+| 58 | **Boomtowns**: a gold rush or golden age founds a new city in an empty district of the nation (a golden ring marks it for a year). | done |
+| 59 | **Ghost towns**: an epidemic may empty a non-capital city, which loses its city marker. | done |
