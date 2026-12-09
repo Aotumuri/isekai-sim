@@ -1,3 +1,4 @@
+import { razeConqueredCities } from "./razed-cities";
 import { DEFAULT_TRUCE_DAYS, EXTENDED_PEACE_DAYS, MAX_TRUCE_DAYS } from "./diplomatic-time";
 import { getWarTerritorialDemand } from "./territorial-claim-objective";
 import { isPeaceNegotiationMature } from "./peace-maturity";
@@ -387,6 +388,8 @@ export function acceptPeaceOffer(world: WorldState, recipient: NationId, propose
   relation.cooldownUntilSlowTick = truce.expiresAtSlowTick;
   // Harsh settlements breed revanchism: grievance grows with the land taken and erodes tension control after the truce.
   relation.grievance = Math.min(100, relation.grievance + Math.min(40, terms.demandedRegionIds.length * 6));
+  // Victors sometimes burn the cities they take.
+  if (!localPlan && terms.demandedRegionIds.length) razeConqueredCities(world, proposer, terms.demandedRegionIds);
   // A humiliating peace shakes the loser's government in proportion to the land it gave up.
   if (terms.demandedRegionIds.length && !terms.localSubject) {
     const unrest = getDomesticUnrest(world, recipient);
