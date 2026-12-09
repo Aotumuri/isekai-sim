@@ -11,6 +11,7 @@ import { foundBreakawayNation } from "./nation-founding";
 import { transferTerritories } from "./territory-transfer";
 import { getOwnerByMesoId } from "./world-cache";
 import type { MesoRegionId } from "../worldgen/meso-region";
+import { dominantGroup, POPULATION_DIMENSIONS } from "./regional-population";
 import { installHeir } from "./rulers";
 import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
@@ -126,7 +127,7 @@ export function invokeDivinePower(world: WorldState, nationId: NationId, power: 
 }
 
 /** Every tool a god can apply to one clicked district of the map. */
-export const DISTRICT_TOOLS = ["meteor", "flood", "wildfire", "blessing", "annex", "found-nation"] as const;
+export const DISTRICT_TOOLS = ["meteor", "flood", "wildfire", "blessing", "annex", "found-nation", "settle"] as const;
 
 /** One district tool key. */
 export type DistrictTool = (typeof DISTRICT_TOOLS)[number];
@@ -134,6 +135,9 @@ export type DistrictTool = (typeof DISTRICT_TOOLS)[number];
 /** Share of a district's people each destructive tool kills, and the growth a blessing brings. */
 export const DISTRICT_TOOL_MORTALITY: Readonly<Record<"meteor" | "flood" | "wildfire", number>> = { meteor: 0.35, flood: 0.15, wildfire: 0.1 };
 export const BLESSING_GROWTH = 0.15;
+
+/** Share of a district's people replaced by settlers of the selected nation's majority group. */
+export const SETTLER_SHARE = 0.3;
 
 /**
  * Applies a district tool to one district of the map and records it in the chronicle.
@@ -168,6 +172,20 @@ export function useDistrictTool(world: WorldState, districtId: MesoRegionId, too
       population.size *= 1 + BLESSING_GROWTH;
       world.populationRevision = (world.populationRevision ?? 0) + 1;
       note(`Blessing in ${owner.id}: a district flourishes and its people grow by ${Math.round(BLESSING_GROWTH * 100)}%.`);
+      return true;
+    }
+    case "settle": {
+      const population = world.regionalPopulations?.get(districtId);
+      const homeland = world.regionalPopulations?.get(world.nations.find((nation) => nation.id === targetNationId)?.capitalMesoId as MesoRegionId);
+      if (!population || !homeland || targetNationId === owner.id) return false;
+      for (const dimension of POPULATION_DIMENSIONS) {
+        const groups = population[dimension];
+        const moved = groups.reduce((sum, value) => sum + value, 0) * SETTLER_SHARE;
+        for (let index = 0; index < groups.length; index++) groups[index]! *= 1 - SETTLER_SHARE;
+        groups[dominantGroup(homeland[dimension])]! += moved;
+      }
+      world.populationRevision = (world.populationRevision ?? 0) + 1;
+      note(`Settlers arrive in ${owner.id}: people of ${targetNationId} fill a district.`, [targetNationId!]);
       return true;
     }
     case "annex": {

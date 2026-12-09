@@ -71,3 +71,13 @@ test("a district can be handed to another nation", () => {
   assert(useDistrictTool(world, districtId, "annex", other.id));
   assert.equal(getOwnerByMesoId(world).get(districtId), other.id);
 });
+
+test("settlers shift a district toward another nation's majority group", () => {
+  const { world, nation } = scene();
+  const other = world.nations.find((item) => item.id !== nation.id)!;
+  const districtId = [...getOwnerByMesoId(world)].find(([id, owner]) => owner === nation.id && world.regionalPopulations?.has(id))![0];
+  const population = world.regionalPopulations!.get(districtId)!;
+  const total = population.ancestry.reduce((a, b) => a + b, 0);
+  assert(useDistrictTool(world, districtId, "settle", other.id));
+  assert(Math.abs(population.ancestry.reduce((a, b) => a + b, 0) - total) < 1e-6);
+});

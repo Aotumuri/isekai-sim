@@ -45,4 +45,5 @@ Sandbox-style tools with no cost. Press a tool in the God mode panel to arm it, 
 | meteor / flood / wildfire | Kills 35% / 15% / 10% of the district's people. |
 | blessing | Grows the district's population by 15%. |
 | annex | Hands the district to the currently selected nation (select the receiver first, then click the district). |
+| settle | 30% of the district becomes people of the selected nation (ancestry, culture, faith). |
 | found-nation | Splits the district off as a brand-new nation. |
