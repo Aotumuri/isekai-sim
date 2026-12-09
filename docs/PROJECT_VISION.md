@@ -16,13 +16,13 @@ The human is an observer. The intended public experience includes world generati
 
 Do not develop new direct player-control features in this stage. In particular, direct control of armies, diplomacy, government policy, commanders, or national decisions is not the default direction. Existing player-control code may remain for compatibility and should not be removed solely because of this policy. Developer diagnostics and automated test controls are separate from public observation features.
 
-### Stage 2: Intervention Kit — future
+### Stage 2: Intervention Kit — opt-in
 
-Allow external influence and controlled experiments on the simulated world. This is out of scope for current feature development.
+Allow external influence on the simulated world. A closed-by-default god-mode panel and the existing nation possession are available (see [DIVINE_INTERVENTION.md](DIVINE_INTERVENTION.md)); the fully idle mode stays the default.
 
-### Stage 3: Possession / Embodiment — future
+### Stage 3: Possession / Embodiment — opt-in
 
-Allow a human to take the perspective or decision-making role of a nation or individual inside an already-running autonomous world. This is also out of scope now.
+Allow a human to take the decision-making role of a nation inside an already-running autonomous world, via **Take control**. Possessing individuals is still future work.
 
 Keep architecture from needlessly obstructing these stages, but do not prematurely build their interfaces or systems.
 
