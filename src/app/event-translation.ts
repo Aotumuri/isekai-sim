@@ -25,6 +25,12 @@ const status = (value: string) => ({ accepted: "受諾", declined: "拒否", rej
 export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Divine war in A: the gods whisper of vengeance and A marches on B.", pattern: /^Divine war in (.+?): the gods whisper of vengeance and (.+?) marches on (.+?)\.$/, ja: "$1に神の囁きが復讐を促し、$2が$3へ進軍した。" },
   { sample: "Divine peace treaty in A: the gods end every war the nation fights.", pattern: /^Divine peace treaty in (.+?): the gods end every war the nation fights\.$/, ja: "$1の戦争を神がすべて終わらせた。" },
+  { sample: "Meteor strike in A: a meteor falls on a district and 35% of its people die.", pattern: /^Meteor strike in (.+?): a meteor falls on a district and (\d+)% of its people die\.$/, ja: "$1の一地区に隕石が落ち、住民の$2%が死んだ。" },
+  { sample: "Flood in A: the waters swallow a district and 15% of its people drown.", pattern: /^Flood in (.+?): the waters swallow a district and (\d+)% of its people drown\.$/, ja: "$1の一地区が水没し、住民の$2%が溺れた。" },
+  { sample: "Wildfire in A: flames sweep a district and 10% of its people perish.", pattern: /^Wildfire in (.+?): flames sweep a district and (\d+)% of its people perish\.$/, ja: "$1の一地区を山火事が襲い、住民の$2%が命を落とした。" },
+  { sample: "Blessing in A: a district flourishes and its people grow by 15%.", pattern: /^Blessing in (.+?): a district flourishes and its people grow by (\d+)%\.$/, ja: "$1の一地区が栄え、住民が$2%増えた。" },
+  { sample: "Land moved in A: a district is handed to B.", pattern: /^Land moved in (.+?): a district is handed to (.+?)\.$/, ja: "$1の一地区が$2に譲り渡された。" },
+  { sample: "Nation raised in A: B rises from a single district.", pattern: /^Nation raised in (.+?): (.+?) rises from a single district\.$/, ja: "$1の一地区から新国家$2が興った。" },
   { sample: "Divine plague in A: the gods send a sickness that takes 3% of the population.", pattern: /^Divine plague in (.+?): the gods send a sickness that takes (\d+)% of the population\.$/, ja: "$1に神罰の疫病が広がり、人口の$2%が失われた。" },
   { sample: "Divine earthquake in A: the ground splits, 2% of the population dies and repairs cost 60 cash.", pattern: /^Divine earthquake in (.+?): the ground splits, (\d+)% of the population dies and repairs cost (\d+) cash\.$/, ja: "$1を神の地震が襲い、人口の$2%が死に、復旧に$3の資金がかかった。" },
   { sample: "Divine locusts in A: a swarm devours 50% of the grain reserve.", pattern: /^Divine locusts in (.+?): a swarm devours (\d+)% of the grain reserve\.$/, ja: "$1にイナゴの群れが現れ、備蓄穀物の$2%を食い尽くした。" },

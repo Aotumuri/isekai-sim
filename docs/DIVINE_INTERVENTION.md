@@ -10,8 +10,6 @@ The world runs fully on its own by default. Two opt-in modes let a person step i
 | Possession | Select a nation, press **Take control** | The existing nation-play panels (diplomacy, military, government) control that nation. **Return to observer mode** or the AI-delegation checkbox hands it back. |
 | God mode | Open the **God mode** panel (bottom left) with a nation selected | Invoke a one-shot power on that nation. |
 
-Powers cost faith points (start 5, cap 10, +1 per 30 in-world days), so a god cannot spam them. Costs are in `DIVINE_POWER_COSTS`.
-
 ## God powers (`src/sim/divine-powers.ts`)
 
 `invokeDivinePower(world, nationId, power)` applies the effect immediately and writes a chronicle entry (`Divine ...` / `Ruler smitten ...`, translated in `src/app/event-translation.ts`).
@@ -37,3 +35,14 @@ sequenceDiagram
   P->>W: change population / treasury / unrest / ruler
   P->>W: recordSimulationEvent(...)
 ```
+
+## Map tools
+
+Sandbox-style tools with no cost. Press a tool in the God mode panel to arm it, then click a district on the map (press it again to disarm). Implemented by `useDistrictTool`.
+
+| Tool | Effect |
+| --- | --- |
+| meteor / flood / wildfire | Kills 35% / 15% / 10% of the district's people. |
+| blessing | Grows the district's population by 15%. |
+| annex | Hands the district to the currently selected nation (select the receiver first, then click the district). |
+| found-nation | Splits the district off as a brand-new nation. |

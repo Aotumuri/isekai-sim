@@ -1,9 +1,10 @@
-// Offers an optional, closed-by-default god-mode panel that invokes divine powers on the selected nation.
+// Offers an optional, closed-by-default sandbox toolbar: powers on the selected nation and tools applied to a clicked district.
 import { tr } from "./i18n";
 import type { MessageKey } from "./locales/en";
 import { getMapView } from "../render/map-view-state";
 import { getNationName } from "../sim/nation-identity";
-import { DIVINE_POWERS, DIVINE_POWER_COSTS, FAITH_CAP, getFaithPoints, invokeDivinePower, type DivinePower } from "../sim/divine-powers";
+import { DIVINE_POWERS, DISTRICT_TOOLS, invokeDivinePower, useDistrictTool, type DistrictTool, type DivinePower } from "../sim/divine-powers";
+import type { MesoRegionId } from "../worldgen/meso-region";
 import type { WorldState } from "../sim/world-state";
 
 const POWER_LABELS: Readonly<Record<DivinePower, MessageKey>> = {
@@ -11,24 +12,36 @@ const POWER_LABELS: Readonly<Record<DivinePower, MessageKey>> = {
   bounty: "godBounty", unrest: "godUnrest", calm: "godCalm", "smite-ruler": "godSmiteRuler", "incite-war": "godIncite", peace: "godPeace",
 };
 
+const TOOL_LABELS: Readonly<Record<DistrictTool, MessageKey>> = {
+  meteor: "godToolMeteor", flood: "godToolFlood", wildfire: "godToolWildfire", blessing: "godToolBlessing",
+  annex: "godToolAnnex", "found-nation": "godToolFoundNation",
+};
+
+/** Handle returned by {@link attachDivineControls}. */
+export interface DivineControls {
+  /** Refreshes labels and enabled state. */
+  update: () => void;
+  /** Applies the armed map tool to a clicked district; call before the click changes the selected nation. */
+  clickDistrict: (districtId: MesoRegionId | null) => void;
+}
+
 /**
- * Attaches the god-mode panel; it stays collapsed so a world left alone is never touched.
+ * Attaches the sandbox panel; it stays collapsed and no tool is armed, so a world left alone is never touched.
  *
  * @param root Element the panel is appended to.
- * @param world World the powers act on.
- * @returns A function that refreshes the panel's labels and enabled state.
+ * @param world World the tools act on.
+ * @returns Handlers to refresh the panel and to deliver map clicks.
  */
-export function attachDivineControls(root: HTMLElement, world: WorldState): () => void {
+export function attachDivineControls(root: HTMLElement, world: WorldState): DivineControls {
   const panel = document.createElement("details");
   panel.className = "map-controls divine-controls";
-  Object.assign(panel.style, { top: "auto", right: "auto", left: "12px", bottom: "12px", width: "230px" });
-  panel.innerHTML = `<summary data-title></summary><p data-hint></p><p data-faith></p><p data-target></p><div data-powers></div>`;
+  Object.assign(panel.style, { top: "auto", right: "auto", left: "12px", bottom: "12px", width: "260px" });
+  panel.innerHTML = `<summary data-title></summary><p data-hint></p><p data-target></p>
+    <strong data-nation-heading></strong><div data-powers></div>
+    <strong data-map-heading></strong><div data-tools></div><p data-armed></p>`;
   root.append(panel);
-  const title = panel.querySelector<HTMLElement>("[data-title]")!;
-  const hint = panel.querySelector<HTMLElement>("[data-hint]")!;
-  const faith = panel.querySelector<HTMLElement>("[data-faith]")!;
-  const target = panel.querySelector<HTMLElement>("[data-target]")!;
-  const buttons = new Map<DivinePower, HTMLButtonElement>();
+  const q = (selector: string) => panel.querySelector<HTMLElement>(selector)!;
+  const powerButtons = new Map<DivinePower, HTMLButtonElement>();
   for (const power of DIVINE_POWERS) {
     const button = document.createElement("button");
     button.type = "button";
@@ -36,24 +49,36 @@ export function attachDivineControls(root: HTMLElement, world: WorldState): () =
       const id = getMapView(world).selectedNationId;
       if (id) invokeDivinePower(world, id, power);
     };
-    buttons.set(power, button);
-    panel.querySelector("[data-powers]")!.append(button);
+    powerButtons.set(power, button);
+    q("[data-powers]").append(button);
+  }
+  let armed: DistrictTool | null = null;
+  const toolButtons = new Map<DistrictTool, HTMLButtonElement>();
+  for (const tool of DISTRICT_TOOLS) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.onclick = () => { armed = armed === tool ? null : tool; shownKey = ""; update(); };
+    toolButtons.set(tool, button);
+    q("[data-tools]").append(button);
   }
   let shownKey = "";
-  return () => {
-    const points = getFaithPoints(world);
+  const update = () => {
     const id = getMapView(world).selectedNationId;
-    const nation = world.nations.find((item) => item.id === id);
-    const key = `${id ?? ""}:${tr("godMode")}:${points}`;
+    const key = `${id ?? ""}:${tr("godMode")}:${armed}`;
     if (key === shownKey) return;
     shownKey = key;
-    title.textContent = tr("godMode");
-    hint.textContent = tr("godModeHint");
-    faith.textContent = tr("godFaith", points, FAITH_CAP);
-    target.textContent = nation ? getNationName(world, nation.id) : tr("godNoNation");
-    for (const [power, button] of buttons) {
-      button.textContent = `${tr(POWER_LABELS[power])} (${DIVINE_POWER_COSTS[power]})`;
-      button.disabled = !nation || points < DIVINE_POWER_COSTS[power];
-    }
+    q("[data-title]").textContent = tr("godMode");
+    q("[data-hint]").textContent = tr("godModeHint");
+    q("[data-target]").textContent = id ? getNationName(world, id) : tr("godNoNation");
+    q("[data-nation-heading]").textContent = tr("godNationTools");
+    q("[data-map-heading]").textContent = tr("godMapTools");
+    for (const [power, button] of powerButtons) { button.textContent = tr(POWER_LABELS[power]); button.disabled = !id; }
+    for (const [tool, button] of toolButtons) { button.textContent = tr(TOOL_LABELS[tool]); button.setAttribute("aria-pressed", String(armed === tool)); }
+    q("[data-armed]").textContent = armed ? tr("godToolArmed", tr(TOOL_LABELS[armed])) : "";
   };
+  const clickDistrict = (districtId: MesoRegionId | null) => {
+    if (!armed || !districtId || !panel.open) return;
+    useDistrictTool(world, districtId, armed, getMapView(world).selectedNationId);
+  };
+  return { update, clickDistrict };
 }

@@ -155,12 +155,13 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const timeline = attachTimelinePanel(topBar.element, root, world, updateChronicle.chronicle);
   const playerMap = attachPlayerMap(renderer, world);
   let selectedDistrict: MesoRegionId | null = null;
+  let divine: ReturnType<typeof attachDivineControls> | undefined;
   const mapControls = attachMapControls(root, renderer, world, frontDebugOverlay, societyPanel,
-    NATION_PLAY_ENABLED ? (id) => { selectedDistrict = id; } : undefined, () => redrawUnits(clock.accumulatorMs, false));
+    (id) => { selectedDistrict = id; divine?.clickDistrict(id); }, () => redrawUnits(clock.accumulatorMs, false));
   const updatePlayerControls = NATION_PLAY_ENABLED
     ? attachPlayerControls(root, world, () => selectedDistrict, societyPanel.setEmbedded, societyPanel.openNegotiations)
     : undefined;
-  const updateDivine = attachDivineControls(root, world);
+  divine = attachDivineControls(root, world);
   playerMap.update();
   let previousOwners = new Map(getOwnerByMesoId(world));
   let lastShockwaveVersion = updateChronicle.chronicle.version;
@@ -247,7 +248,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     yieldDockToDocks(cinema.card, [...rightDocks(), leftColumn]);
     mapControls.update();
     updatePlayerControls?.();
-    updateDivine();
+    divine.update();
     playerMap.update();
     societyPanel.update();
     updateChronicle();
