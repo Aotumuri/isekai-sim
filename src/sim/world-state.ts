@@ -80,6 +80,8 @@ export interface WorldState {
   ruins?: import("./ruins").Ruin[];
   /** Bread-riot bookkeeping: hungry years in a row and the year of the last riot, per nation. */
   breadRiots?: { lastYear: number; hungryYears: Map<string, number>; lastRiotYear: Map<string, number> };
+  /** In-world year capital moves last ran. */
+  capitalMoveYear?: number;
   /** In-world year autumn storms last ran. */
   autumnStormYear?: number;
   /** Slow-tick year camp fever last ran. */

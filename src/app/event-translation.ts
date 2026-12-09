@@ -51,6 +51,7 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Bread riots in A: after 2 hungry years the capital's crowds storm the granaries.", pattern: /^Bread riots in (.+?): after (\d+) hungry years the capital's crowds storm the granaries\.$/, ja: "$1でパン暴動：飢えの年が$2年続き、首都の群衆が穀倉に押し寄せた。" },
   { sample: "Camp fever in A: armies on 2 fronts carry sickness home.", pattern: /^Camp fever in (.+?): armies on (\d+) fronts carry sickness home\.$/, ja: "$1で陣中熱：$2つの戦線の軍が病を故郷へ持ち帰った。" },
   { sample: "Autumn storms: gales drown 200 sailors of A.", pattern: /^Autumn storms: gales drown (\d+) sailors of (.+?)\.$/, ja: "秋の嵐：暴風が$2の水兵$1人を海に沈めた。" },
+  { sample: "Capital moved: A shifts its seat of government from the frontier to Korvel.", pattern: /^Capital moved: (.+?) shifts its seat of government from the frontier to (.+?)\.$/, ja: "遷都：$1は政府を国境の都から$2へ移した。" },
   { sample: "Prophecy in A: seers foretell a rise to greatness within 8 years.", pattern: /^Prophecy in (.+?): seers foretell a rise to greatness within (\d+) years\.$/, ja: "$1に予言が下った：$2年以内に大いなる繁栄が訪れるという。" },
   { sample: "Prophecy in A: seers foretell ruin within 8 years.", pattern: /^Prophecy in (.+?): seers foretell ruin within (\d+) years\.$/, ja: "$1に予言が下った：$2年以内に破滅が訪れるという。" },
   { sample: "Prophecy fulfilled in A: the seers' words of rise came true after 8 years.", pattern: /^Prophecy fulfilled in (.+?): the seers' words of (rise|ruin) came true after (\d+) years\.$/, ja: "$1の予言（$2）が$3年を経て現実となった。", map: { 2: (v) => (v === "rise" ? "繁栄" : "破滅") } },
