@@ -36,6 +36,7 @@ export function attachRecordsPanel(root: HTMLElement, world: WorldState): () => 
     if (book.longestAlliance) rows.push(tr(book.longestAlliance.ongoing ? "recAllianceOngoing" : "recAlliance", book.longestAlliance.aName, book.longestAlliance.bName, book.longestAlliance.days));
     if (book.biggestSpoils) rows.push(tr("recSpoils", book.biggestSpoils.takerName, book.biggestSpoils.loserName, book.biggestSpoils.districts));
     if (book.mostTreaties) rows.push(tr("recTreaties", book.mostTreaties.name, book.mostTreaties.count));
+    if (book.bitterestRivalry) rows.push(tr("recRivalry", book.bitterestRivalry.aName, book.bitterestRivalry.bName, book.bitterestRivalry.count));
     if (book.mostWars) rows.push(tr("recMostWars", book.mostWars.count, formatLocalizedDate(language, book.mostWars.fastTick)));
     if (book.oldestNation && book.oldestNation.days > 0) rows.push(tr("recOldest", book.oldestNation.name, book.oldestNation.days));
     if (book.mostWonders) rows.push(tr("recWonders", book.mostWonders.name, book.mostWonders.count));

@@ -894,6 +894,7 @@ export const EN_MESSAGES = {
   hlTitle: "Highlights",
   hlHint: "Click the title to expand or collapse. Click a moment to jump to its nation.",
   hlEmpty: "No great moments yet.",
+  recRivalry: "Bitterest rivalry: {0} and {1}, {2} wars",
   recTitle: "Hall of records",
   recHint: "Click the title to expand or collapse.",
   fcTitle: "Faith and culture",

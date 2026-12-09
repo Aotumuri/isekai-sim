@@ -61,6 +61,10 @@ export interface RecordBook {
   warsDeclared: number;
   nationsFallen: number;
   knownWarIds: Set<string>;
+  /** Wars fought so far by each pair of nations. */
+  pairWars: Map<string, number>;
+  /** The pair of nations that has fought the most wars against each other. */
+  bitterestRivalry: { aName: string; bName: string; count: number } | null;
   activeNationIds: Set<NationId> | null;
 }
 
@@ -70,7 +74,7 @@ export interface RecordBook {
  * @returns A book without records.
  */
 export function createRecordBook(): RecordBook {
-  return { greatestPower: null, longestWar: null, mostNations: null, longestPeace: null, topResearch: null, mostWonders: null, mostWars: null, mostTreaties: null, biggestSpoils: null, seenSettlements: new Set(), longestAlliance: null, allianceSince: new Map(), oldestNation: null, firstSeenTick: new Map(), peaceSinceFastTick: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), activeNationIds: null };
+  return { greatestPower: null, longestWar: null, mostNations: null, longestPeace: null, topResearch: null, mostWonders: null, mostWars: null, mostTreaties: null, biggestSpoils: null, seenSettlements: new Set(), longestAlliance: null, allianceSince: new Map(), oldestNation: null, firstSeenTick: new Map(), peaceSinceFastTick: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), pairWars: new Map(), bitterestRivalry: null, activeNationIds: null };
 }
 
 /**
@@ -99,10 +103,17 @@ export function observeRecords(world: WorldState, book: RecordBook): boolean {
   if (!book.mostNations || active.length > book.mostNations.count) { book.mostNations = { count: active.length, fastTick: world.time.fastTick }; changed = true; }
   for (const war of world.wars) {
     if (war.isTest) continue;
-    const id = String(war.id);
+    const id = `${war.id}@${war.startedAtFastTick}`;
     if (!book.knownWarIds.has(id)) {
       book.knownWarIds.add(id);
       if (!baseline) { book.warsDeclared += 1; changed = true; }
+      const pairKey = [war.aggressorId, war.defenderId].sort().join("|");
+      const pairCount = (book.pairWars.get(pairKey) ?? 0) + 1;
+      book.pairWars.set(pairKey, pairCount);
+      if (pairCount >= 2 && (!book.bitterestRivalry || pairCount > book.bitterestRivalry.count)) {
+        book.bitterestRivalry = { aName: getNationName(world, war.aggressorId, "short"), bName: getNationName(world, war.defenderId, "short"), count: pairCount };
+        changed = true;
+      }
     }
     const days = Math.max(0, world.time.fastTick - war.startedAtFastTick);
     if (!book.longestWar || days > book.longestWar.days) {

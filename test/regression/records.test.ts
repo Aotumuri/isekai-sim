@@ -125,3 +125,18 @@ test("records the largest territorial transfer made by a negotiated peace", () =
   observeRecords(world, book);
   assert.equal(book.biggestSpoils?.districts, 3);
 });
+
+test("names the pair of nations that has fought the most wars against each other", () => {
+  const world = createSocietyWorld();
+  const book = createRecordBook();
+  observeRecords(world, book);
+  const [a, b] = world.nations;
+  for (let round = 0; round < 2; round++) {
+    declareWar(world.wars, a!.id, b!.id, world.time.fastTick);
+    observeRecords(world, book);
+    world.wars.length = 0;
+    observeRecords(world, book);
+    world.time.fastTick += 10;
+  }
+  assert.equal(book.bitterestRivalry?.count, 2);
+});

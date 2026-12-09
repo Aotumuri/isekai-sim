@@ -9,6 +9,7 @@ import { getDistrictWeatherFactor, getMovementWeatherFactor, setMovementWeather 
 import { getOwnerByMesoId } from "../../src/sim/world-cache";
 import { hasTreaty } from "../../src/sim/diplomacy";
 import { getVisibleEpidemics, getVisibleFlows, recordRefugeeFlows } from "../../src/sim/outbreaks";
+import { changeDynasty } from "../../src/sim/rulers";
 import { createSeededWorld } from "../helpers/seeded-world";
 
 function scene() {
@@ -173,4 +174,14 @@ test("only the strongest refugee flows of a round are kept", () => {
   recordRefugeeFlows(world, flows);
   assert.equal(getVisibleFlows(world).length, 12);
   assert.equal(getVisibleFlows(world)[0]!.flow.amount, 29);
+});
+
+test("a crowned house is replaced and the change is chronicled", () => {
+  const { world, nation } = scene();
+  nation.politics = { ...(nation.politics ?? ({} as never)), system: "monarchy" } as never;
+  changeDynasty(world, nation, 10);
+  const first = nation.dynasty!.house;
+  changeDynasty(world, nation, 50);
+  assert.notEqual(nation.dynasty!.house, first);
+  assert(world.events!.some((event) => event.message.startsWith("Dynasty change in ")));
 });

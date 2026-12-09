@@ -72,6 +72,8 @@ export type NationRuntime = Nation & {
   pretender?: import("./pretenders").Pretender;
   /** Rulers this nation has had, counting the current one. */
   rulerCount?: number;
+  /** Ruling house of a hereditary nation and the year it took the throne. */
+  dynasty?: { house: string; sinceYear: number; index: number };
   /** In-world year of the last ruler check. */
   rulerCheckYear?: number;
   /** Wonders this nation has completed, in order. */

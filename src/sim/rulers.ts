@@ -99,6 +99,7 @@ export function crownPretender(world: WorldState, nation: NationRuntime, name: s
   ruler.name = name;
   nation.rulerCount = (nation.rulerCount ?? 1) + 1;
   nation.ruler = ruler;
+  changeDynasty(world, nation, year);
   const unrest = world.domesticUnrest?.byNationId.get(nation.id);
   if (unrest) unrest.pressure = Math.max(0, unrest.pressure - PRETENDER_CROWN_RELIEF);
   const relation = getRelation(world, nation.id, backerId);
@@ -291,6 +292,26 @@ function beginRegency(world: WorldState, nation: NationRuntime, heir: Ruler, yea
     message: `Regency in ${nation.id}: child ruler ${heir.name} reigns under regent ${heir.regent}.` });
 }
 
+/** Share of disputed successions (percent) that end the reigning house. */
+export const DYNASTY_CHANGE_PERCENT = 40;
+
+/**
+ * Starts a new ruling house in a hereditary nation, chronicling the end of the old one.
+ *
+ * @param world World to update.
+ * @param nation Nation whose house changes.
+ * @param year Current in-world year.
+ */
+export function changeDynasty(world: WorldState, nation: NationRuntime, year: number): void {
+  if (isElectedForm(getGovernmentForm(world, nation))) return;
+  const old = nation.dynasty;
+  const index = (old?.index ?? 0) + 1;
+  const house = drawRulerName(world, `${nation.id}:house`, index);
+  nation.dynasty = { house, sinceYear: year, index };
+  if (old) recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
+    message: `Dynasty change in ${nation.id}: the House of ${old.house} ends after ${Math.max(1, year - old.sinceYear)} years and the House of ${house} takes the throne.` });
+}
+
 export function installHeir(world: WorldState, nation: NationRuntime, year: number, disputePercent: number, legacy?: RulerEpithet): void {
   const heir = createRuler(world, nation, nation.rulerCount ?? 1, year);
   nation.rulerCount = (nation.rulerCount ?? 1) + 1;
@@ -303,6 +324,7 @@ export function installHeir(world: WorldState, nation: NationRuntime, year: numb
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Succession dispute in ${nation.id}: ${heir.name} claims the throne amid unrest.` });
     pressSuccessionClaims(world, nation);
+    if (identityHash(`${world.worldSeed ?? 0}:${nation.id}:house:${world.time.fastTick}`) % 100 < DYNASTY_CHANGE_PERCENT) changeDynasty(world, nation, year);
     if (!isElectedForm(getGovernmentForm(world, nation))) raisePretender(world, nation, year, nation.rulerCount ?? 1);
     if (!fragmentEmpire(world, nation)) changeGovernmentAfterCrisis(world, nation, unrest?.pressure ?? 0);
   } else {

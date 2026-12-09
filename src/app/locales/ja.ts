@@ -895,6 +895,7 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   hlTitle: "名場面集",
   hlHint: "タイトルをクリックで展開・折りたたみ。場面をクリックすると、その国へ移動します。",
   hlEmpty: "まだ名場面はありません。",
+  recRivalry: "最大の宿敵: {0}と{1}、{2}度の戦争",
   recTitle: "記録の殿堂",
   recHint: "タイトルをクリックで展開・折りたたみ。",
   fcTitle: "信仰と文化",
