@@ -49,6 +49,7 @@ import { CAPTURE_STYLE, createCapitalFallEffect, TOOL_COLORS } from "../render/d
 import { getOwnerByMesoId } from "../sim/world-cache";
 import { attachWarPanel } from "./war-panel";
 import { attachTimeControls } from "./time-controls";
+import { createCitySizeFactor } from "../render/city-size-factor";
 import type { WorldState } from "../sim/world-state";
 
 const MAX_UNIT_ANIMATION_SPEED = 4;
@@ -101,6 +102,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   drawCityCapitalIcons(
     renderer.worldLayers.layers.CityCapitalResourceIcons,
     world.mesoRegions,
+    createCitySizeFactor(world),
   );
   /** Draws the unit markers according to the viewer's unit display mode. */
   const redrawUnits = (interpolationMs: number, canAnimate: boolean): void => {
@@ -181,6 +183,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   let lastTerritoryVersion = world.territoryVersion;
   let lastTerrainVersion = world.terrainVersion ?? 0;
   let lastBuildingVersion = world.buildingVersion;
+  let lastIconYear = Math.floor(world.time.fastTick / 365);
   let lastBlocTick = -1;
 
   renderer.app.ticker.add(() => {
@@ -228,6 +231,12 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
       lastOccupationVersion = world.occupation.version;
       shouldRedrawIcons = true;
     }
+    // Cities grow and shrink slowly, so their icons are resized once a year.
+    const iconYear = Math.floor(world.time.fastTick / 365);
+    if (iconYear !== lastIconYear) {
+      lastIconYear = iconYear;
+      shouldRedrawIcons = true;
+    }
     if (world.buildingVersion !== lastBuildingVersion) {
       lastBuildingVersion = world.buildingVersion;
       shouldRedrawIcons = true;
@@ -236,6 +245,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
       drawCityCapitalIcons(
         renderer.worldLayers.layers.CityCapitalResourceIcons,
         world.mesoRegions,
+        createCitySizeFactor(world),
       );
     }
     topBar.update(world.time, clock);

@@ -24,7 +24,14 @@ const RESOURCE_OFFSET = { x: 10, y: -10 };
 const STEEL_FILL = 0x9aa5b1;
 const FUEL_FILL = 0xff8a2b;
 
-export function drawCityCapitalIcons(layer: Container, mesoRegions: MesoRegion[]): void {
+/**
+ * Draws city, port, capital and resource icons.
+ *
+ * @param layer Layer to redraw.
+ * @param mesoRegions Districts whose buildings are drawn.
+ * @param getCitySizeFactor Optional scale of a city square by district, so large cities look larger.
+ */
+export function drawCityCapitalIcons(layer: Container, mesoRegions: MesoRegion[], getCitySizeFactor?: (id: MesoRegion["id"]) => number): void {
   clearLayer(layer);
 
   if (mesoRegions.length === 0) {
@@ -39,7 +46,7 @@ export function drawCityCapitalIcons(layer: Container, mesoRegions: MesoRegion[]
     }
     graphics.lineStyle(CITY_MARKER_STROKE_WIDTH, CITY_MARKER_STROKE, 1);
     graphics.beginFill(CITY_MARKER_FILL, 1);
-    drawSquare(graphics, meso.center, CITY_MARKER_SIZE);
+    drawSquare(graphics, meso.center, CITY_MARKER_SIZE * (getCitySizeFactor?.(meso.id) ?? 1));
     graphics.endFill();
   }
 
