@@ -1,5 +1,6 @@
 // Scorched earth: a nation sworn to total resistance sometimes burns its own occupied cities rather than leave them to the enemy.
 import { createPlaceName } from "./commerce-state";
+import { recordRazedCity } from "./rebuilt-cities";
 import { getWeatherYear } from "./harvest-weather";
 import { identityHash } from "./nation-identity";
 import { recordEventMark } from "./outbreaks";
@@ -31,6 +32,7 @@ export function updateScorchedEarth(world: WorldState): void {
     burned.add(owner);
     world.scorchedCount = (world.scorchedCount ?? 0) + 1;
     region.building = null;
+    recordRazedCity(world, id);
     world.buildingVersion += 1;
     recordEventMark(world, { kind: "fire", fromId: id });
     recordSimulationEvent(world, { category: "military", nationIds: [owner, occupier],
