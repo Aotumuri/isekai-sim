@@ -57,6 +57,7 @@ const SYMBOL_ROWS: readonly LegendRow[] = [
 const HISTORY_ROWS: readonly LegendRow[] = [
   { shape: `<circle r="6.5" fill="none" stroke="#d8342b" stroke-width="1.5"/><path d="M-5 -5L5 5M5 -5L-5 5" stroke="#ffd35a" stroke-width="2.5"/>`, label: "symFamousBattle" },
   { shape: `<path d="M-8 0H-3M3 0H8" stroke="#d8342b" stroke-width="2.5"/>`, label: "symArmsRace" },
+  { shape: `<path d="M-8 0H8" stroke="#3fbf6a" stroke-width="2" opacity="0.8"/>`, label: "symAllianceLine" },
   { shape: `<path d="M-8 0H8" stroke="#ffd35a" stroke-width="2" opacity="0.7"/>`, label: "symTradeLine" },
   { shape: `<path d="M0 -7L2 -2.5L7 -2.2L3.2 1L4.4 6L0 3.3L-4.4 6L-3.2 1L-7 -2.2L-2 -2.5Z" fill="none" stroke="#fff" stroke-width="1.5"/>`, label: "symOldCapital" },
   { shape: `<circle r="5" fill="none" stroke="#c0504d" stroke-width="2"/>`, label: "symPeakGhost" },

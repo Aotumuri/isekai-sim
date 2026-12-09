@@ -265,6 +265,19 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
       graphics.lineTo(from.x + (to.x - from.x) * end / length, from.y + (to.y - from.y) * end / length);
     }
   }
+  // Alliances: a thin green line with a dot at each end between allied capitals.
+  if (isOverlayOn("allianceLines")) {
+    for (const relation of world.diplomacy?.relations.values() ?? []) {
+      if (!relation.treaties.some((treaty) => treaty.type === "alliance" && treaty.expiresAtSlowTick > world.time.slowTick)) continue;
+      const from = regions.get(nations.get(relation.nationAId)?.capitalMesoId as never)?.center, to = regions.get(nations.get(relation.nationBId)?.capitalMesoId as never)?.center;
+      if (!from || !to) continue;
+      graphics.lineStyle(2, 0x3fbf6a, 0.65);
+      graphics.moveTo(from.x, from.y);
+      graphics.lineTo(to.x, to.y);
+      graphics.drawCircle(from.x, from.y, 4);
+      graphics.drawCircle(to.x, to.y, 4);
+    }
+  }
   // Famous battles: crossed swords that fade over twenty-five years.
   for (const battle of isOverlayOn("battleMarks") ? world.famousBattles ?? [] : []) {
     const center = regions.get(battle.mesoId)?.center;

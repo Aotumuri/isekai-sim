@@ -46,7 +46,7 @@ export function attachSpectatorOptions(controls: HTMLElement): void {
   const details = controls.querySelector<HTMLElement>(".map-display-options");
   if (!details) return;
   addBodyClassSwitch(details, "frontPulse", "optFrontPulse", FRONT_PULSE_OFF_CLASS);
-  const overlayLabels: ReadonlyArray<[OverlayKey, MessageKey]> = [["tradeLines", "optOverlayTrade"], ["capitalTrail", "optOverlayCapitals"], ["armsLines", "optOverlayArms"],
+  const overlayLabels: ReadonlyArray<[OverlayKey, MessageKey]> = [["tradeLines", "optOverlayTrade"], ["capitalTrail", "optOverlayCapitals"], ["armsLines", "optOverlayArms"], ["allianceLines", "optOverlayAlliance"],
     ["battleMarks", "optOverlayBattles"], ["eventMarks", "optOverlayEvents"], ["peakGhosts", "optOverlayPeak"], ["unrestRings", "optOverlayUnrest"]];
   for (const [overlay, label] of overlayLabels) addBodyClassSwitch(details, `overlay-${overlay}`, label, getOverlayOffClass(overlay));
   addBodyClassSwitch(details, "titleCards", "optTitleCards", TITLE_CARDS_OFF_CLASS);
