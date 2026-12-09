@@ -81,6 +81,8 @@ export interface WorldState {
   /** Recent epidemics and refugee flows, for map display. */
   epidemics?: import("./outbreaks").Epidemic[];
   refugeeFlows?: import("./outbreaks").RefugeeFlow[];
+  /** Arms races between tense neighbours. */
+  armsRaces?: { list: import("./arms-race").ArmsRace[]; lastYear: number };
   /** Prophecies awaiting judgment. */
   prophecies?: { list: import("./prophecies").Prophecy[]; lastYear: number };
   chaos?: { enabled: boolean; nextDay: number };

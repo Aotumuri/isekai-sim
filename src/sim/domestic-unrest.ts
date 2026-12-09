@@ -7,6 +7,7 @@ import { isNationActive } from "./nation-active";
 import { getNationName } from "./nation-identity";
 import { hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
 import { getAdjacentNationPairs } from "./world-cache";
+import { getArmsRaceUnrest } from "./arms-race";
 import { getGovernanceUnrest } from "./territorial-governance";
 export interface NationalUnrest {
   pressure: number; lowSupportSlowTicks: number; lastSlowTick: number; cooldownUntilSlowTick: number;
@@ -60,7 +61,7 @@ export function updateDomesticUnrest(world: WorldState): void {
     const active = isNationActive(nation);
     if (active) {
       item.pressure += elapsed * taxUnrestPerTick(nation.treasury);
-      if (hasPoliticalTurbulence(world)) item.pressure += elapsed * (getGovernanceUnrest(nation) + getOverstretchUnrest(nation.macroRegionIds.length, worldLand));
+      if (hasPoliticalTurbulence(world)) item.pressure += elapsed * (getGovernanceUnrest(nation) + getOverstretchUnrest(nation.macroRegionIds.length, worldLand) + getArmsRaceUnrest(world, nation.id));
       if (hasPoliticalTurbulence(world) && (nation.politics?.suppression?.until ?? 0) > world.time.slowTick) {
         item.pressure += elapsed * 1.05;
       }
