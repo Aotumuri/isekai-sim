@@ -20,7 +20,10 @@ export interface ArmsRace {
 }
 
 /** Tension at or above which a race starts, and below which it ends. */
-export const ARMS_RACE_START_TENSION = 50;
+export const ARMS_RACE_START_TENSION = 70;
+
+/** Most races that may run at once; the tensest pairs win the slots. */
+export const MAX_ARMS_RACES = 4;
 export const ARMS_RACE_END_TENSION = 25;
 
 /** Highest intensity, and the tension added to the pair each year per intensity step. */
@@ -82,13 +85,18 @@ export function updateArmsRaces(world: WorldState): void {
     race.level = Math.min(MAX_ARMS_LEVEL, race.level + 1);
     getRelation(world, race.nationAId, race.nationBId).tension += race.level * ARMS_TENSION_PER_LEVEL;
   }
+  const candidates: Array<{ a: NationId; b: NationId; tension: number }> = [];
   for (const [a, b] of getAdjacentNationPairs(world)) {
-    const key = pairKey(a, b);
-    if (state.list.some((race) => race.key === key)) continue;
+    if (state.list.some((race) => race.key === pairKey(a, b))) continue;
     const first = world.nations.find((nation) => nation.id === a), second = world.nations.find((nation) => nation.id === b);
     if (!first || !second || !isNationActive(first) || !isNationActive(second) || isDiplomaticallyProtected(world, a, b)) continue;
-    if (getRelation(world, a, b).tension < ARMS_RACE_START_TENSION) continue;
-    state.list.push({ key, nationAId: a, nationBId: b, years: 0, level: 1 });
+    const tension = getRelation(world, a, b).tension;
+    if (tension >= ARMS_RACE_START_TENSION) candidates.push({ a, b, tension });
+  }
+  candidates.sort((x, y) => y.tension - x.tension || (pairKey(x.a, x.b) < pairKey(y.a, y.b) ? -1 : 1));
+  for (const { a, b } of candidates) {
+    if (state.list.length >= MAX_ARMS_RACES) break;
+    state.list.push({ key: pairKey(a, b), nationAId: a, nationBId: b, years: 0, level: 1 });
     recordSimulationEvent(world, { category: "diplomacy", nationIds: [a, b],
       message: `Arms race begins: ${getNationName(world, a)} and ${getNationName(world, b)} arm against each other.` });
   }

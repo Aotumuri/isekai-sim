@@ -63,7 +63,7 @@ A hereditary nation has a ruling house (`nation.dynasty`). A disputed succession
 - **Reform**: each year a monarchy whose unrest is between 50 and 80 has a 6% chance that the ruler concedes reforms (−25 unrest); 40% of those reforms grant a constitution and the monarchy becomes a republic.
 - **Vassals stir**: a disputed succession or a child ruler adds 20 unrest to each of the overlord's subjects.
 - **Imperial overstretch**: with political turbulence on, a nation holding more than 40% of the world's land gains unrest each slow tick in proportion to the excess (`getOverstretchUnrest`). A long observation of four 80-year small worlds showed the churn rise (18–21 nations created instead of 6–10) while the world still settles into 2–3 powers, so it neither collapses nor stagnates.
-- **Arms race**: once a year, two neighboring nations with no treaty and tension of 50 or more start an arms race (`src/sim/arms-race.ts`). Each year it rises one level (up to 5), adds `level × 0.6` tension to the pair and 0.25 unrest per slow tick per level to both nations. It ends when tension falls below 25, a treaty binds them or either nation falls, and it burns out after 12 years.
+- **Arms race**: once a year, two neighboring nations with no treaty and tension of 70 or more start (at most 4 races at once, the tensest pairs first) an arms race (`src/sim/arms-race.ts`). Each year it rises one level (up to 5), adds `level × 0.6` tension to the pair and 0.25 unrest per slow tick per level to both nations. It ends when tension falls below 25, a treaty binds them or either nation falls, and it burns out after 12 years.
 
 ## Elective monarchies
 
