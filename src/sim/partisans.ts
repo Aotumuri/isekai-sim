@@ -13,7 +13,7 @@ export const PARTISAN_PERCENT = 2;
 export const PLEDGED_PARTISAN_PERCENT = 8;
 
 /** Most districts liberated by partisans in one year across the world. */
-export const MAX_LIBERATIONS_PER_YEAR = 2;
+export const MAX_LIBERATIONS_PER_YEAR = 1;
 
 /**
  * Once a year lets partisans liberate occupied districts of nations that still hold their ground in spirit.

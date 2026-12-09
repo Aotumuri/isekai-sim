@@ -17,10 +17,10 @@ export const PILGRIM_OPINION = 2;
 export const PILGRIM_MIN_OPINION = -30;
 
 /** Most pilgrimages that start in one year, so the map and the chronicle stay readable. */
-export const MAX_PILGRIMAGES_PER_YEAR = 3;
+export const MAX_PILGRIMAGES_PER_YEAR = 2;
 
 /** Yearly chance (percent) that a nation sends pilgrims to an eligible holy city. */
-export const PILGRIM_PERCENT = 20;
+export const PILGRIM_PERCENT = 12;
 
 /**
  * Once a year sends pilgrims from nations to foreign holy cities of their state faith.
