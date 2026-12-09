@@ -45,3 +45,12 @@ test("a broken chain dissolves the league", () => {
   observeChronicle(world, chronicle);
   assert(chronicle.entries.some((entry) => entry.kind === "league-dissolved"));
 });
+
+test("two leagues that come to share one chain are merged", () => {
+  const { world, a, b } = scene();
+  getTradeLeagues(world).push({ id: "x", name: "Old League", memberIds: [a.id, b.id], foundedSlowTick: 0 },
+    { id: "y", name: "Other League", memberIds: [b.id], foundedSlowTick: 1 });
+  review(world, 1);
+  assert.equal(getTradeLeagues(world).length, 1);
+  assert.equal(getTradeLeagues(world)[0]!.name, "Old League");
+});

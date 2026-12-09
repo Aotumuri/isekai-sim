@@ -18,7 +18,7 @@ export const FEDERATION_MIN_AGE = 288;
 export const FEDERATION_MIN_BOND = 45;
 
 /** Share of eligible factions (percent) that federate in a review. */
-export const FEDERATION_FORMATION_PERCENT = 10;
+export const FEDERATION_FORMATION_PERCENT = 5;
 
 /** Opinion and trust floor between federated members. */
 export const FEDERATION_BOND_FLOOR = 70;

@@ -71,6 +71,11 @@ export function updateTradeLeagues(world: WorldState): void {
   if (world.time.slowTick === 0 || world.time.slowTick % LEAGUE_REVIEW_INTERVAL !== LEAGUE_REVIEW_OFFSET || !world.commerce) return;
   const leagues = getTradeLeagues(world);
   const components = findUnionComponents(world);
+  // Leagues that now share one chain are merged into the oldest, so a chain never has two leagues.
+  for (const component of components) {
+    const sharing = leagues.filter((league) => league.memberIds.some((id) => component.includes(id)));
+    for (const duplicate of sharing.slice(1)) leagues.splice(leagues.indexOf(duplicate), 1);
+  }
   for (const league of [...leagues]) {
     const match = components.find((component) => component.some((id) => league.memberIds.includes(id)));
     if (!match) {
