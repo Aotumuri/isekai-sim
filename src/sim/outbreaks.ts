@@ -69,18 +69,18 @@ export function getVisibleFlows(world: WorldState): { flow: RefugeeFlow; age: nu
     .filter(({ age }) => age >= 0 && age <= 1);
 }
 
-/** A short-lived mark on the map: a fire in a capital or a raid from one district into another. */
+/** A short-lived mark on the map: a fire, raid, plague crossing, treaty, new free city or capital move. */
 export interface EventMark {
-  kind: "fire" | "raid";
+  kind: "fire" | "raid" | "plague" | "treaty" | "freecity" | "move";
   fromId: MesoRegionId;
-  /** Target district of a raid; unused for fires. */
+  /** Target district of an arrow-like mark; unused for fires and free cities. */
   toId?: MesoRegionId;
   tick: number;
 }
 
 /** In-world days an event mark stays drawn (one year), and the most marks kept. */
 export const MARK_VISIBLE_DAYS = 365;
-export const MAX_MARKS = 30;
+export const MAX_MARKS = 60;
 
 /**
  * Remembers an event mark for the map.

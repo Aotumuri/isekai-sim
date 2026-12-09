@@ -4,6 +4,7 @@ import { getRelation } from "./diplomacy";
 import { getDomesticUnrest } from "./domestic-unrest";
 import { isNationActive } from "./nation-active";
 import { getNationName } from "./nation-identity";
+import { recordEventMark } from "./outbreaks";
 import { hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
 import { fastTicksToDays } from "./time";
 import type { NationId } from "../worldgen/nation";
@@ -65,6 +66,7 @@ export function updateWarAftermath(world: WorldState): void {
     const relation = getRelation(world, winner, loser);
     relation.tension = Math.max(0, relation.tension - TREATY_CALM);
     relation.grievance = Math.min(100, relation.grievance + TREATY_REVANCHISM);
+    if (loserNation) recordEventMark(world, { kind: "treaty", fromId: winnerNation.capitalMesoId, toId: loserNation.capitalMesoId });
     const treaty = createPlaceName(world, winnerNation.capitalMesoId);
     recordSimulationEvent(world, { category: "diplomacy", nationIds: [winner, loser],
       message: `Treaty of ${treaty}: ${getNationName(world, winner)} celebrates victory over ${getNationName(world, loser)}, whose people hunt for traitors.` });

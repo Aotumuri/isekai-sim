@@ -24,4 +24,5 @@ test("a rich hub in a restless nation breaks away as a free city", () => {
   }
   assert.equal(world.nations.length, nationsBefore + 1, "the hub should break away");
   assert((world.events ?? []).some((event) => event.message.startsWith("Free city:")));
+  assert((world.eventMarks ?? []).some((mark) => mark.kind === "freecity"), "the free city leaves a map mark");
 });

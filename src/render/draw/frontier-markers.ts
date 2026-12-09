@@ -211,13 +211,25 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
       graphics.endFill();
       continue;
     }
+    if (mark.kind === "freecity") {
+      graphics.lineStyle(3, 0xffd35a, 0.9 * (1 - age));
+      graphics.drawCircle(from.x, from.y, 20 + age * 8);
+      graphics.drawCircle(from.x, from.y, 12);
+      continue;
+    }
     const to = mark.toId ? regions.get(mark.toId)?.center : undefined;
     if (!to) continue;
     const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
     const ux = (to.x - from.x) / length, uy = (to.y - from.y) / length;
-    graphics.lineStyle(3, 0xff4a3a, 0.8 * (1 - age));
+    const color = mark.kind === "plague" ? 0x7ad03a : mark.kind === "move" ? 0x4aa8ff : mark.kind === "treaty" ? 0xffffff : 0xff4a3a;
+    graphics.lineStyle(mark.kind === "treaty" ? 2 : 3, color, 0.8 * (1 - age));
     graphics.moveTo(from.x, from.y);
     graphics.lineTo(to.x, to.y);
+    if (mark.kind === "treaty") {
+      graphics.drawCircle(from.x, from.y, 14);
+      graphics.drawCircle(to.x, to.y, 14);
+      continue;
+    }
     graphics.lineTo(to.x - ux * 14 - uy * 7, to.y - uy * 14 + ux * 7);
     graphics.moveTo(to.x, to.y);
     graphics.lineTo(to.x - ux * 14 + uy * 7, to.y - uy * 14 - ux * 7);

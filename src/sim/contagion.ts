@@ -3,7 +3,7 @@ import { applyFamineDeaths, collectFoodDistricts } from "./food-supply";
 import { EPIDEMIC_MORTALITY } from "./harvest-weather";
 import { isNationActive } from "./nation-active";
 import { getNationName, identityHash } from "./nation-identity";
-import { recordEpidemic } from "./outbreaks";
+import { recordEpidemic, recordEventMark } from "./outbreaks";
 import { recordSimulationEvent } from "./simulation-settings";
 import { getAdjacentNationPairs } from "./world-cache";
 import type { NationId } from "../worldgen/nation";
@@ -40,6 +40,8 @@ export function updateContagion(world: WorldState): void {
       applyFamineDeaths(world, ids, EPIDEMIC_MORTALITY * CONTAGION_MORTALITY_SHARE);
       world.populationRevision = (world.populationRevision ?? 0) + 1;
       recordEpidemic(world, id);
+      const from = world.nations.find((item) => item.id === epidemic.nationId)?.capitalMesoId;
+      if (from) recordEventMark(world, { kind: "plague", fromId: from, toId: nation.capitalMesoId });
       handled.add(`${id}:${world.time.fastTick}`);
       recordSimulationEvent(world, { category: "politics", nationIds: [epidemic.nationId, id],
         message: `Plague spreads: the sickness of ${getNationName(world, epidemic.nationId)} crosses the border into ${getNationName(world, id)}.` });

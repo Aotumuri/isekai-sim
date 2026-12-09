@@ -5,6 +5,7 @@ import { getWeatherYear } from "./harvest-weather";
 import { isNationActive } from "./nation-active";
 import { foundBreakawayNation } from "./nation-founding";
 import { getNationName, identityHash } from "./nation-identity";
+import { recordEventMark } from "./outbreaks";
 import { hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
 import type { WorldState } from "./world-state";
 
@@ -37,6 +38,7 @@ export function updateFreeCities(world: WorldState): void {
     const founded = foundBreakawayNation(world, owner, [hub.regionId]);
     if (!founded) continue;
     getDomesticUnrest(world, owner.id).pressure -= 15;
+    recordEventMark(world, { kind: "freecity", fromId: hub.regionId });
     recordSimulationEvent(world, { category: "politics", nationIds: [owner.id, founded.id],
       message: `Free city: the trade port ${hub.name} breaks away from ${getNationName(world, owner.id)} and rules itself as ${getNationName(world, founded.id)}.` });
     return;

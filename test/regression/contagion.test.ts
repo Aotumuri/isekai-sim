@@ -20,6 +20,7 @@ test("an epidemic can spill into a neighbour exactly once and the spill does not
     const spread = world.events!.filter((event) => event.message.startsWith("Plague spreads:")).length;
     updateContagion(world);
     assert.equal(world.events!.filter((event) => event.message.startsWith("Plague spreads:")).length, spread, "a handled epidemic does not spread twice");
+    if (spread > 0) assert((world.eventMarks ?? []).some((mark) => mark.kind === "plague"), "the spill leaves a map arrow");
     spilled += spread;
   }
   assert(spilled > 0, "some seed should let the plague cross a border");

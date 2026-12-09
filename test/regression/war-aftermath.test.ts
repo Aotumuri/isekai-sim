@@ -30,6 +30,7 @@ test("a long war's end shifts unrest to the loser and names a treaty", () => {
   assert.equal(getRelation(world, a.id, b.id).tension, 50 - TREATY_CALM);
   assert.equal(getDomesticUnrest(world, b.id).pressure, Math.min(100, before + DEFEAT_UNREST));
   assert(world.events!.some((event) => event.message.startsWith("Treaty of ")));
+  assert((world.eventMarks ?? []).some((mark) => mark.kind === "treaty" && mark.toId), "the treaty leaves a map mark");
 });
 
 test("a short war leaves no aftermath", () => {
