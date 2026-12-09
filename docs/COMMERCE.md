@@ -53,6 +53,10 @@ While wars rage, free companies form (`mercenary-founded`). A nation that is out
 
 Trading partners with a decayed trade volume of 150 or more and opinion of 40 or more form a customs union with a 25% yearly chance (`customs-union`): hub tolls between them are waived. The union ends (`customs-union-ended`) in war, under an embargo or when opinion falls below 0.
 
+### Trade leagues
+
+Three or more nations linked in a chain of customs unions form a **trade league** (`updateTradeLeagues` in `src/sim/trade-leagues.ts`, `world.tradeLeagues`; `league-founded`). Each year every member earns 3 cash per other member (at most 12) and gains 1 opinion of each fellow member. The league follows its chain of unions and dissolves when fewer than three linked members remain (`league-dissolved`).
+
 ## Loans
 
 Every year, a nation at war with a treasury below 30 can borrow from a rich peaceful friend (treasury of 150 or more, opinion 50 or more, and an alliance, trade treaty or faction tie): 30% of the lender's treasury up to 60, repaid with 20% interest from 40% of the borrower's treasury each year (`war-loan`). A loan unpaid after six years is a `loan-default`, with +30 grievance and -30 opinion.
