@@ -28,8 +28,12 @@ export interface RivalryState {
 }
 
 /** Wars within the window that make a rivalry, and the window length in years. */
-export const RIVALRY_WARS = 3;
-export const RIVALRY_WINDOW_YEARS = 60;
+export const RIVALRY_WARS = 2;
+export const RIVALRY_WINDOW_YEARS = 40;
+
+/** Grievance and tension that turn even a single war into a feud. */
+export const RIVALRY_GRIEVANCE = 20;
+export const RIVALRY_TENSION = 30;
 
 /** Most simultaneous rivalries in the world. */
 export const MAX_RIVALRIES = 5;
@@ -82,12 +86,16 @@ export function updateRivalries(world: WorldState): void {
   }
   for (const [key, years] of [...state.warYears].sort(([x], [y]) => (x < y ? -1 : 1))) {
     if (state.list.length >= MAX_RIVALRIES) break;
-    if (years.filter((item) => year - item <= RIVALRY_WINDOW_YEARS).length < RIVALRY_WARS || state.list.some((item) => item.key === key)) continue;
+    if (state.list.some((item) => item.key === key)) continue;
     const [nationAId, nationBId] = key.split("|") as [NationId, NationId];
+    const recent = years.filter((item) => year - item <= RIVALRY_WINDOW_YEARS).length;
+    const relation = getRelation(world, nationAId, nationBId, true);
+    // Two wars make a feud; so does one war that left deep grievance and tension.
+    if (recent < RIVALRY_WARS && !(recent >= 1 && relation.grievance >= RIVALRY_GRIEVANCE && relation.tension >= RIVALRY_TENSION)) continue;
     const a = world.nations.find((nation) => nation.id === nationAId), b = world.nations.find((nation) => nation.id === nationBId);
     if (!a || !b || !isNationActive(a) || !isNationActive(b)) continue;
     state.list.push({ key, nationAId, nationBId, lastWarYear: Math.max(...years) });
     recordSimulationEvent(world, { category: "diplomacy", nationIds: [nationAId, nationBId],
-      message: `Eternal rivalry: ${getNationName(world, nationAId)} and ${getNationName(world, nationBId)}, after ${years.length} wars, become sworn rivals.` });
+      message: `Eternal rivalry: ${getNationName(world, nationAId)} and ${getNationName(world, nationBId)}, after ${recent === 1 ? "a bitter war" : `${recent} wars`}, become sworn rivals.` });
   }
 }

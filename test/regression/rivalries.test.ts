@@ -7,7 +7,7 @@ import { getWeatherYear } from "../../src/sim/harvest-weather";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { createSeededWorld } from "../helpers/seeded-world";
 
-test("three wars between one pair make a rivalry that later fades", () => {
+test("two wars between one pair make a rivalry that later fades", () => {
   const world = createSeededWorld({ quick: true });
   const [a, b] = [world.nations[0]!, world.nations[1]!];
   world.settings = createSimulationSettings({ politicalTurbulenceEnabled: true, diplomacyEnabled: true });
@@ -22,4 +22,17 @@ test("three wars between one pair make a rivalry that later fades", () => {
   updateRivalries(world);
   assert.equal(world.rivalries.list.length, 0);
   assert((world.events ?? []).some((event) => event.message.startsWith("Rivalry fades: ")));
+});
+
+test("a single war that left deep grievance and tension also makes a rivalry", () => {
+  const world = createSeededWorld({ quick: true });
+  const [a, b] = [world.nations[0]!, world.nations[1]!];
+  world.settings = createSimulationSettings({ politicalTurbulenceEnabled: true, diplomacyEnabled: true });
+  world.time.slowTick = 100;
+  const year = getWeatherYear(world);
+  world.rivalries = { list: [], warYears: new Map([[[a.id, b.id].sort().join("|"), [year]]]), seenWarIds: new Set(), lastYear: year - 1 };
+  const relation = getRelation(world, a.id, b.id);
+  relation.grievance = 40; relation.tension = 60;
+  updateRivalries(world);
+  assert.equal(world.rivalries.list.length, 1);
 });
