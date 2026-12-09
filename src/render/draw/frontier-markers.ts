@@ -86,7 +86,7 @@ export function createFrontierMarkers(layer: Container): FrontierMarkers {
   return {
     update(world, nationColor) {
       graphics.clear();
-      drawSandboxMarkers(graphics, world, nationColor);
+      drawSandboxMarkers(graphics, world, nationColor, Math.max(1, Math.min(3, 1 / (layer.worldTransform.a || 1))));
       if (!world.frontier) return;
       const regions = getMesoById(world);
       syncLandLabels(world, regions, nationColor);
@@ -136,7 +136,8 @@ export function createFrontierMarkers(layer: Container): FrontierMarkers {
 const WEATHER_COLORS = { drought: 0xe0b040, rain: 0x4a90d9, blizzard: 0xdff3ff } as const;
 
 // Draws painted weather as translucent discs, ruins as broken pillars.
-function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: (id: NationId) => number): void {
+/** Draws the sandbox map overlays; `boost` thickens thin lines and rings when the map is zoomed out. */
+function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: (id: NationId) => number, boost = 1): void {
   const regions = getMesoById(world);
   const nations = new Map(world.nations.map((nation) => [nation.id, nation]));
   for (const id of world.districtWeather?.keys() ?? []) {
@@ -232,10 +233,10 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
     }
     if (mark.kind === "famine") {
       // A withered brown ring with an X: hunger has taken hold of the capital.
-      graphics.lineStyle(3, 0x9a6a2a, 0.85 * (1 - age));
-      graphics.drawCircle(from.x, from.y, 18);
-      graphics.moveTo(from.x - 8, from.y - 8); graphics.lineTo(from.x + 8, from.y + 8);
-      graphics.moveTo(from.x + 8, from.y - 8); graphics.lineTo(from.x - 8, from.y + 8);
+      graphics.lineStyle(3 * boost, 0x9a6a2a, 0.85 * (1 - age));
+      graphics.drawCircle(from.x, from.y, 18 * boost);
+      graphics.moveTo(from.x - 8 * boost, from.y - 8 * boost); graphics.lineTo(from.x + 8 * boost, from.y + 8 * boost);
+      graphics.moveTo(from.x + 8 * boost, from.y - 8 * boost); graphics.lineTo(from.x - 8 * boost, from.y + 8 * boost);
       continue;
     }
     if (mark.kind === "freecity") {
@@ -281,11 +282,11 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
       if (!isAllied && !isWed) continue;
       const from = regions.get(nations.get(relation.nationAId)?.capitalMesoId as never)?.center, to = regions.get(nations.get(relation.nationBId)?.capitalMesoId as never)?.center;
       if (!from || !to) continue;
-      graphics.lineStyle(2, isAllied ? 0x3fbf6a : 0xe08ac8, 0.65);
+      graphics.lineStyle(2 * boost, isAllied ? 0x3fbf6a : 0xe08ac8, Math.min(0.95, 0.65 + boost * 0.1));
       graphics.moveTo(from.x, from.y);
       graphics.lineTo(to.x, to.y);
-      graphics.drawCircle(from.x, from.y, 4);
-      graphics.drawCircle(to.x, to.y, 4);
+      graphics.drawCircle(from.x, from.y, 4 * boost);
+      graphics.drawCircle(to.x, to.y, 4 * boost);
     }
   }
   // Famous battles: crossed swords that fade over twenty-five years.
