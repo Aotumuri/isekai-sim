@@ -193,7 +193,10 @@ export function updateNavalStrategy(world: WorldState): void {
     const ships = shipsByNation.get(nationId) ?? [];
     const operationalShips = ships.filter((ship) =>
       isOperationalCombatShip(ship) && !isAmphibiousOwnedUnit(world, ship.id));
-    const candidates = applyCampaignNavalGuidance(world, nationId, buildCandidates(world, nationId));
+    // A nation without operational combat ships can commit no mission, so its candidates are not searched.
+    const candidates = operationalShips.length === 0
+      ? []
+      : applyCampaignNavalGuidance(world, nationId, buildCandidates(world, nationId));
     const desiredForce = assessDesiredNavalForce(world, nationId, ships,
       (portsByNation.get(nationId)?.length ?? 0) > 0);
     const bestRaid = candidates.find((candidate) => candidate.type === "RAID");
