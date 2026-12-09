@@ -10,6 +10,7 @@
 | 右下 | 世界年代記 | `src/app/chronicle-panel.ts` |
 | 上部バーの追加ボタン | シネマ（`V`）と年表（`T`） | `src/app/cinema-mode.ts`, `src/app/timeline-panel.ts` |
 | 下中央 | シネマのキャプション（見出しバナーの上。ドックと重なる時は隠れる） | `src/app/cinema-mode.ts` |
+| 憑依中の左ドック | コマンドデッキが左ドックを置き換え、省庁ドロワーはその内側に収まる | `src/app/possession-deck.ts` |
 | 左ドロワー | 外交・研究（同時に開けるのは1つ） | `src/app/society-panel.ts` |
 
 ルール（`src/app/layout.ts`、`src/style.css`）:

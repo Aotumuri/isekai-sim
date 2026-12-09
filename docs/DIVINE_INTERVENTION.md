@@ -7,7 +7,7 @@ The world runs fully on its own by default. Two opt-in modes let a person step i
 | Mode | How to enter | Effect |
 | --- | --- | --- |
 | Observer (default) | Do nothing | The world evolves without input. |
-| Possession | Select a nation, press **Take control** | The existing nation-play panels (diplomacy, military, government) control that nation. **Return to observer mode** or the AI-delegation checkbox hands it back. |
+| Possession | Select a nation, press **Take control** | The command deck rules that nation: diplomacy and troop orders are yours, the AI keeps the economy by default (see [NATION_POSSESSION.md](NATION_POSSESSION.md)). **Return to observer mode** or the AI-delegation switch hands it back. |
 | God mode | Open the **God mode** panel (bottom left) with a nation selected | Invoke a one-shot power on that nation. |
 
 ## God powers (`src/sim/divine-powers.ts`)

@@ -22,7 +22,7 @@ Allow external influence on the simulated world. A closed-by-default god-mode pa
 
 ### Stage 3: Possession / Embodiment — opt-in
 
-Allow a human to take the decision-making role of a nation inside an already-running autonomous world, via **Take control**. Possessing individuals is still future work.
+Allow a human to take the decision-making role of a nation inside an already-running autonomous world, via **Take control** and the command deck (see [NATION_POSSESSION.md](NATION_POSSESSION.md)). Possessing individuals is still future work.
 
 Keep architecture from needlessly obstructing these stages, but do not prematurely build their interfaces or systems.
 

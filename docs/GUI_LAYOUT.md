@@ -10,6 +10,7 @@ The interface is arranged in fixed regions so panels never overlap.
 | Right bottom | World chronicle | `src/app/chronicle-panel.ts` |
 | Top bar extras | Cinema (`V`) and Timeline (`T`) buttons | `src/app/cinema-mode.ts`, `src/app/timeline-panel.ts` |
 | Bottom centre | Cinema caption (above the headline banner; hidden while overlapping docks) | `src/app/cinema-mode.ts` |
+| Left dock while possessing | Command deck replaces the left dock; the ministries drawer docks inside it | `src/app/possession-deck.ts` |
 | Left drawer | Diplomacy & Research (one drawer at a time) | `src/app/society-panel.ts` |
 
 Rules (`src/app/layout.ts`, `src/style.css`):

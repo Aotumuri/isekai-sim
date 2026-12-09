@@ -1,0 +1,52 @@
+# Nation possession (command deck)
+
+Possession lets a person rule one nation inside the running world. Fully idle observation stays the default; possession starts only when **Take control** is pressed on a selected nation.
+
+## Design goals
+
+- One panel, few decisions. Everything that can be automated is left to the AI by default.
+- The map is the controller: clicking a nation or a district decides what the panel offers.
+- The old multi-tab ministries are still there, but one button away (**Open ministries (advanced)**).
+
+## The command deck (`src/app/possession-deck.ts`)
+
+| Section | Purpose |
+| --- | --- |
+| Header | Nation, province count, war count, **Return to observer mode** |
+| Stat strip | Treasury, grain, unrest, army size |
+| Autopilot (collapsed) | **AI runs economy, research and production** (on by default) and **AI runs everything** (watch only) |
+| Needs your decision | Current wars as one-click rows that select the enemy; otherwise a hint |
+| Selected nation card | Appears when a foreign nation is clicked (`possession-target-card.ts`) |
+| Selected district card | Appears when a district is clicked (`possession-district-card.ts`) |
+| Open ministries | Docks the old government drawer (policy, territory, food, treasury, research, factions) into the deck |
+
+Selected nation card: improve relations, trade pact, non-aggression pact, alliance, end an existing pact or alliance, ultimatum and declare war (both need a second click to confirm). While at war it offers **Propose peace** and **Peace terms…**. A war that is not allowed shows the reason (truce, treaty, protection).
+
+Selected district card: send N troops to the district. The AI picks the nearest idle land units, and every unit without an order keeps following its AI commander (`commandMode: "assisted"`). **Cancel orders** hands the troops back.
+
+## What the AI keeps doing
+
+```mermaid
+flowchart LR
+  P[PlayerNation] -->|delegateEconomy| E[getManualEconomyId]
+  P -->|automaticGovernment| G[getManualGovernmentId]
+  E --> S1[production, research, treasury, industrial recovery and procurement]
+  G --> S2[diplomacy, treaties, peace, factions, aid, territory deals]
+```
+
+`delegateEconomy` (default on when entering through the deck) makes `getManualEconomyId` return nothing, so the AI keeps running the economy even though the player decides diplomacy. `automaticGovernment` delegates both. The older `manual` command mode (per-unit and naval orders) remains in the simulation for tests but has no deck UI.
+
+## Class overview
+
+```mermaid
+classDiagram
+  class PossessionDeck { attachPossessionDeck() }
+  class PossessionTargetCard { attachPossessionTargetCard() }
+  class PossessionDistrictCard { attachPossessionDistrictCard() }
+  class PlayerNation { nationId; delegateEconomy; automaticGovernment; commandMode }
+  PossessionDeck --> PossessionTargetCard
+  PossessionDeck --> PossessionDistrictCard
+  PossessionDeck --> PlayerNation
+```
+
+All deck text is localized (`src/app/locales/possession-en.ts` / `possession-ja.ts`); nation and race names stay alphabetic.
