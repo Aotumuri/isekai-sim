@@ -80,3 +80,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 53 | **Capital trail**: a hollow ghost star marks every district that used to be a capital (moved or fallen). | done |
 | 54 | **Peak ghosts**: hollow rings in a nation's colour mark the districts it held at its peak and has since lost (shown once it has shrunk below 70% of the peak). | done |
 | 55 | **Overlay switches**: trade lines, capital trail, arms-race lines, battle marks, fire and raid marks and peak ghosts can each be switched off in the display settings. | done |
+| 56 | **Story marks**: a plague crossing a border is a green arrow, a capital move a blue arrow, a named treaty a white link between the two capitals and a new free city a golden ring, each fading over a year. | done |
