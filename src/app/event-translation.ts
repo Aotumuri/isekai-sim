@@ -59,6 +59,7 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Climate: a little ice age begins; harvests fail more often across the world.", pattern: /^Climate: a little ice age begins; harvests fail more often across the world\.$/, ja: "気候：小氷期が始まり、世界中で凶作が増える。" },
   { sample: "Climate: a warm era begins; harvests grow richer across the world.", pattern: /^Climate: a warm era begins; harvests grow richer across the world\.$/, ja: "気候：温暖期が始まり、世界中で豊作が増える。" },
   { sample: "Climate: the weather settles back to normal across the world.", pattern: /^Climate: the weather settles back to normal across the world\.$/, ja: "気候：天候は世界中で平年並みに戻った。" },
+  { sample: "Pilgrimage: believers of A travel to Sunfaith's holy city in B.", pattern: /^Pilgrimage: believers of (.+?) travel to (.+?)'s holy city in (.+?)\.$/, ja: "巡礼：$1の信徒が、$3にある$2の聖都へ旅立った。" },
   { sample: "Razed city: the conquerors of A burn Korvel to the ground.", pattern: /^Razed city: the conquerors of (.+?) burn (.+?) to the ground\.$/, ja: "都市の破壊：$1の征服者が$2を焼き払った。" },
   { sample: "Boomtown in A: prospectors raise the city of Korvel.", pattern: /^Boomtown in (.+?): prospectors raise the city of (.+?)\.$/, ja: "$1に新興都市：山師たちが$2の街を築いた。" },
   { sample: "Boomtown in A: the golden age founds the city of Korvel.", pattern: /^Boomtown in (.+?): the golden age founds the city of (.+?)\.$/, ja: "$1に新興都市：黄金時代が$2の街を興した。" },

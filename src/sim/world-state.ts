@@ -117,6 +117,7 @@ export interface WorldState {
   /** Arms races between tense neighbours. */
   climateEra?: import("./climate").ClimateEra;
   borderAmbitionYear?: number;
+  pilgrimageYear?: number;
   rivalries?: import("./rivalries").RivalryState;
   armsRaces?: { list: import("./arms-race").ArmsRace[]; lastYear: number };
   /** Prophecies awaiting judgment. */

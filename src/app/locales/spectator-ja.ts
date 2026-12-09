@@ -47,6 +47,7 @@ export const SPECTATOR_JA: Record<keyof typeof SPECTATOR_EN, string> = {
   symTradeHub: "交易拠点（封鎖中は赤）",
   symFamousBattle: "名高い戦い（25年で薄れる）",
   symMarriageLine: "2国の首都間の王家の婚姻",
+  symPilgrim: "聖都へ向かう巡礼",
   symRivalry: "2国の首都間の宿敵関係",
   symAllianceLine: "2国の首都間の同盟",
   symArmsRace: "2国の首都間の軍拡競争",

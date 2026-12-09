@@ -259,8 +259,8 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
     if (!to) continue;
     const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
     const ux = (to.x - from.x) / length, uy = (to.y - from.y) / length;
-    const color = mark.kind === "plague" ? 0x7ad03a : mark.kind === "move" ? 0x4aa8ff : mark.kind === "treaty" ? 0xffffff : 0xff4a3a;
-    graphics.lineStyle(mark.kind === "treaty" ? 2 : 3, color, 0.8 * (1 - age));
+    const color = mark.kind === "plague" ? 0x7ad03a : mark.kind === "move" ? 0x4aa8ff : mark.kind === "pilgrim" ? 0xffe08a : mark.kind === "treaty" ? 0xffffff : 0xff4a3a;
+    graphics.lineStyle((mark.kind === "treaty" ? 2 : 3) * boost, color, 0.8 * (1 - age));
     graphics.moveTo(from.x, from.y);
     graphics.lineTo(to.x, to.y);
     if (mark.kind === "treaty") {
