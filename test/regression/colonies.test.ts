@@ -106,3 +106,22 @@ test("pirates seize the tribute of a colony whose mother country cannot escort i
   }
   assert((world.events ?? []).some((event) => event.message.startsWith("Treasure fleet lost in ")));
 });
+
+test("a settled colony receives a charter that matches its mother country", () => {
+  const { world, land, owner } = scene();
+  const colony = foundColony(world, owner.id, land);
+  colony.foundedYear = -10;
+  owner.character = { doctrine: "merchant", aggression: 0.2, cooperation: 0.9, innovation: 0.5, thrift: 0.9 };
+  yearStep(world, 1);
+  updateColonies(world);
+  assert.equal(colony.charter, "company");
+  assert(colony.level >= 2);
+  const second = scene();
+  const proprietary = foundColony(second.world, second.owner.id, second.land);
+  proprietary.foundedYear = -10;
+  second.owner.character = { doctrine: "guardian", aggression: 0.2, cooperation: 0.9, innovation: 0.5, thrift: 0.3 };
+  yearStep(second.world, 1);
+  updateColonies(second.world);
+  assert.equal(proprietary.charter, "proprietary");
+  assert(proprietary.autonomy >= 25);
+});

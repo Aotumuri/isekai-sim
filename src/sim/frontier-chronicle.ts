@@ -4,7 +4,7 @@ import type { NationId } from "../worldgen/nation";
 /** Chronicle kinds written by the frontier and naval systems. */
 export const FRONTIER_CHRONICLE_KINDS = [
   "land-discovered", "expedition-lost", "colony-founded", "colony-failed", "colony-grew", "colony-unrest", "colony-self-rule",
-  "colony-crushed", "colony-independence", "colony-granted", "naval-supremacy", "naval-supremacy-lost",
+  "colony-company", "colony-proprietary", "colony-crushed", "colony-independence", "colony-granted", "naval-supremacy", "naval-supremacy-lost",
   "treasure-fleet-lost", "colony-rivalry", "colony-integrated", "colony-fever", "discovery-leader", "privateers", "pirate-haven", "pirate-raid", "pirate-tribute", "pirate-routed", "pirate-free-port", "sea-battle",
 ] as const;
 
@@ -55,6 +55,10 @@ const RULES: readonly FrontierRule[] = [
     text: (n) => `${n[1]} grows restless under the rule of ${n[0]}.` },
   { kind: "colony-self-rule", pattern: /^Colonial self-rule in .+?: (\w+) won wide self-rule\.$/, nations: 1,
     text: (n) => `${n[0]} granted its colony ${n[1]} wide self-rule.` },
+  { kind: "colony-company", pattern: /^Colonial charter in .+?: (\w+) received a company charter\.$/, nations: 1,
+    text: (n) => `${n[0]} handed ${n[1]} to a chartered company that squeezes it for profit.` },
+  { kind: "colony-proprietary", pattern: /^Colonial charter in .+?: (\w+) received a proprietary charter\.$/, nations: 1,
+    text: (n) => `${n[0]} gave ${n[1]} a proprietary charter to govern itself.` },
   { kind: "colony-crushed", pattern: /^Colonial revolt crushed in .+?: warships restored order in (\w+)\.$/, nations: 1,
     text: (n) => `${n[0]}'s warships crushed the revolt in ${n[1]}.` },
   { kind: "colony-independence", pattern: /^Colonial independence in .+?: (\w+) declared itself /, nations: 2,

@@ -15,6 +15,8 @@ export const FRONTIER_HEADLINES_JA: Readonly<Record<string, string>> = {
   "treasure-fleet-lost": "海賊団「{1}」が{2}から{0}へ向かう財宝船団を奪った。",
   "colony-unrest": "{1}が{0}の統治に不満を募らせている。",
   "colony-self-rule": "{0}は植民地{1}に広い自治を認めた。",
+  "colony-company": "{0}は{1}を特許会社に委ね、利益を搾り取らせることにした。",
+  "colony-proprietary": "{0}は{1}に領主特許状を与え、自治を認めた。",
   "colony-crushed": "{0}の軍艦が{1}の反乱を鎮圧した。",
   "colony-independence": "{2}が{0}から離脱して{1}を名乗り、独立戦争を始めた。",
   "colony-granted": "{0}は旧植民地{2}に{1}としての独立を認めた。",

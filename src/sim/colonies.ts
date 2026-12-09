@@ -29,6 +29,16 @@ import { getDomesticUnrest } from "./domestic-unrest";
 import type { WorldState } from "./world-state";
 
 /** A settlement on a frontier land. */
+/** How a colony is governed by its mother country. */
+export type ColonyCharter = "royal" | "company" | "proprietary";
+
+/** Income factor, loyalty shift and autonomy a charter gives. */
+export const CHARTER_EFFECTS: Readonly<Record<ColonyCharter, { income: number; loyalty: number; autonomy: number }>> = {
+  royal: { income: 1, loyalty: 0, autonomy: 0 },
+  company: { income: 1.6, loyalty: -8, autonomy: 0 },
+  proprietary: { income: 0.6, loyalty: 10, autonomy: 25 },
+};
+
 export interface Colony {
   id: string;
   landId: string;
@@ -47,6 +57,8 @@ export interface Colony {
   lastIncome: number;
   /** Set once the mother country has been warned of unrest, so the headline is not repeated. */
   warned: boolean;
+  /** Charter granted when the colony became a settlement: direct royal rule, a profit-seeking company or a self-governing proprietorship. */
+  charter?: ColonyCharter;
 }
 
 /** Slow ticks between settlement attempts; the same cadence as expeditions. */
@@ -259,7 +271,7 @@ export function getLoyaltyTarget(world: WorldState, colony: Colony, owner: Natio
   const unrest = getDomesticUnrest(world, owner.id).pressure;
   // Mature colonies chafe at distant rule more than young outposts do.
   const maturity = Math.min(12, (currentYear(world) - colony.foundedYear) * 0.4);
-  const target = 78 - 45 * distance + fleet - unrest * 0.25 - (atWar ? 8 : 0) + colony.autonomy * 0.15 - colony.level * 4 - maturity;
+  const target = 78 - 45 * distance + fleet - unrest * 0.25 - (atWar ? 8 : 0) + colony.autonomy * 0.15 - colony.level * 4 - maturity + CHARTER_EFFECTS[colony.charter ?? "royal"].loyalty;
   return Math.max(0, Math.min(100, target));
 }
 
@@ -339,6 +351,22 @@ function declareIndependence(world: WorldState, colony: Colony, owner: NationRun
   if (war) war.cause = "colonial-independence";
 }
 
+/**
+ * Grants a settled colony its charter from the mother country's character: thrifty mothers hand it to a company, cooperative ones let it govern itself.
+ *
+ * @param world World to read the character from.
+ * @param colony Colony that has just become a settlement.
+ * @param owner Mother country.
+ */
+function grantCharter(world: WorldState, colony: Colony, owner: NationRuntime): void {
+  const character = getNationCharacter(world, owner.id);
+  colony.charter = character.thrift >= 0.7 ? "company" : character.cooperation >= 0.65 ? "proprietary" : "royal";
+  if (colony.charter === "royal") return;
+  colony.autonomy = Math.min(100, colony.autonomy + CHARTER_EFFECTS[colony.charter].autonomy);
+  recordSimulationEvent(world, { category: "politics", nationIds: [owner.id],
+    message: `Colonial charter in ${owner.id}: ${colony.name} received a ${colony.charter} charter.` });
+}
+
 function reviewColony(world: WorldState, colony: Colony, year: number): void {
   const owners = getOwnerByMesoId(world);
   const holder = owners.get(colony.regionIds[0]!);
@@ -357,6 +385,7 @@ function reviewColony(world: WorldState, colony: Colony, year: number): void {
     seedColonists(world, owner, colony.regionIds, 1 + level);
     recordSimulationEvent(world, { category: "politics", nationIds: [owner.id], message: `Colony grew in ${owner.id}: ${colony.name} became a ${level >= 4 ? "thriving province" : level === 3 ? "colony" : "settlement"}.` });
   }
+  if (colony.level >= 2 && !colony.charter) grantCharter(world, colony, owner);
   // Fever sometimes strikes young settlements.
   if (colony.level <= 2 && identityHash(`${world.worldSeed ?? 0}:${colony.id}:fever:${year}`) % 100 < FEVER_PERCENT) {
     colony.loyalty = Math.max(0, colony.loyalty - 10);
@@ -370,7 +399,7 @@ function reviewColony(world: WorldState, colony: Colony, year: number): void {
     return;
   }
   const land = world.frontier!.lands.get(colony.landId);
-  const income = Math.round((land?.richness ?? 1) * colony.level * COLONY_INCOME_FACTOR * 10) / 10;
+  const income = Math.round((land?.richness ?? 1) * colony.level * COLONY_INCOME_FACTOR * CHARTER_EFFECTS[colony.charter ?? "royal"].income * 10) / 10;
   colony.lastIncome = income;
   // Pirates may seize a treasure fleet that a weak navy cannot escort.
   const haven = getPirateHavens(world).find((item) => getNavalPower(world, owner.id) < item.strength &&
