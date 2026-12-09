@@ -38,7 +38,8 @@ export function attachDivineControls(root: HTMLElement, world: WorldState): Divi
   Object.assign(panel.style, { top: "auto", right: "auto", left: "12px", bottom: "12px", width: "260px" });
   panel.innerHTML = `<summary data-title></summary><p data-hint></p><p data-target></p>
     <strong data-nation-heading></strong><div data-powers></div>
-    <strong data-map-heading></strong><div data-tools></div><p data-armed></p>`;
+    <strong data-map-heading></strong><div data-tools></div><p data-armed></p>
+    <strong data-world-heading></strong><div data-world></div>`;
   root.append(panel);
   const q = (selector: string) => panel.querySelector<HTMLElement>(selector)!;
   const powerButtons = new Map<DivinePower, HTMLButtonElement>();
@@ -52,6 +53,22 @@ export function attachDivineControls(root: HTMLElement, world: WorldState): Divi
     powerButtons.set(power, button);
     q("[data-powers]").append(button);
   }
+  // World actions restart the page: a new random world, or the same seed from year 0.
+  const worldActions: Array<[MessageKey, () => void]> = [
+    ["godNewWorld", () => window.location.assign(window.location.pathname)],
+    ["godReplaySeed", () => {
+      const params = new URLSearchParams(window.location.search);
+      params.set("seed", String(world.worldSeed ?? ""));
+      window.location.assign(`${window.location.pathname}?${params.toString()}`);
+    }],
+  ];
+  const worldButtons = worldActions.map(([key, run]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.onclick = run;
+    q("[data-world]").append(button);
+    return [key, button] as const;
+  });
   let armed: DistrictTool | null = null;
   const toolButtons = new Map<DistrictTool, HTMLButtonElement>();
   for (const tool of DISTRICT_TOOLS) {
@@ -83,6 +100,8 @@ export function attachDivineControls(root: HTMLElement, world: WorldState): Divi
     q("[data-map-heading]").textContent = tr("godMapTools");
     for (const [power, button] of powerButtons) { button.textContent = tr(POWER_LABELS[power]); button.disabled = !id; }
     for (const [tool, button] of toolButtons) { const slot = DISTRICT_TOOLS.indexOf(tool) + 1; button.textContent = `${tr(TOOL_LABELS[tool])}${slot <= 9 ? ` [Alt+${slot}]` : ""}`; button.setAttribute("aria-pressed", String(armed === tool)); }
+    q("[data-world-heading]").textContent = tr("godWorld");
+    for (const [key, button] of worldButtons) button.textContent = tr(key);
     q("[data-armed]").textContent = armed ? tr("godToolArmed", tr(TOOL_LABELS[armed])) : "";
   };
   const clickDistrict = (districtId: MesoRegionId | null) => {

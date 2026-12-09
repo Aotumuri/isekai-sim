@@ -62,6 +62,9 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     ? createWorldConfig(setup.world.width, setup.world.height)
     : createDefaultWorldConfig(setup.preset);
   if (setup.world?.worldSeed !== undefined) config.seed = setup.world.worldSeed;
+  // A "seed" query parameter replays a world's map and history from the start.
+  const requestedSeed = Number(new URLSearchParams(window.location.search).get("seed"));
+  if (!setup.world && Number.isSafeInteger(requestedSeed) && requestedSeed > 0) config.seed = requestedSeed;
   console.log("World generation seed:", config.seed);
   const renderer = createRenderer(root);
   setTerritoryEffectsRenderer(renderer.app.renderer);

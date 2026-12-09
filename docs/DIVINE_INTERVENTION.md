@@ -54,3 +54,7 @@ Sandbox-style tools with no cost. Press a tool in the God mode panel (or Alt+1..
 | sink | Drowns a land district: it leaves its nation, people and buildings vanish, land units are lost (capitals and a nation's last district are protected). |
 | raise | Turns a sea district into unclaimed land. |
 | found-nation | Splits the district off as a brand-new nation. |
+
+## World actions
+
+The panel's **World** section restarts the page: **New world** returns to the scale chooser, and **Replay this seed** reloads the same map with `?seed=<worldSeed>` so history starts again from year 0 (a `seed` query parameter works on any `?map=` URL). Live worlds are not serialized, so god edits are not saved.
