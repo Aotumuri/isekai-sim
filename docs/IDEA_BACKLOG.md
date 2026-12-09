@@ -25,8 +25,8 @@ Ideas for making the idle simulation more fun to watch and the sandbox richer. S
 | 15 | **National anniversaries**: every 50 years since founding, a nation marks its birthday. | done |
 | 16 | **Population milestones**: the world's growth is announced in 50% steps beyond the early population. | done |
 | 17 | **Named wars**: each war gets a name used in the chronicle and war panel. | idea |
-| 18 | **Rivalry scoreboard**: a records row for the pair of nations with the most wars against each other. | idea |
-| 19 | **Dynasties**: rulers of a monarchy share a house name; a dynasty's length is recorded. | idea |
+| 18 | **Rivalry scoreboard**: a records row for the pair of nations with the most wars against each other. | done |
+| 19 | **Dynasties**: rulers of a monarchy share a house name; a dynasty's length is recorded. | done |
 | 20 | **Famous battles**: the bloodiest battle of a war is named after its district. | idea |
 | 21 | **Treaty names**: major peace settlements get a name ("Treaty of A") that later grievances can cite. | idea |
 | 22 | **Capital moves**: a nation whose capital fell may relocate it, chronicled as a new seat of government. | idea |

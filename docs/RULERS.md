@@ -52,3 +52,7 @@ A nation whose domestic unrest is at least 65 faces an 8% yearly chance of a mil
 ## Mishaps
 
 Each year a ruler has a 1% chance of dying in an accident (`checkMishap`: hunting accident, fall from a horse, sudden fever or collapsed balcony). The heir succeeds, with a 20% chance of a disputed succession, and a `ruler-mishap` headline appears.
+
+## Dynasties and rivalries
+
+A hereditary nation has a ruling house (`nation.dynasty`). A disputed succession ends the house 40% of the time, and a crowned pretender always brings a new house; each change is chronicled as `dynasty-change` ("the House of A ends after N years and the House of B takes the throne"). The Hall of records also names the **bitterest rivalry**: the pair of nations that fought the most wars against each other (at least two).
