@@ -15,6 +15,7 @@ import { tr } from "./i18n";
 import { getWorldTension } from "../sim/world-tension";
 import { getWarBlocs } from "../sim/war-blocs";
 import { getNationName } from "../sim/nation-identity";
+import { attachHighlightsPanel } from "./highlights-panel";
 import { attachRecordsPanel } from "./records-panel";
 import { attachFaithCulturePanel } from "./faith-culture-panel";
 import { createDefaultWorldConfig, createWorldConfig, type WorldMapPreset } from "../data/world-config";
@@ -146,6 +147,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const updatePower = attachPowerHistoryPanel(leftColumn, world);
   const updateWars = attachWarPanel(leftColumn, world);
   const updateRecords = attachRecordsPanel(leftColumn, world);
+  const updateHighlights = attachHighlightsPanel(leftColumn, world, updateChronicle.chronicle, focusNation);
   const updateCommerce = attachCommercePanel(leftColumn, world);
   const updateHubMarkers = attachTradeHubMarkers(renderer.worldLayers.layers.TradeHubs, world, renderer.worldLayers.layers.NationLabels);
   const updateFaithCulture = attachFaithCulturePanel(leftColumn, world);
@@ -267,6 +269,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
     updatePower();
     updateWars();
     updateRecords();
+    updateHighlights();
     updateCommerce();
     updateHubMarkers();
     updateFaithCulture();

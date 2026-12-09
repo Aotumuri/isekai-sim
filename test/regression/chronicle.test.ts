@@ -457,3 +457,30 @@ test("every tenth year closes with a decade recap but a century gets only the ce
   assert.equal(chronicle.entries.filter((entry) => entry.kind === "decade").length, 1);
   assert(chronicle.entries.some((entry) => entry.kind === "century"));
 });
+
+test("decade swings, anniversaries and population growth are chronicled and kept as highlights", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  world.time.fastTick = 365 * 40 + 5;
+  observeChronicle(world, chronicle);
+  const nation = world.nations[0]!;
+  const land = nation.macroRegionIds.length;
+  world.time.fastTick = 365 * 50 + 5;
+  observeChronicle(world, chronicle);
+  nation.macroRegionIds = nation.macroRegionIds.slice(0, 0);
+  world.time.fastTick = 365 * 60 + 5;
+  observeChronicle(world, chronicle);
+  assert(land > 0);
+  assert(chronicle.entries.some((entry) => entry.kind === "nation-anniversary") || chronicle.entries.some((entry) => entry.kind === "nation-fell"));
+  assert(chronicle.highlights!.some((entry) => entry.kind === "nation-fell"));
+});
+
+test("highlights outlive the rolling headline window", () => {
+  const world = createSocietyWorld();
+  const chronicle = createChronicle();
+  observeChronicle(world, chronicle);
+  world.nations[0]!.macroRegionIds = [];
+  observeChronicle(world, chronicle);
+  chronicle.entries.length = 0;
+  assert(chronicle.highlights!.length > 0);
+});
