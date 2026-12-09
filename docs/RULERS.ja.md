@@ -115,6 +115,7 @@
 - **収穫祭**：豊作の国は毎年40%で祭りを開き、不穏度が6下がる（`src/sim/harvest-festivals.ts` の `updateHarvestFestivals`。金の輪と「Harvest festival」イベント）。
 - **凱旋式**：講和で提案側が3地区以上を得ると、首都で凱旋行進を行い、不穏度が8下がる。金の輪と「Victory parade」イベントが出る（`src/sim/victory-parades.ts` の `holdVictoryParade`。`acceptPeaceOffer` から呼ばれる）。
 - **復讐の誓い**：講和で3地区以上を失った側は復讐を誓い、勝者への恨みが12増える。首都に白い抵抗の輪と「Revenge vow」イベントが出る（`src/sim/revenge-vows.ts` の `swearRevengeVow`。`acceptPeaceOffer` から呼ばれる）。
+- **聖遺物**：シードにより半数の国が聖遺物を守っている。首都が落ちると、占領者（または新しい所有者）が、陥落した国の持つ聖遺物をすべて持ち去る。奪った側は資金+100と不穏-5、失った側は不穏+5、「Relic captured」イベントが出る（`src/sim/relics.ts` の `captureRelics`。`updateCapitals` から呼ばれる）。
 - **頭脳流出**：不穏65以上の国は、毎年25%の確率で学者か芸術家を一人失い、その人物は最も豊かで安定した（不穏40以下）友好的な（好感度0以上）、戦争状態にない国へ移る（`src/sim/brain-drain.ts` の `updateBrainDrain`）。名声と人心への効果も一緒に移る。
 - **宿命の敵**：40年以内に同じ組み合わせで2度（または遺恨35以上・緊張50以上を残した1度の）戦争になると、2国は宿敵になる（`src/sim/rivalries.ts` の `updateRivalries`）。緊張は毎年2ずつ上限85まで上がり、25年戦争がない、同盟を結ぶ、国が滅ぶと確執は終わる。地図では首都同士を赤い芯の暗い線で結ぶ。 1国が同時に結ぶ宿敵関係は1つまで、世界全体では3組までに制限される。
 - **焼き払われた都市**：講和で地区を得た勝者は、譲渡された首都以外の都市を35%の確率で焼き払う（`src/sim/razed-cities.ts` の `razeConqueredCities`）。地区は空き地になり、炎の印と「都市の破壊」イベントが出る。

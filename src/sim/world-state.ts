@@ -231,6 +231,10 @@ export interface WorldState {
   lastEclipseYear?: number;
   /** Victory parades held so far. */
   paradeCount?: number;
+  /** Current holder of each nation's relic, by the nation it originated with. */
+  relicHolders?: Map<import("../worldgen/nation").NationId, import("../worldgen/nation").NationId>;
+  /** Relics captured so far. */
+  relicCaptureCount?: number;
   /** Revenge vows sworn so far. */
   vowCount?: number;
   /** Year of the last harvest-festival check. */

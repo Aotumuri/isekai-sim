@@ -1,4 +1,5 @@
 import { recordOldCapital } from "./ruins";
+import { captureRelics } from "./relics";
 import { recordSimulationEvent } from "./simulation-settings";
 import type { MesoRegion, MesoRegionId } from "../worldgen/meso-region";
 import type { NationId } from "../worldgen/nation";
@@ -58,6 +59,8 @@ export function updateCapitals(world: WorldState): void {
     }
     if (didFall) {
       recordOldCapital(world, capitalId, nation.id);
+      const conquerorId = occupier ?? owner;
+      if (conquerorId && conquerorId !== nation.id) captureRelics(world, nation.id, conquerorId);
       nation.capitalFallCount += 1;
       recordSimulationEvent(world, { category: "military", nationIds: [nation.id],
         message: nextCapitalId
