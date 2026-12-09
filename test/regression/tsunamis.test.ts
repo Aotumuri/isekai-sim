@@ -23,5 +23,5 @@ test("an earthquake year can flood a district and thin its people", () => {
   assert(thinned.length > 0);
   // A district may burn more than once over the years, but never loses more than the fire's share in one blaze.
   assert(thinned.every(([id, population]) => population.size <= before.get(id)! * (1 - TSUNAMI_MORTALITY) + 1e-9));
-  assert((world.eventMarks ?? []).some((mark) => mark.kind === "famine"));
+  assert((world.eventMarks ?? []).some((mark) => mark.kind === "flood"));
 });

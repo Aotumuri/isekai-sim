@@ -38,7 +38,7 @@ export function updateTsunamis(world: WorldState): void {
     populations.get(id)!.size *= 1 - TSUNAMI_MORTALITY;
     world.populationRevision = (world.populationRevision ?? 0) + 1;
     world.tsunamiCount = (world.tsunamiCount ?? 0) + 1;
-    recordEventMark(world, { kind: "famine", fromId: id });
+    recordEventMark(world, { kind: "flood", fromId: id });
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Tsunami in ${getNationName(world, nation.id)}: the sea surges over ${createPlaceName(world, id)}.` });
   }

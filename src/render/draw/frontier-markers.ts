@@ -257,6 +257,16 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
       graphics.moveTo(from.x + 8 * boost, from.y - 8 * boost); graphics.lineTo(from.x - 8 * boost, from.y + 8 * boost);
       continue;
     }
+    if (mark.kind === "flood") {
+      // Blue ripples: water has swamped the district.
+      graphics.lineStyle(3 * boost, 0x3a9bff, 0.85 * (1 - age));
+      for (const row of [-7, 0, 7]) {
+        graphics.moveTo(from.x - 14 * boost, from.y + row * boost);
+        graphics.quadraticCurveTo(from.x - 7 * boost, from.y + (row - 6) * boost, from.x, from.y + row * boost);
+        graphics.quadraticCurveTo(from.x + 7 * boost, from.y + (row + 6) * boost, from.x + 14 * boost, from.y + row * boost);
+      }
+      continue;
+    }
     if (mark.kind === "freecity") {
       graphics.lineStyle(3, 0xffd35a, 0.9 * (1 - age));
       graphics.drawCircle(from.x, from.y, 20 + age * 8);

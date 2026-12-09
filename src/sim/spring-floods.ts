@@ -38,7 +38,7 @@ export function updateSpringFloods(world: WorldState): void {
     populations.get(id)!.size *= 1 - FLOOD_MORTALITY;
     world.populationRevision = (world.populationRevision ?? 0) + 1;
     world.floodCount = (world.floodCount ?? 0) + 1;
-    recordEventMark(world, { kind: "famine", fromId: id });
+    recordEventMark(world, { kind: "flood", fromId: id });
     recordSimulationEvent(world, { category: "politics", nationIds: [nation.id],
       message: `Spring floods in ${getNationName(world, nation.id)}: the river bursts its banks at ${createPlaceName(world, id)}.` });
   }
