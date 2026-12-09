@@ -1,4 +1,5 @@
 import { recordRefugeeFlows } from "./outbreaks";
+import { settleAsylumBargains } from "./asylum-bargains";
 import { daysToSlowTicks } from "./time";
 import type { MesoRegionId } from "../worldgen/meso-region";
 import { hasTreaty } from "./diplomacy";
@@ -70,6 +71,7 @@ export function updatePopulationMigration(world: WorldState): void {
   }
   for (const nation of world.nations) if (nation.food) nation.food.refugeesReceived = arrivals.get(nation.id) ?? 0;
   recordRefugeeFlows(world, flows);
+  settleAsylumBargains(world, flows);
   world.regionalPopulations = next;
   world.populationRevision = (world.populationRevision ?? 0) + 1;
 }

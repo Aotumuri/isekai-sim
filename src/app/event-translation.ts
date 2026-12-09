@@ -36,6 +36,7 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Painted blizzard in A: snow buries a district for a year.", pattern: /^Painted blizzard in (.+?): snow buries a district for a year\.$/, ja: "$1の一地区が吹雪に1年間埋もれる。" },
   { sample: "Arms race begins: A and B arm against each other.", pattern: /^Arms race begins: (.+?) and (.+?) arm against each other\.$/, ja: "$1と$2が互いに軍備を拡張し始めた（軍拡競争）。" },
   { sample: "Arms race ended: A and B stand down after 6 years.", pattern: /^Arms race ended: (.+?) and (.+?) stand down after (\d+) years\.$/, ja: "$1と$2は$3年続いた軍拡競争を終えた。" },
+  { sample: "Asylum: A shelters about 40 refugees fleeing B, which resents it.", pattern: /^Asylum: (.+?) shelters about (\d+) refugees fleeing (.+?), which resents it\.$/, ja: "$1が$3から逃れた約$2人の難民を受け入れた。$3はこれを快く思っていない。" },
   { sample: "Prophecy in A: seers foretell a rise to greatness within 8 years.", pattern: /^Prophecy in (.+?): seers foretell a rise to greatness within (\d+) years\.$/, ja: "$1に予言が下った：$2年以内に大いなる繁栄が訪れるという。" },
   { sample: "Prophecy in A: seers foretell ruin within 8 years.", pattern: /^Prophecy in (.+?): seers foretell ruin within (\d+) years\.$/, ja: "$1に予言が下った：$2年以内に破滅が訪れるという。" },
   { sample: "Prophecy fulfilled in A: the seers' words of rise came true after 8 years.", pattern: /^Prophecy fulfilled in (.+?): the seers' words of (rise|ruin) came true after (\d+) years\.$/, ja: "$1の予言（$2）が$3年を経て現実となった。", map: { 2: (v) => (v === "rise" ? "繁栄" : "破滅") } },
