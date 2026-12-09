@@ -38,7 +38,7 @@ import { attachFrontDebugOverlay } from "../render/front-debug-overlay";
 import { createWorld } from "../sim/create-world";
 import { leavePlayerNation } from "../sim/player-nation";
 import { createSimClock, getSpeedMultiplier } from "../sim/time";
-import { updateSimulation } from "../sim/update";
+import { stepSimulationDay, updateSimulation } from "../sim/update";
 import { attachImmersiveMode } from "./immersive-mode";
 import { createFrontPulse } from "../render/draw/front-pulse";
 import { listFrontLinks } from "../render/front-links";
@@ -71,6 +71,9 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const renderer = createRenderer(root);
   setTerritoryEffectsRenderer(renderer.app.renderer);
   const world = setup.world ?? createWorld(config);
+  // A "warmup" query parameter (in-world years, at most 100) simulates ahead before the first frame, for inspecting mid-game history.
+  const warmupYears = Math.min(100, Number(new URLSearchParams(window.location.search).get("warmup")));
+  if (!setup.world && Number.isFinite(warmupYears) && warmupYears > 0) for (let day = 0; day < warmupYears * 365; day += 1) stepSimulationDay(world);
   if (!NATION_PLAY_ENABLED) leavePlayerNation(world);
   setup.onWorldReady?.(world);
   const nationColor = (id: NationId) => getNationColor(id, world);

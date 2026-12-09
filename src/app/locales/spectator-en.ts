@@ -21,6 +21,8 @@ export const SPECTATOR_EN = {
   symSeaBattle: "Recent sea battle",
   symPirate: "Pirate haven",
   symTradeHub: "Trade hub (red while blockaded)",
+  symFamousBattle: "Famous battle (fades over 25 years)",
+  symArmsRace: "Arms race between two capitals",
   unitLegendTitle: "What are the marks on the map?",
   unitLegendInfantry: "Army (infantry)",
   unitLegendTank: "Armoured army",

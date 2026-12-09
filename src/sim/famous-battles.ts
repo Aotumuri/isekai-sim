@@ -23,7 +23,7 @@ export interface FamousBattle {
 }
 
 /** Combined manpower losses at which a battle is named, and most famous battles kept. */
-export const FAMOUS_BATTLE_LOSSES = 1200;
+export const FAMOUS_BATTLE_LOSSES = 350;
 export const MAX_FAMOUS_BATTLES = 30;
 
 /** Unrest the side that lost fewer soldiers sheds, and the other side gains, when a battle becomes famous. */

@@ -163,7 +163,7 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState): void {
     const from = regions.get(nations.get(race.nationAId)?.capitalMesoId as never)?.center, to = regions.get(nations.get(race.nationBId)?.capitalMesoId as never)?.center;
     if (!from || !to) continue;
     const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
-    graphics.lineStyle(1 + race.level * 0.6, 0xd8342b, 0.55);
+    graphics.lineStyle(1.5 + race.level * 0.8, 0xd8342b, 0.8);
     for (let at = 0; at < length; at += 18) {
       const end = Math.min(length, at + 9);
       graphics.moveTo(from.x + (to.x - from.x) * at / length, from.y + (to.y - from.y) * at / length);

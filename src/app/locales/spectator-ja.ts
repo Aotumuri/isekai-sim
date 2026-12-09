@@ -22,6 +22,8 @@ export const SPECTATOR_JA: Record<keyof typeof SPECTATOR_EN, string> = {
   symSeaBattle: "直近の海戦",
   symPirate: "海賊の拠点",
   symTradeHub: "交易拠点（封鎖中は赤）",
+  symFamousBattle: "名高い戦い（25年で薄れる）",
+  symArmsRace: "2国の首都間の軍拡競争",
   unitLegendTitle: "地図上のマークは何？",
   unitLegendInfantry: "軍（歩兵）",
   unitLegendTank: "機甲軍",
