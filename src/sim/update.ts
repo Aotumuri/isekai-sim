@@ -48,6 +48,7 @@ import { updateRuinTreasures } from "./ruin-treasures";
 import { updateHarvestFestivals } from "./harvest-festivals";
 import { updateRelicReturns } from "./relics";
 import { updateMetropolises } from "./metropolises";
+import { updateRebuiltCities } from "./rebuilt-cities";
 import { updateSolarEclipses } from "./solar-eclipses";
 import { updateWorldOmens } from "./world-omens";
 import { updateBudgetPolicies } from "./budget-policy";
@@ -349,6 +350,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   updateGreatWorks(world);
   updateWorldOmens(world);
   updateSolarEclipses(world);
+  updateRebuiltCities(world);
   updateMetropolises(world);
   updateRelicReturns(world);
   updateHarvestFestivals(world);

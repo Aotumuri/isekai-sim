@@ -231,6 +231,12 @@ export interface WorldState {
   lastEclipseYear?: number;
   /** Victory parades held so far. */
   paradeCount?: number;
+  /** Razed cities waiting to be rebuilt. */
+  razedCities?: import("./rebuilt-cities").RazedCity[];
+  /** Year of the last rebuilding check. */
+  rebuildYear?: number;
+  /** Cities rebuilt so far. */
+  rebuildCount?: number;
   /** Year of the last metropolis check. */
   metropolisYear?: number;
   /** District currently crowned the world's largest city. */

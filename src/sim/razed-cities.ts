@@ -2,6 +2,7 @@
 import { createPlaceName } from "./commerce-state";
 import { identityHash } from "./nation-identity";
 import { recordEventMark } from "./outbreaks";
+import { recordRazedCity } from "./rebuilt-cities";
 import { recordSimulationEvent } from "./simulation-settings";
 import { getMesoById } from "./world-cache";
 import type { MesoRegionId } from "../worldgen/meso-region";
@@ -26,6 +27,7 @@ export function razeConqueredCities(world: WorldState, conquerorId: NationId, di
     if (region?.building !== "city") continue;
     if (identityHash(`${seed}:raze:${conquerorId}:${id}:${world.time.slowTick}`) % 100 >= RAZE_PERCENT) continue;
     region.building = null;
+    recordRazedCity(world, id);
     razed.push(id);
     recordEventMark(world, { kind: "fire", fromId: id });
     recordSimulationEvent(world, { category: "military", nationIds: [conquerorId],
