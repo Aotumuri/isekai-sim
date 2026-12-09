@@ -132,3 +132,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 100 | **Rebuilt cities**: a razed city held in peace for 8+ years is rebuilt (25% a year, cost 50, golden ring). | done |
 | 101 | **Folk heroes**: a partisan rising gets a named hero (unrest -4); 15 years later the owner may raise a statue (cost 40, golden ring). | done |
 | 102 | **Debt defaults**: a war debtor that cannot pay an instalment for 15 years running defaults; the loan is written off and the creditor's opinion drops by 25. | done |
+| 103 | **War memorials**: when a war of 2+ years ends in peace, both sides raise a memorial (unrest -5 each, treaty arrow). | done |

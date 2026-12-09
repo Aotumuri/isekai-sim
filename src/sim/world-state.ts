@@ -233,6 +233,8 @@ export interface WorldState {
   lastEclipseYear?: number;
   /** Victory parades held so far. */
   paradeCount?: number;
+  /** War memorials raised so far. */
+  memorialCount?: number;
   /** Heroes of risings waiting for statues. */
   folkHeroes?: import("./folk-heroes").FolkHero[];
   /** Year of the last statue check. */

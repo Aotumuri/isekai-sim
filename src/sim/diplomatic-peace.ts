@@ -1,3 +1,4 @@
+import { raiseWarMemorial } from "./war-memorials";
 import { DEFAULT_TRUCE_DAYS } from "./diplomatic-time";
 import { daysToSlowTicks } from "./time";
 import { recordTerritorialClaimOutcome } from "./territorial-claim-objective";
@@ -66,6 +67,7 @@ export function concludePeace(world: WorldState, a: NationId, b: NationId, reaso
     }
   }
   updateOccupation(world);
+  raiseWarMemorial(world, a, b, war.startedAtFastTick);
   const relation = getRelation(world, a, b);
   relation.crisis = null; relation.tension = 15;
   relation.opinion = Math.max(-30, relation.opinion); relation.grievance *= 0.5;
