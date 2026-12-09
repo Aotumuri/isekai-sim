@@ -68,3 +68,6 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 41 | **Long peace**: five years without any war pay every treasury once. | done |
 | 42 | **Border fairs**: friendly neighbours with old grievances sometimes hold a fair that eases them. | done |
 | 43 | **Rout**: the loser of a famous battle sees its land units desert. | done |
+| 44 | **Bread riots**: two hungry years in a row put the capital in the streets (+9 unrest). | done |
+| 45 | **Camp fever**: nations fighting on two or more fronts may catch a plague. | done |
+| 46 | **Autumn storms**: gales drown 5% of every navy's crews each autumn. | done |
