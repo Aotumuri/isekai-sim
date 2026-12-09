@@ -95,3 +95,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 63 | **Famine marks**: when a famine begins, a withered brown ring with an X marks the nation's capital for a year (event-marks overlay). | done |
 | 64 | **Coup starbursts**: a coup or revolution marks the capital with a violet starburst for a year (event-marks overlay). | done |
 | 65 | **Eternal rivalries**: a pair that starts two wars within 40 years, or one war that leaves deep grievance, becomes sworn rivals; their tension climbs 2 a year (to 85) until 25 years of peace or an alliance ends the feud. A dark line with a red core joins their capitals (arms-race overlay toggle). | done |
+| 66 | **Cheaper ultimatums**: the influence cost of issuing an ultimatum drops from 12 to 8, so tense neighbours open crises (and wars) more often; observed over 70 years, 9 to 5 nations (largest 35%) on seed 11 and 16 to 11 (largest 41%) on seed 22. | done |

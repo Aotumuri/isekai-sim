@@ -282,7 +282,7 @@ test("weak coalition support ahead of an election can defer an otherwise viable 
     const relation = getRelation(world, a.id, b.id);
     relation.tension = 45;
     if (blocker === "truce") relation.treaties.push({ type: "truce", expiresAtSlowTick: 40 });
-    if (blocker === "influence") getDiplomacyState(world).influenceByNationId.set(a.id, 11);
+    if (blocker === "influence") getDiplomacyState(world).influenceByNationId.set(a.id, 7);
     const { opportunity, expectedCost, existingCommitment } = assessWarIntent(world,
       { aggressorId: a.id, targetNationId: b.id, route: "land" });
     const desireWithoutOpinion = a.character!.aggression * 40 + relation.tension * 0.6 +
@@ -314,7 +314,7 @@ test("weak coalition support ahead of an election can defer an otherwise viable 
       assert.equal(objective?.firstDeferredAtTick, 0);
       assert.equal(objective?.openedAtTick, 200);
       assert.equal(relation.deferredClaims?.has(a.id), false);
-      assert.equal(getDiplomacyState(world).influenceByNationId.get(a.id), 88);
+      assert.equal(getDiplomacyState(world).influenceByNationId.get(a.id), 92);
     } else {
       assert.equal(deferral, undefined);
       assert.equal(relation.crisis?.demand, blocker ? undefined : "territory");

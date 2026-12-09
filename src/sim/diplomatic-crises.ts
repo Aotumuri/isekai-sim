@@ -36,7 +36,7 @@ function canSettleTerritorialDemand(world: WorldState, from: NationId, to: Natio
   return canTransferTerritories(world, transfers) && !getPeaceBorderIssue(world, transfers);
 }
 
-const ULTIMATUM_INFLUENCE_COST = 12;
+const ULTIMATUM_INFLUENCE_COST = 8;
 
 function getEligibleCrisisRelation(world: WorldState, aggressorId: NationId, targetId: NationId, regionIds?: MesoRegionId[]) {
   if (getWarDeclarationMode(world) !== "diplomacy" || aggressorId === targetId) return;
