@@ -113,3 +113,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 81 | **Grand Games**: every 20 years the richest peaceful nation hosts a festival for friendly neighbours, warming ties and easing grievances. | done |
 | 82 | **War loans**: rich friends lend to poor nations at war, repaid with 25% interest in yearly instalments. | done |
 | 83 | **Wildfires**: drought years can set a district ablaze (8% of its people lost, fire mark on the map). | done |
+| 84 | **Baby boom**: a long world peace also grows every district's population by 3%. | done |

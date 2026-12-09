@@ -79,7 +79,7 @@ A quarter of the kingdoms and empires (seeded per nation, `isElectiveMonarchy` i
 - **Treaty settlement**: the named treaty also lowers the pair's tension by 20 and leaves 10 grievance of revenge in the loser.
 - **Coin debasement**: a nation at war whose treasury has been empty for a year clips its coinage: +60 cash, +7 unrest, at most once every ten years (`src/sim/economic-cycles.ts`).
 - **Great fire**: each year every nation has a 0.8% chance that its capital burns, losing 10% of its people and 15% of its treasury (`src/sim/great-fires.ts`).
-- **Long peace and border fairs**: after 5 consecutive years with no war anywhere, every nation gains 30 cash once; each year friendly neighbours (opinion 45+, tension under 40) with a grievance have a 6% chance of a border fair that removes 6 grievance (`src/sim/peace-dividends.ts`).
+- **Long peace and border fairs**: after 5 consecutive years with no war anywhere, every nation gains 30 cash once and every district grows by 3% (the baby boom); each year friendly neighbours (opinion 45+, tension under 40) with a grievance have a 6% chance of a border fair that removes 6 grievance (`src/sim/peace-dividends.ts`).
 - **Rout**: after a famous battle, the losing nation's land units lose 3% of their manpower to desertion.
 - **Bread riots**: a nation whose ration coverage stays below 0.6 for two years in a row gains 9 unrest (at most once every 5 years) (`src/sim/bread-riots.ts`).
 - **Camp fever**: each year a nation fighting two or more wars has a 4% chance of an epidemic at half the normal mortality (`updateWarTyphus` in `src/sim/contagion.ts`).
