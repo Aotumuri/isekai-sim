@@ -61,6 +61,8 @@ export interface DiplomacyState {
   lastAidSlowTick: number;
   treatiesSigned: number;
   declarations: number;
+  /** Wars started so far, counted by the cause each one carries. */
+  declarationsByCause?: Record<string, number>;
   crisesOpened: number;
   crisesResolved: number;
   peaceAgreements: number;

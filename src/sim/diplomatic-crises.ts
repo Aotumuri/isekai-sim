@@ -221,6 +221,8 @@ function createDiplomaticWar(world: WorldState, aggressorId: NationId, targetId:
   relation.crisis = null; relation.treaties = [];
   relation.opinion = -80; relation.trust = Math.max(0, relation.trust - 30); relation.tension = 100;
   getDiplomacyState(world).declarations += 1;
+  const byCause = getDiplomacyState(world).declarationsByCause ??= {};
+  byCause[war.cause ?? "unknown"] = (byCause[war.cause ?? "unknown"] ?? 0) + 1;
   getWarNegotiation(world, war);
   for (const other of getDiplomacyState(world).relations.values()) {
     if (other === relation || (other.nationAId !== aggressorId && other.nationBId !== aggressorId)) continue;
