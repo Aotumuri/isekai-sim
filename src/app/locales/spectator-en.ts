@@ -3,6 +3,12 @@
 /** English spectator message table, merged into the main table. */
 export const SPECTATOR_EN = {
   optFrontPulse: " Front-line animation",
+  optOverlayTrade: " Trade route lines",
+  optOverlayCapitals: " Former capitals (trail)",
+  optOverlayArms: " Arms-race lines",
+  optOverlayBattles: " Famous battle marks",
+  optOverlayEvents: " Fire and raid marks",
+  optOverlayPeak: " Lost lands at peak (ghost rings)",
   optUnitDisplay: "Units: ",
   unitModeFull: "All (animated)",
   unitModeCalm: "Calm (small, still)",

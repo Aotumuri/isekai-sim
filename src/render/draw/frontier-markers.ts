@@ -1,6 +1,8 @@
 // Draws colony and unclaimed-land names, expeditions at sea and pirate havens on a dedicated map layer.
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
 import { getVisibleEpidemics, getVisibleFlows, getVisibleMarks } from "../../sim/outbreaks";
+import { isOverlayOn } from "../overlay-flags";
+import { getLostPeakDistricts } from "../../sim/peak-territory";
 import { getFamousBattleAge } from "../../sim/famous-battles";
 import { getRuinAge, getRuins } from "../../sim/ruins";
 import { getDistrictWeather } from "../../sim/district-weather";
@@ -75,7 +77,7 @@ export function createFrontierMarkers(layer: Container): FrontierMarkers {
   return {
     update(world, nationColor) {
       graphics.clear();
-      drawSandboxMarkers(graphics, world);
+      drawSandboxMarkers(graphics, world, nationColor);
       if (!world.frontier) return;
       const regions = getMesoById(world);
       syncLandLabels(world, regions, nationColor);
@@ -125,7 +127,7 @@ export function createFrontierMarkers(layer: Container): FrontierMarkers {
 const WEATHER_COLORS = { drought: 0xe0b040, rain: 0x4a90d9, blizzard: 0xdff3ff } as const;
 
 // Draws painted weather as translucent discs, ruins as broken pillars.
-function drawSandboxMarkers(graphics: Graphics, world: WorldState): void {
+function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: (id: NationId) => number): void {
   const regions = getMesoById(world);
   for (const id of world.districtWeather?.keys() ?? []) {
     const weather = getDistrictWeather(world, id);
@@ -160,9 +162,21 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState): void {
     graphics.moveTo(to.x, to.y);
     graphics.lineTo(to.x - ux * 8 + uy * 4, to.y - uy * 8 - ux * 4);
   }
+  // Peak ghosts: small hollow rings in a nation's colour over the lands it held at its peak and has since lost.
+  let ghostBudget = 400;
+  if (isOverlayOn("peakGhosts")) for (const nation of world.nations) {
+    if (ghostBudget <= 0) break;
+    const lost = getLostPeakDistricts(world, nation.id);
+    if (!lost.length) continue;
+    graphics.lineStyle(2, nationColor(nation.id), 0.75);
+    for (const id of lost) {
+      const center = ghostBudget-- > 0 ? regions.get(id)?.center : undefined;
+      if (center) graphics.drawCircle(center.x, center.y, 7);
+    }
+  }
   // Trade routes: faint golden lines between the capitals of nations that trade heavily.
   const capitals = new Map(world.nations.map((nation) => [nation.id, regions.get(nation.capitalMesoId)?.center]));
-  for (const [key, volume] of world.commerce?.partnerVolume ?? []) {
+  for (const [key, volume] of isOverlayOn("tradeLines") ? world.commerce?.partnerVolume ?? [] : []) {
     if (volume < TRADE_ROUTE_MIN_VOLUME) continue;
     const [a, b] = key.split("|") as [NationId, NationId];
     const from = capitals.get(a), to = capitals.get(b);
@@ -172,7 +186,7 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState): void {
     graphics.lineTo(to.x, to.y);
   }
   // Old capitals: a hollow ghost star where a seat of government used to be.
-  for (const old of world.oldCapitals ?? []) {
+  for (const old of isOverlayOn("capitalTrail") ? world.oldCapitals ?? [] : []) {
     const center = regions.get(old.districtId)?.center;
     if (!center) continue;
     graphics.lineStyle(2, 0xffffff, 0.9);
@@ -184,7 +198,7 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState): void {
     graphics.closePath();
   }
   // Fires glow orange over a capital; raids are red arrows from the hungry capital to its victim.
-  for (const { mark, age } of getVisibleMarks(world)) {
+  for (const { mark, age } of isOverlayOn("eventMarks") ? getVisibleMarks(world) : []) {
     const from = regions.get(mark.fromId)?.center;
     if (!from) continue;
     if (mark.kind === "fire") {
@@ -210,7 +224,7 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState): void {
   }
   // Arms races: a dashed red line between the two capitals, bolder as the race escalates.
   const nations = new Map(world.nations.map((nation) => [nation.id, nation]));
-  for (const race of world.armsRaces?.list ?? []) {
+  for (const race of isOverlayOn("armsLines") ? world.armsRaces?.list ?? [] : []) {
     const from = regions.get(nations.get(race.nationAId)?.capitalMesoId as never)?.center, to = regions.get(nations.get(race.nationBId)?.capitalMesoId as never)?.center;
     if (!from || !to) continue;
     const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
@@ -222,7 +236,7 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState): void {
     }
   }
   // Famous battles: crossed swords that fade over twenty-five years.
-  for (const battle of world.famousBattles ?? []) {
+  for (const battle of isOverlayOn("battleMarks") ? world.famousBattles ?? [] : []) {
     const center = regions.get(battle.mesoId)?.center;
     const age = getFamousBattleAge(world, battle);
     if (!center || age >= 1) continue;

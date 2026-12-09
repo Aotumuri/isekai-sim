@@ -1,6 +1,7 @@
 // Adds the spectator presentation switches to the map display settings and applies them as body classes.
 import { loadPreference, savePreference } from "./ui-preferences";
 import { tr, type MessageKey } from "./i18n";
+import { getOverlayOffClass, type OverlayKey } from "../render/overlay-flags";
 
 /** Body class present while the front-line animation is switched off. */
 export const FRONT_PULSE_OFF_CLASS = "front-pulse-off";
@@ -45,6 +46,9 @@ export function attachSpectatorOptions(controls: HTMLElement): void {
   const details = controls.querySelector<HTMLElement>(".map-display-options");
   if (!details) return;
   addBodyClassSwitch(details, "frontPulse", "optFrontPulse", FRONT_PULSE_OFF_CLASS);
+  const overlayLabels: ReadonlyArray<[OverlayKey, MessageKey]> = [["tradeLines", "optOverlayTrade"], ["capitalTrail", "optOverlayCapitals"], ["armsLines", "optOverlayArms"],
+    ["battleMarks", "optOverlayBattles"], ["eventMarks", "optOverlayEvents"], ["peakGhosts", "optOverlayPeak"]];
+  for (const [overlay, label] of overlayLabels) addBodyClassSwitch(details, `overlay-${overlay}`, label, getOverlayOffClass(overlay));
   addBodyClassSwitch(details, "titleCards", "optTitleCards", TITLE_CARDS_OFF_CLASS);
   addBodyClassSwitch(details, "cardSlow", "optCardSlow", CARD_SLOW_OFF_CLASS);
   addBodyClassSwitch(details, "idleImmersive", "optIdleImmersive", IDLE_IMMERSIVE_CLASS, true, true);

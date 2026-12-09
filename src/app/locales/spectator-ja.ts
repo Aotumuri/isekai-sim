@@ -4,6 +4,12 @@ import type { SPECTATOR_EN } from "./spectator-en";
 /** Japanese spectator message table, merged into the main table. */
 export const SPECTATOR_JA: Record<keyof typeof SPECTATOR_EN, string> = {
   optFrontPulse: "前線アニメーション",
+  optOverlayTrade: "交易路の線",
+  optOverlayCapitals: "首都の足跡",
+  optOverlayArms: "軍拡競争の線",
+  optOverlayBattles: "名高い戦いの印",
+  optOverlayEvents: "大火・略奪の印",
+  optOverlayPeak: "最盛期に失った領土（幻の輪）",
   optUnitDisplay: "ユニット表示: ",
   unitModeFull: "すべて（動く）",
   unitModeCalm: "控えめ（小さく静止）",
