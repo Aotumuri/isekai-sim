@@ -44,7 +44,7 @@ import { listFrontLinks } from "../render/front-links";
 import { FRONT_PULSE_OFF_CLASS } from "./spectator-options";
 import { attachCinemaMode } from "./cinema-mode";
 import { attachTimelinePanel } from "./timeline-panel";
-import { CAPTURE_STYLE, createCapitalFallEffect } from "../render/draw/capital-fall-effect";
+import { CAPTURE_STYLE, createCapitalFallEffect, TOOL_COLORS } from "../render/draw/capital-fall-effect";
 import { getOwnerByMesoId } from "../sim/world-cache";
 import { attachWarPanel } from "./war-panel";
 import { attachTimeControls } from "./time-controls";
@@ -164,7 +164,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const updatePlayerControls = NATION_PLAY_ENABLED
     ? attachPlayerControls(root, world, () => selectedDistrict, societyPanel.setEmbedded, societyPanel.openNegotiations)
     : undefined;
-  divine = attachDivineControls(root, world);
+  divine = attachDivineControls(root, world, (center, tool) => capitalFall.trigger(center, performance.now(), { ...CAPTURE_STYLE, maxRadius: 60, durationMs: 2400, rings: 2, color: TOOL_COLORS[tool] ?? 0xffffff }));
   playerMap.update();
   let previousOwners = new Map(getOwnerByMesoId(world));
   let lastShockwaveVersion = updateChronicle.chronicle.version;

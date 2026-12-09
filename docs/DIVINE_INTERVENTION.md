@@ -58,3 +58,7 @@ Sandbox-style tools with no cost. Press a tool in the God mode panel (or Alt+1..
 ## World actions
 
 The panel's **World** section restarts the page: **New world** returns to the scale chooser, and **Replay this seed** reloads the same map with `?seed=<worldSeed>` so history starts again from year 0 (a `seed` query parameter works on any `?map=` URL). Live worlds are not serialized, so god edits are not saved.
+
+## Random interventions and effects
+
+The **Random interventions** checkbox (off by default) fires a random meteor, flood, wildfire, volcano, blessing or city every 120 in-world days, picked deterministically from the world seed (`setChaos` / `runChaos`). Every map tool that lands plays a coloured shockwave on the map (`TOOL_COLORS`).

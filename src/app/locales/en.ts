@@ -968,6 +968,7 @@ export const EN_MESSAGES = {
   godToolRaise: "Raise land",
   godToolFoundNation: "Raise new nation",
   godToolArmed: "Armed: {0}. Click a district; click the tool again to disarm.",
+  godChaos: "Random interventions every few months",
   godWorld: "World",
   godNewWorld: "New world",
   godReplaySeed: "Replay this seed from the start",

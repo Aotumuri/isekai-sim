@@ -2,6 +2,8 @@
 import { recordSimulationEvent } from "./simulation-settings";
 import { applyFamineDeaths, collectFoodDistricts } from "./food-supply";
 import { EARTHQUAKE_MORTALITY, EARTHQUAKE_REPAIR_COST, EPIDEMIC_MORTALITY, GOLDEN_AGE_CASH, GOLDEN_AGE_UNREST_RELIEF, getWeatherYear, LOCUST_STOCK_LOSS } from "./harvest-weather";
+import { fastTicksToDays } from "./time";
+import { identityHash } from "./nation-identity";
 import { isNationActive } from "./nation-active";
 import { getDiplomacyState, getRelation } from "./diplomacy";
 import { TREATY_DURATION_SLOW_TICKS } from "./diplomatic-time";
@@ -237,4 +239,43 @@ export function useDistrictTool(world: WorldState, districtId: MesoRegionId, too
       return true;
     }
   }
+}
+
+/** Days between random interventions while chaos is on. */
+export const CHAOS_INTERVAL_DAYS = 120;
+
+/** What one random intervention did, so the interface can show it. */
+export interface ChaosStrike {
+  districtId?: MesoRegionId;
+  tool?: DistrictTool;
+}
+
+/**
+ * Switches random interventions on or off; it is off by default so a world left alone stays untouched.
+ *
+ * @param world World to change.
+ * @param enabled Whether random interventions should fire.
+ */
+export function setChaos(world: WorldState, enabled: boolean): void {
+  world.chaos = { enabled, nextDay: fastTicksToDays(world.time.fastTick) + CHAOS_INTERVAL_DAYS };
+}
+
+/**
+ * Fires a random intervention when chaos is on and its time has come; the pick is deterministic in the world seed.
+ *
+ * @param world World to change.
+ * @returns The strike that was made, or null.
+ */
+export function runChaos(world: WorldState): ChaosStrike | null {
+  const chaos = world.chaos;
+  const day = fastTicksToDays(world.time.fastTick);
+  if (!chaos?.enabled || day < chaos.nextDay) return null;
+  chaos.nextDay = day + CHAOS_INTERVAL_DAYS;
+  const roll = identityHash(`${world.worldSeed ?? 0}:chaos:${Math.floor(day)}`);
+  const lands = [...getOwnerByMesoId(world)].map(([id]) => id).sort();
+  if (!lands.length) return null;
+  const districtId = lands[roll % lands.length]!;
+  const tools = ["meteor", "flood", "wildfire", "volcano", "blessing", "city"] as const;
+  const tool = tools[(roll >>> 8) % tools.length]!;
+  return useDistrictTool(world, districtId, tool) ? { districtId, tool } : null;
 }

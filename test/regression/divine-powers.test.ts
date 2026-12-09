@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { declareWar, findWar } from "../../src/sim/war-state";
 import test from "node:test";
-import { invokeDivinePower, useDistrictTool } from "../../src/sim/divine-powers";
+import { invokeDivinePower, runChaos, setChaos, useDistrictTool } from "../../src/sim/divine-powers";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { getOwnerByMesoId } from "../../src/sim/world-cache";
 import { hasTreaty } from "../../src/sim/diplomacy";
@@ -111,4 +111,19 @@ test("decreed alliance and war act between the selected nation and a district's 
   assert(useDistrictTool(world, districtId, "declare-war", nation.id));
   assert(findWar(world.wars, nation.id, other.id));
   assert.equal(useDistrictTool(world, districtId, "ally", nation.id), false);
+});
+
+test("chaos is off by default and fires only after it is enabled and time passes", () => {
+  const { world } = scene();
+  world.time.fastTick += 365 * 24;
+  assert.equal(runChaos(world), null);
+  setChaos(world, true);
+  assert.equal(runChaos(world), null);
+  world.time.fastTick += 400 * 24;
+  let struck = false;
+  for (let i = 0; i < 20 && !struck; i++) {
+    world.time.fastTick += 200 * 24;
+    struck = runChaos(world) !== null;
+  }
+  assert(struck);
 });

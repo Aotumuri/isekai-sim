@@ -3,7 +3,8 @@ import { tr } from "./i18n";
 import type { MessageKey } from "./locales/en";
 import { getMapView } from "../render/map-view-state";
 import { getNationName } from "../sim/nation-identity";
-import { DIVINE_POWERS, DISTRICT_TOOLS, invokeDivinePower, useDistrictTool, type DistrictTool, type DivinePower } from "../sim/divine-powers";
+import { DIVINE_POWERS, DISTRICT_TOOLS, invokeDivinePower, runChaos, setChaos, useDistrictTool, type DistrictTool, type DivinePower } from "../sim/divine-powers";
+import type { Vec2 } from "../utils/vector";
 import type { MesoRegionId } from "../worldgen/meso-region";
 import type { WorldState } from "../sim/world-state";
 
@@ -30,16 +31,18 @@ export interface DivineControls {
  *
  * @param root Element the panel is appended to.
  * @param world World the tools act on.
+ * @param onStrike Called with the district center and tool whenever a map tool lands, for visual effects.
  * @returns Handlers to refresh the panel and to deliver map clicks.
  */
-export function attachDivineControls(root: HTMLElement, world: WorldState): DivineControls {
+export function attachDivineControls(root: HTMLElement, world: WorldState, onStrike?: (center: Vec2, tool: DistrictTool) => void): DivineControls {
   const panel = document.createElement("details");
   panel.className = "map-controls divine-controls";
-  Object.assign(panel.style, { top: "auto", right: "auto", left: "12px", bottom: "12px", width: "260px" });
+  Object.assign(panel.style, { top: "auto", right: "auto", left: "12px", bottom: "12px", width: "260px", maxHeight: "calc(100dvh - 70px)", overflow: "auto" });
   panel.innerHTML = `<summary data-title></summary><p data-hint></p><p data-target></p>
     <strong data-nation-heading></strong><div data-powers></div>
     <strong data-map-heading></strong><div data-tools></div><p data-armed></p>
-    <strong data-world-heading></strong><div data-world></div>`;
+    <label><input type="checkbox" data-chaos> <span data-chaos-label></span></label>
+    <strong data-world-heading style="display:block"></strong><div data-world></div>`;
   root.append(panel);
   const q = (selector: string) => panel.querySelector<HTMLElement>(selector)!;
   const powerButtons = new Map<DivinePower, HTMLButtonElement>();
@@ -69,6 +72,13 @@ export function attachDivineControls(root: HTMLElement, world: WorldState): Divi
     q("[data-world]").append(button);
     return [key, button] as const;
   });
+  const chaos = panel.querySelector<HTMLInputElement>("[data-chaos]")!;
+  chaos.checked = world.chaos?.enabled === true;
+  chaos.onchange = () => setChaos(world, chaos.checked);
+  const strike = (districtId: MesoRegionId, tool: DistrictTool) => {
+    const center = world.mesoRegions.find((region) => region.id === districtId)?.center;
+    if (center) onStrike?.(center, tool);
+  };
   let armed: DistrictTool | null = null;
   const toolButtons = new Map<DistrictTool, HTMLButtonElement>();
   for (const tool of DISTRICT_TOOLS) {
@@ -89,6 +99,8 @@ export function attachDivineControls(root: HTMLElement, world: WorldState): Divi
   });
   let shownKey = "";
   const update = () => {
+    const fired = runChaos(world);
+    if (fired?.districtId && fired.tool) strike(fired.districtId, fired.tool);
     const id = getMapView(world).selectedNationId;
     const key = `${id ?? ""}:${tr("godMode")}:${armed}`;
     if (key === shownKey) return;
@@ -100,13 +112,14 @@ export function attachDivineControls(root: HTMLElement, world: WorldState): Divi
     q("[data-map-heading]").textContent = tr("godMapTools");
     for (const [power, button] of powerButtons) { button.textContent = tr(POWER_LABELS[power]); button.disabled = !id; }
     for (const [tool, button] of toolButtons) { const slot = DISTRICT_TOOLS.indexOf(tool) + 1; button.textContent = `${tr(TOOL_LABELS[tool])}${slot <= 9 ? ` [Alt+${slot}]` : ""}`; button.setAttribute("aria-pressed", String(armed === tool)); }
+    q("[data-chaos-label]").textContent = tr("godChaos");
     q("[data-world-heading]").textContent = tr("godWorld");
     for (const [key, button] of worldButtons) button.textContent = tr(key);
     q("[data-armed]").textContent = armed ? tr("godToolArmed", tr(TOOL_LABELS[armed])) : "";
   };
   const clickDistrict = (districtId: MesoRegionId | null) => {
     if (!armed || !districtId || !panel.open) return;
-    useDistrictTool(world, districtId, armed, getMapView(world).selectedNationId);
+    if (useDistrictTool(world, districtId, armed, getMapView(world).selectedNationId)) strike(districtId, armed);
   };
   return { update, clickDistrict };
 }

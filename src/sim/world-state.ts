@@ -71,6 +71,8 @@ export interface WorldState {
   defeatedFormations?: DefeatedFormations;
   warCampaigns?: WarCampaignState;
   playerNation?: PlayerNation;
+  /** Optional random interventions; absent or disabled by default. */
+  chaos?: { enabled: boolean; nextDay: number };
   domesticUnrest?: DomesticUnrestState;
   peaceConferences?: PeaceConference[];
   nextPeaceConferenceId?: number;

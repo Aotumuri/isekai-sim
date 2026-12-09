@@ -15,6 +15,12 @@ export const CAPITAL_STYLE: ShockwaveStyle = { durationMs: 4200, rings: 3, maxRa
 /** A small ping where a district changed hands; the colour is the new owner's. */
 export const CAPTURE_STYLE: Omit<ShockwaveStyle, "color"> = { durationMs: 1800, rings: 1, maxRadius: 26 };
 
+/** Colours of the shockwave each map tool plays where it lands. */
+export const TOOL_COLORS: Readonly<Record<string, number>> = {
+  meteor: 0xff8a2a, flood: 0x3aa0ff, wildfire: 0xff4d1a, volcano: 0xd62a1f, blessing: 0xfff0a0, city: 0xffffff,
+  sink: 0x2a4a66, raise: 0x7cc46a, settle: 0xc9a0ff, "found-nation": 0xffd24a, annex: 0xffd24a, ally: 0x6cf0a0, marry: 0xff9ad0, "declare-war": 0xff3b2a,
+};
+
 /** Handle returned by createCapitalFallEffect. */
 export interface CapitalFallEffect {
   /**
