@@ -76,3 +76,5 @@ A quarter of the kingdoms and empires (seeded per nation, `isElectiveMonarchy` i
 - **Long reigns end badly**: when a ruler who reigned 30 years or more dies, the nation gains 10 unrest and a `Long reign ends` entry is recorded.
 - **General's ambition**: a nation that wins three famous battles within 15 years gains 10 unrest and a `General's ambition` entry.
 - **Winter campaign**: on the first slow tick of each winter, land units standing on foreign soil lose 4% of their manpower, and the worst-hit nation (400 or more lost) is noted (`src/sim/winter-attrition.ts`).
+- **Treaty settlement**: the named treaty also lowers the pair's tension by 20 and leaves 10 grievance of revenge in the loser.
+- **Coin debasement**: a nation at war whose treasury has been empty for a year clips its coinage: +60 cash, +7 unrest, at most once every ten years (`src/sim/economic-cycles.ts`).

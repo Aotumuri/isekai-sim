@@ -57,3 +57,5 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 35 | **Long reigns end badly**: the death of a ruler after thirty years or more unsettles the realm. | done |
 | 36 | **General's ambition**: three famous victories within fifteen years make an army's favourite eye the throne (unrest). | done |
 | 37 | **Winter campaign**: land units camped on foreign soil lose 4% of their men each winter. | done |
+| 38 | **Coin debasement**: a war-time nation with an empty treasury clips its coinage for cash at the price of unrest. | done |
+| 39 | **Treaty settlement**: named treaties cool the pair's tension and leave revenge in the loser. | done |
