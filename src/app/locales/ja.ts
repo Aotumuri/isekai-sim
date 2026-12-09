@@ -952,6 +952,8 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   godBounty: "豊穣",
   godUnrest: "不満をあおる",
   godCalm: "民をなだめる",
+  godIncite: "戦争をけしかける",
+  godPeace: "戦争を終わらせる",
   godSmiteRuler: "統治者を討つ",
   ...COMMERCE_JA_MESSAGES,
 };

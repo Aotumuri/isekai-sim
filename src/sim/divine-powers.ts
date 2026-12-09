@@ -3,12 +3,16 @@ import { recordSimulationEvent } from "./simulation-settings";
 import { applyFamineDeaths, collectFoodDistricts } from "./food-supply";
 import { EARTHQUAKE_MORTALITY, EARTHQUAKE_REPAIR_COST, EPIDEMIC_MORTALITY, GOLDEN_AGE_CASH, GOLDEN_AGE_UNREST_RELIEF, getWeatherYear, LOCUST_STOCK_LOSS } from "./harvest-weather";
 import { isNationActive } from "./nation-active";
+import { getRelation } from "./diplomacy";
+import { startDiplomaticWar } from "./diplomatic-crises";
+import { concludePeace } from "./diplomatic-peace";
+import { getAdjacentNationPairs } from "./world-cache";
 import { installHeir } from "./rulers";
 import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
 /** Every power a god can use on a nation. */
-export const DIVINE_POWERS = ["plague", "earthquake", "locusts", "golden-age", "bounty", "unrest", "calm", "smite-ruler"] as const;
+export const DIVINE_POWERS = ["plague", "earthquake", "locusts", "golden-age", "bounty", "unrest", "calm", "smite-ruler", "incite-war", "peace"] as const;
 
 /** One divine power key. */
 export type DivinePower = (typeof DIVINE_POWERS)[number];
@@ -86,6 +90,27 @@ export function invokeDivinePower(world: WorldState, nationId: NationId, power: 
       shiftUnrest(world, nationId, -DIVINE_UNREST_SHIFT);
       note(`Divine peace in ${nationId}: a calm descends upon the people.`);
       return true;
+    case "incite-war": {
+      // The nation turns on the neighbor that likes it least.
+      const neighbors = getAdjacentNationPairs(world)
+        .map(([a, b]) => (a === nationId ? b : b === nationId ? a : null))
+        .filter((id): id is NationId => id !== null && canInvokeDivinePower(world, id))
+        .sort((x, y) => getRelation(world, nationId, x).opinion - getRelation(world, nationId, y).opinion);
+      for (const targetId of neighbors) {
+        if (startDiplomaticWar(world, nationId, targetId) || startDiplomaticWar(world, nationId, targetId, "trade-dispute")) {
+          note(`Divine war in ${nationId}: the gods whisper of vengeance and ${nationId} marches on ${targetId}.`);
+          return true;
+        }
+      }
+      return false;
+    }
+    case "peace": {
+      const wars = world.wars.filter((war) => war.nationAId === nationId || war.nationBId === nationId);
+      if (!wars.length) return false;
+      for (const war of wars) concludePeace(world, war.nationAId, war.nationBId, "divine intervention");
+      note(`Divine peace treaty in ${nationId}: the gods end every war the nation fights.`);
+      return true;
+    }
     case "smite-ruler": {
       const ruler = nation.ruler;
       if (!ruler) return false;

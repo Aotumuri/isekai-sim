@@ -951,6 +951,8 @@ export const EN_MESSAGES = {
   godBounty: "Bounty",
   godUnrest: "Stir unrest",
   godCalm: "Calm people",
+  godIncite: "Incite war",
+  godPeace: "End wars",
   godSmiteRuler: "Smite ruler",
   ...COMMERCE_EN_MESSAGES,
 } as const;

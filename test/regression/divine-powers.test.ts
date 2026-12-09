@@ -1,5 +1,6 @@
 // Verifies divine powers: effects on a nation, chronicle entries and that an untouched world is unaffected.
 import assert from "node:assert/strict";
+import { declareWar, findWar } from "../../src/sim/war-state";
 import test from "node:test";
 import { invokeDivinePower } from "../../src/sim/divine-powers";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
@@ -40,4 +41,12 @@ test("smiting a ruler installs a new one", () => {
 test("powers fail on unknown nations", () => {
   const { world } = scene();
   assert.equal(invokeDivinePower(world, "nobody" as never, "plague"), false);
+});
+
+test("peace ends the wars of a nation at war", () => {
+  const { world, nation } = scene();
+  const other = world.nations.find((item) => item.id !== nation.id)!;
+  declareWar(world.wars, nation.id, other.id, 0);
+  assert(invokeDivinePower(world, nation.id, "peace"));
+  assert.equal(findWar(world.wars, nation.id, other.id) ?? undefined, undefined);
 });

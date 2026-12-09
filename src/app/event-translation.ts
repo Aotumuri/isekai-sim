@@ -23,6 +23,8 @@ const status = (value: string) => ({ accepted: "受諾", declined: "拒否", rej
 
 /** Rules tried in order; the first match wins, so specific patterns come before generic ones. */
 export const EVENT_RULES: readonly EventRule[] = [
+  { sample: "Divine war in A: the gods whisper of vengeance and A marches on B.", pattern: /^Divine war in (.+?): the gods whisper of vengeance and (.+?) marches on (.+?)\.$/, ja: "$1に神の囁きが復讐を促し、$2が$3へ進軍した。" },
+  { sample: "Divine peace treaty in A: the gods end every war the nation fights.", pattern: /^Divine peace treaty in (.+?): the gods end every war the nation fights\.$/, ja: "$1の戦争を神がすべて終わらせた。" },
   { sample: "Divine plague in A: the gods send a sickness that takes 3% of the population.", pattern: /^Divine plague in (.+?): the gods send a sickness that takes (\d+)% of the population\.$/, ja: "$1に神罰の疫病が広がり、人口の$2%が失われた。" },
   { sample: "Divine earthquake in A: the ground splits, 2% of the population dies and repairs cost 60 cash.", pattern: /^Divine earthquake in (.+?): the ground splits, (\d+)% of the population dies and repairs cost (\d+) cash\.$/, ja: "$1を神の地震が襲い、人口の$2%が死に、復旧に$3の資金がかかった。" },
   { sample: "Divine locusts in A: a swarm devours 50% of the grain reserve.", pattern: /^Divine locusts in (.+?): a swarm devours (\d+)% of the grain reserve\.$/, ja: "$1にイナゴの群れが現れ、備蓄穀物の$2%を食い尽くした。" },
