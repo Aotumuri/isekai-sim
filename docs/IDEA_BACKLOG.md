@@ -28,7 +28,7 @@ Ideas for making the idle simulation more fun to watch and the sandbox richer. S
 | 18 | **Rivalry scoreboard**: a records row for the pair of nations with the most wars against each other. | done |
 | 19 | **Dynasties**: rulers of a monarchy share a house name; a dynasty's length is recorded. | done |
 | 20 | **Famous battles**: the bloodiest battle of a war is named after its district. | done |
-| 21 | **Treaty names**: major peace settlements get a name ("Treaty of A") that later grievances can cite. | idea |
+| 21 | **Treaty names**: major peace settlements get a name ("Treaty of A") that later grievances can cite. | done |
 | 22 | **Capital moves**: already present (`capitals.ts` evacuates the government to the safest city when a capital falls). | done |
 
 ## Round 3 (deeper dynamics that create emergent drama)
@@ -45,3 +45,12 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 28 | **Refugee bargains**: asylum offers trade influence for opinion between neighbors. | done |
 | 29 | **Free companies**: after a long war, disbanded armies turn to banditry in poor districts. | done |
 | 30 | **Trade-route wars**: a blockade of a trade hub triggers its partners to join the war. | done |
+
+## Round 5 (grounded political and historical drama)
+
+| # | Idea | Status |
+| --- | --- | --- |
+| 31 | **Victory and stab-in-the-back**: when a war of two years or more ends, the victor's unrest eases, the loser's rises, and the peace gets a named treaty. | done |
+| 32 | **Battle morale**: a famous battle heartens the side that bled less and unsettles the other at home. | done |
+| 33 | **Plague contagion**: epidemics cross borders into neighbours, more gently. | done |
+| 34 | **Hunger raids**: starving nations raid well-fed neighbours. | done |
