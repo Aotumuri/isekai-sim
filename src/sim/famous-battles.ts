@@ -23,7 +23,10 @@ export interface FamousBattle {
 }
 
 /** Combined manpower losses at which a battle is named, and most famous battles kept. */
-export const FAMOUS_BATTLE_LOSSES = 200;
+export const FAMOUS_BATTLE_LOSSES = 60;
+
+/** In-world days a pair's bloodiest famous battle stays the record a later battle must beat (ten years). */
+export const RECORD_WINDOW_DAYS = 365 * 10;
 export const MAX_FAMOUS_BATTLES = 30;
 
 /** Unrest the side that lost fewer soldiers sheds, and the other side gains, when a battle becomes famous. */
@@ -49,6 +52,11 @@ export function updateFamousBattles(world: WorldState): void {
     const losses = battle.attackerManpowerLoss + battle.defenderManpowerLoss;
     const key = `${battle.mesoId}:${battle.startedAtFastTick}`;
     if (losses < FAMOUS_BATTLE_LOSSES || list.some((item) => item.key === key)) continue;
+    // A battle is famous when it is the bloodiest the same two nations have fought lately.
+    const pairKey = [battle.attackerNationId, battle.defenderNationId].sort().join("|");
+    const record = list.filter((item) => [item.attackerId, item.defenderId].sort().join("|") === pairKey &&
+      fastTicksToDays(world.time.fastTick - item.fastTick) <= RECORD_WINDOW_DAYS).reduce((best, item) => Math.max(best, item.losses), 0);
+    if (losses <= record) continue;
     const name = createPlaceName(world, battle.mesoId);
     list.push({ key, name, mesoId: battle.mesoId, attackerId: battle.attackerNationId, defenderId: battle.defenderNationId,
       losses: Math.round(losses), fastTick: world.time.fastTick });

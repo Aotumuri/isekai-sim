@@ -34,7 +34,7 @@ test("the side that bled less is heartened and the other side unsettled", () => 
   const world = createSeededWorld({ quick: true });
   world.settings = createSimulationSettings({ politicalTurbulenceEnabled: true });
   const battle = makeBattle(world, FAMOUS_BATTLE_LOSSES + 100);
-  battle.attackerManpowerLoss = 100;
+  battle.attackerManpowerLoss = 20;
   battle.defenderManpowerLoss = FAMOUS_BATTLE_LOSSES;
   getDomesticUnrest(world, battle.attackerNationId).pressure = 20;
   getDomesticUnrest(world, battle.defenderNationId).pressure = 20;
@@ -55,7 +55,7 @@ test("a nation that wins several famous battles in a row sees its general grow a
     const battle = makeBattle(world, FAMOUS_BATTLE_LOSSES + 100);
     battle.startedAtFastTick = 5 + i;
     battle.attackerManpowerLoss = 50;
-    battle.defenderManpowerLoss = FAMOUS_BATTLE_LOSSES;
+    battle.defenderManpowerLoss = FAMOUS_BATTLE_LOSSES + i * 100;
     world.battles = [battle];
     updateFamousBattles(world);
   }
@@ -70,4 +70,20 @@ test("a famous battle's map marker fades over twenty-five years", () => {
   assert.equal(getFamousBattleAge(world, battle), 0);
   world.time.fastTick += BATTLE_MARKER_DAYS * 2;
   assert.equal(getFamousBattleAge(world, battle), 1);
+});
+
+test("a later battle between the same nations is famous only if bloodier than the recent record", () => {
+  const world = createSeededWorld({ quick: true });
+  world.battles = [makeBattle(world, FAMOUS_BATTLE_LOSSES + 100)];
+  updateFamousBattles(world);
+  const smaller = makeBattle(world, FAMOUS_BATTLE_LOSSES + 50);
+  smaller.startedAtFastTick = 99;
+  world.battles = [smaller];
+  updateFamousBattles(world);
+  assert.equal(world.famousBattles!.length, 1);
+  const bloodier = makeBattle(world, FAMOUS_BATTLE_LOSSES + 500);
+  bloodier.startedAtFastTick = 120;
+  world.battles = [bloodier];
+  updateFamousBattles(world);
+  assert.equal(world.famousBattles!.length, 2);
 });
