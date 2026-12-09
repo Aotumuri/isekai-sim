@@ -1,6 +1,7 @@
 // Draws colony and unclaimed-land names, expeditions at sea and pirate havens on a dedicated map layer.
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
 import { getVisibleEpidemics, getVisibleFlows } from "../../sim/outbreaks";
+import { getFamousBattleAge } from "../../sim/famous-battles";
 import { getRuinAge, getRuins } from "../../sim/ruins";
 import { getDistrictWeather } from "../../sim/district-weather";
 import { getColonies } from "../../sim/colonies";
@@ -155,6 +156,19 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState): void {
     graphics.lineTo(to.x - ux * 8 - uy * 4, to.y - uy * 8 + ux * 4);
     graphics.moveTo(to.x, to.y);
     graphics.lineTo(to.x - ux * 8 + uy * 4, to.y - uy * 8 - ux * 4);
+  }
+  // Famous battles: crossed swords that fade over twenty-five years.
+  for (const battle of world.famousBattles ?? []) {
+    const center = regions.get(battle.mesoId)?.center;
+    const age = getFamousBattleAge(world, battle);
+    if (!center || age >= 1) continue;
+    graphics.lineStyle(2.5, 0xffd35a, 0.9 * (1 - age));
+    graphics.moveTo(center.x - 8, center.y - 8);
+    graphics.lineTo(center.x + 8, center.y + 8);
+    graphics.moveTo(center.x + 8, center.y - 8);
+    graphics.lineTo(center.x - 8, center.y + 8);
+    graphics.lineStyle(1.5, 0xd8342b, 0.9 * (1 - age));
+    graphics.drawCircle(center.x, center.y, 11);
   }
   // Ruins: three broken pillars that fade as the memory of the nation does.
   for (const ruin of getRuins(world)) {

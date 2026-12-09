@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createUnitForType } from "../../src/sim/create-units";
 import { createUnitId } from "../../src/sim/unit";
-import { ROUT_DESERTION, AMBITION_VICTORIES, BATTLE_MORALE_SWING, FAMOUS_BATTLE_LOSSES, updateFamousBattles } from "../../src/sim/famous-battles";
+import { BATTLE_MARKER_DAYS, getFamousBattleAge, ROUT_DESERTION, AMBITION_VICTORIES, BATTLE_MORALE_SWING, FAMOUS_BATTLE_LOSSES, updateFamousBattles } from "../../src/sim/famous-battles";
 import { createBattleId, type BattleState } from "../../src/sim/battles";
 import { getDomesticUnrest } from "../../src/sim/domestic-unrest";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
@@ -60,4 +60,14 @@ test("a nation that wins several famous battles in a row sees its general grow a
     updateFamousBattles(world);
   }
   assert.equal(world.events!.filter((event) => event.message.startsWith("General's ambition")).length, 1);
+});
+
+test("a famous battle's map marker fades over twenty-five years", () => {
+  const world = createSeededWorld({ quick: true });
+  world.battles = [makeBattle(world, FAMOUS_BATTLE_LOSSES + 100)];
+  updateFamousBattles(world);
+  const battle = world.famousBattles![0]!;
+  assert.equal(getFamousBattleAge(world, battle), 0);
+  world.time.fastTick += BATTLE_MARKER_DAYS * 2;
+  assert.equal(getFamousBattleAge(world, battle), 1);
 });

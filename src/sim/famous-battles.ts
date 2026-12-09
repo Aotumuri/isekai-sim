@@ -80,3 +80,17 @@ export function updateFamousBattles(world: WorldState): void {
       message: `Battle of ${name}: ${getNationName(world, battle.attackerNationId)} and ${getNationName(world, battle.defenderNationId)} lose ${Math.round(losses)} soldiers in a single clash.` });
   }
 }
+
+/** In-world days a famous battle stays marked on the map (twenty-five years). */
+export const BATTLE_MARKER_DAYS = 365 * 25;
+
+/**
+ * Returns how faded a famous battle's map marker is.
+ *
+ * @param world World to read.
+ * @param battle Battle to look at.
+ * @returns 0 for a new battle up to 1 when the marker has faded away.
+ */
+export function getFamousBattleAge(world: WorldState, battle: FamousBattle): number {
+  return Math.min(1, Math.max(0, fastTicksToDays(world.time.fastTick - battle.fastTick) / BATTLE_MARKER_DAYS));
+}
