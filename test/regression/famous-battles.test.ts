@@ -1,7 +1,7 @@
 // Verifies famous battles: a bloody clash is named once after its district and remembered.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BATTLE_MORALE_SWING, FAMOUS_BATTLE_LOSSES, updateFamousBattles } from "../../src/sim/famous-battles";
+import { AMBITION_VICTORIES, BATTLE_MORALE_SWING, FAMOUS_BATTLE_LOSSES, updateFamousBattles } from "../../src/sim/famous-battles";
 import { createBattleId, type BattleState } from "../../src/sim/battles";
 import { getDomesticUnrest } from "../../src/sim/domestic-unrest";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
@@ -40,4 +40,18 @@ test("the side that bled less is heartened and the other side unsettled", () => 
   updateFamousBattles(world);
   assert.equal(getDomesticUnrest(world, battle.attackerNationId).pressure, 20 - BATTLE_MORALE_SWING);
   assert.equal(getDomesticUnrest(world, battle.defenderNationId).pressure, 20 + BATTLE_MORALE_SWING);
+});
+
+test("a nation that wins several famous battles in a row sees its general grow ambitious", () => {
+  const world = createSeededWorld({ quick: true });
+  world.settings = createSimulationSettings({ politicalTurbulenceEnabled: true });
+  for (let i = 0; i < AMBITION_VICTORIES; i++) {
+    const battle = makeBattle(world, FAMOUS_BATTLE_LOSSES + 100);
+    battle.startedAtFastTick = 5 + i;
+    battle.attackerManpowerLoss = 50;
+    battle.defenderManpowerLoss = FAMOUS_BATTLE_LOSSES;
+    world.battles = [battle];
+    updateFamousBattles(world);
+  }
+  assert.equal(world.events!.filter((event) => event.message.startsWith("General's ambition")).length, 1);
 });

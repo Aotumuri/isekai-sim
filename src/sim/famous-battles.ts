@@ -3,6 +3,7 @@ import { createPlaceName } from "./commerce-state";
 import { getNationName } from "./nation-identity";
 import { getDomesticUnrest } from "./domestic-unrest";
 import { hasPoliticalTurbulence, recordSimulationEvent } from "./simulation-settings";
+import { fastTicksToDays } from "./time";
 import type { MesoRegionId } from "../worldgen/meso-region";
 import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
@@ -14,6 +15,8 @@ export interface FamousBattle {
   mesoId: MesoRegionId;
   attackerId: NationId;
   defenderId: NationId;
+  /** Side that lost fewer soldiers, when the sides lost different amounts. */
+  victorId?: NationId;
   /** Combined manpower lost on both sides when the battle was named. */
   losses: number;
   fastTick: number;
@@ -25,6 +28,11 @@ export const MAX_FAMOUS_BATTLES = 30;
 
 /** Unrest the side that lost fewer soldiers sheds, and the other side gains, when a battle becomes famous. */
 export const BATTLE_MORALE_SWING = 4;
+
+/** Victories within the window (in-world days) that make an army's favourite eye the throne, and the unrest this adds. */
+export const AMBITION_VICTORIES = 3;
+export const AMBITION_WINDOW_DAYS = 365 * 15;
+export const AMBITION_UNREST = 10;
 
 /**
  * Names battles whose losses passed the threshold; each battle is named once.
@@ -42,12 +50,27 @@ export function updateFamousBattles(world: WorldState): void {
     list.push({ key, name, mesoId: battle.mesoId, attackerId: battle.attackerNationId, defenderId: battle.defenderNationId,
       losses: Math.round(losses), fastTick: world.time.fastTick });
     if (list.length > MAX_FAMOUS_BATTLES) list.shift();
-    if (hasPoliticalTurbulence(world) && battle.attackerManpowerLoss !== battle.defenderManpowerLoss) {
-      const [victor, loser] = battle.attackerManpowerLoss < battle.defenderManpowerLoss
-        ? [battle.attackerNationId, battle.defenderNationId] : [battle.defenderNationId, battle.attackerNationId];
+    if (battle.attackerManpowerLoss !== battle.defenderManpowerLoss) {
+      const victor = battle.attackerManpowerLoss < battle.defenderManpowerLoss ? battle.attackerNationId : battle.defenderNationId;
+      list[list.length - 1]!.victorId = victor;
+    }
+    if (hasPoliticalTurbulence(world) && list[list.length - 1]!.victorId) {
+      const victor = list[list.length - 1]!.victorId!;
+      const loser = victor === battle.attackerNationId ? battle.defenderNationId : battle.attackerNationId;
       const victorUnrest = getDomesticUnrest(world, victor), loserUnrest = getDomesticUnrest(world, loser);
       victorUnrest.pressure = Math.max(0, victorUnrest.pressure - BATTLE_MORALE_SWING);
       loserUnrest.pressure = Math.min(100, loserUnrest.pressure + BATTLE_MORALE_SWING);
+    }
+    const newest = list[list.length - 1]!;
+    if (hasPoliticalTurbulence(world) && newest.victorId) {
+      const victories = list.filter((item) => item.victorId === newest.victorId &&
+        fastTicksToDays(world.time.fastTick - item.fastTick) <= AMBITION_WINDOW_DAYS).length;
+      if (victories === AMBITION_VICTORIES) {
+        const unrest = getDomesticUnrest(world, newest.victorId);
+        unrest.pressure = Math.min(100, unrest.pressure + AMBITION_UNREST);
+        recordSimulationEvent(world, { category: "politics", nationIds: [newest.victorId],
+          message: `General's ambition in ${getNationName(world, newest.victorId)}: after ${victories} famous victories the army's favourite eyes the throne.` });
+      }
     }
     recordSimulationEvent(world, { category: "military", nationIds: [battle.attackerNationId, battle.defenderNationId],
       message: `Battle of ${name}: ${getNationName(world, battle.attackerNationId)} and ${getNationName(world, battle.defenderNationId)} lose ${Math.round(losses)} soldiers in a single clash.` });

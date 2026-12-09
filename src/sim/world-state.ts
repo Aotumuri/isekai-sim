@@ -78,6 +78,8 @@ export interface WorldState {
   districtWeather?: Map<MesoRegionId, import("./district-weather").DistrictWeather>;
   /** Ruins of vanished nations' capitals. */
   ruins?: import("./ruins").Ruin[];
+  /** In-world year winter attrition last ran. */
+  winterAttritionYear?: number;
   /** Wars watched by the aftermath system, by war id. */
   watchedWars?: Map<string, import("./war-aftermath").WatchedWar>;
   /** Epidemics already considered for cross-border spread, as "nation:tick". */
