@@ -120,6 +120,8 @@ export interface WorldState {
   /** The most recent coalition against an overwhelming power. */
   lastCoalition?: { hegemonId: import("../worldgen/nation").NationId; year: number };
   /** Hidden pacts between nations that have not yet been revealed. */
+  /** Holy orders founded by nations with a state faith. */
+  holyOrders?: import("./holy-orders").HolyOrder[];
   /** Tributary relationships between powers and weak neighbours. */
   tributes?: import("./tribute").Tribute[];
   secretPacts?: import("./secret-pacts").SecretPact[];
