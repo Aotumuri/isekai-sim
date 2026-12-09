@@ -35,7 +35,7 @@ Towns trade on their own too: every year each city, port (x1.5) and capital (x1.
 
 ## Trade disputes
 
-Tolls and blockades raise grievance. A trader whose grievance reaches 25 embargoes the offender (`trade-embargo`, lifted after four years or when tempers cool). If grievance stays at 40 or more with tension at 45 or more, a strong enough trader may start a war with the cause `trade-dispute` ("over tolls and blockades").
+Tolls and blockades raise grievance. A trader whose grievance reaches 25 embargoes the offender (`trade-embargo`, lifted after four years or when tempers cool). If grievance stays at 40 or more with tension at 45 or more, a strong enough trader may start a war with the cause `trade-dispute` ("over tolls and blockades"). When one starts, every other nation that pays tolls to the same offender with grievance of 25 or more has a 50% chance to join the war against it (`joinTradeWar`).
 
 ## Economic cycles
 

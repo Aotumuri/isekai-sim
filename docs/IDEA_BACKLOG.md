@@ -44,4 +44,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 27 | **Imperial overstretch**: a hegemon's unrest grows with its size and number of fronts. | done |
 | 28 | **Refugee bargains**: asylum offers trade influence for opinion between neighbors. | idea |
 | 29 | **Free companies**: after a long war, disbanded armies turn to banditry in poor districts. | idea |
-| 30 | **Trade-route wars**: a blockade of a trade hub triggers its partners to join the war. | idea |
+| 30 | **Trade-route wars**: a blockade of a trade hub triggers its partners to join the war. | done |
