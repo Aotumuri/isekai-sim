@@ -78,3 +78,4 @@ A quarter of the kingdoms and empires (seeded per nation, `isElectiveMonarchy` i
 - **Winter campaign**: on the first slow tick of each winter, land units standing on foreign soil lose 4% of their manpower, and the worst-hit nation (400 or more lost) is noted (`src/sim/winter-attrition.ts`).
 - **Treaty settlement**: the named treaty also lowers the pair's tension by 20 and leaves 10 grievance of revenge in the loser.
 - **Coin debasement**: a nation at war whose treasury has been empty for a year clips its coinage: +60 cash, +7 unrest, at most once every ten years (`src/sim/economic-cycles.ts`).
+- **Great fire**: each year every nation has a 0.8% chance that its capital burns, losing 10% of its people and 15% of its treasury (`src/sim/great-fires.ts`).
