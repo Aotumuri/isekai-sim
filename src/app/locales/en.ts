@@ -2,11 +2,13 @@
 import { FRONTIER_EN_MESSAGES } from "./frontier-en";
 import { SPECTATOR_EN } from "./spectator-en";
 import { COMMERCE_EN_MESSAGES } from "./commerce-en";
+import { POSSESSION_EN_MESSAGES } from "./possession-en";
 
 /** English message table. */
 export const EN_MESSAGES = {
   ...FRONTIER_EN_MESSAGES,
   ...SPECTATOR_EN,
+  ...POSSESSION_EN_MESSAGES,
   chronicleTitle: "World Chronicle",
   autoFollow: " Auto-follow headlines",
   autoPace: " Auto-pace (slow for news, speed through quiet)",

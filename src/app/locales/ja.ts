@@ -3,11 +3,13 @@ import { COMMERCE_JA_MESSAGES } from "./commerce-ja";
 import type { MessageKey } from "./en";
 import { FRONTIER_JA_MESSAGES } from "./frontier-ja";
 import { SPECTATOR_JA } from "./spectator-ja";
+import { POSSESSION_JA_MESSAGES } from "./possession-ja";
 
 /** Japanese message table. */
 export const JA_MESSAGES: Record<MessageKey, string> = {
   ...FRONTIER_JA_MESSAGES,
   ...SPECTATOR_JA,
+  ...POSSESSION_JA_MESSAGES,
   chronicleTitle: "世界年代記",
   autoFollow: " 見出しを自動追従",
   autoPace: " 自動ペース調整（見出しで減速、静かなら加速）",

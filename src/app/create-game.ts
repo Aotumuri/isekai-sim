@@ -1,7 +1,7 @@
 import { getWorldTechEra } from "../sim/tech-era";
 import type { MesoRegionId } from "../worldgen/meso-region";
 import { attachDivineControls } from "./divine-controls";
-import { attachPlayerControls } from "./player-controls";
+import { attachPossessionDeck } from "./possession-deck";
 import { attachMapControls } from "./map-controls";
 import { getUnitDisplayMode } from "./unit-display";
 import { attachPlayerMap } from "../render/player-map";
@@ -56,7 +56,7 @@ const CALM_UNIT_SCALE = 0.7;
 /** Most capture pings started by one territory change. */
 const MAX_CAPTURE_PINGS = 12;
 /** Nation possession is hidden until the redesigned command UI is ready. */
-const NATION_PLAY_ENABLED = false;
+const NATION_PLAY_ENABLED = true;
 
 export function createGame(root: HTMLElement, setup: { world?: WorldState; paused?: boolean; preset?: WorldMapPreset; onWorldReady?: (world: WorldState) => void } = {}): void {
   const config = setup.world
@@ -152,7 +152,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const topBar = attachTopBar(root, clock, societyPanel.toggle);
   const societyDrawer = root.querySelector<HTMLElement>("#society-panel");
   if (societyDrawer) bindDrawerState(societyDrawer);
-  const rightDocks = (): HTMLElement[] => [...root.querySelectorAll<HTMLElement>(".map-controls, .chronicle-panel, .chronicle-toast")];
+  const rightDocks = (): HTMLElement[] => [...root.querySelectorAll<HTMLElement>(".map-controls:not(.possession-deck), .chronicle-panel, .chronicle-toast")];
   const frontDebugOverlay = attachFrontDebugOverlay(renderer, world);
   attachImmersiveMode(topBar.element, renderer);
   const cinema = attachCinemaMode(topBar.element, root, renderer, world, updateChronicle.chronicle, Math.min(0.5, overviewScale ?? 0.5), clock);
@@ -164,7 +164,7 @@ export function createGame(root: HTMLElement, setup: { world?: WorldState; pause
   const mapControls = attachMapControls(root, renderer, world, frontDebugOverlay, societyPanel,
     (id) => { selectedDistrict = id; divine?.clickDistrict(id); }, () => redrawUnits(clock.accumulatorMs, false));
   const updatePlayerControls = NATION_PLAY_ENABLED
-    ? attachPlayerControls(root, world, () => selectedDistrict, societyPanel.setEmbedded, societyPanel.openNegotiations)
+    ? attachPossessionDeck(root, world, () => selectedDistrict, societyPanel.setEmbedded, societyPanel.openNegotiations)
     : undefined;
   divine = attachDivineControls(root, world, (center, tool) => capitalFall.trigger(center, performance.now(), { ...CAPTURE_STYLE, maxRadius: 60, durationMs: 2400, rings: 2, color: TOOL_COLORS[tool] ?? 0xffffff }), focusNation);
   playerMap.update();
