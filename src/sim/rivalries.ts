@@ -32,11 +32,11 @@ export const RIVALRY_WARS = 2;
 export const RIVALRY_WINDOW_YEARS = 40;
 
 /** Grievance and tension that turn even a single war into a feud. */
-export const RIVALRY_GRIEVANCE = 20;
-export const RIVALRY_TENSION = 30;
+export const RIVALRY_GRIEVANCE = 35;
+export const RIVALRY_TENSION = 50;
 
 /** Most simultaneous rivalries in the world. */
-export const MAX_RIVALRIES = 5;
+export const MAX_RIVALRIES = 3;
 
 /** Years of peace after which a feud fades. */
 export const RIVALRY_FADE_YEARS = 25;
