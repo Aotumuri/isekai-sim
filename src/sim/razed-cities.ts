@@ -9,7 +9,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
 /** Chance (percent) that a conquered non-capital city is burned to the ground. */
-export const RAZE_PERCENT = 20;
+export const RAZE_PERCENT = 35;
 
 /**
  * Razes some of the cities a victor took in a peace settlement.

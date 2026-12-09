@@ -89,5 +89,5 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | --- | --- | --- |
 | 58 | **Boomtowns**: a gold rush or golden age founds a new city in an empty district of the nation (a golden ring marks it for a year). | done |
 | 59 | **Ghost towns**: an epidemic may empty a non-capital city, which loses its city marker. | done |
-| 60 | **Razed cities**: when a peace settlement hands districts to the victor, each ceded non-capital city has a 20% chance of being burned to the ground (it becomes an empty district with a fire mark). | done |
+| 60 | **Razed cities**: when a peace settlement hands districts to the victor, each ceded non-capital city has a 35% chance of being burned to the ground (it becomes an empty district with a fire mark). | done |
 | 61 | **Alliance lines**: a thin green line with end dots joins the capitals of allied nations (toggleable overlay, legend row). | done |
