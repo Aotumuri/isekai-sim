@@ -39,6 +39,7 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Asylum: A shelters about 40 refugees fleeing B, which resents it.", pattern: /^Asylum: (.+?) shelters about (\d+) refugees fleeing (.+?), which resents it\.$/, ja: "$1が$3から逃れた約$2人の難民を受け入れた。$3はこれを快く思っていない。" },
   { sample: "Battle of Korvel: A and B lose 1500 soldiers in a single clash.", pattern: /^Battle of (.+?): (.+?) and (.+?) lose (\d+) soldiers in a single clash\.$/, ja: "$1の戦い：$2と$3は一度の衝突で$4人の兵を失った。" },
   { sample: "Hunger raids: starving A plunders the granaries of B.", pattern: /^Hunger raids: starving (.+?) plunders the granaries of (.+?)\.$/, ja: "飢えた$1が$2の穀倉を襲った。" },
+  { sample: "Plague spreads: the sickness of A crosses the border into B.", pattern: /^Plague spreads: the sickness of (.+?) crosses the border into (.+?)\.$/, ja: "$1の疫病が国境を越えて$2に広がった。" },
   { sample: "Prophecy in A: seers foretell a rise to greatness within 8 years.", pattern: /^Prophecy in (.+?): seers foretell a rise to greatness within (\d+) years\.$/, ja: "$1に予言が下った：$2年以内に大いなる繁栄が訪れるという。" },
   { sample: "Prophecy in A: seers foretell ruin within 8 years.", pattern: /^Prophecy in (.+?): seers foretell ruin within (\d+) years\.$/, ja: "$1に予言が下った：$2年以内に破滅が訪れるという。" },
   { sample: "Prophecy fulfilled in A: the seers' words of rise came true after 8 years.", pattern: /^Prophecy fulfilled in (.+?): the seers' words of (rise|ruin) came true after (\d+) years\.$/, ja: "$1の予言（$2）が$3年を経て現実となった。", map: { 2: (v) => (v === "rise" ? "繁栄" : "破滅") } },
