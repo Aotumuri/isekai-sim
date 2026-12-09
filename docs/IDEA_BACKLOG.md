@@ -27,7 +27,7 @@ Ideas for making the idle simulation more fun to watch and the sandbox richer. S
 | 17 | **Named wars**: each war gets a name used in the chronicle and war panel. | done |
 | 18 | **Rivalry scoreboard**: a records row for the pair of nations with the most wars against each other. | done |
 | 19 | **Dynasties**: rulers of a monarchy share a house name; a dynasty's length is recorded. | done |
-| 20 | **Famous battles**: the bloodiest battle of a war is named after its district. | idea |
+| 20 | **Famous battles**: the bloodiest battle of a war is named after its district. | done |
 | 21 | **Treaty names**: major peace settlements get a name ("Treaty of A") that later grievances can cite. | idea |
 | 22 | **Capital moves**: already present (`capitals.ts` evacuates the government to the safest city when a capital falls). | done |
 
