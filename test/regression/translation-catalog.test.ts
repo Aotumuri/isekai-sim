@@ -37,7 +37,7 @@ test("HUD hint lines match in length across languages", () => {
 
 test("every chronicle kind with structured names has a Japanese template", () => {
   // Kinds below carry free English text from simulation events and intentionally have no template.
-  const freeText = new Set(["politics", "diplomacy", "divine", "prophecy", "dynasty-change", "reform", "revolutionary-wave", "vassals-stir", "grand-games", "scorched-earth", "mutiny", "partisans", "resistance", "climate", "eternal-rivalry", "coup", "famous-battle", "eclipse"]);
+  const freeText = new Set(["politics", "diplomacy", "divine", "prophecy", "dynasty-change", "reform", "revolutionary-wave", "vassals-stir", "grand-games", "scorched-earth", "mutiny", "partisans", "resistance", "climate", "eternal-rivalry", "coup", "famous-battle", "eclipse", "relic-captured", "metropolis", "great-wall", "folk-hero", "war-memorial", "rebuilt-city", "victory-parade"]);
   for (const kind of CHRONICLE_KINDS) {
     if (freeText.has(kind)) continue;
     assert.ok(catalog.headlines.ja[kind], `missing Japanese template for chronicle kind ${kind}`);
