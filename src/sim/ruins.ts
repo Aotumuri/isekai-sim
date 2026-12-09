@@ -49,3 +49,20 @@ export function getRuinAge(world: WorldState, ruin: Ruin): number {
 export function getRuins(world: WorldState): readonly Ruin[] {
   return (world.ruins ?? []).filter((ruin) => getRuinAge(world, ruin) <= 1);
 }
+
+/** Most former capitals remembered on the map. */
+export const MAX_OLD_CAPITALS = 60;
+
+/**
+ * Remembers a district that has stopped being a capital, so the map can show a nation's capital trail.
+ *
+ * @param world World to update.
+ * @param districtId The former capital.
+ * @param nationId The nation it served.
+ */
+export function recordOldCapital(world: WorldState, districtId: MesoRegionId, nationId: NationId): void {
+  const list = world.oldCapitals ??= [];
+  if (list.some((item) => item.districtId === districtId && item.nationId === nationId)) return;
+  list.push({ districtId, nationId, tick: world.time.fastTick });
+  if (list.length > MAX_OLD_CAPITALS) list.shift();
+}

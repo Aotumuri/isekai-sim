@@ -15,6 +15,9 @@ import type { NationId } from "../../worldgen/nation";
 import type { WorldState } from "../../sim/world-state";
 
 const WILD_NAME = 0xe3ead2;
+
+/** Trade volume between two nations above which a golden route line joins their capitals. */
+const TRADE_ROUTE_MIN_VOLUME = 40;
 const PIRATE_RED = 0xd8342b;
 const OUTLINE = 0x000000;
 
@@ -156,6 +159,29 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState): void {
     graphics.lineTo(to.x - ux * 8 - uy * 4, to.y - uy * 8 + ux * 4);
     graphics.moveTo(to.x, to.y);
     graphics.lineTo(to.x - ux * 8 + uy * 4, to.y - uy * 8 - ux * 4);
+  }
+  // Trade routes: faint golden lines between the capitals of nations that trade heavily.
+  const capitals = new Map(world.nations.map((nation) => [nation.id, regions.get(nation.capitalMesoId)?.center]));
+  for (const [key, volume] of world.commerce?.partnerVolume ?? []) {
+    if (volume < TRADE_ROUTE_MIN_VOLUME) continue;
+    const [a, b] = key.split("|") as [NationId, NationId];
+    const from = capitals.get(a), to = capitals.get(b);
+    if (!from || !to) continue;
+    graphics.lineStyle(Math.min(5, 1 + Math.log10(volume / TRADE_ROUTE_MIN_VOLUME) * 2.5), 0xffd35a, 0.5);
+    graphics.moveTo(from.x, from.y);
+    graphics.lineTo(to.x, to.y);
+  }
+  // Old capitals: a hollow ghost star where a seat of government used to be.
+  for (const old of world.oldCapitals ?? []) {
+    const center = regions.get(old.districtId)?.center;
+    if (!center) continue;
+    graphics.lineStyle(2, 0xffffff, 0.9);
+    for (let point = 0; point < 10; point += 1) {
+      const radius = point % 2 === 0 ? 12 : 5, angle = -Math.PI / 2 + point * Math.PI / 5;
+      const x = center.x + Math.cos(angle) * radius, y = center.y + Math.sin(angle) * radius;
+      if (point === 0) graphics.moveTo(x, y); else graphics.lineTo(x, y);
+    }
+    graphics.closePath();
   }
   // Fires glow orange over a capital; raids are red arrows from the hungry capital to its victim.
   for (const { mark, age } of getVisibleMarks(world)) {

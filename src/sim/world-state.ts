@@ -80,6 +80,8 @@ export interface WorldState {
   ruins?: import("./ruins").Ruin[];
   /** Bread-riot bookkeeping: hungry years in a row and the year of the last riot, per nation. */
   breadRiots?: { lastYear: number; hungryYears: Map<string, number>; lastRiotYear: Map<string, number> };
+  /** Districts that used to hold a nation's capital, oldest first. */
+  oldCapitals?: { districtId: import("../worldgen/meso-region").MesoRegionId; nationId: import("../worldgen/nation").NationId; tick: number }[];
   /** Short-lived fire and raid marks drawn on the map. */
   eventMarks?: import("./outbreaks").EventMark[];
   /** In-world year free cities last ran. */

@@ -35,4 +35,5 @@ test("an exposed capital moves to a safe interior city and the buildings follow"
   assert.equal(meso.get(setup.exposed as never)!.building, "city");
   assert(world.buildingVersion > versionBefore);
   assert((world.events ?? []).some((event) => event.message.startsWith("Capital moved:")));
+  assert((world.oldCapitals ?? []).some((old) => old.districtId === (setup!.exposed as never) && old.nationId === nation.id), "the old capital joins the trail");
 });

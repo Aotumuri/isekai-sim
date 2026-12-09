@@ -1,4 +1,5 @@
 // A nation whose capital sits on an exposed frontier sometimes moves its seat of government to a safer inland city, and the map follows.
+import { recordOldCapital } from "./ruins";
 import { getMesoById, getOwnerByMesoId } from "./world-cache";
 import { createPlaceName } from "./commerce-state";
 import { getWeatherYear } from "./harvest-weather";
@@ -52,6 +53,7 @@ export function updateCapitalMoves(world: WorldState): void {
       if (candidateExposure < bestExposure || (candidateExposure === bestExposure && distance < bestDistance)) { best = meso; bestExposure = candidateExposure; bestDistance = distance; }
     }
     if (!best || exposure - bestExposure < REQUIRED_EXPOSURE_GAP) continue;
+    recordOldCapital(world, capital.id, nation.id);
     capital.building = "city";
     best.building = "capital";
     nation.capitalMesoId = best.id;
