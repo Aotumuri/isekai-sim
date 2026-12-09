@@ -73,3 +73,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 46 | **Autumn storms**: gales drown 5% of every navy's crews each autumn. | done |
 | 47 | **Capital moves**: a nation with an exposed frontier capital sometimes shifts its seat of government to a safer inland city, and the capital icon moves on the map. | done |
 | 48 | **Free cities**: a busy trade port in a restless nation declares independence as a new city-state. | done |
+| 49 | **Battle markers**: famous battles appear on the map as crossed swords that fade over twenty-five years. | done |

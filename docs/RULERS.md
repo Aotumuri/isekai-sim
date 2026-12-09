@@ -85,3 +85,4 @@ A quarter of the kingdoms and empires (seeded per nation, `isElectiveMonarchy` i
 - **Camp fever**: each year a nation fighting two or more wars has a 4% chance of an epidemic at half the normal mortality (`updateWarTyphus` in `src/sim/contagion.ts`).
 - **Autumn storms**: at the start of every autumn, naval units lose 5% of their manpower; the worst-hit navy (150 or more lost) is noted (`src/sim/winter-attrition.ts`).
 - **Capital moves**: each year a nation holding 6 or more districts whose capital borders two or more foreign districts has a 5% chance to move the capital to its safest own city (at least 2 fewer foreign neighbours); the old capital becomes an ordinary city and a `Capital moved` entry is recorded (`src/sim/capital-moves.ts`).
+- **Battle markers**: each famous battle is drawn on the map as crossed golden swords in a red ring, fading over 25 years (`getFamousBattleAge`, drawn by `src/render/draw/frontier-markers.ts`).
