@@ -316,7 +316,7 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
     for (const road of world.royalRoads ?? []) {
       const from = regions.get(road.fromId)?.center, to = regions.get(road.toId)?.center;
       if (!from || !to) continue;
-      graphics.lineStyle(1.5 * boost, 0xc9a66b, 0.8);
+      graphics.lineStyle(2.5 * boost, 0xd9a24a, 0.95);
       graphics.moveTo(from.x, from.y); graphics.lineTo(to.x, to.y);
     }
   }
