@@ -366,7 +366,7 @@ test("chronicle announces a technological edge once per war", () => {
   observeChronicle(world, chronicle);
   const edges = () => chronicle.entries.filter((entry) => entry.kind === "tech-edge");
   assert.equal(edges().length, 0);
-  getResearchPortfolio(world, a!.id).levels.firepower = 7;
+  getResearchPortfolio(world, a!.id).levels.firepower = 12;
   observeChronicle(world, chronicle);
   observeChronicle(world, chronicle);
   assert.equal(edges().length, 1);

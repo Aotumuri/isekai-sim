@@ -127,7 +127,7 @@ export const RESEARCH_MILESTONE_STEP = 10;
 export const BRANCH_FIRST_STEP = 3;
 
 /** Research level lead a warring nation needs over its enemy before its technology is said to tip the war. */
-export const TECH_EDGE_MIN_LEAD = 5;
+export const TECH_EDGE_MIN_LEAD = 10;
 
 /** English phrases that explain why a war began, keyed by the recorded cause. */
 export const WAR_CAUSE_PHRASES: Readonly<Partial<Record<NonNullable<WarState["cause"]>, string>>> = {

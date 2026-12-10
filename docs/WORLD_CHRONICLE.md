@@ -88,7 +88,7 @@ The first nation to reach each third level (3, 6, 9, ...) of any research branch
 
 ## Technological edge in war
 
-Once per war, when one side's total research level leads the other's by at least 5, the chronicle adds a `tech-edge` headline naming the advantaged nation and its enemy.
+Once per war, when one side's total research level leads the other's by at least 10, the chronicle adds a `tech-edge` headline naming the advantaged nation and its enemy.
 
 ## War causes
 
