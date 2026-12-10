@@ -112,6 +112,7 @@ import { updateInternationalTrade } from "./international-trade";
 import { updateEquipmentRefits } from "./equipment-development";
 import { updateResearch } from "./research";
 import { updateDiplomaticPeace } from "./diplomatic-peace";
+import { updatePlayerFronts } from "./player-fronts";
 import { updateDiplomaticCrises } from "./diplomatic-crises";
 import { updateDiplomaticRelations } from "./diplomacy";
 import { WORLD_BALANCE } from "../data/balance";
@@ -328,6 +329,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   updateTerritorialDeals(world);
   updatePeaceConferences(world);
   updateDiplomaticPeace(world);
+  updatePlayerFronts(world);
   updateDiplomaticCrises(world);
   updateFactionSanctions(world);
   updateFactionWarCalls(world);

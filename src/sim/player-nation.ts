@@ -14,6 +14,21 @@ export interface PlayerNation {
   commandRevision: number;
   landingPlanIds: Set<string>;
   commandMode: "automatic" | "assisted" | "manual";
+  /** Standing orders per enemy nation; a war without an entry is a defensive front. */
+  fronts?: Map<NationId, PlayerFront>;
+  /** When true, defensive fronts keep offering white peace and accept harmless offers from the enemy. */
+  autoCeasefire?: boolean;
+}
+
+/** How the player's army treats one enemy nation. */
+export type FrontStance = "defend" | "offensive";
+
+/** Standing orders for the war against one enemy nation. */
+export interface PlayerFront {
+  /** Defend leaves the troops to the AI commanders; offensive keeps marching on the nearest enemy district. */
+  stance: FrontStance;
+  /** Share (0..1) of all land units that may be committed to marching orders on this front. */
+  commitment: number;
 }
 
 export function getPlayerNation(world: WorldState): PlayerNation | undefined {
@@ -26,7 +41,7 @@ export function getPlayerNation(world: WorldState): PlayerNation | undefined {
 
 export function enterPlayerNation(world: WorldState, nationId: NationId): boolean {
   if (!world.nations.some((nation) => nation.id === nationId && isNationActive(nation))) return false;
-  world.playerNation = { nationId, automaticGovernment: false, commandMode: "manual", landOrders: new Map(), navalOrders: new Map(), commandRevision: 0, landingPlanIds: new Set() };
+  world.playerNation = { nationId, automaticGovernment: false, commandMode: "manual", landOrders: new Map(), navalOrders: new Map(), commandRevision: 0, landingPlanIds: new Set(), fronts: new Map(), autoCeasefire: false };
   for (const conference of world.peaceConferences ?? []) conference.approvals.delete(nationId);
   return true;
 }
