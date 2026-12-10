@@ -323,6 +323,17 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
       graphics.endFill();
     }
   }
+  // Monasteries: a small white circle with a dark outline.
+  if (isOverlayOn("eventMarks")) {
+    for (const id of world.monasteries ?? []) {
+      const at = regions.get(id)?.center;
+      if (!at) continue;
+      graphics.lineStyle(1.5 * boost, 0x3a2a1a, 0.95);
+      graphics.beginFill(0xffffff, 0.95);
+      graphics.drawCircle(at.x, at.y, 4.5 * boost);
+      graphics.endFill();
+    }
+  }
   // Lighthouses: a pale yellow triangle on the port district.
   if (isOverlayOn("eventMarks")) {
     for (const id of world.lighthouses ?? []) {

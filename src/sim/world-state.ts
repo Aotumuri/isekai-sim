@@ -149,6 +149,12 @@ export interface WorldState {
   phoenixCount?: number;
   /** Harbors founded so far, for diagnostics. */
   harborCount?: number;
+  /** Districts holding a monastery. */
+  monasteries?: import("../worldgen/meso-region").MesoRegionId[];
+  /** Year of the last monastery check. */
+  monasteryYear?: number;
+  /** Monasteries founded so far. */
+  monasteryCount?: number;
   /** Ports with a lighthouse. */
   lighthouses?: import("../worldgen/meso-region").MesoRegionId[];
   /** Year of the last lighthouse check. */
