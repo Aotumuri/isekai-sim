@@ -140,3 +140,15 @@ test("names the pair of nations that has fought the most wars against each other
   }
   assert.equal(book.bitterestRivalry?.count, 2);
 });
+
+test("records the nation holding the most relics", async () => {
+  const { captureRelics, getHeldRelics } = await import("../../src/sim/relics");
+  const world = createSocietyWorld();
+  const book = createRecordBook();
+  const [a, b] = world.nations;
+  for (const nation of world.nations) if (nation.id !== a!.id) captureRelics(world, nation.id, a!.id);
+  observeRecords(world, book);
+  assert.equal(book.mostRelics?.nationId, a!.id);
+  assert.equal(book.mostRelics?.count, getHeldRelics(world, a!.id).length);
+  assert.ok(b);
+});

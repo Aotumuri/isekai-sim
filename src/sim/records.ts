@@ -2,6 +2,7 @@
 import { fastTicksToDays } from "./time";
 import { getNationName } from "./nation-identity";
 import { isNationActive } from "./nation-active";
+import { getHeldRelics } from "./relics";
 import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
@@ -56,6 +57,8 @@ export interface RecordBook {
   topResearch: { nationId: NationId; name: string; total: number } | null;
   /** Nation that has completed the most great wonders. */
   mostWonders: { nationId: NationId; name: string; count: number } | null;
+  /** Nation that has held the most relics at once. */
+  mostRelics: { nationId: NationId; name: string; count: number } | null;
   /** Fast tick at which the current world-wide peace began, or null during a war. */
   peaceSinceFastTick: number | null;
   warsDeclared: number;
@@ -74,7 +77,7 @@ export interface RecordBook {
  * @returns A book without records.
  */
 export function createRecordBook(): RecordBook {
-  return { greatestPower: null, longestWar: null, mostNations: null, longestPeace: null, topResearch: null, mostWonders: null, mostWars: null, mostTreaties: null, biggestSpoils: null, seenSettlements: new Set(), longestAlliance: null, allianceSince: new Map(), oldestNation: null, firstSeenTick: new Map(), peaceSinceFastTick: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), pairWars: new Map(), bitterestRivalry: null, activeNationIds: null };
+  return { greatestPower: null, longestWar: null, mostNations: null, longestPeace: null, topResearch: null, mostWonders: null, mostRelics: null, mostWars: null, mostTreaties: null, biggestSpoils: null, seenSettlements: new Set(), longestAlliance: null, allianceSince: new Map(), oldestNation: null, firstSeenTick: new Map(), peaceSinceFastTick: null, warsDeclared: 0, nationsFallen: 0, knownWarIds: new Set(), pairWars: new Map(), bitterestRivalry: null, activeNationIds: null };
 }
 
 /**
@@ -152,6 +155,13 @@ export function observeRecords(world: WorldState, book: RecordBook): boolean {
     const count = nation.wonders?.length ?? 0;
     if (count > 0 && (!book.mostWonders || count > book.mostWonders.count)) {
       book.mostWonders = { nationId: nation.id, name: getNationName(world, nation.id, "short"), count };
+      changed = true;
+    }
+  }
+  for (const nation of active) {
+    const count = getHeldRelics(world, nation.id).length;
+    if (count > 0 && (!book.mostRelics || count > book.mostRelics.count)) {
+      book.mostRelics = { nationId: nation.id, name: getNationName(world, nation.id, "short"), count };
       changed = true;
     }
   }

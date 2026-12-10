@@ -13,6 +13,7 @@ The hall of records is a collapsible panel in the left dock. It keeps all-time r
 | Oldest standing nation | Active nation observed for the longest time. |
 | Most advanced research | Highest total research level reached by any nation. |
 | Most great wonders | Nation with the most completed wonders. |
+| Most relics held | Nation that has held the most relics at once (relics change hands when capitals fall). |
 | Most nations at once | Highest number of active nations. |
 | Counters | Wars declared and nations fallen since observation began. |
 
