@@ -475,3 +475,9 @@ body.cinema-card-on .cinema-caption { opacity: 0; }
 .ranking-card .ranking-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 2px #000a; }
 .ranking-card .ranking-value { color: #e7edf6; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #000a; }
 .ranking-card .ranking-empty { display: block; background: none; color: #7f94ad; }
+
+.map-start .start-intro {
+  max-width: 40rem;
+  color: #b8c4d6;
+  line-height: 1.6;
+}

@@ -912,6 +912,7 @@ export const EN_MESSAGES = {
   faIdeoNo: "Leave your faction before adopting an ideology outside its charter.",
   faOk: "Faction or ideology updated.",
   faFail: "Requirements not met: check ideology, membership, relations, influence and personality acceptance. Leadership transfer requires opinion 25 and trust 55; expulsion requires every member to be at peace.",
+  startIntro: "A fantasy world that writes its own history. Nations rise, trade, quarrel and make peace on their own: just watch, or step in as a god.",
   startChoose: "Choose the scale of your new map.",
   startJapan: "Japan scale",
   startJapanDesc: "A region about the size of Japan, with varied coastlines and terrain.",
