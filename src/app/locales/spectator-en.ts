@@ -10,6 +10,7 @@ export const SPECTATOR_EN = {
   optOverlayBattles: " Famous battle marks",
   optOverlayEvents: " Fire and raid marks",
   optOverlayPeak: " Lost lands at peak (ghost rings)",
+  optOverlayWorks: " Public works (bridges, lighthouses, monasteries, markets)",
   optOverlayUnrest: " Restless capitals (red rings)",
   optUnitDisplay: "Units: ",
   unitModeFull: "All (animated)",

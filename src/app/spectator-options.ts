@@ -47,8 +47,8 @@ export function attachSpectatorOptions(controls: HTMLElement): void {
   if (!details) return;
   addBodyClassSwitch(details, "frontPulse", "optFrontPulse", FRONT_PULSE_OFF_CLASS);
   const overlayLabels: ReadonlyArray<[OverlayKey, MessageKey]> = [["tradeLines", "optOverlayTrade"], ["capitalTrail", "optOverlayCapitals"], ["armsLines", "optOverlayArms"], ["allianceLines", "optOverlayAlliance"],
-    ["battleMarks", "optOverlayBattles"], ["eventMarks", "optOverlayEvents"], ["peakGhosts", "optOverlayPeak"], ["unrestRings", "optOverlayUnrest"]];
-  for (const [overlay, label] of overlayLabels) addBodyClassSwitch(details, `overlay-${overlay}`, label, getOverlayOffClass(overlay));
+    ["battleMarks", "optOverlayBattles"], ["eventMarks", "optOverlayEvents"], ["peakGhosts", "optOverlayPeak"], ["unrestRings", "optOverlayUnrest"], ["publicWorks", "optOverlayWorks"]];
+  for (const [overlay, label] of overlayLabels) addBodyClassSwitch(details, `overlay-${overlay}`, label, getOverlayOffClass(overlay), overlay !== "publicWorks");
   addBodyClassSwitch(details, "titleCards", "optTitleCards", TITLE_CARDS_OFF_CLASS);
   addBodyClassSwitch(details, "cardSlow", "optCardSlow", CARD_SLOW_OFF_CLASS);
   addBodyClassSwitch(details, "idleImmersive", "optIdleImmersive", IDLE_IMMERSIVE_CLASS, true, true);

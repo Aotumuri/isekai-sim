@@ -332,7 +332,7 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
     }
   }
   // Border markets: an orange diamond on the host district.
-  if (isOverlayOn("allianceLines")) {
+  if (isOverlayOn("publicWorks")) {
     for (const market of world.borderMarkets ?? []) {
       const at = regions.get(market.districtId)?.center;
       if (!at) continue;
@@ -344,7 +344,7 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
     }
   }
   // Stone bridges: a short brown bar with railings across the river district.
-  if (isOverlayOn("eventMarks")) {
+  if (isOverlayOn("publicWorks")) {
     for (const id of world.bridges ?? []) {
       const at = regions.get(id)?.center;
       if (!at) continue;
@@ -356,7 +356,7 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
     }
   }
   // Monasteries: a small white circle with a dark outline.
-  if (isOverlayOn("eventMarks")) {
+  if (isOverlayOn("publicWorks")) {
     for (const id of world.monasteries ?? []) {
       const at = regions.get(id)?.center;
       if (!at) continue;
@@ -367,7 +367,7 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
     }
   }
   // Lighthouses: a pale yellow triangle on the port district.
-  if (isOverlayOn("eventMarks")) {
+  if (isOverlayOn("publicWorks")) {
     for (const id of world.lighthouses ?? []) {
       const at = regions.get(id)?.center;
       if (!at) continue;

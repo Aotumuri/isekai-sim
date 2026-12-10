@@ -1,7 +1,7 @@
 // Reads which history overlays the viewer has switched off in the display settings (each is a body class).
 
 /** Every history overlay that can be toggled. */
-export const OVERLAYS = ["tradeLines", "capitalTrail", "armsLines", "allianceLines", "battleMarks", "eventMarks", "peakGhosts", "unrestRings"] as const;
+export const OVERLAYS = ["tradeLines", "capitalTrail", "armsLines", "allianceLines", "battleMarks", "eventMarks", "peakGhosts", "unrestRings", "publicWorks"] as const;
 
 /** One overlay key. */
 export type OverlayKey = (typeof OVERLAYS)[number];
