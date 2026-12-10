@@ -18,9 +18,9 @@ export interface BorderMarket {
 }
 
 /** Opinion from which a pair opens a market, tension above which it shuts, yearly chance (percent) of opening and most markets in the world. */
-export const MARKET_MIN_OPINION = 20;
+export const MARKET_MIN_OPINION = 8;
 export const MARKET_MAX_TENSION = 25;
-export const MARKET_PERCENT = 8;
+export const MARKET_PERCENT = 12;
 export const MAX_MARKETS = 12;
 
 /** Cash each partner earns and opinion each gains per year. */
