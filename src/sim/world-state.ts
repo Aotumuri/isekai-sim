@@ -149,6 +149,10 @@ export interface WorldState {
   phoenixCount?: number;
   /** Harbors founded so far, for diagnostics. */
   harborCount?: number;
+  /** Year of the last locust roll. */
+  locustYear?: number;
+  /** Locust swarms so far. */
+  locustCount?: number;
   /** Year of the last earthquake roll. */
   quakeYear?: number;
   /** Earthquakes so far. */
