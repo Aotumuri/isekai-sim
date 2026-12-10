@@ -233,6 +233,12 @@ export interface WorldState {
   lastEclipseYear?: number;
   /** Victory parades held so far. */
   paradeCount?: number;
+  /** Forts raised on tense frontiers. */
+  borderForts?: import("./border-forts").BorderFort[];
+  /** Year of the last fort check. */
+  fortYear?: number;
+  /** Forts built so far. */
+  fortCount?: number;
   /** Roads linking capitals to cities. */
   royalRoads?: import("./royal-roads").RoyalRoad[];
   /** Year of the last road check. */

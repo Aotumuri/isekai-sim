@@ -311,6 +311,18 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
     graphics.lineStyle(2.5 * boost, 0xd8342b, 0.95);
     graphics.moveTo(from.x, from.y); graphics.lineTo(to.x, to.y);
   }
+  // Border forts: a small dark square with a light outline on the frontier district.
+  if (isOverlayOn("armsLines")) {
+    for (const fort of world.borderForts ?? []) {
+      const at = regions.get(fort.districtId)?.center;
+      if (!at) continue;
+      const r = 5 * boost;
+      graphics.lineStyle(1.5 * boost, 0xf0e6d2, 0.95);
+      graphics.beginFill(0x3a2a1a, 0.95);
+      graphics.drawRect(at.x - r, at.y - r, r * 2, r * 2);
+      graphics.endFill();
+    }
+  }
   // Royal roads: a thin tan line from the capital to the linked city.
   if (isOverlayOn("allianceLines")) {
     for (const road of world.royalRoads ?? []) {

@@ -138,3 +138,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 106 | **Relic dowries**: a royal marriage has a 35% chance to come with one of the proposer's relics as dowry. | done |
 | 107 | **Town charters**: a rich peaceful nation (200+ cash, under 12 cities) has a 5% yearly chance to pay 80 and found a town in an empty district beside one of its cities. | done |
 | 108 | **Royal roads**: a rich peaceful nation (250+ cash) has a 6% yearly chance to pay 100 for a road from its capital to one of its cities (up to 4); each road earns 3 a year and is drawn as a tan line. | done |
+| 109 | **Border forts**: a peaceful nation with 250+ cash facing a neighbour at tension 40+ has a 15% yearly chance to pay 90 for a fort on the frontier (up to 3); each fort cools that tension by 2 a year (dark square under the arms-lines toggle). | done |
