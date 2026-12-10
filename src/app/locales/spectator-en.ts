@@ -35,6 +35,7 @@ export const SPECTATOR_EN = {
   symBorderFort: "Border fort facing a tense neighbour",
   symLighthouse: "Lighthouse at a port",
   symMonastery: "Monastery calming unrest",
+  symBorderMarket: "Border market between friends",
   symFlood: "Flood or tsunami",
   symGreatWall: "Great wall against a rival",
   symRelic: "Captured relic beside its holder's capital",

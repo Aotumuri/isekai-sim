@@ -323,6 +323,18 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
       graphics.endFill();
     }
   }
+  // Border markets: an orange diamond on the host district.
+  if (isOverlayOn("allianceLines")) {
+    for (const market of world.borderMarkets ?? []) {
+      const at = regions.get(market.districtId)?.center;
+      if (!at) continue;
+      const r = 5.5 * boost;
+      graphics.lineStyle(1.2 * boost, 0x3a2a1a, 0.95);
+      graphics.beginFill(0xf29b38, 0.95);
+      graphics.drawPolygon([at.x, at.y - r, at.x + r, at.y, at.x, at.y + r, at.x - r, at.y]);
+      graphics.endFill();
+    }
+  }
   // Monasteries: a small white circle with a dark outline.
   if (isOverlayOn("eventMarks")) {
     for (const id of world.monasteries ?? []) {

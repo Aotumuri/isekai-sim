@@ -57,6 +57,7 @@ import { updateRoyalRoads } from "./royal-roads";
 import { updateLighthouses } from "./lighthouses";
 import { updateMonasteries } from "./monasteries";
 import { updateShipwrecks } from "./shipwrecks";
+import { updateBorderMarkets } from "./border-markets";
 import { updateBorderForts } from "./border-forts";
 import { updateSolarEclipses } from "./solar-eclipses";
 import { updateWorldOmens } from "./world-omens";
@@ -361,6 +362,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   updateSolarEclipses(world);
   updateBorderForts(world);
   updateLighthouses(world);
+  updateBorderMarkets(world);
   updateShipwrecks(world);
   updateMonasteries(world);
   updateRoyalRoads(world);

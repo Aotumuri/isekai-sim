@@ -36,6 +36,7 @@ export const SPECTATOR_JA: Record<keyof typeof SPECTATOR_EN, string> = {
   symBorderFort: "緊張する隣国に面した国境の砦",
   symLighthouse: "港の灯台",
   symMonastery: "民心を鎮める修道院",
+  symBorderMarket: "友好国との国境市場",
   symFlood: "洪水・津波",
   symGreatWall: "宿敵に対する長城",
   symRelic: "首都の横にある奪った聖遺物",

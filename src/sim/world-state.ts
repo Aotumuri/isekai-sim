@@ -149,6 +149,12 @@ export interface WorldState {
   phoenixCount?: number;
   /** Harbors founded so far, for diagnostics. */
   harborCount?: number;
+  /** Markets opened between friendly neighbours. */
+  borderMarkets?: import("./border-markets").BorderMarket[];
+  /** Year of the last market check. */
+  marketYear?: number;
+  /** Markets opened so far. */
+  marketCount?: number;
   /** Year of the last shipwreck check. */
   shipwreckYear?: number;
   /** Ships lost to storms so far. */
