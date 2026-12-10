@@ -323,6 +323,18 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
       graphics.endFill();
     }
   }
+  // Lighthouses: a pale yellow triangle on the port district.
+  if (isOverlayOn("eventMarks")) {
+    for (const id of world.lighthouses ?? []) {
+      const at = regions.get(id)?.center;
+      if (!at) continue;
+      const r = 5 * boost;
+      graphics.lineStyle(1.2 * boost, 0x3a2a1a, 0.95);
+      graphics.beginFill(0xfff2a0, 0.95);
+      graphics.drawPolygon([at.x, at.y - r, at.x - r, at.y + r, at.x + r, at.y + r]);
+      graphics.endFill();
+    }
+  }
   // Royal roads: a thin tan line from the capital to the linked city.
   if (isOverlayOn("allianceLines")) {
     for (const road of world.royalRoads ?? []) {

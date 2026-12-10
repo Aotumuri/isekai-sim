@@ -139,3 +139,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 107 | **Town charters**: a rich peaceful nation (200+ cash, under 12 cities) has a 5% yearly chance to pay 80 and found a town in an empty district beside one of its cities. | done |
 | 108 | **Royal roads**: a rich peaceful nation (250+ cash) has a 6% yearly chance to pay 100 for a road from its capital to one of its cities (up to 4); each road earns 3 a year and is drawn as a tan line. | done |
 | 109 | **Border forts**: a peaceful nation with 250+ cash facing a neighbour at tension 40+ has a 15% yearly chance to pay 90 for a fort on the frontier (up to 3); each fort cools that tension by 2 a year (dark square under the arms-lines toggle). | done |
+| 110 | **Lighthouses**: a nation with 120+ cash has a 10% yearly chance to pay 40 for a lighthouse on one of its ports; each earns its owner 3 a year (pale triangle under the event-marks toggle). | done |

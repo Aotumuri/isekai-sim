@@ -149,6 +149,12 @@ export interface WorldState {
   phoenixCount?: number;
   /** Harbors founded so far, for diagnostics. */
   harborCount?: number;
+  /** Ports with a lighthouse. */
+  lighthouses?: import("../worldgen/meso-region").MesoRegionId[];
+  /** Year of the last lighthouse check. */
+  lighthouseYear?: number;
+  /** Lighthouses built so far. */
+  lighthouseCount?: number;
   scorchedYear?: number;
   /** Cities burned by scorched earth so far, for diagnostics. */
   scorchedCount?: number;

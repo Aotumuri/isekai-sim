@@ -94,6 +94,7 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Relic dowry: A sends the Sunstone of B to C with the royal bride.", pattern: /^Relic dowry: (.+?) sends the (Sunstone|Crown of Ash|Bell of Dawn|Iron Throne|Moon Chalice|Sword of Oaths) of (.+?) to (.+?) with the royal bride\.$/, ja: "聖遺物の持参：$1が$3の聖遺物「$2」を王妃とともに$4へ送った。" },
   { sample: "Town charter: A founds the town of Korvel.", pattern: /^Town charter: (.+?) founds the town of (.+?)\.$/, ja: "都市憲章：$1が$2の町を興した。" },
   { sample: "Royal road: A links its capital to Korvel.", pattern: /^Royal road: (.+?) links its capital to (.+?)\.$/, ja: "王道の建設：$1が首都と$2を結んだ。" },
+  { sample: "Lighthouse: A lights a beacon at the port of Korvel.", pattern: /^Lighthouse: (.+?) lights a beacon at the port of (.+?)\.$/, ja: "灯台：$1が$2の港に灯台をともした。" },
   { sample: "Border fort: A raises a fort at Korvel facing B.", pattern: /^Border fort: (.+?) raises a fort at (.+?) facing (.+?)\.$/, ja: "国境の砦：$1が$3に面する$2に砦を築いた。" },
   { sample: "Harbor founded: A raises the port of Korvel.", pattern: /^Harbor founded: (.+?) raises the port of (.+?)\.$/, ja: "港の建設：$1が$2に港を築いた。" },
   { sample: "Arms for the resistance: A ships weapons to B.", pattern: /^Arms for the resistance: (.+?) ships weapons to (.+?)\.$/, ja: "抵抗への武器支援：$1が$2へ武器を送った。" },

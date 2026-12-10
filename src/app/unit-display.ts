@@ -61,6 +61,7 @@ const HISTORY_ROWS: readonly LegendRow[] = [
   { shape: `<path d="M-8 0H8" stroke="#101820" stroke-width="6" opacity="0.7"/><path d="M-8 0H8" stroke="#d8342b" stroke-width="2.5"/>`, label: "symRivalry" },
   { shape: `<path d="M-8 0H8" stroke="#3fbf6a" stroke-width="2" opacity="0.8"/>`, label: "symAllianceLine" },
   { shape: `<path d="M0 -7V7" stroke="#c4c8ce" stroke-width="5"/>`, label: "symGreatWall" },
+  { shape: `<polygon points="0,-5 -5,5 5,5" fill="#fff2a0" stroke="#3a2a1a" stroke-width="1.2"/>`, label: "symLighthouse" },
   { shape: `<rect x="-5" y="-5" width="10" height="10" fill="#3a2a1a" stroke="#f0e6d2" stroke-width="1.5"/>`, label: "symBorderFort" },
   { shape: `<path d="M0 -5L5 0L0 5L-5 0Z" fill="#ffd35a" stroke="#6b4a00" stroke-width="1.5"/>`, label: "symRelic" },
   { shape: `<path d="M-8 0H8" stroke="#e08ac8" stroke-width="2" opacity="0.8"/>`, label: "symMarriageLine" },
