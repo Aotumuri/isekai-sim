@@ -10,7 +10,7 @@ import type { WorldState } from "./world-state";
 /** Treasury needed, cost paid, yearly chance (percent) of building, and yearly revenue per lighthouse. */
 export const LIGHTHOUSE_MIN_BALANCE = 120;
 export const LIGHTHOUSE_COST = 40;
-export const LIGHTHOUSE_PERCENT = 10;
+export const LIGHTHOUSE_PERCENT = 5;
 export const LIGHTHOUSE_REVENUE = 3;
 
 /**
