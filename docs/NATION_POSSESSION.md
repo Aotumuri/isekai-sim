@@ -15,7 +15,7 @@ Possession lets a person rule one nation inside the running world. Fully idle ob
 | Header | Nation, province count, war count, **Return to observer mode** |
 | Stat strip | Treasury, grain, unrest, army size |
 | Autopilot (collapsed) | **AI runs economy, research and production** (on by default) and **AI runs everything** (watch only) |
-| Needs your decision | Current wars as one-click rows that select the enemy; otherwise a hint |
+| War fronts | One row per war: stance (**Defend** / **Attack**), share of the army committed (25/50/100%), **Ceasefire**, peace terms; bulk buttons and **Auto ceasefire** (`possession-fronts-card.ts`) |
 | Selected nation card | Appears when a foreign nation is clicked (`possession-target-card.ts`) |
 | Selected district card | Appears when a district is clicked (`possession-district-card.ts`) |
 | Open ministries | Docks the old government drawer (policy, territory, food, treasury, research, factions) into the deck |
@@ -23,6 +23,21 @@ Possession lets a person rule one nation inside the running world. Fully idle ob
 Selected nation card: improve relations, trade pact, non-aggression pact, alliance, end an existing pact or alliance, ultimatum and declare war (both need a second click to confirm). While at war it offers **Propose peace** and **Peace terms…**. A war that is not allowed shows the reason (truce, treaty, protection).
 
 Selected district card: send N troops to the district. The AI picks the nearest idle land units, and every unit without an order keeps following its AI commander (`commandMode: "assisted"`). **Cancel orders** hands the troops back.
+
+## War fronts (`src/sim/player-fronts.ts`)
+
+Each war is a front keyed by the enemy nation (`PlayerNation.fronts`). A front without settings is **Defend**: the AI commanders keep the troops, as before.
+
+- **Attack**: every slow tick the sim finds the enemy district nearest to the idle troops that the player has not occupied yet and issues marching orders to it, up to `commitment × land units` for that front. Troops that arrive become idle again and receive the next district. Setting the front back to Defend recalls those orders.
+- **Ceasefire** offers white peace to one enemy; **Ceasefire everywhere** and **Attack/Defend everywhere** act on all fronts.
+- **Auto ceasefire** (`PlayerNation.autoCeasefire`): on Defend fronts the sim offers white peace every 10 slow ticks and accepts enemy offers that demand nothing from the player.
+
+```mermaid
+flowchart LR
+  F[PlayerNation.fronts] --> U[updatePlayerFronts, slow tick]
+  U -->|Attack| O[findFrontTarget -> issuePlayerLandOrder]
+  U -->|Defend + autoCeasefire| C[offerPeace / acceptPeaceOffer]
+```
 
 ## What the AI keeps doing
 

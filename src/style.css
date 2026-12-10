@@ -208,7 +208,6 @@ canvas {
 .possession-card > summary { cursor: pointer; font-weight: 600; font-size: 13px; }
 .possession-hint { color: #9db6cc; font-size: 12px; }
 .possession-danger { color: #ffc0b9; border-color: #a36963 !important; }
-[data-attention] button { display: block; width: 100%; margin-bottom: 4px; text-align: left; }
 body.possessing .left-column { display: none; }
 @media(max-width:720px) {
   .map-controls.possession-deck { top: auto; bottom: 58px; max-height: 45dvh; }
@@ -481,3 +480,9 @@ body.cinema-card-on .cinema-caption { opacity: 0; }
   color: #b8c4d6;
   line-height: 1.6;
 }
+.possession-front-row { display: grid; grid-template-columns: 1fr auto auto auto auto; gap: 4px; align-items: center; margin: 4px 0; }
+.possession-front-row button, .possession-front-row select { font: inherit; font-size: 12px; padding: 3px 6px; }
+.possession-front-name { text-align: left; overflow-wrap: anywhere; }
+.possession-front-active { background: #7a2b2b; border-color: #c25a5a; }
+.possession-fronts [data-bulk] { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.possession-fronts [data-bulk] button { font-size: 12px; padding: 3px 8px; }

@@ -1,4 +1,4 @@
-// Hosts the single nation command deck: nation status, autopilot switches, decisions, and the two contextual map cards.
+// Hosts the single nation command deck: nation status, autopilot switches, war fronts, and the two contextual map cards.
 import { getMapView, selectMapNation } from "../render/map-view-state";
 import { getDomesticUnrest } from "../sim/domestic-unrest";
 import { isNationActive } from "../sim/nation-active";
@@ -9,6 +9,7 @@ import type { MesoRegionId } from "../worldgen/meso-region";
 import type { WorldState } from "../sim/world-state";
 import { tr } from "./i18n";
 import { attachPossessionDistrictCard } from "./possession-district-card";
+import { attachPossessionFrontsCard } from "./possession-fronts-card";
 import { attachPossessionTargetCard } from "./possession-target-card";
 
 /**
@@ -35,7 +36,7 @@ export function attachPossessionDeck(
         <label><input type="checkbox" data-economy> <span data-economy-label></span></label>
         <label><input type="checkbox" data-all> <span data-all-label></span></label>
         <p class="possession-hint" data-autopilot-hint></p></details>
-      <section class="possession-card"><h3 data-attention-title></h3><div data-attention></div></section>
+      <div data-fronts></div>
       <div data-cards></div>
       <button type="button" data-advanced></button>
       <div data-ministries></div>
@@ -43,6 +44,7 @@ export function attachPossessionDeck(
   root.append(panel);
   const q = <T extends HTMLElement>(selector: string) => panel.querySelector<T>(selector)!;
   const cards = q("[data-cards]");
+  const refreshFronts = attachPossessionFrontsCard(q("[data-fronts]"), world, () => { setAdvanced(true); openNegotiations(); });
   const refreshTarget = attachPossessionTargetCard(cards, world, () => { setAdvanced(true); openNegotiations(); });
   const refreshDistrict = attachPossessionDistrictCard(cards, world, getDestination);
   let advanced = false;
@@ -77,19 +79,6 @@ export function attachPossessionDeck(
     update();
   };
 
-  const renderAttention = (id: string) => {
-    const list = q("[data-attention]");
-    const wars = world.wars.filter((war) => war.nationAId === id || war.nationBId === id);
-    list.replaceChildren(...(wars.length ? wars.map((war) => {
-      const enemy = war.nationAId === id ? war.nationBId : war.nationAId;
-      const row = document.createElement("button");
-      row.type = "button";
-      row.textContent = tr("pcWarRow", getNationName(world, enemy));
-      row.onclick = () => selectMapNation(world, enemy);
-      return row;
-    }) : [Object.assign(document.createElement("p"), { textContent: tr("pcAttentionNone") })]));
-  };
-
   const update = () => {
     const player = getPlayerNation(world);
     const id = player?.nationId ?? getMapView(world).selectedNationId;
@@ -121,14 +110,12 @@ export function attachPossessionDeck(
         q<HTMLInputElement>("[data-economy]").checked = player.delegateEconomy === true || player.automaticGovernment;
         q<HTMLInputElement>("[data-economy]").disabled = player.automaticGovernment;
         q<HTMLInputElement>("[data-all]").checked = player.automaticGovernment;
-        q("[data-attention-title]").textContent = tr("pcAttentionTitle");
-        renderAttention(nation.id);
         q("[data-advanced]").textContent = tr(advanced ? "pcAdvancedClose" : "pcAdvancedOpen");
         q("[data-advanced]").title = tr("pcAdvancedHint");
         q("[data-leave]").textContent = tr("pcRelease");
       }
     }
-    if (player) { refreshTarget(); refreshDistrict(); }
+    if (player) { refreshFronts(); refreshTarget(); refreshDistrict(); }
   };
   update();
   return update;
