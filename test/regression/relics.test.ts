@@ -31,7 +31,9 @@ test("a friendly holder eventually returns a relic, an unfriendly one never does
   captureRelics(world, origin.id, holder.id);
   const relation = getRelation(world, origin.id, holder.id);
   relation.opinion = -30;
+  const grievance = relation.grievance;
   for (let year = 1; year <= 100; year++) { world.time.slowTick = year * 36; world.time.fastTick = year * 365; updateRelicReturns(world); }
+  assert(relation.grievance > grievance, "an unreturned relic breeds grievance");
   assert(getHeldRelics(world, holder.id).includes(origin.id));
   relation.opinion = 50;
   for (let year = 101; year <= 400 && !world.relicReturnCount; year++) { world.time.slowTick = year * 36; world.time.fastTick = year * 365; updateRelicReturns(world); }

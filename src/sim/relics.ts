@@ -68,6 +68,9 @@ export const RELIC_RETURN_PERCENT = 4;
 export const RELIC_RETURN_MIN_OPINION = 20;
 export const RELIC_RETURN_OPINION = 15;
 
+/** Grievance a relic held by a non-friend adds each year toward its holder. */
+export const RELIC_GRIEVANCE_PER_YEAR = 2;
+
 /**
  * Once a year lets holders who now like the relic's origin hand it back as a gift.
  *
@@ -84,6 +87,8 @@ export function updateRelicReturns(world: WorldState): void {
     const origNation = world.nations.find((nation) => nation.id === origin), holdNation = world.nations.find((nation) => nation.id === holder);
     if (!origNation || !holdNation || !isNationActive(origNation) || !isNationActive(holdNation)) continue;
     const relation = getRelation(world, origin, holder);
+    // A relic kept by someone who is not a friend festers as a grievance.
+    if (relation.opinion < RELIC_RETURN_MIN_OPINION) relation.grievance = Math.min(100, relation.grievance + RELIC_GRIEVANCE_PER_YEAR);
     if (relation.opinion < RELIC_RETURN_MIN_OPINION || identityHash(`${seed}:relic-return:${origin}:${year}`) % 100 >= RELIC_RETURN_PERCENT) continue;
     world.relicHolders.set(origin, origin);
     relation.opinion = Math.min(100, relation.opinion + RELIC_RETURN_OPINION);
