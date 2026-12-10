@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { getRelation } from "../../src/sim/diplomacy";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
-import { captureRelics, getHeldRelics, RELIC_CASH, updateRelicReturns } from "../../src/sim/relics";
+import { captureRelics, getHeldRelics, RELIC_CASH, updateRelicReturns, giveRelicDowry } from "../../src/sim/relics";
 import { createSeededWorld } from "../helpers/seeded-world";
 
 test("relics change hands with fallen capitals", () => {
@@ -37,4 +37,15 @@ test("a friendly holder eventually returns a relic, an unfriendly one never does
   for (let year = 101; year <= 400 && !world.relicReturnCount; year++) { world.time.slowTick = year * 36; world.time.fastTick = year * 365; updateRelicReturns(world); }
   assert(getHeldRelics(world, origin.id).includes(origin.id));
   assert((world.events ?? []).some((event) => event.message.startsWith("Relic returned: ")));
+});
+
+test("a royal marriage can carry a relic as dowry", () => {
+  const world = createSeededWorld({ quick: true });
+  const giver = world.nations.find((nation) => getHeldRelics(world, nation.id).length > 0)!;
+  const receiver = world.nations.find((nation) => nation.id !== giver.id)!;
+  let given = false;
+  for (let slot = 1; slot <= 300 && !given; slot++) { world.time.slowTick = slot; given = giveRelicDowry(world, giver.id, receiver.id); }
+  assert(given, "a dowry should be given for some marriage");
+  assert(getHeldRelics(world, receiver.id).length > 0);
+  assert((world.events ?? []).some((event) => event.message.startsWith("Relic dowry: ")));
 });

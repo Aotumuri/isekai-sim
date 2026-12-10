@@ -117,6 +117,7 @@
 - **復讐の誓い**：講和で3地区以上を失った側は復讐を誓い、勝者への恨みが12増える。首都に白い抵抗の輪と「Revenge vow」イベントが出る（`src/sim/revenge-vows.ts` の `swearRevengeVow`。`acceptPeaceOffer` から呼ばれる）。
 - **聖遺物**：シードにより半数の国が聖遺物を守っている。首都が落ちると、占領者（または新しい所有者）が、陥落した国の持つ聖遺物をすべて持ち去る。奪った側は資金+100と不穏-5、失った側は不穏+5、「Relic captured」イベントが出る（`src/sim/relics.ts` の `captureRelics`。`updateCapitals` から呼ばれる）。他国から奪った聖遺物ごとに、持ち主の首都の横に小さな金色のひし形が出る（出来事マークの切り替えに連動）。
 - **聖遺物の返還**：他国の聖遺物を持つ国が、その国への好感度20以上なら毎年4%で返す。好感度+15、条約の矢印と「Relic returned」イベントが出る（`src/sim/relics.ts` の `updateRelicReturns`）。
+- **聖遺物の持参**：王家の婚姻（dynastic条約）が結ばれると、提案側は35%の確率で自国の聖遺物を1つ、持参品として相手に送る（`src/sim/relics.ts` の `giveRelicDowry`。条約の処理から呼ばれる）。
 - **大都市**：毎年、領有されている最大人口の地区を調べ、現在の世界最大の都市と違い、かつ10%上回ったら新たに世界最大の都市になり、金の輪と「Metropolis」イベントが出る（`src/sim/metropolises.ts` の `updateMetropolises`。最初の指定は静か）。
 - **都市の再建**：征服や焦土戦術で焼かれた都市は60年間記憶される。領有する国が平和で、占領されておらず、資金100以上で、8年が過ぎていれば、毎年25%で50を払って再建する（`src/sim/rebuilt-cities.ts` の `updateRebuiltCities`）。
 - **民衆の英雄**：パルチザンが地区を解放するたびに名のある英雄が現れ（不穏-4、「Folk hero」イベント）、15年以上たって領有国がその地区を持ち続け、資金100以上なら、40を払って像を建てる（金の輪と「Statue raised」イベント）（`src/sim/folk-heroes.ts` の `raiseFolkHero` と `updateStatues`）。

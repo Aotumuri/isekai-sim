@@ -269,6 +269,8 @@ export interface WorldState {
   relicReturnYear?: number;
   /** Relics returned so far. */
   relicReturnCount?: number;
+  /** Relics given as dowries so far. */
+  relicDowryCount?: number;
   /** Revenge vows sworn so far. */
   vowCount?: number;
   /** Year of the last harvest-festival check. */

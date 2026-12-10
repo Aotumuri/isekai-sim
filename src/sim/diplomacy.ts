@@ -1,3 +1,4 @@
+import { giveRelicDowry } from "./relics";
 import { CRISIS_TRUCE_SLOW_TICKS, TREATY_DURATION_SLOW_TICKS } from "./diplomatic-time";
 import { daysToSlowTicks, slowTicksToDays, yearsToDays } from "./time";
 import type { TerritorialClaimDeferral, TerritorialClaimObjective, TerritorialClaimOutcome } from "./territorial-claim-objective";
@@ -183,6 +184,7 @@ export function proposeTreaty(world: WorldState, proposerId: NationId, partnerId
   getDiplomacyState(world).treatiesSigned += 1;
   recordSimulationEvent(world, { category: "diplomacy", nationIds: [proposerId, partnerId],
     message: `${proposerId} and ${partnerId} signed ${type}.` });
+  if (type === "dynastic") giveRelicDowry(world, proposerId, partnerId);
   return true;
 }
 

@@ -91,6 +91,7 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Bad omen in A: the dawn turns blood red.", pattern: /^Bad omen in (.+?): the dawn turns blood red\.$/, ja: "凶兆（$1）：夜明けが血のように赤く染まった。" },
   { sample: "Bad omen in A: the wells run dry for a night.", pattern: /^Bad omen in (.+?): the wells run dry for a night\.$/, ja: "凶兆（$1）：一夜、井戸が干上がった。" },
   { sample: "Bad omen in A: crows gather over the palace.", pattern: /^Bad omen in (.+?): crows gather over the palace\.$/, ja: "凶兆（$1）：宮殿の上にカラスが群れた。" },
+  { sample: "Relic dowry: A sends the Sunstone of B to C with the royal bride.", pattern: /^Relic dowry: (.+?) sends the (Sunstone|Crown of Ash|Bell of Dawn|Iron Throne|Moon Chalice|Sword of Oaths) of (.+?) to (.+?) with the royal bride\.$/, ja: "聖遺物の持参：$1が$3の聖遺物「$2」を王妃とともに$4へ送った。" },
   { sample: "Harbor founded: A raises the port of Korvel.", pattern: /^Harbor founded: (.+?) raises the port of (.+?)\.$/, ja: "港の建設：$1が$2に港を築いた。" },
   { sample: "Arms for the resistance: A ships weapons to B.", pattern: /^Arms for the resistance: (.+?) ships weapons to (.+?)\.$/, ja: "抵抗への武器支援：$1が$2へ武器を送った。" },
   { sample: "Grand Games: A hosts a festival for B, C.", pattern: /^Grand Games: (.+?) hosts a festival for (.+?)\.$/, ja: "大祭典：$1が$2を招いて祭典を催した。" },

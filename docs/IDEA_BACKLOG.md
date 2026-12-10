@@ -135,3 +135,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 103 | **War memorials**: when a war of 2+ years ends in peace, both sides raise a memorial (unrest -5 each, treaty arrow). | done |
 | 104 | **Sister cities**: friendly neighbours (opinion 30+) twin a city on each side; the bond adds +1 opinion a year until war or loss breaks it (thin cyan line under the alliance lines toggle). | done |
 | 105 | **Local omens**: each year 4% of nations see a good or bad omen (unrest -4 or +4, golden ring or famine-style mark at the capital). | done |
+| 106 | **Relic dowries**: a royal marriage has a 35% chance to come with one of the proposer's relics as dowry. | done |

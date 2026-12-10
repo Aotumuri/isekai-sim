@@ -93,3 +93,27 @@ export function updateRelicReturns(world: WorldState): void {
       message: `Relic returned: ${getNationName(world, holder)} gives back the relic of ${getNationName(world, origin)} as a gesture of friendship.` });
   }
 }
+
+/** Chance (percent) that a royal marriage comes with a relic as the bride's dowry. */
+export const RELIC_DOWRY_PERCENT = 35;
+
+/**
+ * Lets the proposer of a royal marriage give one of its relics to the partner as a dowry.
+ *
+ * @param world World to update.
+ * @param giverId Nation sending the bride.
+ * @param receiverId Nation receiving her.
+ * @returns True when a relic changed hands.
+ */
+export function giveRelicDowry(world: WorldState, giverId: NationId, receiverId: NationId): boolean {
+  const held = getHeldRelics(world, giverId);
+  const seed = world.worldSeed ?? 0;
+  if (!held.length || identityHash(`${seed}:relic-dowry:${giverId}:${receiverId}:${world.time.slowTick}`) % 100 >= RELIC_DOWRY_PERCENT) return false;
+  const origin = held[0]!;
+  world.relicHolders!.set(origin, receiverId);
+  const name = RELIC_NAMES[identityHash(`${seed}:relic-name:${origin}`) % RELIC_NAMES.length]!;
+  world.relicDowryCount = (world.relicDowryCount ?? 0) + 1;
+  recordSimulationEvent(world, { category: "diplomacy", nationIds: [giverId, receiverId],
+    message: `Relic dowry: ${getNationName(world, giverId)} sends the ${name} of ${getNationName(world, origin)} to ${getNationName(world, receiverId)} with the royal bride.` });
+  return true;
+}
