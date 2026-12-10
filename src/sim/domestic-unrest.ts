@@ -71,7 +71,7 @@ export function updateDomesticUnrest(world: WorldState): void {
       item.pressure >= 100 && world.time.slowTick >= item.cooldownUntilSlowTick;
     item.pressure = Math.max(0, Math.min(100, item.pressure));
     item.phase = famineRevolution ? "revolution" : !vulnerable && item.pressure > 0 && item.pressure < pressureBefore ? "recovering" : item.pressure >= 100 && item.lowSupportSlowTicks >= balance.minimumCrisisSlowTicks && nation.warCooperation <= balance.criticalSupport && world.time.slowTick >= item.cooldownUntilSlowTick ? "revolution" : item.pressure >= 60 ? "crisis" : item.pressure > 0 ? "discontent" : "stable";
-    if (before !== item.phase && (item.phase === "crisis" || item.phase === "recovering")) recordSimulationEvent(world, {
+    if (before !== item.phase && (item.phase === "crisis" || (item.phase === "recovering" && before === "crisis"))) recordSimulationEvent(world, {
       category: "diplomacy", nationIds: [nation.id], message: `${getNationName(world, nation.id)}: domestic unrest ${item.phase} (${Math.round(item.pressure)}/100).` });
   }
 }

@@ -434,7 +434,7 @@ function settleHolyWars(world: WorldState, state: ReligionState): void {
     faith.zeal = Math.min(95, faith.zeal + (forced.length ? 10 : -5));
     enemy.zeal = Math.min(95, enemy.zeal + (forced.length ? 6 : 0));
     if (forced.length) recordSimulationEvent(world, { category: "military", nationIds: [holyWar.aggressor, holyWar.defender],
-      message: `Holy war ended: ${holyWar.aggressor} forced ${forced.length} districts of ${enemy.name} to adopt ${faith.name} against ${holyWar.defender}.` });
+      message: `Holy war ended: ${holyWar.aggressor} forced ${forced.length} district${forced.length === 1 ? "" : "s"} of ${enemy.name} to adopt ${faith.name} against ${holyWar.defender}.` });
     return false;
   });
 }

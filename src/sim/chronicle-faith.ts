@@ -67,8 +67,8 @@ export function describeFaithEvent(kind: FaithChronicleKind, message: string, na
       return m && first && second ? { names: [first, second, m[1]!], text: `${first} proclaimed a holy war on ${second} in the name of ${m[1]}.` } : undefined;
     }
     case "holy-war-ended": {
-      const m = /forced (\d+) districts of (.+) to adopt (.+) against/.exec(message);
-      if (m && first && second) return { names: [first, second, m[1]!, m[2]!, m[3]!], text: `${first} forced ${m[1]} districts of ${m[2]} to adopt ${m[3]} after the holy war with ${second}.` };
+      const m = /forced (\d+) districts? of (.+) to adopt (.+) against/.exec(message);
+      if (m && first && second) return { names: [first, second, m[1]!, m[2]!, m[3]!], text: `${first} forced ${m[1]} district${m[1] === "1" ? "" : "s"} of ${m[2]} to adopt ${m[3]} after the holy war with ${second}.` };
       return undefined;
     }
     case "culture-leads": {
