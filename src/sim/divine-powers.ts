@@ -2,6 +2,7 @@
 import { recordDivineEvent } from "./divine-log";
 import { applyFamineDeaths, collectFoodDistricts } from "./food-supply";
 import { EARTHQUAKE_MORTALITY, EARTHQUAKE_REPAIR_COST, EPIDEMIC_MORTALITY, GOLDEN_AGE_CASH, GOLDEN_AGE_UNREST_RELIEF, getWeatherYear, LOCUST_STOCK_LOSS } from "./harvest-weather";
+import { EQUIPMENT_FAMILIES, FAMILY_RESEARCH_BRANCHES, getResearchPortfolio } from "./research";
 import { fastTicksToDays } from "./time";
 import { identityHash } from "./nation-identity";
 import { isNationActive } from "./nation-active";
@@ -24,7 +25,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
 /** Every power a god can use on a nation. */
-export const DIVINE_POWERS = ["plague", "earthquake", "locusts", "golden-age", "bounty", "unrest", "calm", "smite-ruler", "incite-war", "peace"] as const;
+export const DIVINE_POWERS = ["plague", "earthquake", "locusts", "golden-age", "bounty", "unrest", "calm", "smite-ruler", "incite-war", "peace", "enlighten"] as const;
 
 /** One divine power key. */
 export type DivinePower = (typeof DIVINE_POWERS)[number];
@@ -34,6 +35,9 @@ export const DIVINE_UNREST_SHIFT = 30;
 
 /** Grain a bounty adds, in years of the nation's harvest. */
 export const BOUNTY_HARVEST_YEARS = 1;
+
+/** Research levels an enlightenment adds to every branch of every equipment program. */
+export const ENLIGHTEN_LEVELS = 3;
 
 /** Share of heirs (percent) disputed after a ruler is smitten. */
 export const SMITE_DISPUTE_PERCENT = 50;
@@ -124,6 +128,13 @@ export function invokeDivinePower(world: WorldState, nationId: NationId, power: 
       note(`Divine peace treaty in ${nationId}: the gods end every war the nation fights.`);
       return true;
     }
+    case "enlighten":
+      for (const family of EQUIPMENT_FAMILIES) {
+        const program = getResearchPortfolio(world, nationId, family);
+        for (const branch of FAMILY_RESEARCH_BRANCHES[family]) program.levels[branch] += ENLIGHTEN_LEVELS;
+      }
+      note(`Divine enlightenment in ${nationId}: the gods reveal secrets of war and craft, raising every research branch by ${ENLIGHTEN_LEVELS} levels.`);
+      return true;
     case "smite-ruler": {
       const ruler = nation.ruler;
       if (!ruler) return false;

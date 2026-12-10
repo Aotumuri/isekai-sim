@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { declareWar, findWar } from "../../src/sim/war-state";
 import test from "node:test";
-import { invokeDivinePower, runChaos, setChaos, useDistrictTool } from "../../src/sim/divine-powers";
+import { ENLIGHTEN_LEVELS, invokeDivinePower, runChaos, setChaos, useDistrictTool } from "../../src/sim/divine-powers";
 import { createSimulationSettings } from "../../src/sim/simulation-settings";
 import { collectFoodDistricts } from "../../src/sim/food-supply";
 import { getDistrictWeatherFactor, getMovementWeatherFactor, setMovementWeather } from "../../src/sim/district-weather";
@@ -10,6 +10,7 @@ import { getOwnerByMesoId } from "../../src/sim/world-cache";
 import { hasTreaty } from "../../src/sim/diplomacy";
 import { getVisibleEpidemics, getVisibleFlows, recordRefugeeFlows } from "../../src/sim/outbreaks";
 import { changeDynasty } from "../../src/sim/rulers";
+import { getResearchPortfolio } from "../../src/sim/research";
 import { createSeededWorld } from "../helpers/seeded-world";
 
 function scene() {
@@ -184,4 +185,12 @@ test("a crowned house is replaced and the change is chronicled", () => {
   changeDynasty(world, nation, 50);
   assert.notEqual(nation.dynasty!.house, first);
   assert(world.events!.some((event) => event.message.startsWith("Dynasty change in ")));
+});
+
+test("enlightenment raises every research branch of every program", () => {
+  const { world, nation } = scene();
+  assert(invokeDivinePower(world, nation.id, "enlighten"));
+  const infantry = getResearchPortfolio(world, nation.id, "Infantry");
+  assert.equal(infantry.levels.firepower, ENLIGHTEN_LEVELS);
+  assert.equal(getResearchPortfolio(world, nation.id, "Tank").levels.armor, ENLIGHTEN_LEVELS);
 });

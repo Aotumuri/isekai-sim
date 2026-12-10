@@ -1028,6 +1028,7 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   godReplaySeed: "同じシードで最初からやり直す",
   godIncite: "戦争をけしかける",
   godPeace: "戦争を終わらせる",
+  godEnlighten: "啓示を与える(研究+3)",
   godSmiteRuler: "統治者を討つ",
   warmupProgress: "歴史をシミュレーション中… {0}/{1}年",
   ...COMMERCE_JA_MESSAGES,

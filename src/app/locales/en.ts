@@ -1027,6 +1027,7 @@ export const EN_MESSAGES = {
   godReplaySeed: "Replay this seed from the start",
   godIncite: "Incite war",
   godPeace: "End wars",
+  godEnlighten: "Enlighten (+3 research)",
   godSmiteRuler: "Smite ruler",
   warmupProgress: "Simulating history… year {0} of {1}",
   ...COMMERCE_EN_MESSAGES,

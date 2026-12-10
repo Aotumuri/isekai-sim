@@ -12,7 +12,7 @@ import type { WorldState } from "../sim/world-state";
 
 const POWER_LABELS: Readonly<Record<DivinePower, MessageKey>> = {
   plague: "godPlague", earthquake: "godEarthquake", locusts: "godLocusts", "golden-age": "godGoldenAge",
-  bounty: "godBounty", unrest: "godUnrest", calm: "godCalm", "smite-ruler": "godSmiteRuler", "incite-war": "godIncite", peace: "godPeace",
+  bounty: "godBounty", unrest: "godUnrest", calm: "godCalm", "smite-ruler": "godSmiteRuler", "incite-war": "godIncite", peace: "godPeace", enlighten: "godEnlighten",
 };
 
 const TOOL_LABELS: Readonly<Record<DistrictTool, MessageKey>> = {

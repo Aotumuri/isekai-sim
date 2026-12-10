@@ -137,6 +137,7 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Divine golden age in A: the gods smile, unrest eases and 60 cash fills the treasury.", pattern: /^Divine golden age in (.+?): the gods smile, unrest eases and (\d+) cash fills the treasury\.$/, ja: "$1に神の恵みで黄金時代が訪れ、不満が和らぎ国庫に$2の資金が入った。" },
   { sample: "Divine bounty in A: the granaries overflow with a miraculous harvest.", pattern: /^Divine bounty in (.+?): the granaries overflow with a miraculous harvest\.$/, ja: "$1の穀倉が奇跡の豊作であふれた。" },
   { sample: "Divine discontent in A: whispers of rebellion spread among the people.", pattern: /^Divine discontent in (.+?): whispers of rebellion spread among the people\.$/, ja: "$1の民の間に反乱のささやきが広がった。" },
+  { sample: "Divine enlightenment in A: the gods reveal secrets of war and craft, raising every research branch by 3 levels.", pattern: /^Divine enlightenment in (.+?): the gods reveal secrets of war and craft, raising every research branch by (\d+) levels\.$/, ja: "$1に神が戦と技の秘密を明かし、すべての研究分野が$2レベル上がった。" },
   { sample: "Divine peace in A: a calm descends upon the people.", pattern: /^Divine peace in (.+?): a calm descends upon the people\.$/, ja: "$1の民に静けさが降りた。" },
   { sample: "Ruler smitten in A: Aldis is struck down by the gods.", pattern: /^Ruler smitten in (.+?): (\w+) is struck down by the gods\.$/, ja: "$1の統治者$2が神に打たれて倒れた。" },
   { sample: "Land discovered in A: Captain Eldor sighted unclaimed Aurland.", pattern: /^Land discovered in (.+?): Captain (\w+) sighted unclaimed (\w+)\.$/, ja: "$1の船長$2が未開の地$3を発見した。" },

@@ -24,6 +24,7 @@ The world runs fully on its own by default. Two opt-in modes let a person step i
 | unrest / calm | Raises / lowers domestic unrest by 30. |
 | incite-war | The nation attacks the neighbor that likes it least (if a war is possible). |
 | peace | Ends every war the nation fights. |
+| enlighten | Raises every research branch of every equipment program by 3 levels. |
 | smite-ruler | Kills the ruler; an heir takes over, with a 50% chance the succession is disputed (which can spawn pretenders and wars). |
 
 ```mermaid
