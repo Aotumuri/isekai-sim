@@ -3,7 +3,8 @@ import { Graphics } from "pixi.js";
 import { getMapView } from "../render/map-view-state";
 import { buildRegionBounds, findRegion } from "../render/region/hit-test";
 import type { Renderer } from "../render/renderer";
-import { advanceFrontTo, launchLandingAt } from "../sim/player-fronts";
+import { launchLandingAt } from "../sim/player-fronts";
+import { addPlayerLine, LINE_SHARES, removePlayerLine, setPlayerLineShare } from "../sim/player-lines";
 import { getPlayerNation } from "../sim/player-nation";
 import { buildWarAdjacency, isAtWar } from "../sim/war-state";
 import { getMesoById, getOwnerByMesoId } from "../sim/world-cache";
@@ -11,7 +12,7 @@ import type { MesoRegionId } from "../worldgen/meso-region";
 import type { WorldState } from "../sim/world-state";
 import { tr } from "./i18n";
 
-type OrderMode = "none" | "advance" | "landing";
+type OrderMode = "none" | "line" | "landing";
 
 /**
  * Attaches the orders card and its map gestures. While a tool is active the camera does not pan.
@@ -24,8 +25,8 @@ type OrderMode = "none" | "advance" | "landing";
 export function attachPossessionOrdersCard(host: HTMLElement, world: WorldState, renderer: Renderer): () => void {
   const card = document.createElement("section");
   card.className = "possession-card possession-orders";
-  card.innerHTML = `<h3 data-title></h3><div class="possession-actions"><button type="button" data-tool="advance"></button><button type="button" data-tool="landing"></button><button type="button" data-tool="none"></button></div>
-    <p class="possession-hint" data-hint></p><p role="status" data-status></p>`;
+  card.innerHTML = `<h3 data-title></h3><div class="possession-actions"><button type="button" data-tool="line"></button><button type="button" data-tool="landing"></button><button type="button" data-tool="none"></button></div>
+    <p class="possession-hint" data-hint></p><div data-lines></div><p role="status" data-status></p>`;
   host.append(card);
   const q = (selector: string) => card.querySelector<HTMLElement>(selector)!;
   const canvas = renderer.app.view as HTMLCanvasElement;
@@ -43,17 +44,9 @@ export function attachPossessionOrdersCard(host: HTMLElement, world: WorldState,
     const point = renderer.worldContainer.toLocal({ x: event.clientX - rect.left, y: event.clientY - rect.top });
     return { id: findRegion(point, world.microRegions, bounds)?.mesoRegionId ?? null, x: point.x, y: point.y };
   };
-  const center = (id: MesoRegionId) => getMesoById(world).get(id)?.center;
   const setPreview = (ids: Iterable<MesoRegionId>) => { const view = getMapView(world); view.territoryPreviewIds = [...ids]; view.revision++; };
   const clearGesture = () => { start = null; painted = new Set(); preview.clear(); setPreview([]); };
   const setMode = (next: OrderMode) => { mode = next; clearGesture(); status = ""; canvas.style.cursor = next === "none" ? "" : "crosshair"; shown = ""; };
-
-  const drawArrow = (from: { x: number; y: number }, to: { x: number; y: number }) => {
-    preview.clear();
-    preview.lineStyle(7, 0xffd35c, 0.95).moveTo(from.x, from.y).lineTo(to.x, to.y);
-    const angle = Math.atan2(to.y - from.y, to.x - from.x), size = 22;
-    preview.lineStyle(0).beginFill(0xffd35c, 0.95).drawPolygon([to.x, to.y, to.x - size * Math.cos(angle - 0.45), to.y - size * Math.sin(angle - 0.45), to.x - size * Math.cos(angle + 0.45), to.y - size * Math.sin(angle + 0.45)]).endFill();
-  };
 
   // Capture-phase listeners run before the camera's, so a stopped event never pans the map.
   const parent = canvas.parentElement ?? canvas;
@@ -63,22 +56,23 @@ export function attachPossessionOrdersCard(host: HTMLElement, world: WorldState,
     const hit = districtAt(event);
     start = hit.id;
     painted = new Set(hit.id ? [hit.id] : []);
-    if (mode === "landing") setPreview(painted);
+    setPreview(painted);
   };
   const onMove = (event: PointerEvent) => {
     if (mode === "none" || !start) return;
     event.stopPropagation();
     const hit = districtAt(event);
-    if (mode === "advance") { const from = center(start); if (from) drawArrow(from, { x: hit.x, y: hit.y }); }
-    else if (hit.id && !painted.has(hit.id)) { painted.add(hit.id); setPreview(painted); }
+    if (hit.id && !painted.has(hit.id)) { painted.add(hit.id); setPreview(painted); }
   };
   const onUp = (event: PointerEvent) => {
     if (mode === "none" || !start) return;
     event.stopPropagation();
     const player = getPlayerNation(world);
     const hit = districtAt(event);
-    if (player && mode === "advance") {
-      status = hit.id && advanceFrontTo(world, hit.id, 1) ? tr("pcAdvanceSet") : tr("pcOrderAdvanceInvalid");
+    if (hit.id) painted.add(hit.id);
+    if (player && mode === "line") {
+      const line = addPlayerLine(world, [...painted], 0.5);
+      status = line ? tr("pcOrderLineDrawn", line.id, line.districts.length) : tr("pcOrderLineInvalid");
     } else if (player && mode === "landing") {
       const owners = getOwnerByMesoId(world), wars = buildWarAdjacency(world.wars);
       const ports = [...painted].filter((id) => getMesoById(world).get(id)?.building === "port" && owners.get(id) && owners.get(id) !== player.nationId && isAtWar(player.nationId, owners.get(id)!, wars));
@@ -102,15 +96,31 @@ export function attachPossessionOrdersCard(host: HTMLElement, world: WorldState,
     const player = getPlayerNation(world);
     card.hidden = !player;
     if (!player) { if (mode !== "none") setMode("none"); return; }
-    const key = `${mode}:${status}:${tr("pcOrdersTitle")}`;
+    const lines = player.lines ?? [];
+    const key = `${mode}:${status}:${lines.map((line) => `${line.id}:${line.share}:${line.districts.length}`).join(",")}:${tr("pcOrdersTitle")}`;
     if (key === shown) return;
     shown = key;
     q("[data-title]").textContent = tr("pcOrdersTitle");
-    q("[data-tool=advance]").textContent = tr("pcToolAdvance");
+    q("[data-tool=line]").textContent = tr("pcToolLine");
     q("[data-tool=landing]").textContent = tr("pcToolLanding");
     q("[data-tool=none]").textContent = tr("pcToolCancel");
     for (const button of card.querySelectorAll<HTMLElement>("[data-tool]")) button.setAttribute("aria-pressed", String(button.dataset.tool === mode));
-    q("[data-hint]").textContent = tr(mode === "advance" ? "pcOrdersHintAdvance" : mode === "landing" ? "pcOrdersHintLanding" : "pcOrdersHintIdle");
+    q("[data-hint]").textContent = tr(mode === "line" ? "pcOrdersHintLine" : mode === "landing" ? "pcOrdersHintLanding" : "pcOrdersHintIdle");
     q("[data-status]").textContent = status;
+    q("[data-lines]").replaceChildren(...lines.map((line) => {
+      const row = document.createElement("div");
+      row.className = "possession-line-row";
+      const name = document.createElement("b");
+      name.textContent = tr("pcLineRow", line.id, line.districts.length);
+      const share = document.createElement("select");
+      share.title = tr("pcLineShare");
+      for (const value of LINE_SHARES) share.append(Object.assign(document.createElement("option"), { value: String(value), textContent: `${Math.round(value * 100)}%`, selected: Math.abs(line.share - value) < 0.01 }));
+      share.onchange = () => { setPlayerLineShare(world, line.id, Number(share.value)); shown = ""; };
+      const remove = document.createElement("button");
+      remove.type = "button"; remove.textContent = "✕"; remove.title = tr("pcLineRemove");
+      remove.onclick = () => { removePlayerLine(world, line.id); shown = ""; };
+      row.append(name, share, remove);
+      return row;
+    }));
   };
 }

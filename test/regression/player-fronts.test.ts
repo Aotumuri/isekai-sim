@@ -6,9 +6,10 @@ import { createUnitId } from "../../src/sim/unit";
 import { declareWar } from "../../src/sim/war-state";
 import { enterPlayerNation, getPlayerNation } from "../../src/sim/player-nation";
 import { setPlayerCommandMode } from "../../src/sim/player-land-orders";
-import { advanceFrontTo, setPlayerFront, updatePlayerFronts } from "../../src/sim/player-fronts";
+import { setPlayerFront, updatePlayerFronts } from "../../src/sim/player-fronts";
 import { getOwnerByMesoId } from "../../src/sim/world-cache";
 import { getTreatyIssue } from "../../src/sim/diplomacy";
+import { addPlayerLine, removePlayerLine } from "../../src/sim/player-lines";
 import { getDealBasket, submitDeal, toggleDealDistrict } from "../../src/sim/player-deal";
 
 function fronted() {
@@ -52,18 +53,27 @@ test("diplomacy advice names the blocking reason and the numbers behind it", () 
   assert.equal(getTreatyIssue(world, home.id, foreign.id, "trade")?.code === "war" || getTreatyIssue(world, home.id, foreign.id, "trade")?.code === "unavailable", true);
 });
 
-test("advancing a front to a drawn district marches there and hands the front back once it is held", () => {
-  const { world, home, foreign } = fronted();
+test("a drawn line stations troops on its districts in peacetime and releases them when removed", () => {
+  const { world, home } = fronted();
+  world.wars.length = 0;
   const player = getPlayerNation(world)!;
   const owners = getOwnerByMesoId(world);
-  const district = [...owners].find(([, owner]) => owner === foreign.id)![0];
-  assert(advanceFrontTo(world, district, 1));
+  const own = [...owners].filter(([, owner]) => owner === home.id).map(([id]) => id).slice(0, 3);
+  const line = addPlayerLine(world, own, 1)!;
+  assert(line);
   updatePlayerFronts(world);
-  assert([...player.landOrders.values()].every((target) => target === district));
   assert(player.landOrders.size > 0);
-  world.occupation.mesoById.set(district, home.id);
-  updatePlayerFronts(world);
-  assert.equal(player.fronts!.get(foreign.id)!.stance, "defend");
+  assert([...player.landOrders.values()].every((target) => own.includes(target)));
+  removePlayerLine(world, line.id);
+  assert.equal(player.landOrders.size, 0);
+});
+
+test("a line into enemy land is only standable while at war", () => {
+  const { world, foreign } = fronted();
+  const enemyDistrict = [...getOwnerByMesoId(world)].find(([, owner]) => owner === foreign.id)![0];
+  assert(addPlayerLine(world, [enemyDistrict], 0.5));
+  world.wars.length = 0;
+  assert.equal(addPlayerLine(world, [enemyDistrict], 0.5), undefined);
 });
 
 test("a deal basket sends peace terms and reports the sim's refusal", () => {

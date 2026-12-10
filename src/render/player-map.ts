@@ -255,7 +255,7 @@ export function attachPlayerMap(renderer: Renderer, world: WorldState): { update
       blocKey = blocs ? blocs.blocs.map((bloc) => bloc.memberIds.join(",")).join("|") : "";
     }
     const player = getPlayerNation(world);
-    const frontKey = player ? `${world.occupation.version}:${getFrontEnemies(world, player).map((enemy) => `${enemy}${getPlayerFront(player, enemy).stance}${getPlayerFront(player, enemy).objectiveId ?? ""}`).join(",")}:${tr("pcFrontDefend")}` : "";
+    const frontKey = player ? `${world.occupation.version}:${getFrontEnemies(world, player).map((enemy) => `${enemy}${getPlayerFront(player, enemy).stance}`).join(",")}:${(player.lines ?? []).map((line) => `${line.id}.${line.share}.${line.districts.length}`).join(",")}:${tr("pcFrontDefend")}` : "";
     const nextLabels = `${nextGeometry}:${view.revision}:${world.factions?.version ?? 0}:${subjectRevision}:${blocKey}:${frontKey}`;
     const labelsChanged = nextLabels !== labelKey;
     if (labelsChanged) {
@@ -287,16 +287,21 @@ export function attachPlayerMap(renderer: Renderer, world: WorldState): { update
         const anchor = mids.reduce((best, p) => (Math.hypot(p.x - mean.x, p.y - mean.y) < Math.hypot(best.x - mean.x, best.y - mean.y) ? p : best));
         const stance = tr(getPlayerFront(player, enemy).stance === "offensive" ? "pcFrontOffensive" : "pcFrontDefend");
         const tag = new Text(`${getNationName(world, enemy, "short")} · ${stance}`, new TextStyle({ fontFamily: "Georgia, serif", fontSize: 12, fontWeight: "700", fill: 0xffffff, align: "center", stroke: color, strokeThickness: 4 }));
-        const objective = getPlayerFront(player, enemy).objectiveId && getMesoById(world).get(getPlayerFront(player, enemy).objectiveId!)?.center;
-        if (objective) {
-          // Arrow from the front line to the district the player drew it to.
-          const angle = Math.atan2(objective.y - anchor.y, objective.x - anchor.x), size = 16;
-          selection.lineStyle(5, color, 1).moveTo(anchor.x, anchor.y).lineTo(objective.x, objective.y);
-          selection.lineStyle(0).beginFill(color, 1).drawPolygon([objective.x, objective.y, objective.x - size * Math.cos(angle - 0.45), objective.y - size * Math.sin(angle - 0.45), objective.x - size * Math.cos(angle + 0.45), objective.y - size * Math.sin(angle + 0.45)]).endFill();
-        }
         tag.anchor.set(0.5); tag.position.set(anchor.x, anchor.y); tag.resolution = 2; tag.eventMode = "none";
         labels.addChild(tag); labelPriority.set(tag, 1e7);
       });
+      // Front lines the player drew: a chain through the district centres, labelled with its number and share.
+      for (const line of player?.lines ?? []) {
+        const points = line.districts.flatMap((id) => { const center = getMesoById(world).get(id)?.center; return center ? [center] : []; });
+        if (points.length < 1) continue;
+        selection.lineStyle(11, 0x0b1626, 0.75); points.forEach((p, i) => (i ? selection.lineTo(p.x, p.y) : selection.moveTo(p.x, p.y)));
+        selection.lineStyle(6, 0x59d6ff, 1); points.forEach((p, i) => (i ? selection.lineTo(p.x, p.y) : selection.moveTo(p.x, p.y)));
+        selection.lineStyle(0).beginFill(0x59d6ff, 1); for (const p of points) selection.drawCircle(p.x, p.y, 5); selection.endFill();
+        const mid = points[Math.floor(points.length / 2)]!;
+        const tag = new Text(`${tr("pcLineName", line.id)} · ${Math.round(line.share * 100)}%`, new TextStyle({ fontFamily: "Georgia, serif", fontSize: 12, fontWeight: "700", fill: 0xffffff, align: "center", stroke: 0x1d6f93, strokeThickness: 4 }));
+        tag.anchor.set(0.5, 1.4); tag.position.set(mid.x, mid.y); tag.resolution = 2; tag.eventMode = "none";
+        labels.addChild(tag); labelPriority.set(tag, 1e7);
+      }
       for (const anchor of getNationLabelAnchors(world)) {
         const faction = getNationFaction(world, anchor.nationId);
         const subject = getSubjectOverlord(world, anchor.nationId);

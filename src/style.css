@@ -495,3 +495,5 @@ body.cinema-card-on .cinema-caption { opacity: 0; }
 .possession-inbox-row { padding: 6px 0; border-top: 1px solid #2a4560; }
 .possession-inbox-row p { margin: 0 0 4px; }
 .possession-inbox-harsh p { color: #f0c9a0; }
+.possession-line-row { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+.possession-line-row b { flex: 1; font-size: 13px; }

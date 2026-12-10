@@ -16,8 +16,20 @@ export interface PlayerNation {
   commandMode: "automatic" | "assisted" | "manual";
   /** Standing orders per enemy nation; a war without an entry is a defensive front. */
   fronts?: Map<NationId, PlayerFront>;
+  /** Front lines the player drew: districts whose garrison is kept stationed there, in peace or war. */
+  lines?: PlayerLine[];
   /** When true, defensive fronts keep offering white peace and accept harmless offers from the enemy. */
   autoCeasefire?: boolean;
+}
+
+/** A front line drawn on the map: a chain of districts that troops stand on. */
+export interface PlayerLine {
+  /** Stable id within the player nation. */
+  id: number;
+  /** Districts of the line in drawing order; own districts hold, enemy districts at war are pushed into. */
+  districts: MesoRegionId[];
+  /** Share (0..1) of all land units assigned to the whole line. */
+  share: number;
 }
 
 /** How the player's army treats one enemy nation. */
@@ -29,8 +41,6 @@ export interface PlayerFront {
   stance: FrontStance;
   /** Share (0..1) of all land units that may be committed to marching orders on this front. */
   commitment: number;
-  /** District the player drew the line to; the front advances there, then returns to Defend. */
-  objectiveId?: MesoRegionId;
 }
 
 export function getPlayerNation(world: WorldState): PlayerNation | undefined {

@@ -30,9 +30,9 @@ Possession lets a person rule one nation inside the running world. Fully idle ob
 | --- | --- |
 | Waiting for your answer (`possession-inbox-card.ts`) | Enemy peace offers (a harsh one needs a second click), ultimatums aimed at you (concede / negotiate / reject), territory proposals (accept / decline) and your own pending proposals (withdraw) |
 | Territory deal / Peace terms (`possession-deal-card.ts`, `src/sim/player-deal.ts`) | A basket of districts filled from the district card. At peace: **Propose exchange**, **Demand by ultimatum**, with the partner's likely answer. At war: **Propose these peace terms** (answered at once if acceptable; both lists empty means white peace). Blocked buttons list their reasons |
-| Selected district card | Besides sending troops: **Advance the front here** (the front marches on that district, then returns to the AI), **Land troops here** (enemy ports; `launchLandingAt` picks the nearest own port that can sail), **Add to what I give / get** |
+| Selected district card | Besides sending troops: **Land troops here** (enemy ports; `launchLandingAt` picks the nearest own port that can sail), **Add to what I give / get** |
 
-| Map orders (`possession-orders-card.ts`) | **Draw advance arrow**: drag on the map to an enemy district and that front marches there (an arrow stays on the map until it is reached). **Paint landing area**: drag over the coast; every enemy port inside the painted area gets a landing. The camera does not pan while a tool is active; Esc stops |
+| Map orders (`possession-orders-card.ts`, `src/sim/player-lines.ts`) | **Draw front line**: drag along your border (works in peacetime, so troops can be lined up before any war) or into enemy land you are at war with. The painted districts become a numbered line drawn on the map; each station gets an even share of the line's troops (10/25/50/100% of the army, changeable per line, removable with ✕). Stations on enemy land are pushed into and held; they stop being standable at peace. **Paint landing area**: drag over the coast; every enemy port inside gets a landing. The camera does not pan while a tool is active; Esc stops |
 | Government (`possession-government-card.ts`) | Folding cards that reuse the ministry controls for the possessed nation: policy and religion, food and trade, treasury and taxes, army and mobilization, research priorities, factions and ideology. The old "Open ministries" drawer is no longer used while possessing |
 
 Selected nation card: improve relations, trade pact, non-aggression pact, alliance, end an existing pact or alliance, ultimatum and declare war (both need a second click to confirm). While at war it offers **Propose peace** and **Peace terms…**. A war that is not allowed shows the reason (truce, treaty, protection).
@@ -43,7 +43,7 @@ Selected district card: send N troops to the district. The AI picks the nearest 
 
 Each war is a front keyed by the enemy nation (`PlayerNation.fronts`). A front without settings is **Defend**: the AI commanders keep the troops, as before.
 
-- **Attack**: every slow tick the sim finds the enemy district nearest to the idle troops that the player has not occupied yet and issues marching orders to it, up to `commitment × land units` for that front. Troops that arrive become idle again and receive the next district. Setting the front back to Defend recalls those orders.
+- **Attack**: every slow tick the sim finds the enemy district nearest to the troops that the player has not occupied yet and issues marching orders to it, up to `commitment × land units` for that front. Troops that have taken their district move on to the next one. Setting the front back to Defend recalls those orders.
 - **Ceasefire** offers white peace to one enemy; **Ceasefire everywhere** and **Attack/Defend everywhere** act on all fronts.
 - **Auto ceasefire** (`PlayerNation.autoCeasefire`): on Defend fronts the sim offers white peace every 10 slow ticks and accepts enemy offers that demand nothing from the player.
 

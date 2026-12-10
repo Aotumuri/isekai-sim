@@ -1,7 +1,7 @@
 // Builds the possession deck card that sends troops to the district clicked on the map.
 import { clearPlayerMovementOrders, issuePlayerLandOrder, setPlayerCommandMode } from "../sim/player-land-orders";
 import { getPlayerNation } from "../sim/player-nation";
-import { advanceFrontTo, launchLandingAt } from "../sim/player-fronts";
+import { launchLandingAt } from "../sim/player-fronts";
 import { findWar } from "../sim/war-state";
 import { selectMapNation } from "../render/map-view-state";
 import { getMapView } from "../render/map-view-state";
@@ -28,7 +28,7 @@ export function attachPossessionDistrictCard(host: HTMLElement, world: WorldStat
     <div data-orders><div class="possession-actions"><label><span data-count-label></span> <input data-count type="number" min="1" value="1"></label>
     <button type="button" data-send></button><button type="button" data-recall></button></div>
     <p class="possession-hint" data-available></p>
-    <div class="possession-actions" data-war-actions><button type="button" data-advance></button><button type="button" data-land></button></div>
+    <div class="possession-actions" data-war-actions><button type="button" data-land></button></div>
     <p class="possession-hint" data-war-hint></p>
     <div class="possession-actions" data-deal-actions><button type="button" data-deal-give></button><button type="button" data-deal-get></button></div></div>
     <p role="status" data-status></p>`;
@@ -43,11 +43,6 @@ export function attachPossessionDistrictCard(host: HTMLElement, world: WorldStat
     const target = getDestination();
     const issued = target ? issuePlayerLandOrder(world, target, count.valueAsNumber) : 0;
     status = issued ? tr("pcSent", issued) : tr("pcSendFailed");
-    shown = "";
-  };
-  q("[data-advance]").onclick = () => {
-    const target = getDestination();
-    status = target && advanceFrontTo(world, target, 1) ? tr("pcAdvanceSet") : tr("pcSendFailed");
     shown = "";
   };
   q("[data-land]").onclick = () => {
@@ -99,7 +94,6 @@ export function attachPossessionDistrictCard(host: HTMLElement, world: WorldStat
     q("[data-war-actions]").hidden = !atWar;
     q("[data-war-hint]").hidden = !atWar;
     q("[data-war-hint]").textContent = tr("pcWarActionsHint");
-    q("[data-advance]").textContent = tr("pcAdvanceHere");
     q<HTMLButtonElement>("[data-land]").textContent = tr("pcLandHere");
     q<HTMLButtonElement>("[data-land]").disabled = !isPort;
     q("[data-land]").title = isPort ? "" : tr("pcLandNeedsPort");

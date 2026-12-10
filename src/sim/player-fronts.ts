@@ -6,6 +6,7 @@ import { isAmphibiousOwnedUnit, queuePlayerLanding } from "./amphibious";
 import { getMilitaryRoutingOwners } from "./military-access";
 import { getPlayerNation, type FrontStance, type PlayerFront, type PlayerNation } from "./player-nation";
 import { issuePlayerLandOrder } from "./player-land-orders";
+import { updatePlayerLines } from "./player-lines";
 import { acceptPeaceOffer, getWarNegotiation } from "./war-negotiations";
 import { buildWarAdjacency, findWar, isAtWar } from "./war-state";
 import { getMesoById, getNeighborsById, getOwnerByMesoId } from "./world-cache";
@@ -45,23 +46,6 @@ export function setPlayerFront(world: WorldState, enemyId: NationId, stance: Fro
   const old = getPlayerFront(player, enemyId);
   fronts.set(enemyId, { stance, commitment: Math.min(1, Math.max(0.05, commitment ?? old.commitment)) });
   if (stance === "defend" && old.stance === "offensive") recallFrontOrders(world, player, enemyId);
-}
-
-/**
- * Pulls a front forward to a drawn objective: the front turns offensive and marches on that district until it is taken.
- *
- * @param world World that holds the player nation.
- * @param districtId An enemy district at war with the player.
- * @param commitment Share (0..1) of the army allowed on this front.
- * @returns True when the district belongs to an enemy the player is at war with.
- */
-export function advanceFrontTo(world: WorldState, districtId: MesoRegionId, commitment?: number): boolean {
-  const player = getPlayerNation(world);
-  const owner = getOwnerByMesoId(world).get(districtId);
-  if (!player || !owner || !findWar(world.wars, player.nationId, owner)) return false;
-  setPlayerFront(world, owner, "offensive", commitment);
-  player.fronts!.get(owner)!.objectiveId = districtId;
-  return true;
 }
 
 /**
@@ -149,11 +133,11 @@ function updateOffensiveFronts(world: WorldState, player: PlayerNation): void {
   for (const enemyId of getFrontEnemies(world, player)) {
     const front = getPlayerFront(player, enemyId);
     if (front.stance !== "offensive") continue;
-    const objective = front.objectiveId;
-    if (objective && (owners.get(objective) !== enemyId || world.occupation.mesoById.get(objective) === player.nationId)) {
-      // The drawn line has been reached: hand the front back to the AI commanders.
-      setPlayerFront(world, enemyId, "defend");
-      continue;
+    // Units standing in a district they have taken move on to the next one.
+    const arrived = land.filter((unit) => player.landOrders.get(unit.id) === unit.regionId && owners.get(unit.regionId) === enemyId && world.occupation.mesoById.get(unit.regionId) === player.nationId);
+    if (arrived.length) {
+      const next = findFrontTarget(world, player, enemyId, arrived.map((unit) => unit.regionId));
+      if (next) { for (const unit of arrived) player.landOrders.set(unit.id, next); player.commandRevision += 1; }
     }
     let committed = 0;
     for (const regionId of player.landOrders.values()) if (owners.get(regionId) === enemyId) committed++;
@@ -161,7 +145,7 @@ function updateOffensiveFronts(world: WorldState, player: PlayerNation): void {
     if (budget <= 0) continue;
     const idle = land.filter((unit) => !player.landOrders.has(unit.id));
     if (!idle.length) continue;
-    const target = objective ?? findFrontTarget(world, player, enemyId, idle.map((unit) => unit.regionId));
+    const target = findFrontTarget(world, player, enemyId, idle.map((unit) => unit.regionId));
     if (target) issuePlayerLandOrder(world, target, budget);
   }
 }
@@ -208,7 +192,9 @@ export function offerCeasefireEverywhere(world: WorldState): number {
  */
 export function updatePlayerFronts(world: WorldState): void {
   const player = getPlayerNation(world);
-  if (!player || !world.wars.length) return;
+  if (!player) return;
+  updatePlayerLines(world);
+  if (!world.wars.length) return;
   if (player.autoCeasefire) updateCeasefires(world, player);
   updateOffensiveFronts(world, player);
 }
