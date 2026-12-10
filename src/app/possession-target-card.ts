@@ -54,10 +54,9 @@ const HOSTILE_ACTIONS: readonly TargetAction[] = [
  *
  * @param host Element the card is appended to.
  * @param world World the actions change.
- * @param openNegotiations Opens the peace terms view for the selected war.
  * @returns A function that refreshes the card.
  */
-export function attachPossessionTargetCard(host: HTMLElement, world: WorldState, openNegotiations: () => void): () => void {
+export function attachPossessionTargetCard(host: HTMLElement, world: WorldState): () => void {
   const card = document.createElement("section");
   card.className = "possession-card";
   card.innerHTML = `<h3 data-title></h3><strong data-name></strong><p data-relations></p><p class="possession-hint" data-influence></p><div class="possession-actions" data-actions></div><ul class="possession-why" data-why></ul><p data-note></p><p role="status" data-status></p>`;
@@ -124,7 +123,7 @@ export function attachPossessionTargetCard(host: HTMLElement, world: WorldState,
         status = tr(offerPeace(world, actor, partner) ? (getPlayerWarIssue(world, partner) === "already-at-war" ? "pcPeaceSent" : "pcPeaceAccepted") : "pcPeaceRefused");
         key = "";
       });
-      addButton(actions, "pcPeaceTerms", openNegotiations);
+      q("[data-note]").textContent = tr("pcPeaceTermsHint");
     } else {
       for (const action of FRIENDLY_ACTIONS) addButton(actions, action.label, () => run(action), { disabled: !!blocked(action) });
       if (hasTreaty(world, actor, partner, "non-aggression", true)) addButton(actions, "pcEndNonAggression", () => { status = tr(done(breakTreaty(world, actor, partner, "non-aggression"))); key = ""; });

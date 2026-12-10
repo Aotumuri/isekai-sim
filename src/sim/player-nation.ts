@@ -29,6 +29,8 @@ export interface PlayerFront {
   stance: FrontStance;
   /** Share (0..1) of all land units that may be committed to marching orders on this front. */
   commitment: number;
+  /** District the player drew the line to; the front advances there, then returns to Defend. */
+  objectiveId?: MesoRegionId;
 }
 
 export function getPlayerNation(world: WorldState): PlayerNation | undefined {

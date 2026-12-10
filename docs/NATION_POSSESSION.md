@@ -24,6 +24,16 @@ Possession lets a person rule one nation inside the running world. Fully idle ob
 
 **Why can't I do that?** Every blocked diplomacy button is disabled and a reason line below the buttons says what is missing with numbers (opinion needed vs. current, trust, influence cost vs. balance, truce days left, ultimatum conditions) and what to do about it (`getTreatyIssue`, `getImproveRelationsIssue`, `getUltimatumIssue`). Influence is shown in the stat strip; it is spent by missions (10), treaties (6–20), ultimatums (8) and territory proposals, and regenerates by 3 about every 100 days (cap 100). The territory tab of the ministries starts with a four-step "How does a territory exchange work?" guide.
 
+**Deck cards for everything that used to need the ministries drawer.**
+
+| Card | What it does |
+| --- | --- |
+| Waiting for your answer (`possession-inbox-card.ts`) | Enemy peace offers (a harsh one needs a second click), ultimatums aimed at you (concede / negotiate / reject), territory proposals (accept / decline) and your own pending proposals (withdraw) |
+| Territory deal / Peace terms (`possession-deal-card.ts`, `src/sim/player-deal.ts`) | A basket of districts filled from the district card. At peace: **Propose exchange**, **Demand by ultimatum**, with the partner's likely answer. At war: **Propose these peace terms** (answered at once if acceptable; both lists empty means white peace). Blocked buttons list their reasons |
+| Selected district card | Besides sending troops: **Advance the front here** (the front marches on that district, then returns to the AI), **Land troops here** (enemy ports; `launchLandingAt` picks the nearest own port that can sail), **Add to what I give / get** |
+
+Only policy, food, treasury, research and factions still live in the ministries drawer.
+
 Selected nation card: improve relations, trade pact, non-aggression pact, alliance, end an existing pact or alliance, ultimatum and declare war (both need a second click to confirm). While at war it offers **Propose peace** and **Peace terms…**. A war that is not allowed shows the reason (truce, treaty, protection).
 
 Selected district card: send N troops to the district. The AI picks the nearest idle land units, and every unit without an order keeps following its AI commander (`commandMode: "assisted"`). **Cancel orders** hands the troops back.

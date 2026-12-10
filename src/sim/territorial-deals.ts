@@ -3,7 +3,7 @@ import { getPeaceBorderIssue } from "./peace-borders";
 import type { MesoRegionId } from "../worldgen/meso-region";
 import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
-import { getRelation, spendInfluence } from "./diplomacy";
+import { getInfluence, getRelation, spendInfluence } from "./diplomacy";
 import { getNationCharacter } from "./nation-character";
 import { getForeignClaims, getTerritorialClaim } from "./territorial-claims";
 import { canTransferTerritories, transferTerritories, type TerritoryTransfer } from "./territory-transfer";
@@ -47,6 +47,39 @@ export function willAcceptTerritorialOffer(world: WorldState, offer: Territorial
   const threshold = Math.max(0.85, 1.2 - character.cooperation * 0.2 - relation.opinion * 0.001);
   return relation.trust >= 25 && relation.opinion > -40 && received >= given * threshold;
 }
+/** Why an exchange proposal would fail, mirroring `proposeTerritorialExchange` without side effects. */
+export interface ExchangeIssue {
+  code: "unavailable" | "war" | "crisis" | "empty" | "pending" | "limit" | "borders" | "influence";
+  need?: number;
+  have?: number;
+}
+
+/** Influence a territorial exchange proposal costs. */
+export const EXCHANGE_INFLUENCE_COST = 8;
+
+/**
+ * Explains why a territory exchange cannot be proposed right now.
+ *
+ * @param world World to read.
+ * @param proposerId Nation that would propose.
+ * @param targetId Nation that would receive the proposal.
+ * @param offered Districts the proposer would give.
+ * @param requested Districts the proposer wants.
+ * @returns The first blocking reason, or undefined when the proposal can be sent.
+ */
+export function getExchangeIssue(world: WorldState, proposerId: NationId, targetId: NationId, offered: MesoRegionId[], requested: MesoRegionId[]): ExchangeIssue | undefined {
+  if (getWarDeclarationMode(world) !== "diplomacy" || proposerId === targetId) return { code: "unavailable" };
+  if (findWar(world.wars, proposerId, targetId)) return { code: "war" };
+  if (getRelation(world, proposerId, targetId, true).crisis) return { code: "crisis" };
+  if (!offered.length && !requested.length) return { code: "empty" };
+  const state = getTerritorialDeals(world);
+  if (state.offers.some((offer) => offer.status === "pending" && ((offer.proposerId === proposerId && offer.targetId === targetId) || (offer.proposerId === targetId && offer.targetId === proposerId)))) return { code: "pending" };
+  if (state.offers.filter((offer) => offer.status === "pending").length >= 20) return { code: "limit" };
+  if (!canSettleOffer(world, { proposerId, targetId, offered, requested })) return { code: "borders" };
+  const have = Math.floor(getInfluence(world, proposerId, true));
+  return have < EXCHANGE_INFLUENCE_COST ? { code: "influence", need: EXCHANGE_INFLUENCE_COST, have } : undefined;
+}
+
 export function proposeTerritorialExchange(world: WorldState, proposerId: NationId, targetId: NationId,
   offered: MesoRegionId[], requested: MesoRegionId[]): TerritorialOffer | null {
   if (getWarDeclarationMode(world) !== "diplomacy" || proposerId === targetId || findWar(world.wars, proposerId, targetId) ||
@@ -56,7 +89,7 @@ export function proposeTerritorialExchange(world: WorldState, proposerId: Nation
   const state = getTerritorialDeals(world);
   if (state.offers.filter((offer) => offer.status === "pending").length >= 20 ||
     state.offers.some((offer) => offer.status === "pending" && ((offer.proposerId === proposerId && offer.targetId === targetId) ||
-      (offer.proposerId === targetId && offer.targetId === proposerId))) || !spendInfluence(world, proposerId, 8)) return null;
+      (offer.proposerId === targetId && offer.targetId === proposerId))) || !spendInfluence(world, proposerId, EXCHANGE_INFLUENCE_COST)) return null;
   const offer: TerritorialOffer = { ...draft, id: state.nextId++, createdAtSlowTick: world.time.slowTick,
     expiresAtSlowTick: world.time.slowTick + 60, status: "pending" };
   state.offers.push(offer);

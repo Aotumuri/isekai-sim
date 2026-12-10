@@ -11,6 +11,8 @@ import type { WorldState } from "../sim/world-state";
 import { tr } from "./i18n";
 import { attachPossessionDistrictCard } from "./possession-district-card";
 import { attachPossessionFrontsCard } from "./possession-fronts-card";
+import { attachPossessionDealCard } from "./possession-deal-card";
+import { attachPossessionInboxCard } from "./possession-inbox-card";
 import { attachPossessionTargetCard } from "./possession-target-card";
 
 /**
@@ -20,12 +22,11 @@ import { attachPossessionTargetCard } from "./possession-target-card";
  * @param world World the deck reads and changes.
  * @param getDestination Returns the district currently selected on the map.
  * @param setGovernmentHost Moves the advanced ministries drawer into a host element, or back out with null.
- * @param openNegotiations Opens the peace terms view of the ministries drawer.
  * @returns A function that refreshes the deck.
  */
 export function attachPossessionDeck(
   root: HTMLElement, world: WorldState, getDestination: () => MesoRegionId | null,
-  setGovernmentHost: (host: HTMLElement | null) => void, openNegotiations: () => void,
+  setGovernmentHost: (host: HTMLElement | null) => void,
 ): () => void {
   const panel = document.createElement("aside");
   panel.className = "map-controls possession-deck";
@@ -37,6 +38,7 @@ export function attachPossessionDeck(
         <label><input type="checkbox" data-economy> <span data-economy-label></span></label>
         <label><input type="checkbox" data-all> <span data-all-label></span></label>
         <p class="possession-hint" data-autopilot-hint></p></details>
+      <div data-inbox></div>
       <div data-fronts></div>
       <div data-cards></div>
       <button type="button" data-advanced></button>
@@ -45,9 +47,11 @@ export function attachPossessionDeck(
   root.append(panel);
   const q = <T extends HTMLElement>(selector: string) => panel.querySelector<T>(selector)!;
   const cards = q("[data-cards]");
-  const refreshFronts = attachPossessionFrontsCard(q("[data-fronts]"), world, () => { setAdvanced(true); openNegotiations(); });
-  const refreshTarget = attachPossessionTargetCard(cards, world, () => { setAdvanced(true); openNegotiations(); });
+  const refreshInbox = attachPossessionInboxCard(q("[data-inbox]"), world);
+  const refreshFronts = attachPossessionFrontsCard(q("[data-fronts]"), world);
+  const refreshTarget = attachPossessionTargetCard(cards, world);
   const refreshDistrict = attachPossessionDistrictCard(cards, world, getDestination);
+  const refreshDeal = attachPossessionDealCard(cards, world);
   let advanced = false;
   let shown = "";
   const setAdvanced = (open: boolean) => { advanced = open; setGovernmentHost(open && getPlayerNation(world) ? q("[data-ministries]") : null); shown = ""; };
@@ -116,7 +120,7 @@ export function attachPossessionDeck(
         q("[data-leave]").textContent = tr("pcRelease");
       }
     }
-    if (player) { refreshFronts(); refreshTarget(); refreshDistrict(); }
+    if (player) { refreshInbox(); refreshFronts(); refreshTarget(); refreshDistrict(); refreshDeal(); }
   };
   update();
   return update;

@@ -188,7 +188,7 @@ function startGame(root: HTMLElement, setup: GameSetup, preloaded?: { config: Re
   const mapControls = attachMapControls(root, renderer, world, frontDebugOverlay, societyPanel,
     (id) => { selectedDistrict = id; divine?.clickDistrict(id); }, () => redrawUnits(clock.accumulatorMs, false));
   const updatePlayerControls = NATION_PLAY_ENABLED
-    ? attachPossessionDeck(root, world, () => selectedDistrict, societyPanel.setEmbedded, societyPanel.openNegotiations)
+    ? attachPossessionDeck(root, world, () => selectedDistrict, societyPanel.setEmbedded)
     : undefined;
   divine = attachDivineControls(root, world, (center, tool) => capitalFall.trigger(center, performance.now(), { ...CAPTURE_STYLE, maxRadius: 60, durationMs: 2400, rings: 2, color: TOOL_COLORS[tool] ?? 0xffffff }), focusNation);
   playerMap.update();

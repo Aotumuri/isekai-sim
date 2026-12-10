@@ -14,10 +14,9 @@ import { tr } from "./i18n";
  *
  * @param host Element the card is appended to.
  * @param world World the orders are issued in.
- * @param openNegotiations Opens the peace terms view of the ministries drawer.
  * @returns A function that refreshes the card.
  */
-export function attachPossessionFrontsCard(host: HTMLElement, world: WorldState, openNegotiations: () => void): () => void {
+export function attachPossessionFrontsCard(host: HTMLElement, world: WorldState): () => void {
   const card = document.createElement("section");
   card.className = "possession-card possession-fronts";
   card.innerHTML = `<h3 data-title></h3><div data-rows></div>
@@ -79,8 +78,8 @@ export function attachPossessionFrontsCard(host: HTMLElement, world: WorldState,
     const terms = document.createElement("button");
     terms.type = "button";
     terms.textContent = "…";
-    terms.title = tr("pcPeaceTerms");
-    terms.onclick = () => { selectMapNation(world, enemy); openNegotiations(); };
+    terms.title = tr("pcFrontTermsHint");
+    terms.onclick = () => { selectMapNation(world, enemy); refresh(); };
     row.append(name, stance, share, peace, terms);
     return row;
   };

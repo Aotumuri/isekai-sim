@@ -6,9 +6,10 @@ import { createUnitId } from "../../src/sim/unit";
 import { declareWar } from "../../src/sim/war-state";
 import { enterPlayerNation, getPlayerNation } from "../../src/sim/player-nation";
 import { setPlayerCommandMode } from "../../src/sim/player-land-orders";
-import { setPlayerFront, updatePlayerFronts } from "../../src/sim/player-fronts";
+import { advanceFrontTo, setPlayerFront, updatePlayerFronts } from "../../src/sim/player-fronts";
 import { getOwnerByMesoId } from "../../src/sim/world-cache";
 import { getTreatyIssue } from "../../src/sim/diplomacy";
+import { getDealBasket, submitDeal, toggleDealDistrict } from "../../src/sim/player-deal";
 
 function fronted() {
   const world = createFixedSocietyWorld();
@@ -49,4 +50,28 @@ test("diplomacy advice names the blocking reason and the numbers behind it", () 
   assert(["opinion", "trust", "influence", "unavailable"].includes(issue.code));
   declareWar(world.wars, home.id, foreign.id, 0);
   assert.equal(getTreatyIssue(world, home.id, foreign.id, "trade")?.code === "war" || getTreatyIssue(world, home.id, foreign.id, "trade")?.code === "unavailable", true);
+});
+
+test("advancing a front to a drawn district marches there and hands the front back once it is held", () => {
+  const { world, home, foreign } = fronted();
+  const player = getPlayerNation(world)!;
+  const owners = getOwnerByMesoId(world);
+  const district = [...owners].find(([, owner]) => owner === foreign.id)![0];
+  assert(advanceFrontTo(world, district, 1));
+  updatePlayerFronts(world);
+  assert([...player.landOrders.values()].every((target) => target === district));
+  assert(player.landOrders.size > 0);
+  world.occupation.mesoById.set(district, home.id);
+  updatePlayerFronts(world);
+  assert.equal(player.fronts!.get(foreign.id)!.stance, "defend");
+});
+
+test("a deal basket sends peace terms and reports the sim's refusal", () => {
+  const { world, home, foreign } = fronted();
+  const basket = getDealBasket(world, foreign.id);
+  const district = [...getOwnerByMesoId(world)].find(([, owner]) => owner === foreign.id)![0];
+  toggleDealDistrict(world, foreign.id, "requested", district);
+  assert.deepEqual(basket.requested, [district]);
+  const result = submitDeal(world, home.id, basket, "peace");
+  assert(result.ok || result.detail);
 });
