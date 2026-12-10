@@ -121,7 +121,7 @@
 - **大都市**：毎年、領有されている最大人口の地区を調べ、現在の世界最大の都市と違い、かつ10%上回ったら新たに世界最大の都市になり、金の輪と「Metropolis」イベントが出る（`src/sim/metropolises.ts` の `updateMetropolises`。最初の指定は静か）。
 - **都市の再建**：征服や焦土戦術で焼かれた都市は60年間記憶される。領有する国が平和で、占領されておらず、資金100以上で、8年が過ぎていれば、毎年25%で50を払って再建する（`src/sim/rebuilt-cities.ts` の `updateRebuiltCities`）。
 - **民衆の英雄**：パルチザンが地区を解放するたびに名のある英雄が現れ（不穏-4、「Folk hero」イベント）、15年以上たって領有国がその地区を持ち続け、資金100以上なら、40を払って像を建てる（金の輪と「Statue raised」イベント）（`src/sim/folk-heroes.ts` の `raiseFolkHero` と `updateStatues`）。
-- **戦没者の碑**：2年以上続いた戦争が講和で終わると、双方が碑を建て、それぞれ不穏が5下がる。条約の矢印と「War memorial」イベントが出る（`src/sim/war-memorials.ts` の `raiseWarMemorial`。`concludePeace` から呼ばれる）。
+- **戦没者の碑**：3年以上続いた戦争が講和で終わると、双方が碑を建て、それぞれ不穏が5下がる。条約の矢印と「War memorial」イベントが出る（`src/sim/war-memorials.ts` の `raiseWarMemorial`。`concludePeace` から呼ばれる）。
 - **姉妹都市**：隣り合い、平和で好感度30以上の国同士は、毎年6%で両側の都市を1つずつ姉妹都市にする（同時に最大8組）。絆がある間は毎年好感度が+1され、どちらかが滅びる、都市を失う、戦争になると終わる（`src/sim/sister-cities.ts` の `updateSisterCities`。同盟線の切り替えに連動する都市間の細い水色の線）。
 - **土地の兆し**：国は毎年4%で吉兆か凶兆（6種類）を見る。不穏度が-4か+4され、首都に金の輪か飢饉の印と「Good omen」「Bad omen」イベントが出る（`src/sim/local-omens.ts` の `updateLocalOmens`）。
 - **頭脳流出**：不穏65以上の国は、毎年25%の確率で学者か芸術家を一人失い、その人物は最も豊かで安定した（不穏40以下）友好的な（好感度0以上）、戦争状態にない国へ移る（`src/sim/brain-drain.ts` の `updateBrainDrain`）。名声と人心への効果も一緒に移る。

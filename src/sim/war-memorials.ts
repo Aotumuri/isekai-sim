@@ -8,7 +8,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
 
 /** Years a war must last before its end is marked by a memorial. */
-export const MEMORIAL_MIN_YEARS = 2;
+export const MEMORIAL_MIN_YEARS = 3;
 
 /** Unrest pressure the memorial lifts from each nation. */
 export const MEMORIAL_UNREST_RELIEF = 5;
