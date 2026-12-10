@@ -233,6 +233,10 @@ export interface WorldState {
   lastEclipseYear?: number;
   /** Victory parades held so far. */
   paradeCount?: number;
+  /** Year of the last local-omen check. */
+  localOmenYear?: number;
+  /** Local omens seen so far. */
+  localOmenCount?: number;
   /** Twinned cities of friendly neighbours. */
   sisterCities?: import("./sister-cities").SisterCities[];
   /** Year of the last twinning check. */
