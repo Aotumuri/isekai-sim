@@ -31,6 +31,7 @@ export const SPECTATOR_JA: Record<keyof typeof SPECTATOR_EN, string> = {
   symMove: "遷都",
   symTreaty: "条約",
   symFreeCity: "自由都市・新しい港・再建された都市・祝祭",
+  symSisterCities: "友好的な隣国の姉妹都市",
   symFlood: "洪水・津波",
   symGreatWall: "宿敵に対する長城",
   symRelic: "首都の横にある奪った聖遺物",

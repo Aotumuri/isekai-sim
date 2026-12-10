@@ -311,6 +311,16 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
     graphics.lineStyle(2.5 * boost, 0xd8342b, 0.95);
     graphics.moveTo(from.x, from.y); graphics.lineTo(to.x, to.y);
   }
+  // Sister cities: a thin cyan line with a dot at each end between the twinned cities.
+  if (isOverlayOn("allianceLines")) {
+    for (const twin of world.sisterCities ?? []) {
+      const from = regions.get(twin.districtAId)?.center, to = regions.get(twin.districtBId)?.center;
+      if (!from || !to) continue;
+      graphics.lineStyle(1.5 * boost, 0x5fd8e8, 0.8);
+      graphics.moveTo(from.x, from.y); graphics.lineTo(to.x, to.y);
+      graphics.drawCircle(from.x, from.y, 3 * boost); graphics.drawCircle(to.x, to.y, 3 * boost);
+    }
+  }
   // Captured relics: a small gold diamond beside the holder's capital for each relic taken from another nation.
   if (isOverlayOn("eventMarks")) {
     const shown = new Map<string, number>();

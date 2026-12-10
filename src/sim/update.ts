@@ -50,6 +50,7 @@ import { updateRelicReturns } from "./relics";
 import { updateMetropolises } from "./metropolises";
 import { updateRebuiltCities } from "./rebuilt-cities";
 import { updateStatues } from "./folk-heroes";
+import { updateSisterCities } from "./sister-cities";
 import { updateSolarEclipses } from "./solar-eclipses";
 import { updateWorldOmens } from "./world-omens";
 import { updateBudgetPolicies } from "./budget-policy";
@@ -351,6 +352,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   updateGreatWorks(world);
   updateWorldOmens(world);
   updateSolarEclipses(world);
+  updateSisterCities(world);
   updateStatues(world);
   updateRebuiltCities(world);
   updateMetropolises(world);

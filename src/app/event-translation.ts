@@ -84,6 +84,7 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Statue raised: A honours Mara, hero of Korvel.", pattern: /^Statue raised: (.+?) honours (.+?), hero of (.+?)\.$/, ja: "像の建立：$1が$3の英雄$2を称える像を建てた。" },
   { sample: "Debt default: A can never repay B, and the loan is written off.", pattern: /^Debt default: (.+?) can never repay (.+?), and the loan is written off\.$/, ja: "債務不履行：$1は$2への借金を返せず、貸付は帳消しになった。" },
   { sample: "War memorial: A and B mourn the fallen after 3 years of war.", pattern: /^War memorial: (.+?) and (.+?) mourn the fallen after (\d+) years of war\.$/, ja: "戦没者の碑：$1と$2が$3年に及ぶ戦争の戦没者を悼んだ。" },
+  { sample: "Sister cities: Korvel of A and Dunmar of B pledge friendship.", pattern: /^Sister cities: (.+?) of (.+?) and (.+?) of (.+?) pledge friendship\.$/, ja: "姉妹都市：$2の$1と$4の$3が友好を誓った。" },
   { sample: "Harbor founded: A raises the port of Korvel.", pattern: /^Harbor founded: (.+?) raises the port of (.+?)\.$/, ja: "港の建設：$1が$2に港を築いた。" },
   { sample: "Arms for the resistance: A ships weapons to B.", pattern: /^Arms for the resistance: (.+?) ships weapons to (.+?)\.$/, ja: "抵抗への武器支援：$1が$2へ武器を送った。" },
   { sample: "Grand Games: A hosts a festival for B, C.", pattern: /^Grand Games: (.+?) hosts a festival for (.+?)\.$/, ja: "大祭典：$1が$2を招いて祭典を催した。" },

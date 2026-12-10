@@ -233,6 +233,12 @@ export interface WorldState {
   lastEclipseYear?: number;
   /** Victory parades held so far. */
   paradeCount?: number;
+  /** Twinned cities of friendly neighbours. */
+  sisterCities?: import("./sister-cities").SisterCities[];
+  /** Year of the last twinning check. */
+  twinYear?: number;
+  /** Twinnings made so far. */
+  twinCount?: number;
   /** War memorials raised so far. */
   memorialCount?: number;
   /** Heroes of risings waiting for statues. */
