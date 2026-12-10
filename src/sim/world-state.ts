@@ -233,6 +233,10 @@ export interface WorldState {
   lastEclipseYear?: number;
   /** Victory parades held so far. */
   paradeCount?: number;
+  /** Year of the last town-charter check. */
+  charterYear?: number;
+  /** Towns chartered so far. */
+  charterCount?: number;
   /** Year of the last local-omen check. */
   localOmenYear?: number;
   /** Local omens seen so far. */
