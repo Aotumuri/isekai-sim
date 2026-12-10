@@ -1,3 +1,4 @@
+import { getUnitIndex } from "./unit-index";
 import { getManualPlayerNationId } from "./player-nation";
 import type { MesoRegionId } from "../worldgen/meso-region";
 import type { NationId } from "../worldgen/nation";
@@ -149,7 +150,7 @@ export function updateMaritimeEscortAssignments(
     if (assignments) assignments.push(assignment);
     else previousByLinkId.set(assignment.maritimeLinkId, [assignment]);
   }
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const demands = state.demands;
   const manualNation = getManualPlayerNationId(world);
   const combatShips = world.units
@@ -230,7 +231,7 @@ export function updateMaritimeEscortMovement(world: WorldState, dtMs: number): v
   const manualNation = getManualPlayerNationId(world);
   const state = world.supplyAssessment.maritimeEscorts;
   if (state.assignments.length === 0) return;
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const neighborsById = getNeighborsById(world);
   let protectionDirty = false;
   for (const assignment of state.assignments) {
@@ -436,7 +437,7 @@ function reconcileAssignments(
   links: MaritimeSupplyLink[],
   previous: EscortAssignment[],
   next: EscortAssignment[],
-  unitById: Map<UnitId, UnitState>,
+  unitById: ReadonlyMap<UnitId, UnitState>,
 ): void {
   const state = world.supplyAssessment.maritimeEscorts;
   const nextByShipId = new Map(next.map((assignment) => [assignment.combatShipId, assignment]));

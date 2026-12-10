@@ -1,3 +1,4 @@
+import { getUnitIndex } from "./unit-index";
 import { WORLD_BALANCE } from "../data/balance";
 import type { MesoRegion, MesoRegionId } from "../worldgen/meso-region";
 import type { NationId } from "../worldgen/nation";
@@ -315,7 +316,7 @@ function advanceRetreatPlan(
     return { keep: false, changed: true };
   }
 
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const previousRearguard = retreat.rearguardUnitIds;
   const previousRetreating = retreat.retreatingUnitIds;
   retreat.rearguardUnitIds = previousRearguard.filter((unitId) =>
@@ -625,7 +626,7 @@ function collectRelatedUnassignedUnitIds(
     nationId,
     frontRegionIds,
   ).distanceByRegionId;
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   return getUnassignedLandUnitIds(world, nationId).filter((unitId) => {
     const unit = unitById.get(unitId);
     const distance = unit ? distances.get(unit.regionId) : undefined;

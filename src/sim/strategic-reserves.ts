@@ -1,3 +1,4 @@
+import { getUnitIndex } from "./unit-index";
 import { claimCampaignFrontExtraction } from "./war-campaign/force-budget";
 import { WORLD_BALANCE } from "../data/balance";
 import type { MesoRegionId } from "../worldgen/meso-region";
@@ -179,7 +180,7 @@ export function updateStrategicReserves(world: WorldState): void {
     return;
   }
   const previousMembership = new Map(state.reserveNationByUnitId);
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const activeNationIds = new Set(
     world.nations.filter(isNationActive).map((nation) => nation.id),
   );
@@ -485,7 +486,7 @@ function reconcileReserveMembership(
   world: WorldState,
   reserve: NationReserveState,
   landUnits: UnitState[],
-  unitById: Map<UnitId, UnitState>,
+  unitById: ReadonlyMap<UnitId, UnitState>,
 ): void {
   const settings = WORLD_BALANCE.war.landFront.strategicReserve;
   const now = world.time.fastTick;
@@ -806,7 +807,7 @@ function startDeployment(
   world: WorldState,
   reserve: NationReserveState,
   trigger: DeploymentTrigger,
-  unitById: Map<UnitId, UnitState>,
+  unitById: ReadonlyMap<UnitId, UnitState>,
 ): void {
   const candidates = reserve.unitIds
     .map((unitId) => unitById.get(unitId))
@@ -887,7 +888,7 @@ function startDeployment(
 function advanceDeployment(
   world: WorldState,
   reserve: NationReserveState,
-  unitById: Map<UnitId, UnitState>,
+  unitById: ReadonlyMap<UnitId, UnitState>,
 ): void {
   const deployment = reserve.deployment;
   if (!deployment) return;
@@ -1228,7 +1229,7 @@ function isControlledLand(
 function reserveUnitsAreStaged(
   world: WorldState,
   reserve: NationReserveState,
-  unitById: Map<UnitId, UnitState>,
+  unitById: ReadonlyMap<UnitId, UnitState>,
 ): boolean {
   if (reserve.unitIds.length === 0) return true;
   const staging = new Set(reserve.stagingRegionIds);
@@ -1244,7 +1245,7 @@ function reserveUnitsAreStaged(
 function cleanInvalidMembership(
   world: WorldState,
   reserve: NationReserveState,
-  unitById: Map<UnitId, UnitState>,
+  unitById: ReadonlyMap<UnitId, UnitState>,
 ): void {
   reserve.unitIds = reserve.unitIds.filter((unitId) => {
     const unit = unitById.get(unitId);
@@ -1279,7 +1280,7 @@ function assignDeploymentTargets(
   nationId: NationId,
   unitIds: UnitId[],
   targetRegionIds: MesoRegionId[],
-  unitById: Map<UnitId, UnitState>,
+  unitById: ReadonlyMap<UnitId, UnitState>,
 ): Map<UnitId, MesoRegionId> {
   const neighborsById = getNeighborsById(world);
   const mesoById = getMesoById(world);
@@ -1321,7 +1322,7 @@ function assignDeploymentTargets(
 
 function refreshReserveStrength(
   reserve: NationReserveState,
-  unitById: Map<UnitId, UnitState>,
+  unitById: ReadonlyMap<UnitId, UnitState>,
 ): void {
   reserve.totalStrength = sumStrength(
     reserve.unitIds

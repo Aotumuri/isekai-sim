@@ -1,3 +1,4 @@
+import { getUnitIndex } from "./unit-index";
 import { getManualPlayerNationId } from "./player-nation";
 import type { MesoRegionId } from "../worldgen/meso-region";
 import { getMoveMsPerRegion } from "./movement";
@@ -95,7 +96,7 @@ export function createConvoySystemState(): ConvoySystemState {
 export function updateConvoyAssignments(world: WorldState, links: MaritimeSupplyLink[]): void {
   const system = world.supplyAssessment.convoys;
   const previousByLinkId = system.convoyByLinkId;
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   // Amphibious operations share this movement system but own their lifecycle.
   const next: Convoy[] = system.convoys.filter((convoy) => convoy.mission === "amphibious");
 
@@ -234,7 +235,7 @@ export function updateConvoyMovement(world: WorldState, dtMs: number): void {
   if (system.convoys.length === 0) return;
   system.version += 1;
   const startedAt = world.instrumentation ? performance.now() : 0;
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const neighborsById = getNeighborsById(world);
 
   for (const convoy of system.convoys) {
@@ -351,7 +352,7 @@ export function updateConvoyMovement(world: WorldState, dtMs: number): void {
 function completeFormationStep(
   world: WorldState,
   convoy: Convoy,
-  unitById: Map<UnitId, UnitState>,
+  unitById: ReadonlyMap<UnitId, UnitState>,
   transport: UnitState,
   nextId: MesoRegionId,
   system: ConvoySystemState,
@@ -376,7 +377,7 @@ function completeFormationStep(
 
 function escortsFormed(
   convoy: Convoy,
-  unitById: Map<UnitId, UnitState>,
+  unitById: ReadonlyMap<UnitId, UnitState>,
   transport: UnitState | undefined,
 ): boolean {
   if (!transport) return false;
@@ -388,7 +389,7 @@ function escortsFormed(
 
 function mirrorFormationMovement(
   convoy: Convoy,
-  unitById: Map<UnitId, UnitState>,
+  unitById: ReadonlyMap<UnitId, UnitState>,
   transport: UnitState,
 ): void {
   for (const escortId of convoy.escortIds) {
@@ -401,7 +402,7 @@ function mirrorFormationMovement(
   }
 }
 
-function resetFormation(convoy: Convoy, unitById: Map<UnitId, UnitState>): void {
+function resetFormation(convoy: Convoy, unitById: ReadonlyMap<UnitId, UnitState>): void {
   if (convoy.transportId) {
     const transport = unitById.get(convoy.transportId);
     if (transport) resetMovement(transport);

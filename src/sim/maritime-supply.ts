@@ -1,3 +1,4 @@
+import { getUnitIndex } from "./unit-index";
 import type { MesoRegionId } from "../worldgen/meso-region";
 import type { NationId } from "../worldgen/nation";
 import type { SupplyComponentId } from "./supply-assessment";
@@ -117,7 +118,7 @@ export function getTransportsForLink(
   world: WorldState,
   linkId: string,
 ): UnitState[] {
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   return world.supplyAssessment.maritimeLogistics.assignments
     .filter((assignment) => assignment.maritimeLinkId === linkId)
     .map((assignment) => unitById.get(assignment.transportId))
@@ -135,7 +136,7 @@ export function getMaritimeLinkProtectionState(
 export function updateMaritimeLogisticsMovement(world: WorldState, dtMs: number): void {
   const logistics = world.supplyAssessment.maritimeLogistics;
   if (logistics.assignments.length === 0) return;
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const neighborsById = getNeighborsById(world);
   for (const assignment of logistics.assignments) {
     const unit = unitById.get(assignment.transportId);

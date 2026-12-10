@@ -1,3 +1,4 @@
+import { getUnitIndex } from "./unit-index";
 import { decideTheaterLaunch, getTheaterBreakOffRatio, getTheaterCommander, getTheaterRecoveryTicks, type TheaterCommander, getTheaterStagingRequirement, type TheaterLaunchDecision } from "./theater-command";
 import { campaignShouldStandDown } from "./war-campaign/peace-guidance";
 import { campaignCostLimitReached } from "./war-campaign/policy";
@@ -990,7 +991,7 @@ function advanceOperation(
     return { keep: true, changed: true };
   }
 
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const survivingInitialCount = operation.initialAssignedUnitIds.filter((unitId) => {
     const unit = unitById.get(unitId);
     return (
@@ -1176,7 +1177,7 @@ function buildOperationCandidate(
     return null;
   }
   const relief = getSupplyReliefPlanForFront(world, plan.nationId, plan.frontId);
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const allocationUnits = allocation.unitIds
     .map((unitId) => unitById.get(unitId))
     .filter(isOperationalLandUnit);
@@ -2026,7 +2027,7 @@ function recruitApproachGroups(
   allocation: NationFrontAllocation,
   previouslyAssignedIds: ReadonlySet<UnitId>,
 ): boolean {
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const allocationUnits = allocation.unitIds
     .map((unitId) => unitById.get(unitId))
     .filter(isOperationalLandUnit);
@@ -3042,7 +3043,7 @@ export function getApproachReadiness(
   operationCompletion: number;
   stagedStrengthByApproach: Map<MesoRegionId, number>;
 } {
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const neighborsById = getNeighborsById(world);
   const radius = WORLD_BALANCE.war.landFront.offensiveOperation.stagingRadius;
   const stagedStrengthByApproach = new Map(

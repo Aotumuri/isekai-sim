@@ -1,3 +1,4 @@
+import { getUnitIndex } from "./unit-index";
 import { WORLD_BALANCE } from "../data/balance";
 import type { MesoRegion, MesoRegionId } from "../worldgen/meso-region";
 import type { NationId } from "../worldgen/nation";
@@ -143,7 +144,7 @@ export function updateFrontlineCoverage(world: WorldState): void {
   const previousCoverage = state.coverageBySectorNation;
   const nextAssignments = new Map<UnitId, FrontlineDefensiveAssignment>();
   const coverages: SectorFrontlineCoverage[] = [];
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const strengthByRegionNation = indexLandStrength(world);
 
   for (const allocation of world.frontAllocations.allocations) {

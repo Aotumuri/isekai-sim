@@ -1,3 +1,4 @@
+import { getUnitIndex } from "./unit-index";
 import { claimCampaignFrontExtraction, isCampaignDetachedUnit } from "./war-campaign/force-budget";
 import { WORLD_BALANCE } from "../data/balance";
 import type { EquipmentKey } from "../data/equipment-catalog";
@@ -329,7 +330,7 @@ export function updateReorganization(world: WorldState): void {
   }
 
   const previousMembership = new Map(state.planIdByUnitId);
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const recentSources = collectRecentSourceReasons(world);
   const frontExtractionBudget = buildFrontExtractionBudget(world);
   const contextNationIds = new Set<NationId>();
@@ -1442,7 +1443,7 @@ function rearTargetNeedsReevaluation(
 
 function selectEmergencyEarlyDeployments(
   world: WorldState,
-  unitById: Map<UnitId, UnitState>,
+  unitById: ReadonlyMap<UnitId, UnitState>,
 ): Set<UnitId> {
   const settings = WORLD_BALANCE.war.landFront.reorganization;
   const selected = new Set<UnitId>();

@@ -1,3 +1,4 @@
+import { getUnitIndex } from "./unit-index";
 import { campaignShouldStandDown } from "./war-campaign/peace-guidance";
 import { getExpeditionCandidates } from "./amphibious-front-priority";
 import { getCampaignObjectives } from "./campaign-objectives";
@@ -647,7 +648,7 @@ export function updateAmphibiousPlanning(world: WorldState): void {
 export function updateAmphibiousOperations(world: WorldState): void {
   if (!WORLD_BALANCE.unit.naval?.amphibiousEnabled) return;
   const startedAt = world.instrumentation ? performance.now() : 0;
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   for (const operation of world.amphibiousOperations.operations) {
     if (operation.phase === "landed" || operation.phase === "cancelled") continue;
     if (operation.phase === "transporting") {
@@ -798,7 +799,7 @@ export function isAmphibiousOwnedUnit(world: WorldState, unitId: UnitId): boolea
 export function updateAmphibiousCapabilityAssembly(world: WorldState, dtMs: number): void {
   if (!WORLD_BALANCE.unit.naval?.amphibiousEnabled) return;
   const startedAt = world.instrumentation ? performance.now() : 0;
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   for (const demand of world.amphibiousOperations.capabilityDemands) {
     if (!isActiveCapabilityDemand(demand) || demand.assemblyStartedAtTick === null) continue;
     for (const id of demand.assignedLandingUnitIds) {
@@ -1133,7 +1134,7 @@ function refreshFleetReadinessTarget(world: WorldState, demand: AmphibiousCapabi
 }
 
 function refreshCapabilityProgress(world: WorldState, demand: AmphibiousCapabilityDemand): void {
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const leaseTransports = demand.assignedTransportIds.filter((id) => {
     const unit = unitById.get(id);
     return isOperationalTransport(unit, demand.nationId) && Number.isFinite(unit!.moveTicksPerRegion) &&
@@ -1405,7 +1406,7 @@ function createOperationForDemand(
 }
 
 function createOperation(world: WorldState, demand: AmphibiousCapabilityDemand, candidate: LandingCandidate): AmphibiousOperation | null {
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const transports = demand.assignedTransportIds.map((id) => unitById.get(id))
     .filter((unit): unit is UnitState => !!unit);
   const units = demand.assignedLandingUnitIds.map((id) => unitById.get(id)).filter((unit): unit is UnitState => !!unit);
@@ -1548,9 +1549,9 @@ export interface AmphibiousValidationResult {
 export function getAmphibiousOperationValidation(
   world: WorldState,
   op: AmphibiousOperation,
-  providedUnits?: Map<UnitId, UnitState>,
+  providedUnits?: ReadonlyMap<UnitId, UnitState>,
 ): AmphibiousValidationResult {
-  const units = providedUnits ?? new Map(world.units.map((unit) => [unit.id, unit]));
+  const units = providedUnits ?? getUnitIndex(world);
   const transports = op.transportIds.map((id) => units.get(id));
   const atDestination = op.phase === "transporting" && transports.length > 0 &&
     transports.every((transport) => transport?.regionId === op.destinationPortId);
@@ -1615,7 +1616,7 @@ export function withdrawAmphibiousOperationsForPeace(world: WorldState, a: Natio
       !applies(op.nationId, op.enemyNationId)) continue;
     const home = world.nations.find((nation) => nation.id === op.nationId)?.capitalMesoId;
     if (!home) continue;
-    units ??= new Map(world.units.map((unit) => [unit.id, unit]));
+    units ??= new Map(getUnitIndex(world));
     for (const transportId of op.transportIds) {
       const transport = units.get(transportId);
       if (!transport) continue;
@@ -1642,7 +1643,7 @@ export function cancelIntegratedAmphibiousOperations(world: WorldState, nationId
   const state = world.amphibiousOperations;
   const active = state.operations.filter((op) => op.nationId === nationId && op.phase !== "landed" && op.phase !== "cancelled");
   if (active.length) {
-    const units = new Map(world.units.map((unit) => [unit.id, unit]));
+    const units = getUnitIndex(world);
     for (const op of active) cancelOperation(world, op, "war-ended", "voyage", units, "inheritance");
   }
   let cancelledDemand = false;
@@ -1655,7 +1656,7 @@ export function cancelIntegratedAmphibiousOperations(world: WorldState, nationId
   if (active.length || cancelledDemand) rebuildOwnership(world);
 }
 
-function cancelOperation(world: WorldState, op: AmphibiousOperation, reason: AmphibiousCancellationReason, phase: AmphibiousValidationPhase, units: Map<UnitId, UnitState>, resolution: "failure" | "withdrawal" | "inheritance" = "failure"): void {
+function cancelOperation(world: WorldState, op: AmphibiousOperation, reason: AmphibiousCancellationReason, phase: AmphibiousValidationPhase, units: ReadonlyMap<UnitId, UnitState>, resolution: "failure" | "withdrawal" | "inheritance" = "failure"): void {
   const transports = op.transportIds.map((id) => units.get(id)).filter((unit): unit is UnitState => !!unit);
   for (const transport of transports) if (resolution !== "inheritance" && transport.cargoUnits.length) {
     const region = getMesoById(world).get(transport.regionId);
@@ -2476,7 +2477,7 @@ function rebuildOwnership(world: WorldState): void {
   world.amphibiousOperations.capabilityDemandByUnitId = capabilityMap;
 }
 function releaseCapabilityAssignments(world: WorldState, demand: AmphibiousCapabilityDemand): void {
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   for (const id of [...demand.assignedTransportIds, ...demand.assignedEscortIds, ...demand.assignedLandingUnitIds]) {
     const unit = unitById.get(id);
     if (unit) resetMovement(unit);
@@ -2487,7 +2488,7 @@ function releaseCapabilityAssignments(world: WorldState, demand: AmphibiousCapab
   demand.fleetLeaseStartedAtTick = null;
 }
 function releaseFleetLease(world: WorldState, demand: AmphibiousCapabilityDemand): void {
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   for (const id of [...demand.assignedTransportIds, ...demand.assignedEscortIds]) {
     const unit = unitById.get(id);
     if (unit) resetMovement(unit);

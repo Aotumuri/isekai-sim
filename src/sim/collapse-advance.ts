@@ -1,3 +1,4 @@
+import { getUnitIndex } from "./unit-index";
 import { WORLD_BALANCE } from "../data/balance";
 import type { MesoRegionId } from "../worldgen/meso-region";
 import type { NationId } from "../worldgen/nation";
@@ -181,7 +182,7 @@ function eligibleUnits(world: WorldState, sector: OperationalSector, nationId: N
   for (const id of world.reorganization.planIdByUnitId.keys()) protectedIds.add(id);
   for (const plan of world.retreatPlans.plans) for (const id of [...plan.rearguardUnitIds, ...plan.retreatingUnitIds]) protectedIds.add(id);
   for (const id of world.offensiveOperations.operationIdByUnitId.keys()) protectedIds.add(id);
-  const byId = new Map(world.units.map((unit) => [unit.id, unit]));
+  const byId = getUnitIndex(world);
   return allocation.unitIds.map((id) => byId.get(id)).filter((unit): unit is UnitState => !!unit && unit.nationId === nationId && unit.domain === "land" && unit.org > 0 && finiteStrength(unit) > 0 && !protectedIds.has(unit.id) && !isAmphibiousOwnedUnit(world, unit.id)).sort((a, b) => finiteStrength(b) - finiteStrength(a) || compareIds(a.id, b.id));
 }
 

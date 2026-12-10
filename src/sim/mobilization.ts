@@ -80,15 +80,33 @@ export function allMobilizedUnits(world: WorldState): UnitState[] {
   return units;
 }
 
-export function getArmyLimits(world: WorldState, nation: NationRuntime, item = getMobilization(world, nation.id)) {
+const landTotalsCache = new WeakMap<WorldState, { key: string; owners: unknown; populations: unknown; byNation: Map<NationId, { districts: number; cities: number; population: number }> }>();
+/** Totals of a nation's fully controlled land, indexed for all nations in one map pass per slow tick. */
+function getNationLandTotals(world: WorldState, nationId: NationId) {
   const owners = getOwnerByMesoId(world);
   const populations = getRegionalPopulations(world);
-  let districts = 0, cities = 0, population = 0;
-  for (const region of world.mesoRegions) if (region.type !== "sea" && owners.get(region.id) === nation.id &&
-    (!world.occupation.mesoById.has(region.id) || world.occupation.mesoById.get(region.id) === nation.id)) {
-    population += populations.get(region.id)?.size ?? 0;
-    districts++; if (region.building === "city" || region.building === "capital") cities++;
+  const key = `${world.territoryVersion}:${world.occupation.version}:${world.buildingVersion}:${world.time.slowTick}`;
+  let cache = landTotalsCache.get(world);
+  if (!cache || cache.key !== key || cache.owners !== owners || cache.populations !== populations) {
+    const byNation = new Map<NationId, { districts: number; cities: number; population: number }>();
+    for (const region of world.mesoRegions) {
+      const owner = owners.get(region.id);
+      if (region.type === "sea" || !owner) continue;
+      const occupier = world.occupation.mesoById.get(region.id);
+      if (occupier !== undefined && occupier !== owner) continue;
+      let totals = byNation.get(owner);
+      if (!totals) byNation.set(owner, totals = { districts: 0, cities: 0, population: 0 });
+      totals.population += populations.get(region.id)?.size ?? 0;
+      totals.districts += 1;
+      if (region.building === "city" || region.building === "capital") totals.cities += 1;
+    }
+    cache = { key, owners, populations, byNation };
+    landTotalsCache.set(world, cache);
   }
+  return cache.byNation.get(nationId) ?? { districts: 0, cities: 0, population: 0 };
+}
+export function getArmyLimits(world: WorldState, nation: NationRuntime, item = getMobilization(world, nation.id)) {
+  const { districts, cities, population } = getNationLandTotals(world, nation.id);
   // Population is abstract. Convert one population unit to four infantry divisions
   // of recruitment capacity, independently of the engine's army-size limit.
   const populationCapacity = Math.max(1, population * 4);
@@ -173,11 +191,13 @@ export function applyMobilizationSupport(world: WorldState, nation: NationRuntim
 export function updateDemobilization(world: WorldState): void {
   if (!world.settings?.mobilizationEnabled) return;
   const owners = getOwnerByMesoId(world), removed = new Set<string>();
+  let mobilizedUnits: UnitState[] | undefined;
   for (const nation of world.nations) {
     const item = world.mobilization?.byNationId.get(nation.id);
     if (!item || !nation.macroRegionIds.length || item.threat >= 0.7 || world.time.slowTick - item.quietSinceSlowTick < DEMOBILIZATION_GRACE ||
       world.time.slowTick - item.lastDemobilizationTick < DEMOBILIZATION_INTERVAL || world.wars.some((war) => war.nationAId === nation.id || war.nationBId === nation.id)) continue;
-    const ownUnits = allMobilizedUnits(world).filter((unit) => unit.nationId === nation.id);
+    mobilizedUnits ??= allMobilizedUnits(world);
+    const ownUnits = mobilizedUnits.filter((unit) => unit.nationId === nation.id);
     const actual = ownUnits.filter((unit) => unit.domain === "land").length;
     const excess = Math.max(0, actual - item.authorizedArmy), batch = Math.min(excess, Math.max(2, Math.ceil(actual * 0.05)));
     const candidates = world.units.filter((unit) => unit.nationId === nation.id && unit.domain === "land" && unit.manpower > 0 && unit.cargoUnits.length === 0 && !unit.volunteerOriginId && !unit.exileOriginId && !world.militaryAccess?.orders.has(unit.id) &&

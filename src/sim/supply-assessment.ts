@@ -1,3 +1,4 @@
+import { getUnitIndex } from "./unit-index";
 import { getManualPlayerNationId } from "./player-nation";
 import { hasMilitaryAccess } from "./military-access";
 import type { MesoRegionId } from "../worldgen/meso-region";
@@ -557,7 +558,7 @@ function propagateMaritimeSupply(
   const previousAssignmentByLinkId = new Map(
     previousAssignments.map((assignment) => [assignment.maritimeLinkId, assignment]),
   );
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const manualNation = getManualPlayerNationId(world);
   const availableTransports = world.units
     .filter((unit) => unit.nationId !== manualNation && isOperationalTransport(unit) &&
@@ -870,7 +871,7 @@ function reconcileTransportAssignments(
   next: TransportAssignment[],
   previousLinksById: Map<string, MaritimeSupplyLink>,
   links: MaritimeSupplyLink[],
-  unitById: Map<UnitId, UnitState>,
+  unitById: ReadonlyMap<UnitId, UnitState>,
 ): void {
   const logistics = world.supplyAssessment.maritimeLogistics;
   const previousByTransport = new Map(previous.map((assignment) => [assignment.transportId, assignment]));

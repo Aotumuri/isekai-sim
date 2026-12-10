@@ -1,3 +1,4 @@
+import { getUnitIndex } from "../sim/unit-index";
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
 import { formatCampaignDebugLines } from "./war-campaign-debug-summary";
 import { drawCampaignDebugPanel } from "./war-campaign-debug-panel";
@@ -181,7 +182,7 @@ export function attachFrontDebugOverlay(
       world.landFronts.physicalFronts.forEach((front) => {
         drawPhysicalFrontBoundary(layer, world, front, borderSegments);
       });
-      const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+      const unitById = getUnitIndex(world);
       world.landFronts.operationalSectors.forEach((sector, index) => {
         const color = FRONT_COLORS[index % FRONT_COLORS.length];
         const label = createSectorLabel(
@@ -1248,7 +1249,7 @@ export function formatAmphibiousCapabilityDemand(
   world: WorldState,
   demand: WorldState["amphibiousOperations"]["capabilityDemands"][number],
 ): string {
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const atDeparture = (ids: readonly UnitId[]): number => ids.filter((id) =>
     unitById.get(id)?.regionId === demand.departurePortId).length;
   const transportReady = atDeparture(demand.assignedTransportIds);

@@ -1,3 +1,4 @@
+import { getUnitIndex } from "./unit-index";
 import { getManualPlayerNationId } from "./player-nation";
 import { canReachCoast, getCoastalSeaRegions, getCoastalSupportTargets } from "./coastal-support";
 import { applyCampaignNavalGuidance } from "./war-campaign/naval-guidance";
@@ -349,8 +350,14 @@ export function updateNavalStrategy(world: WorldState): void {
 
 function buildCandidates(world: WorldState, nationId: NationId): MissionCandidate[] {
   const result: MissionCandidate[] = [];
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
-  const ownCombatShips = world.units.filter((unit) => isOperationalCombatShip(unit, nationId));
+  // Built on first use: most nations have no raids or invasion convoys to consider.
+  let unitByIdCache: ReadonlyMap<UnitId, UnitState> | undefined;
+  const unitById = {
+    get: (id: UnitId): UnitState | undefined => (unitByIdCache ??= getUnitIndex(world)).get(id),
+  };
+  let ownCombatShipsCache: UnitState[] | undefined;
+  const getOwnCombatShips = (): UnitState[] =>
+    (ownCombatShipsCache ??= world.units.filter((unit) => isOperationalCombatShip(unit, nationId)));
   const friendlyLinks = new Map(world.supplyAssessment.maritimeLinks
     .filter((link) => link.nationId === nationId).map((link) => [link.id, link]));
   for (const raid of world.supplyAssessment.maritimeInterdiction.assignments) {
@@ -359,8 +366,8 @@ function buildCandidates(world: WorldState, nationId: NationId): MissionCandidat
     if (!link || !raider) continue;
     const transportId = world.supplyAssessment.convoys.convoyByLinkId.get(link.id)?.transportId;
     const transport = transportId ? unitById.get(transportId) : undefined;
-    if (transport && ownCombatShips.some((unit) => unit.regionId === transport.regionId)) continue;
-    const local = ownCombatShips.some((ship) => {
+    if (transport && getOwnCombatShips().some((unit) => unit.regionId === transport.regionId)) continue;
+    const local = getOwnCombatShips().some((ship) => {
       const route = buildNavalPositioningRoute(world, ship.regionId, [raider.regionId]);
       return route.length > 0 && route.length - 1 <= WORLD_BALANCE.unit.naval.strategy.localInterceptRouteSteps;
     });
@@ -383,7 +390,7 @@ function buildCandidates(world: WorldState, nationId: NationId): MissionCandidat
       !isAtWar(nationId, transport.nationId, warAdjacency) ||
       (world.occupation.mesoById.get(convoy.route.destinationPortId) ?? ownerById.get(convoy.route.destinationPortId)) !== nationId ||
       mesoById.get(transport.regionId)?.type !== "sea") continue;
-    const canIntercept = ownCombatShips.some((ship) => {
+    const canIntercept = getOwnCombatShips().some((ship) => {
       if (isAmphibiousOwnedUnit(world, ship.id)) return false;
       const route = buildNavalPositioningRoute(world, ship.regionId, [transport.regionId]);
       return route.length > 0 && route.length - 1 <= WORLD_BALANCE.unit.naval.strategy.localInterceptRouteSteps;
@@ -594,7 +601,7 @@ export function updateNavalStrategyMovement(world: WorldState, dtMs: number): vo
   const state = world.supplyAssessment.navalStrategy;
   if (!state.missions.some((mission) => mission.type === "INTERCEPT" || mission.type === "RESERVE" || mission.type === "SUPPORT")) return;
   const startedAt = world.instrumentation ? performance.now() : 0;
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const neighbors = getNeighborsById(world);
   for (const mission of state.missions) {
     if (mission.nationId === manualNation) continue;

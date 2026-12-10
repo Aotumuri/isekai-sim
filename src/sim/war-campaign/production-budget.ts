@@ -1,3 +1,4 @@
+import { getUnitIndex } from "../unit-index";
 import { WORLD_BALANCE } from "../../data/balance";
 import type { NationId } from "../../worldgen/nation";
 import type { NationResources } from "../nation-runtime";
@@ -14,7 +15,7 @@ export interface CampaignRecoveryStock { manpower: number; weapons: number }
 export function getCampaignRecoveryStock(world: WorldState, nationId: NationId): CampaignRecoveryStock {
   const result = { manpower: 0, weapons: 0 };
   if (!getWarCampaign(world, nationId) || !world.reorganization.enabled) return result;
-  const units = new Map(world.units.map((unit) => [unit.id, unit]));
+  const units = getUnitIndex(world);
   const regions = getMesoById(world);
   const settings = WORLD_BALANCE.war.landFront.reorganization;
   for (const plan of world.reorganization.plans) {

@@ -1,3 +1,4 @@
+import { getUnitIndex } from "./unit-index";
 import { getManualPlayerNationId } from "./player-nation";
 import type { MesoRegionId } from "../worldgen/meso-region";
 import type { NationId } from "../worldgen/nation";
@@ -218,7 +219,7 @@ export function updateMaritimeInterdictionMovement(world: WorldState, dtMs: numb
   const manualNation = getManualPlayerNationId(world);
   const state = world.supplyAssessment.maritimeInterdiction;
   if (state.assignments.length === 0) return;
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const neighborsById = getNeighborsById(world);
   for (const assignment of state.assignments) {
     if (assignment.attackerNationId === manualNation) continue;
@@ -292,7 +293,7 @@ export function updateMaritimeInterdictionMovement(world: WorldState, dtMs: numb
 
 export function updateMaritimeInterdictionState(world: WorldState): void {
   const state = world.supplyAssessment.maritimeInterdiction;
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const next = new Set<string>();
   for (const assignment of state.assignments) {
     const ship = unitById.get(assignment.combatShipId);
@@ -346,7 +347,7 @@ export function recordMaritimeInterdictionCombat(world: WorldState): void {
     world.instrumentation?.incrementCounter("maritimeInterdiction.transportsDestroyed");
   }
 
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   const escortByLink = world.supplyAssessment.maritimeEscorts.assignmentByLinkId;
   const engagementKeys = new Set<string>();
   for (const raid of state.assignments) {

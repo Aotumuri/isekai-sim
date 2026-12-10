@@ -1,3 +1,4 @@
+import { getUnitIndex } from "./unit-index";
 import { daysToSlowTicks, slowTicksToDays, yearsToDays } from "./time";
 import { areSubjectPartners } from "./subject-governments";
 import { areFactionPartners } from "./factions";
@@ -118,7 +119,7 @@ export function stageMilitaryUnits(world: WorldState, guestId: NationId, hostId:
 }
 export function applyMilitaryStagingOrders(world: WorldState): void {
   const state = world.militaryAccess; if (!state?.orders.size) return;
-  const units = new Map(world.units.map((unit) => [unit.id, unit]));
+  const units = getUnitIndex(world);
   for (const [id, order] of state.orders) {
     const unit = units.get(id), host = getOwnerByMesoId(world).get(order.destinationId);
     if (!unit || unit.nationId !== order.nationId || !host || !hasMilitaryAccess(world, unit.nationId, host) ||

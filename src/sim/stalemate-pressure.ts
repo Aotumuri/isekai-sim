@@ -1,3 +1,4 @@
+import { getUnitIndex } from "./unit-index";
 import { WORLD_BALANCE } from "../data/balance";
 import type { NationId } from "../worldgen/nation";
 import { getCapitalDefenseAssessment } from "./capital-defense";
@@ -330,7 +331,7 @@ function sampleSchwerpunktConcentration(
   world: WorldState,
   assessments: readonly StalemateAssessment[],
 ): void {
-  const unitById = new Map(world.units.map((unit) => [unit.id, unit]));
+  const unitById = getUnitIndex(world);
   for (const assessment of assessments) {
     const sectorId = assessment.schwerpunktSectorId;
     if (!sectorId) continue;
