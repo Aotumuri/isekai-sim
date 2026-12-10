@@ -11,6 +11,7 @@ import type { UnitId, UnitState } from "./unit";
 import type { WorldState } from "./world-state";
 import { getMesoById } from "./world-cache";
 import { getUnitCombatStrength, getUnitDamageWeight } from "./unit-strength";
+import { getSideTechTier, getTechGapEdge } from "./tech-gap";
 import {
   addWarContribution,
   buildWarAdjacency,
@@ -593,12 +594,15 @@ export function resolveBattle(
     return null;
   }
 
-  const damageToA = strengthB > 0 ? DAMAGE_PER_TICK * (strengthB / DAMAGE_SCALE) : 0;
-  const damageToB = strengthA > 0 ? DAMAGE_PER_TICK * (strengthA / DAMAGE_SCALE) : 0;
+  // A research lead is split evenly between hitting harder and absorbing hits.
+  const tierA = getSideTechTier(aliveA), tierB = getSideTechTier(aliveB);
+  const edgeA = Math.sqrt(getTechGapEdge(tierA, tierB)), edgeB = Math.sqrt(getTechGapEdge(tierB, tierA));
+  const damageToA = strengthB > 0 ? DAMAGE_PER_TICK * (strengthB * edgeB / edgeA / DAMAGE_SCALE) : 0;
+  const damageToB = strengthA > 0 ? DAMAGE_PER_TICK * (strengthA * edgeA / edgeB / DAMAGE_SCALE) : 0;
   const orgDamageToA = strengthB > 0
-    ? ORG_DAMAGE_PER_TICK * (strengthB / ORG_DAMAGE_SCALE) * attackerOrganizationPressure : 0;
+    ? ORG_DAMAGE_PER_TICK * (strengthB * edgeB / edgeA / ORG_DAMAGE_SCALE) * attackerOrganizationPressure : 0;
   const orgDamageToB = strengthA > 0
-    ? ORG_DAMAGE_PER_TICK * (strengthA / ORG_DAMAGE_SCALE) * defenderOrganizationPressure
+    ? ORG_DAMAGE_PER_TICK * (strengthA * edgeA / edgeB / ORG_DAMAGE_SCALE) * defenderOrganizationPressure
     : 0;
 
   const damageWeightA = sumDamageWeight(aliveA);

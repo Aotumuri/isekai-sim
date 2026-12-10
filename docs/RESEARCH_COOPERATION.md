@@ -13,6 +13,10 @@ Both bonuses add to one multiplier: `1 + pactBonus + diffusionBonus`.
 - **Scholars**: every active nation also earns a small material-free amount of progress each cycle on its leading program's top-priority branch, scaled by city count and innovation. Nations without steel or copper therefore still advance slowly. It does not count as science output and consumes nothing.
 - **Costs**: a branch's first level costs 45 science and each existing level adds 35, plus a small surcharge per level across all branches.
 
+## Technology gap in battle
+
+Raw equipment multipliers (firepower, reliability, handling, armor) are only part of the picture. `resolveBattle` also rates each side's tech tier (`src/sim/tech-gap.ts`): the damage-weighted mean level of firepower, reliability, handling and, for tanks and warships, armor. A side that leads gains an edge of `(1 + 0.45 × lead)²` (lead capped at 12 generations), split evenly between dealing more damage and taking less. Because battles follow a square law in unit count, a backward army needs about 1.5x the units to match a one-generation lead, 2.7x for three, 4.8x for six and 8.5x for ten.
+
 ## Espionage
 
 Every 90 accounting cycles (staggered per nation), a nation at war tries to steal designs from an enemy that leads it in some branch. A 40% roll steals designs worth 40% of the next level in the branch with the widest gap, announced as an `espionage` chronicle headline. A failed attempt is logged and costs the thief 8 opinion with the victim. Nations with nothing to steal never spy. See `src/sim/tech-theft.ts`.
