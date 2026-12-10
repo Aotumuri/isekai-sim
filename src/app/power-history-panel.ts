@@ -1,5 +1,5 @@
 // Draws the rise and fall of the largest nations as a stacked area chart for passive observation.
-import { createPowerHistory, getPowerSeries, recordPowerHistory } from "../sim/power-history";
+import { createPowerHistory, getPowerSeries, recordPowerHistory, type PowerMetric } from "../sim/power-history";
 import { getNationName } from "../sim/nation-identity";
 import { getNationColor } from "../render/nation-color";
 import { formatLocalizedDate, getUiLanguage, tr } from "./i18n";
@@ -31,7 +31,22 @@ export function attachPowerHistoryPanel(root: HTMLElement, world: WorldState): (
   legend.className = "panel-hint power-legend";
   const span = document.createElement("p");
   span.className = "panel-hint";
-  panel.append(Object.assign(document.createElement("h3"), { textContent: tr("powerTitle") }), canvas, legend, span);
+  // The chart can show each nation's share of land, people or cash.
+  let metric: PowerMetric = "land";
+  const tabs = document.createElement("div");
+  tabs.className = "power-tabs";
+  const tabButtons = (["land", "population", "wealth"] as const).map((item) => {
+    const button = Object.assign(document.createElement("button"), { type: "button", className: "power-tab", textContent: tr(item === "land" ? "powerMetricLand" : item === "population" ? "powerMetricPopulation" : "powerMetricWealth") });
+    button.classList.toggle("active", item === metric);
+    button.addEventListener("click", () => {
+      metric = item;
+      for (const other of tabButtons) other.classList.toggle("active", other === button);
+      draw();
+    });
+    tabs.append(button);
+    return button;
+  });
+  panel.append(Object.assign(document.createElement("h3"), { textContent: tr("powerTitle") }), tabs, canvas, legend, span);
   panel.hidden = true;
   root.append(panel);
   const context = canvas.getContext("2d");
@@ -39,7 +54,7 @@ export function attachPowerHistoryPanel(root: HTMLElement, world: WorldState): (
   const draw = () => {
     if (!context || history.samples.length < 2) return;
     panel.hidden = false;
-    const series = getPowerSeries(history, SERIES_COUNT);
+    const series = getPowerSeries(history, SERIES_COUNT, metric);
     const count = history.samples.length;
     const width = canvas.width, height = canvas.height;
     context.clearRect(0, 0, width, height);

@@ -5,7 +5,7 @@ The interface is arranged in fixed regions so panels never overlap.
 | Region | Content | Source |
 | --- | --- | --- |
 | Top bar | World date, pause, speed − / +, world tension gauge (`src/sim/world-tension.ts`), Diplomacy & Research drawer button, help, panel hide toggle | `src/app/top-bar.ts` | 
-| Left dock | Largest-nations ranking, power history chart (appears after two samples, 30 days apart), ongoing wars, collapsible hall of records | `src/app/ranking-panel.ts`, `src/app/power-history-panel.ts`, `src/app/war-panel.ts`, `src/app/records-panel.ts` |
+| Left dock | Largest-nations ranking, power history chart with Land / People / Wealth tabs (appears after two samples, 30 days apart), ongoing wars, collapsible hall of records | `src/app/ranking-panel.ts`, `src/app/power-history-panel.ts`, `src/app/war-panel.ts`, `src/app/records-panel.ts` |
 | Right top | Map mode buttons, display settings, legend | `src/app/map-controls.ts` |
 | Right bottom | World chronicle | `src/app/chronicle-panel.ts` |
 | Top bar extras | Cinema (`V`) and Timeline (`T`) buttons | `src/app/cinema-mode.ts`, `src/app/timeline-panel.ts` |

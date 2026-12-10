@@ -11,7 +11,7 @@ Ideas for making the idle simulation more fun to watch and the sandbox richer. S
 | 5 | **Migrations**: refugee waves drawn as arrows between districts after famine or plague. | done |
 | 6 | **Plague spread visuals**: epidemics shown as a spreading tint from the first district. | done |
 | 7 | **Seasons**: a visible season tint and badge (done); seasonal harvest swings (idea). | done |
-| 8 | **History charts**: a line chart of each nation's land share over time (the power history panel); population and wealth charts are still open. | partly done |
+| 8 | **History charts**: a stacked chart of each nation's share of land, people or wealth over time, switched by tabs (the power history panel). | done |
 | 9 | **Named wars**: each war gets a name used in the chronicle (`war-names.ts`). | done |
 | 10 | **Omens and prophecies**: an early omen that foreshadows a coming event, then resolves later. | done |
 | 12 | **Story of the decade**: a one-paragraph recap generated from the strongest chronicle entries. | done |

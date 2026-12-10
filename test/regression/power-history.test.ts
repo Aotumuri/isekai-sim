@@ -34,3 +34,14 @@ test("series are ordered by peak share and limited", () => {
   assert.equal(series[0]!.shares.length, 1);
   assert.equal(getPowerSeries(history, 0).length, 0);
 });
+
+test("population and wealth series share a total of one", () => {
+  const world = createSocietyWorld();
+  const history = createPowerHistory();
+  recordPowerHistory(world, history);
+  for (const metric of ["population", "wealth"] as const) {
+    const series = getPowerSeries(history, 99, metric);
+    const total = series.reduce((sum, item) => sum + item.shares[0]!, 0);
+    assert.ok(total === 0 || Math.abs(total - 1) < 1e-9, `${metric} shares sum to one or are all empty`);
+  }
+});
