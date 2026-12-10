@@ -44,26 +44,34 @@ export function getMobilization(world: WorldState, nationId: NationId): National
   }
   return item;
 }
-/** Visits every field unit exactly once, without allocating when no cargo or side pools exist. */
+/** Visits every field unit exactly once, without allocating when the shared listing is current. */
 export function forEachFieldUnit(world: WorldState, visit: (unit: UnitState) => void): void {
-  if (isFlatUnitList(world)) {
-    for (const unit of world.units) visit(unit);
-    return;
-  }
-  for (const unit of allFieldUnits(world)) visit(unit);
+  for (const unit of getFieldUnitListing(world)) visit(unit);
 }
-function isFlatUnitList(world: WorldState): boolean {
-  if ((world.volunteers?.missions.length ?? 0) > 0 || (world.exileGovernments?.byNationId.size ?? 0) > 0) return false;
-  for (const unit of world.units) if (unit.cargoUnits.length > 0) return false;
-  return true;
+function countPooledUnits(world: WorldState): number {
+  let total = (world.volunteers?.missions.length ?? 0) * 1000 + (world.exileGovernments?.byNationId.size ?? 0) * 1000000;
+  for (const unit of world.units) total += unit.cargoUnits.length;
+  for (const mission of world.volunteers?.missions ?? []) total += mission.transitUnits.length * 7;
+  for (const record of world.exileGovernments?.byNationId.values() ?? []) total += record.reserveUnits.length * 13;
+  return total;
+}
+const fieldListingByWorld = new WeakMap<WorldState, { fastTick: number; units: UnitState[]; length: number; counter: number; pooled: number; listing: UnitState[] }>();
+/** The de-duplicated field-unit listing, rebuilt only when the unit list, cargo or side pools change within a tick. Callers must not mutate it. */
+function getFieldUnitListing(world: WorldState): UnitState[] {
+  const pooled = countPooledUnits(world);
+  const cached = fieldListingByWorld.get(world);
+  if (cached && cached.fastTick === world.time.fastTick && cached.units === world.units &&
+    cached.length === world.units.length && cached.counter === world.unitIdCounter && cached.pooled === pooled) return cached.listing;
+  const listing = buildFieldUnitListing(world);
+  fieldListingByWorld.set(world, { fastTick: world.time.fastTick, units: world.units, length: world.units.length, counter: world.unitIdCounter, pooled, listing });
+  return listing;
 }
 export function allFieldUnits(world: WorldState): UnitState[] {
+  return getFieldUnitListing(world).slice();
+}
+function buildFieldUnitListing(world: WorldState): UnitState[] {
   const missions = world.volunteers?.missions ?? [];
   const exiles = world.exileGovernments?.byNationId;
-  let isSimple = missions.length === 0 && (exiles?.size ?? 0) === 0;
-  if (isSimple) for (const unit of world.units) if (unit.cargoUnits.length > 0) { isSimple = false; break; }
-  // Without cargo or side pools every unit is listed once, so no de-duplication is needed.
-  if (isSimple) return world.units.slice();
   const result: UnitState[] = [], seen = new Set<string>();
   const visit = (unit: UnitState) => {
     if (seen.has(unit.id)) return; seen.add(unit.id); result.push(unit);
