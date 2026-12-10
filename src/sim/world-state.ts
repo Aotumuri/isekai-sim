@@ -149,6 +149,10 @@ export interface WorldState {
   phoenixCount?: number;
   /** Harbors founded so far, for diagnostics. */
   harborCount?: number;
+  /** Year of the last earthquake roll. */
+  quakeYear?: number;
+  /** Earthquakes so far. */
+  quakeCount?: number;
   /** Markets opened between friendly neighbours. */
   borderMarkets?: import("./border-markets").BorderMarket[];
   /** Year of the last market check. */

@@ -267,6 +267,14 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
       }
       continue;
     }
+    if (mark.kind === "quake") {
+      // A dark zigzag crack: the ground has split.
+      graphics.lineStyle(3 * boost, 0x4a3a2a, 0.9 * (1 - age));
+      graphics.moveTo(from.x - 14 * boost, from.y - 10 * boost);
+      graphics.lineTo(from.x - 4 * boost, from.y - 2 * boost); graphics.lineTo(from.x - 8 * boost, from.y + 4 * boost);
+      graphics.lineTo(from.x + 4 * boost, from.y + 6 * boost); graphics.lineTo(from.x + 14 * boost, from.y + 12 * boost);
+      continue;
+    }
     if (mark.kind === "freecity") {
       graphics.lineStyle(3, 0xffd35a, 0.9 * (1 - age));
       graphics.drawCircle(from.x, from.y, 20 + age * 8);

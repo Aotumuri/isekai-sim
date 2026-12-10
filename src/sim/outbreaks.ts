@@ -71,7 +71,7 @@ export function getVisibleFlows(world: WorldState): { flow: RefugeeFlow; age: nu
 
 /** A short-lived mark on the map: a fire, raid, plague crossing, treaty, new free city, capital move, famine, coup, pilgrimage or resistance pledge. */
 export interface EventMark {
-  kind: "fire" | "raid" | "plague" | "treaty" | "freecity" | "move" | "famine" | "coup" | "pilgrim" | "resist" | "flood";
+  kind: "fire" | "raid" | "plague" | "treaty" | "freecity" | "move" | "famine" | "coup" | "pilgrim" | "resist" | "flood" | "quake";
   fromId: MesoRegionId;
   /** Target district of an arrow-like mark; unused for fires and free cities. */
   toId?: MesoRegionId;

@@ -80,6 +80,7 @@ const EVENT_ROWS: readonly LegendRow[] = [
   { shape: `<path d="M0 -7V-3M0 3V7M-7 0H-3M3 0H7M-5 -5L-2 -2M2 2L5 5M5 -5L2 -2M-2 2L-5 5" stroke="#b04aff" stroke-width="2"/>`, label: "symCoup" },
   { shape: `<circle r="4" fill="none" stroke="#fff" stroke-width="1.5"/><circle r="7" fill="none" stroke="#fff" stroke-width="1.5"/>`, label: "symResistance" },
   { shape: `<circle r="6" fill="none" stroke="#9a6a2a" stroke-width="2"/><path d="M-4 -4L4 4M4 -4L-4 4" stroke="#9a6a2a" stroke-width="2"/>`, label: "symFamine" },
+  { shape: `<path d="M-7 -5L-2 -1L-4 2L2 3L7 6" stroke="#4a3a2a" stroke-width="2" fill="none"/>`, label: "symQuake" },
   { shape: `<path d="M-7 -4Q-3.5 -8 0 -4T7 -4M-7 1Q-3.5 -3 0 1T7 1M-7 6Q-3.5 2 0 6T7 6" stroke="#3a9bff" stroke-width="2" fill="none"/>`, label: "symFlood" },
   { shape: `<circle r="7" fill="#ff7a1a" opacity="0.7"/><circle r="3.5" fill="#ffd35a"/>`, label: "symFire" },
   { shape: `<path d="M-7 3L6 -3M6 -3L1 -4M6 -3L2 1" stroke="#ff4a3a" stroke-width="2" fill="none"/>`, label: "symRaid" },
