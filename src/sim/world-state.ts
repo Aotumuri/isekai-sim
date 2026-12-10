@@ -149,6 +149,10 @@ export interface WorldState {
   phoenixCount?: number;
   /** Harbors founded so far, for diagnostics. */
   harborCount?: number;
+  /** Year of the last defection roll. */
+  defectionYear?: number;
+  /** Districts that defected to a neighbour so far. */
+  defectionCount?: number;
   /** River districts spanned by a bridge. */
   bridges?: import("../worldgen/meso-region").MesoRegionId[];
   /** Year of the last bridge check. */

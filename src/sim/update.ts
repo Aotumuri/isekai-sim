@@ -61,6 +61,7 @@ import { updateBorderMarkets } from "./border-markets";
 import { updateEarthquakes } from "./earthquakes";
 import { updateLocustSwarms } from "./locust-swarms";
 import { updateStoneBridges } from "./stone-bridges";
+import { updateDefectingDistricts } from "./defecting-districts";
 import { updateBorderForts } from "./border-forts";
 import { updateSolarEclipses } from "./solar-eclipses";
 import { updateWorldOmens } from "./world-omens";
@@ -366,6 +367,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   updateBorderForts(world);
   updateLighthouses(world);
   updateEarthquakes(world);
+  updateDefectingDistricts(world);
   updateStoneBridges(world);
   updateLocustSwarms(world);
   updateBorderMarkets(world);
