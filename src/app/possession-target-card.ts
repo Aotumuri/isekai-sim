@@ -1,8 +1,8 @@
 // Builds the possession deck card that offers diplomatic actions toward the nation clicked on the map.
 import { getMapView } from "../render/map-view-state";
-import { breakTreaty, getRelation, hasTreaty, improveRelations, proposeTreaty } from "../sim/diplomacy";
+import { breakTreaty, getImproveRelationsIssue, getInfluence, getRelation, getTreatyDaysLeft, getTreatyIssue, hasTreaty, improveRelations, proposeTreaty, type DiplomacyIssue } from "../sim/diplomacy";
 import { offerPeace } from "../sim/diplomatic-peace";
-import { getPlayerWarIssue, openDiplomaticCrisis, startPlayerWar } from "../sim/diplomatic-crises";
+import { getPlayerWarIssue, getUltimatumIssue, openDiplomaticCrisis, startPlayerWar, type UltimatumIssue } from "../sim/diplomatic-crises";
 import { isNationActive } from "../sim/nation-active";
 import { getNationName } from "../sim/nation-identity";
 import { getPlayerNation } from "../sim/player-nation";
@@ -24,19 +24,28 @@ interface TargetAction {
   run: (world: WorldState, actor: NationId, partner: NationId) => MessageKey;
   /** True when the action is destructive and needs a second click. */
   dangerous?: boolean;
+  /** Explains why the action would fail right now, or returns undefined when it would work. */
+  issue?: (world: WorldState, actor: NationId, partner: NationId) => DiplomacyIssue | UltimatumIssue | undefined;
 }
+
+/** Message keys that explain a blocked diplomatic action, by issue code. */
+const ISSUE_KEYS: Readonly<Record<string, MessageKey>> = {
+  war: "pcWhyWar", exile: "pcWhyExile", already: "pcWhyAlready", subject: "pcWhySubject", outrage: "pcWhyOutrage", crisis: "pcWhyCrisis",
+  opinion: "pcWhyOpinion", trust: "pcWhyTrust", influence: "pcWhyInfluence", unavailable: "pcWhyUnavailable",
+  protected: "pcWhyProtected", cooldown: "pcWhyCooldown", "no-contact": "pcWhyNoContact", weak: "pcWhyWeak", "no-approach": "pcWhyNoApproach", "other-crisis": "pcWhyOtherCrisis", "at-war": "pcWhyWar",
+};
 
 const done = (accepted: boolean): MessageKey => (accepted ? "pcDone" : "pcRefused");
 
 const FRIENDLY_ACTIONS: readonly TargetAction[] = [
-  { label: "pcImprove", run: (w, a, p) => done(improveRelations(w, a, p)) },
-  { label: "pcTradePact", run: (w, a, p) => done(proposeTreaty(w, a, p, "trade")) },
-  { label: "pcNonAggression", run: (w, a, p) => done(proposeTreaty(w, a, p, "non-aggression")) },
-  { label: "pcAlliance", run: (w, a, p) => done(proposeTreaty(w, a, p, "alliance")) },
+  { label: "pcImprove", run: (w, a, p) => done(improveRelations(w, a, p)), issue: (w, a, p) => getImproveRelationsIssue(w, a, p) },
+  { label: "pcTradePact", run: (w, a, p) => done(proposeTreaty(w, a, p, "trade")), issue: (w, a, p) => getTreatyIssue(w, a, p, "trade") },
+  { label: "pcNonAggression", run: (w, a, p) => done(proposeTreaty(w, a, p, "non-aggression")), issue: (w, a, p) => getTreatyIssue(w, a, p, "non-aggression") },
+  { label: "pcAlliance", run: (w, a, p) => done(proposeTreaty(w, a, p, "alliance")), issue: (w, a, p) => getTreatyIssue(w, a, p, "alliance") },
 ];
 
 const HOSTILE_ACTIONS: readonly TargetAction[] = [
-  { label: "pcUltimatum", run: (w, a, p) => done(openDiplomaticCrisis(w, a, p)), dangerous: true },
+  { label: "pcUltimatum", run: (w, a, p) => done(openDiplomaticCrisis(w, a, p)), dangerous: true, issue: (w, a, p) => getUltimatumIssue(w, a, p) },
   { label: "pcDeclareWar", run: (w, _a, p) => (startPlayerWar(w, p) ? "pcWarDeclared" : "pcRefused"), dangerous: true },
 ];
 
@@ -51,7 +60,7 @@ const HOSTILE_ACTIONS: readonly TargetAction[] = [
 export function attachPossessionTargetCard(host: HTMLElement, world: WorldState, openNegotiations: () => void): () => void {
   const card = document.createElement("section");
   card.className = "possession-card";
-  card.innerHTML = `<h3 data-title></h3><strong data-name></strong><p data-relations></p><div class="possession-actions" data-actions></div><p data-note></p><p role="status" data-status></p>`;
+  card.innerHTML = `<h3 data-title></h3><strong data-name></strong><p data-relations></p><p class="possession-hint" data-influence></p><div class="possession-actions" data-actions></div><ul class="possession-why" data-why></ul><p data-note></p><p role="status" data-status></p>`;
   host.append(card);
   const q = (selector: string) => card.querySelector<HTMLElement>(selector)!;
   let key = "";
@@ -69,11 +78,23 @@ export function attachPossessionTargetCard(host: HTMLElement, world: WorldState,
     parent.append(button);
   };
 
+  const explainIssue = (label: MessageKey, found: DiplomacyIssue | UltimatumIssue): string => {
+    const key = ISSUE_KEYS[found.code] ?? "pcWhyUnavailable";
+    return tr(key, tr(label), "need" in found ? found.need ?? 0 : 0, "have" in found ? found.have ?? 0 : 0, "days" in found ? found.days ?? 0 : 0);
+  };
+
+  const explainWarIssue = (actor: NationId, partner: NationId, issue: string): string => {
+    if (issue === "truce") return tr("pcIssueTruceDays", getTreatyDaysLeft(world, actor, partner, "truce"));
+    return tr(WAR_ISSUE_KEYS[issue] ?? "pcRefused");
+  };
+
   const render = (actor: NationId, partner: NationId | undefined) => {
     q("[data-title]").textContent = tr("pcTargetTitle");
     const actions = q("[data-actions]");
     actions.replaceChildren();
     q("[data-note]").textContent = "";
+    q("[data-why]").replaceChildren();
+    q("[data-influence]").textContent = "";
     if (!partner) {
       q("[data-name]").textContent = "";
       q("[data-relations]").textContent = tr("pcTargetNone");
@@ -85,6 +106,13 @@ export function attachPossessionTargetCard(host: HTMLElement, world: WorldState,
     const bonds = [hasTreaty(world, actor, partner, "alliance", true) ? tr("pcAlliance") : "", hasTreaty(world, actor, partner, "non-aggression", true) ? tr("pcNonAggression") : ""].filter(Boolean);
     q("[data-relations]").textContent = tr("pcRelations", `${Math.round(relation.opinion)}${bonds.length ? ` · ${bonds.join(" · ")}` : ""}`);
     const issue = getPlayerWarIssue(world, partner);
+    const blocked = (action: TargetAction) => action.issue?.(world, actor, partner);
+    const reasons = [...FRIENDLY_ACTIONS, ...HOSTILE_ACTIONS.filter((action) => action.label === "pcUltimatum")].flatMap((action) => {
+      const found = issue === "already-at-war" ? undefined : blocked(action);
+      return found ? [explainIssue(action.label, found)] : [];
+    });
+    q("[data-why]").replaceChildren(...reasons.map((text) => Object.assign(document.createElement("li"), { textContent: text })));
+    q("[data-influence]").textContent = tr("pcInfluenceLine", Math.floor(getInfluence(world, actor, true)));
     const run = (action: TargetAction) => {
       if (action.dangerous && armedLabel !== action.label) { armedLabel = action.label; key = ""; return; }
       armedLabel = null;
@@ -98,15 +126,15 @@ export function attachPossessionTargetCard(host: HTMLElement, world: WorldState,
       });
       addButton(actions, "pcPeaceTerms", openNegotiations);
     } else {
-      for (const action of FRIENDLY_ACTIONS) addButton(actions, action.label, () => run(action));
+      for (const action of FRIENDLY_ACTIONS) addButton(actions, action.label, () => run(action), { disabled: !!blocked(action) });
       if (hasTreaty(world, actor, partner, "non-aggression", true)) addButton(actions, "pcEndNonAggression", () => { status = tr(done(breakTreaty(world, actor, partner, "non-aggression"))); key = ""; });
       if (hasTreaty(world, actor, partner, "alliance", true)) addButton(actions, "pcEndAlliance", () => { status = tr(done(breakTreaty(world, actor, partner, "alliance"))); key = ""; });
       for (const action of HOSTILE_ACTIONS) {
         const confirming = armedLabel === action.label;
-        const disabled = action.label === "pcDeclareWar" && !!issue;
+        const disabled = action.label === "pcDeclareWar" ? !!issue : !!blocked(action);
         addButton(actions, confirming && action.label === "pcDeclareWar" ? "pcConfirmWar" : action.label, () => run(action), { danger: true, disabled });
       }
-      if (issue) q("[data-note]").textContent = tr(WAR_ISSUE_KEYS[issue] ?? "pcRefused");
+      if (issue) q("[data-note]").textContent = explainWarIssue(actor, partner, issue);
     }
     q("[data-status]").textContent = status;
   };
@@ -117,7 +145,8 @@ export function attachPossessionTargetCard(host: HTMLElement, world: WorldState,
     const partner = view.targetNationId && world.nations.some((nation) => nation.id === view.targetNationId && isNationActive(nation)) ? view.targetNationId : undefined;
     if (!actor) return;
     const issue = partner ? getPlayerWarIssue(world, partner) : "";
-    const next = `${actor}:${partner ?? ""}:${issue}:${armedLabel ?? ""}:${tr("pcTargetTitle")}`;
+    const relationKey = partner ? `${Math.round(getRelation(world, actor, partner, true).opinion)}:${Math.floor(getInfluence(world, actor, true))}:${getTreatyDaysLeft(world, actor, partner, "truce")}` : "";
+    const next = `${actor}:${partner ?? ""}:${issue}:${relationKey}:${armedLabel ?? ""}:${tr("pcTargetTitle")}`;
     if (next === key) return;
     const identity = `${actor}:${partner ?? ""}`;
     if (identity !== shownIdentity) { shownIdentity = identity; armedLabel = null; status = ""; }

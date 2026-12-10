@@ -1,5 +1,6 @@
 // Hosts the single nation command deck: nation status, autopilot switches, war fronts, and the two contextual map cards.
 import { getMapView, selectMapNation } from "../render/map-view-state";
+import { getInfluence } from "../sim/diplomacy";
 import { getDomesticUnrest } from "../sim/domestic-unrest";
 import { isNationActive } from "../sim/nation-active";
 import { getNationName } from "../sim/nation-identity";
@@ -90,7 +91,7 @@ export function attachPossessionDeck(
     q("[data-leave]").hidden = !player;
     q("[data-enter]").hidden = !!player || !isNationActive(nation);
     const wars = world.wars.filter((war) => war.nationAId === nation.id || war.nationBId === nation.id).length;
-    const stats = player ? `${Math.floor(nation.treasury?.balance ?? 0)}|${Math.floor(nation.food?.stock ?? 0)}|${Math.round(getDomesticUnrest(world, nation.id).pressure)}|${world.units.filter((unit) => unit.nationId === nation.id && unit.manpower > 0).length}` : "";
+    const stats = player ? `${Math.floor(nation.treasury?.balance ?? 0)}|${Math.floor(nation.food?.stock ?? 0)}|${Math.round(getDomesticUnrest(world, nation.id).pressure)}|${world.units.filter((unit) => unit.nationId === nation.id && unit.manpower > 0).length}|${Math.floor(getInfluence(world, nation.id, true))}` : "";
     const key = `${nation.id}:${!!player}:${wars}:${nation.macroRegionIds.length}:${stats}:${player?.delegateEconomy}:${player?.automaticGovernment}:${advanced}:${tr("pcPanelAria")}:${[...world.wars.map((war) => war.nationAId + war.nationBId)].join(",")}`;
     if (key !== shown) {
       shown = key;
@@ -100,9 +101,9 @@ export function attachPossessionDeck(
       q("[data-summary]").textContent = tr("pcSummary", nation.macroRegionIds.length, wars ? tr("pcWarsCount", wars) : tr("pcAtPeace"));
       q("[data-enter]").textContent = tr("pcTakeControl");
       if (player) {
-        const [treasury, grain, unrest, army] = stats.split("|");
-        q("[data-stats]").innerHTML = [["pcStatTreasury", treasury], ["pcStatGrain", grain], ["pcStatUnrest", `${unrest}%`], ["pcStatArmy", army]]
-          .map(([label, value]) => `<span><small>${tr(label as "pcStatTreasury")}</small><b>${value}</b></span>`).join("");
+        const [treasury, grain, unrest, army, influence] = stats.split("|");
+        q("[data-stats]").innerHTML = [["pcStatTreasury", treasury], ["pcStatGrain", grain], ["pcStatUnrest", `${unrest}%`], ["pcStatArmy", army], ["pcStatInfluence", influence]]
+          .map(([label, value]) => `<span title="${label === "pcStatInfluence" ? tr("pcInfluenceHint") : ""}"><small>${tr(label as "pcStatTreasury")}</small><b>${value}</b></span>`).join("");
         q("[data-autopilot-title]").textContent = tr("pcAutopilotTitle");
         q("[data-economy-label]").textContent = tr("pcAutopilotEconomy");
         q("[data-all-label]").textContent = tr("pcAutopilotAll");

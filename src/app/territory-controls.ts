@@ -26,7 +26,7 @@ export function attachTerritoryControls(root: HTMLElement, world: WorldState, se
   feedback: (message: string) => void): { update: () => void; clearPreview: () => void } {
   root.innerHTML = `<h2>${tr("teClaimsTitle")}</h2><p class="society-note">${tr("teClaimsNote")}</p><div data-territory-view="claims"></div>
     <section data-territory-view="claim-objective" hidden><h3>${tr("teObjective")}</h3><ul class="society-note"></ul></section>
-    <h2>${tr("teSettleTitle")}</h2><p class="society-note">${tr("teSettleNote")}</p>
+    <h2>${tr("teSettleTitle")}</h2><details class="society-note" open><summary>${tr("teHowToTitle")}</summary><p>${tr("teHowTo")}</p></details><p class="society-note">${tr("teSettleNote")}</p>
     <div class="territory-parcels"><section><h3>${tr("teOffered")}</h3><div data-territory-view="offered"></div></section><section><h3>${tr("teRequested")}</h3><div data-territory-view="requested"></div></section></div>
     <p class="society-note" data-territory-view="valuation"></p>
     <div class="society-actions"><button type="button" data-territory-action="exchange">${tr("teBtnExchange")}</button><button type="button" data-territory-action="ultimatum" class="society-danger">${tr("teBtnUltimatum")}</button><button type="button" data-territory-action="split">${tr("teBtnSplit")}</button><button type="button" data-territory-action="clear">${tr("teBtnClear")}</button></div>

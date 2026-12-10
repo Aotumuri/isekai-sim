@@ -197,7 +197,7 @@ canvas {
 .possession-deck [data-enter], .possession-deck [data-advanced] { width: 100%; margin-top: 8px; }
 .possession-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .possession-title button { padding: 3px 8px; font-size: 12px; }
-.possession-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+.possession-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
 .possession-stats span { display: grid; padding: 6px 7px; background: #0a192b; border-radius: 6px; }
 .possession-stats small { color: #adc5dc; font-size: 11px; }
 .possession-card { margin-top: 8px; padding: 8px 10px; border: 1px solid #36506b; border-radius: 8px; background: #0d1e31; }
@@ -486,3 +486,6 @@ body.cinema-card-on .cinema-caption { opacity: 0; }
 .possession-front-active { background: #7a2b2b; border-color: #c25a5a; }
 .possession-fronts [data-bulk] { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .possession-fronts [data-bulk] button { font-size: 12px; padding: 3px 8px; }
+.possession-why { margin: 6px 0; padding-left: 16px; font-size: 12px; color: #f0c9a0; }
+.possession-why li { margin: 3px 0; }
+.possession-stats small { white-space: nowrap; }

@@ -1,6 +1,6 @@
 import { giveRelicDowry } from "./relics";
 import { CRISIS_TRUCE_SLOW_TICKS, TREATY_DURATION_SLOW_TICKS } from "./diplomatic-time";
-import { daysToSlowTicks, slowTicksToDays, yearsToDays } from "./time";
+import { DAYS_PER_SLOW_TICK, daysToSlowTicks, slowTicksToDays, yearsToDays } from "./time";
 import type { TerritorialClaimDeferral, TerritorialClaimObjective, TerritorialClaimOutcome } from "./territorial-claim-objective";
 import { getManualGovernmentId } from "./player-nation";
 import { areSubjectPartners, getSubjectOverlord } from "./subject-governments";
@@ -155,9 +155,89 @@ export function spendInfluence(world: WorldState, nationId: NationId, amount: nu
   return true;
 }
 
-function requiredTreatyTrust(type: Exclude<TreatyType, "truce">, a: NationRuntime, b: NationRuntime, now: number): number {
+export function requiredTreatyTrust(type: Exclude<TreatyType, "truce">, a: NationRuntime, b: NationRuntime, now: number): number {
   const risk = Math.max(treatyRisk(a, now), treatyRisk(b, now));
   return type === "alliance" ? 55 + risk / 2 : type === "trade" ? 30 + risk / 4 : type === "research" ? 35 + risk / 4 : type === "dynastic" ? 40 + risk / 4 : type === "cultural" ? 25 : type === "guarantee" ? 35 : 30;
+}
+
+/** Opinion the partner must hold of the proposer before it signs a treaty of this type. */
+export function getTreatyOpinionThreshold(type: Exclude<TreatyType, "truce">): number {
+  return type === "alliance" ? 55 : type === "research" ? 25 : type === "dynastic" ? 30 : type === "cultural" ? 15 : type === "guarantee" ? 30 : type === "non-aggression" ? 20 : 10;
+}
+
+/** Influence a treaty of this type costs the proposer. */
+export function getTreatyInfluenceCost(type: Exclude<TreatyType, "truce">): number {
+  return type === "alliance" ? 20 : type === "research" ? 10 : type === "dynastic" ? 15 : type === "cultural" ? 6 : type === "guarantee" ? 12 : type === "non-aggression" ? 12 : 8;
+}
+
+/** Why a diplomatic action cannot succeed right now; `need`/`have` give the numbers behind it. */
+export interface DiplomacyIssue {
+  code: "war" | "exile" | "already" | "subject" | "outrage" | "crisis" | "opinion" | "trust" | "influence" | "unavailable";
+  need?: number;
+  have?: number;
+}
+
+/**
+ * Explains why a treaty proposal would fail, mirroring `proposeTreaty` without side effects.
+ *
+ * @param world World to read.
+ * @param proposerId Nation that proposes.
+ * @param partnerId Nation that would sign.
+ * @param type Treaty type.
+ * @returns The first blocking reason, or undefined when the proposal would be accepted.
+ */
+export function getTreatyIssue(world: WorldState, proposerId: NationId, partnerId: NationId, type: Exclude<TreatyType, "truce">): DiplomacyIssue | undefined {
+  const proposer = world.nations.find(({ id }) => id === proposerId);
+  const partner = world.nations.find(({ id }) => id === partnerId);
+  if (getWarDeclarationMode(world) !== "diplomacy" || !proposer || !partner || !isNationPresent(world, proposer) || !isNationPresent(world, partner)) return { code: "unavailable" };
+  if (isAtWar(proposerId, partnerId, buildWarAdjacency(world.wars))) return { code: "war" };
+  if (hasExileConflict(world, proposerId, partnerId)) return { code: "exile" };
+  if (hasTreaty(world, proposerId, partnerId, type, true)) return { code: "already" };
+  if (type === "dynastic" && !(isMonarchy(proposer) && isMonarchy(partner))) return { code: "unavailable" };
+  if (type === "alliance" && (getSubjectOverlord(world, proposerId) || getSubjectOverlord(world, partnerId))) return { code: "subject" };
+  const relation = getRelation(world, proposerId, partnerId, true);
+  if (type !== "non-aggression" && Math.max(getPublicOutrage(world, proposerId, partnerId), getPublicOutrage(world, partnerId, proposerId)) >= 55) return { code: "outrage" };
+  if (relation.crisis) return { code: "crisis" };
+  const opinion = Math.round(relation.opinion), need = getTreatyOpinionThreshold(type);
+  if (opinion < need) return { code: "opinion", need, have: opinion };
+  const trustNeeded = Math.ceil(requiredTreatyTrust(type, proposer, partner, world.time.slowTick)), trust = Math.round(relation.trust);
+  if (trust < trustNeeded) return { code: "trust", need: trustNeeded, have: trust };
+  const cost = getTreatyInfluenceCost(type), have = Math.floor(getInfluence(world, proposerId, true));
+  if (have < cost) return { code: "influence", need: cost, have };
+  return undefined;
+}
+
+/**
+ * Days left on a treaty between two nations, or 0 when none is in force.
+ *
+ * @param world World to read.
+ * @param a One nation.
+ * @param b The other nation.
+ * @param type Treaty type to look for.
+ * @returns Whole days remaining, rounded up.
+ */
+export function getTreatyDaysLeft(world: WorldState, a: NationId, b: NationId, type: TreatyType): number {
+  const treaty = world.diplomacy?.relations.get(relationKey(a, b))?.treaties.find((item) => item.type === type && item.expiresAtSlowTick > world.time.slowTick);
+  return treaty ? Math.ceil((treaty.expiresAtSlowTick - world.time.slowTick) * DAYS_PER_SLOW_TICK) : 0;
+}
+
+/** Influence a diplomatic mission costs. */
+export const IMPROVE_RELATIONS_COST = 10;
+
+/**
+ * Explains why a diplomatic mission would fail, mirroring `improveRelations` without side effects.
+ *
+ * @param world World to read.
+ * @param nationId Nation that sends the mission.
+ * @param partnerId Nation that receives it.
+ * @returns The first blocking reason, or undefined when the mission can go.
+ */
+export function getImproveRelationsIssue(world: WorldState, nationId: NationId, partnerId: NationId): DiplomacyIssue | undefined {
+  if (getWarDeclarationMode(world) !== "diplomacy" || nationId === partnerId) return { code: "unavailable" };
+  if (isAtWar(nationId, partnerId, buildWarAdjacency(world.wars))) return { code: "war" };
+  if (hasExileConflict(world, nationId, partnerId)) return { code: "exile" };
+  const have = Math.floor(getInfluence(world, nationId, true));
+  return have < IMPROVE_RELATIONS_COST ? { code: "influence", need: IMPROVE_RELATIONS_COST, have } : undefined;
 }
 
 export function proposeTreaty(world: WorldState, proposerId: NationId, partnerId: NationId,
@@ -171,8 +251,8 @@ export function proposeTreaty(world: WorldState, proposerId: NationId, partnerId
   if (type === "alliance" && (getSubjectOverlord(world, proposerId) || getSubjectOverlord(world, partnerId))) return false;
   const relation = getRelation(world, proposerId, partnerId);
   if (type !== "non-aggression" && Math.max(getPublicOutrage(world, proposerId, partnerId), getPublicOutrage(world, partnerId, proposerId)) >= 55) return false;
-  const threshold = type === "alliance" ? 55 : type === "research" ? 25 : type === "dynastic" ? 30 : type === "cultural" ? 15 : type === "guarantee" ? 30 : type === "non-aggression" ? 20 : 10;
-  const cost = type === "alliance" ? 20 : type === "research" ? 10 : type === "dynastic" ? 15 : type === "cultural" ? 6 : type === "guarantee" ? 12 : type === "non-aggression" ? 12 : 8;
+  const threshold = getTreatyOpinionThreshold(type);
+  const cost = getTreatyInfluenceCost(type);
   const trustNeeded = requiredTreatyTrust(type, proposer, partner, world.time.slowTick);
   if (relation.crisis || relation.opinion < threshold || relation.trust < trustNeeded ||
     !spendInfluence(world, proposerId, cost)) return false;
@@ -252,7 +332,7 @@ export function improveRelations(world: WorldState, nationId: NationId, partnerI
   if (getWarDeclarationMode(world) !== "diplomacy" || nationId === partnerId ||
     isAtWar(nationId, partnerId, buildWarAdjacency(world.wars)) || hasExileConflict(world, nationId, partnerId)) return false;
   if (![nationId, partnerId].every((id) => world.nations.some((nation) => nation.id === id && isNationPresent(world, nation)))) return false;
-  if (!spendInfluence(world, nationId, 10)) return false;
+  if (!spendInfluence(world, nationId, IMPROVE_RELATIONS_COST)) return false;
   const relation = getRelation(world, nationId, partnerId);
   relation.opinion = Math.min(100, relation.opinion + 10);
   relation.trust = Math.min(100, relation.trust + 3);

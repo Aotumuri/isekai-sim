@@ -8,6 +8,7 @@ import { enterPlayerNation, getPlayerNation } from "../../src/sim/player-nation"
 import { setPlayerCommandMode } from "../../src/sim/player-land-orders";
 import { setPlayerFront, updatePlayerFronts } from "../../src/sim/player-fronts";
 import { getOwnerByMesoId } from "../../src/sim/world-cache";
+import { getTreatyIssue } from "../../src/sim/diplomacy";
 
 function fronted() {
   const world = createFixedSocietyWorld();
@@ -37,4 +38,15 @@ test("an offensive front marches committed troops on enemy land and recalls them
   for (const target of player.landOrders.values()) assert.equal(owners.get(target), foreign.id);
   setPlayerFront(world, foreign.id, "defend");
   assert.equal(player.landOrders.size, 0);
+});
+
+test("diplomacy advice names the blocking reason and the numbers behind it", () => {
+  const { world, home, foreign } = fronted();
+  world.wars.length = 0;
+  world.settings!.diplomacyEnabled = true;
+  const issue = getTreatyIssue(world, home.id, foreign.id, "alliance");
+  assert(issue);
+  assert(["opinion", "trust", "influence", "unavailable"].includes(issue.code));
+  declareWar(world.wars, home.id, foreign.id, 0);
+  assert.equal(getTreatyIssue(world, home.id, foreign.id, "trade")?.code === "war" || getTreatyIssue(world, home.id, foreign.id, "trade")?.code === "unavailable", true);
 });

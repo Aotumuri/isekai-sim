@@ -665,6 +665,8 @@ export const EN_MESSAGES = {
   teClaimsNote: "Long ownership strengthens attachment. Resources make neighboring districts desirable. Claims persist after loss; they do not grant ownership.",
   teObjective: "Claim objective",
   teSettleTitle: "Territorial settlement",
+  teHowToTitle: "How does a territory exchange work?",
+  teHowTo: "1. Under \"Offered\", tick the districts you are willing to give. 2. Under \"Requested\", tick the districts you want from the partner. 3. Press \"Propose territory exchange\" (8 influence): the partner's answer appears under Territorial offers, usually after about 100 days. 4. To take land without giving any, tick only Requested districts you have a claim on (20 or more) and press \"Demand selected territory\" (12 influence). That is an ultimatum: a refusal can lead to war.",
   teSettleNote: "Choose individual districts or entire provinces below. Gold highlights show the selected parcels on the map. A cession automatically divides a province when necessary. Each nation must retain at least one district.",
   teOffered: "Your offer / administrative split",
   teRequested: "Requested from partner",

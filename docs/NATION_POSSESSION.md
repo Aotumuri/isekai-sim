@@ -20,6 +20,10 @@ Possession lets a person rule one nation inside the running world. Fully idle ob
 | Selected district card | Appears when a district is clicked (`possession-district-card.ts`) |
 | Open ministries | Docks the old government drawer (policy, territory, food, treasury, research, factions) into the deck |
 
+**Reading the map.** Each of your wars is drawn as a coloured thick border line with a label (`Enemy · Defend/Attack`); the same colour marks that enemy's row in the War fronts card.
+
+**Why can't I do that?** Every blocked diplomacy button is disabled and a reason line below the buttons says what is missing with numbers (opinion needed vs. current, trust, influence cost vs. balance, truce days left, ultimatum conditions) and what to do about it (`getTreatyIssue`, `getImproveRelationsIssue`, `getUltimatumIssue`). Influence is shown in the stat strip; it is spent by missions (10), treaties (6–20), ultimatums (8) and territory proposals, and regenerates by 3 about every 100 days (cap 100). The territory tab of the ministries starts with a four-step "How does a territory exchange work?" guide.
+
 Selected nation card: improve relations, trade pact, non-aggression pact, alliance, end an existing pact or alliance, ultimatum and declare war (both need a second click to confirm). While at war it offers **Propose peace** and **Peace terms…**. A war that is not allowed shows the reason (truce, treaty, protection).
 
 Selected district card: send N troops to the district. The AI picks the nearest idle land units, and every unit without an order keeps following its AI commander (`commandMode: "assisted"`). **Cancel orders** hands the troops back.

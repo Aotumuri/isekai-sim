@@ -1,3 +1,4 @@
+import { slowTicksToDays } from "./time";
 import { CRISIS_TRUCE_SLOW_TICKS } from "./diplomatic-time";
 import { adoptTerritorialClaim, deferTerritorialClaim, getWarTerritorialDemand, recordTerritorialClaimOutcome } from "./territorial-claim-objective";
 import { getElectoralClaimPressure } from "./politics";
@@ -56,6 +57,40 @@ function getEligibleCrisisRelation(world: WorldState, aggressorId: NationId, tar
   if (!exposure || !hasWarApproach(world, aggressorId, targetId) || getNationalMilitaryStrength(world, aggressorId) < Math.max(1, getNationalMilitaryStrength(world, targetId)) * 0.65) return;
   if ([...getDiplomacyState(world).relations.values()].some((item) => item.crisis?.aggressorId === aggressorId)) return;
   return relation;
+}
+
+/** Why an ultimatum cannot be issued right now; `days` and `need`/`have` fill in the details. */
+export interface UltimatumIssue {
+  code: "subject" | "at-war" | "protected" | "crisis" | "cooldown" | "no-contact" | "weak" | "no-approach" | "other-crisis" | "influence";
+  days?: number;
+  need?: number;
+  have?: number;
+}
+
+/**
+ * Explains why the player cannot issue an ultimatum, mirroring the checks of `openDiplomaticCrisis` without side effects.
+ *
+ * @param world World to read.
+ * @param aggressorId The nation that would issue the ultimatum.
+ * @param targetId The nation that would receive it.
+ * @returns The first blocking reason, or undefined when an ultimatum is possible.
+ */
+export function getUltimatumIssue(world: WorldState, aggressorId: NationId, targetId: NationId): UltimatumIssue | undefined {
+  if (getSubjectOverlord(world, aggressorId)) return { code: "subject" };
+  if (findWar(world.wars, aggressorId, targetId)) return { code: "at-war" };
+  if (isDiplomaticallyProtected(world, aggressorId, targetId)) return { code: "protected" };
+  const relation = getRelation(world, aggressorId, targetId, true);
+  if (relation.crisis) return { code: "crisis" };
+  if (world.time.slowTick < relation.cooldownUntilSlowTick) return { code: "cooldown", days: Math.ceil(slowTicksToDays(relation.cooldownUntilSlowTick - world.time.slowTick)) };
+  const exposure = world.strategicThreatObservation.exposures.find((item) =>
+    item.observerNationId === aggressorId && item.threatNationId === targetId && (item.landAdjacent || item.sharedSeaComponent));
+  if (!exposure) return { code: "no-contact" };
+  if (!hasWarApproach(world, aggressorId, targetId)) return { code: "no-approach" };
+  if (getNationalMilitaryStrength(world, aggressorId) < Math.max(1, getNationalMilitaryStrength(world, targetId)) * 0.65) return { code: "weak" };
+  if ([...getDiplomacyState(world).relations.values()].some((item) => item.crisis?.aggressorId === aggressorId)) return { code: "other-crisis" };
+  const have = Math.floor(getInfluence(world, aggressorId, true));
+  if (have < ULTIMATUM_INFLUENCE_COST) return { code: "influence", need: ULTIMATUM_INFLUENCE_COST, have };
+  return undefined;
 }
 
 export function openDiplomaticCrisis(world: WorldState, aggressorId: NationId, targetId: NationId, requestedRegions?: MesoRegionId[]): boolean {

@@ -3,6 +3,7 @@ import { offerPeace } from "../sim/diplomatic-peace";
 import { getNationName } from "../sim/nation-identity";
 import { getPlayerNation } from "../sim/player-nation";
 import { FRONT_COMMITMENTS, getFrontEnemies, getPlayerFront, offerCeasefireEverywhere, setPlayerFront } from "../sim/player-fronts";
+import { getFrontCssColor } from "../render/front-colors";
 import { selectMapNation } from "../render/map-view-state";
 import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "../sim/world-state";
@@ -43,7 +44,7 @@ export function attachPossessionFrontsCard(host: HTMLElement, world: WorldState,
     refresh();
   };
 
-  const buildRow = (enemy: NationId): HTMLElement => {
+  const buildRow = (enemy: NationId, index: number): HTMLElement => {
     const player = getPlayerNation(world)!;
     const front = getPlayerFront(player, enemy);
     const row = document.createElement("div");
@@ -52,6 +53,8 @@ export function attachPossessionFrontsCard(host: HTMLElement, world: WorldState,
     name.type = "button";
     name.className = "possession-front-name";
     name.textContent = getNationName(world, enemy);
+    name.style.borderLeft = `6px solid ${getFrontCssColor(index)}`;
+    name.title = tr("pcFrontColorHint");
     name.onclick = () => selectMapNation(world, enemy);
     const stance = document.createElement("button");
     stance.type = "button";
