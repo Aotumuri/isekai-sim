@@ -149,6 +149,14 @@ export interface WorldState {
   phoenixCount?: number;
   /** Harbors founded so far, for diagnostics. */
   harborCount?: number;
+  /** Pirate bands now lurking off ports. */
+  pirateBands?: import("./pirate-bands").PirateBand[];
+  /** Year of the last pirate review. */
+  pirateYear?: number;
+  /** Pirate bands that have appeared so far. */
+  pirateCount?: number;
+  /** Pirate bands crushed so far. */
+  pirateCrushCount?: number;
   /** Year of the last defection roll. */
   defectionYear?: number;
   /** Districts that defected to a neighbour so far. */

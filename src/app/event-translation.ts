@@ -96,6 +96,8 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Royal road: A links its capital to Korvel.", pattern: /^Royal road: (.+?) links its capital to (.+?)\.$/, ja: "王道の建設：$1が首都と$2を結んだ。" },
   { sample: "Locusts: a swarm strips the fields around Korvel in A.", pattern: /^Locusts: a swarm strips the fields around (.+?) in (.+?)\.$/, ja: "蝗害：$2の$1周辺で蝗の群れが畑を食い尽くした。" },
   { sample: "Defection: Korvel turns its back on A and joins B.", pattern: /^Defection: (.+?) turns its back on (.+?) and joins (.+?)\.$/, ja: "離反：$1が$2に背を向け、$3に加わった。" },
+  { sample: "Pirates: corsairs gather off Korvel and prey on A's ships.", pattern: /^Pirates: corsairs gather off (.+?) and prey on (.+?)'s ships\.$/, ja: "海賊：$1沖に海賊が集まり、$2の船を襲い始めた。" },
+  { sample: "Pirates crushed: A burns the corsair fleet off Korvel.", pattern: /^Pirates crushed: (.+?) burns the corsair fleet off (.+?)\.$/, ja: "海賊討伐：$1が$2沖の海賊船団を焼き払った。" },
   { sample: "Bridge: A spans the river at Korvel.", pattern: /^Bridge: (.+?) spans the river at (.+?)\.$/, ja: "架橋：$1が$2で川に橋を架けた。" },
   { sample: "Earthquake: the ground splits at Korvel in A.", pattern: /^Earthquake: the ground splits at (.+?) in (.+?)\.$/, ja: "地震：$2の$1で大地が裂けた。" },
   { sample: "Border market: A and B open a market at Korvel.", pattern: /^Border market: (.+?) and (.+?) open a market at (.+?)\.$/, ja: "国境市場：$1と$2が$3に市場を開いた。" },
