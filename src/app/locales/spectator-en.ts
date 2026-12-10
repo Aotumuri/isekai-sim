@@ -31,6 +31,7 @@ export const SPECTATOR_EN = {
   symTreaty: "Named treaty",
   symFreeCity: "Free city, new port, rebuilt city or celebration",
   symSisterCities: "Sister cities of friendly neighbours",
+  symRoyalRoad: "Royal road from a capital to a city",
   symFlood: "Flood or tsunami",
   symGreatWall: "Great wall against a rival",
   symRelic: "Captured relic beside its holder's capital",

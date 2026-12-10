@@ -233,6 +233,12 @@ export interface WorldState {
   lastEclipseYear?: number;
   /** Victory parades held so far. */
   paradeCount?: number;
+  /** Roads linking capitals to cities. */
+  royalRoads?: import("./royal-roads").RoyalRoad[];
+  /** Year of the last road check. */
+  roadYear?: number;
+  /** Roads built so far. */
+  roadCount?: number;
   /** Year of the last town-charter check. */
   charterYear?: number;
   /** Towns chartered so far. */

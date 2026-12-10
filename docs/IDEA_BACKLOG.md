@@ -137,3 +137,4 @@ Many dynamics already exist (economic cycles that spread along trade, hegemon co
 | 105 | **Local omens**: each year 4% of nations see a good or bad omen (unrest -4 or +4, golden ring or famine-style mark at the capital). | done |
 | 106 | **Relic dowries**: a royal marriage has a 35% chance to come with one of the proposer's relics as dowry. | done |
 | 107 | **Town charters**: a rich peaceful nation (200+ cash, under 12 cities) has a 5% yearly chance to pay 80 and found a town in an empty district beside one of its cities. | done |
+| 108 | **Royal roads**: a rich peaceful nation (250+ cash) has a 6% yearly chance to pay 100 for a road from its capital to one of its cities (up to 4); each road earns 3 a year and is drawn as a tan line. | done |

@@ -53,6 +53,7 @@ import { updateStatues } from "./folk-heroes";
 import { updateSisterCities } from "./sister-cities";
 import { updateLocalOmens } from "./local-omens";
 import { updateTownCharters } from "./town-charters";
+import { updateRoyalRoads } from "./royal-roads";
 import { updateSolarEclipses } from "./solar-eclipses";
 import { updateWorldOmens } from "./world-omens";
 import { updateBudgetPolicies } from "./budget-policy";
@@ -354,6 +355,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   updateGreatWorks(world);
   updateWorldOmens(world);
   updateSolarEclipses(world);
+  updateRoyalRoads(world);
   updateTownCharters(world);
   updateLocalOmens(world);
   updateSisterCities(world);

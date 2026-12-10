@@ -311,6 +311,15 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
     graphics.lineStyle(2.5 * boost, 0xd8342b, 0.95);
     graphics.moveTo(from.x, from.y); graphics.lineTo(to.x, to.y);
   }
+  // Royal roads: a thin tan line from the capital to the linked city.
+  if (isOverlayOn("allianceLines")) {
+    for (const road of world.royalRoads ?? []) {
+      const from = regions.get(road.fromId)?.center, to = regions.get(road.toId)?.center;
+      if (!from || !to) continue;
+      graphics.lineStyle(1.5 * boost, 0xc9a66b, 0.8);
+      graphics.moveTo(from.x, from.y); graphics.lineTo(to.x, to.y);
+    }
+  }
   // Sister cities: a thin cyan line with a dot at each end between the twinned cities.
   if (isOverlayOn("allianceLines")) {
     for (const twin of world.sisterCities ?? []) {

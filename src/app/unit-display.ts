@@ -64,6 +64,7 @@ const HISTORY_ROWS: readonly LegendRow[] = [
   { shape: `<path d="M0 -5L5 0L0 5L-5 0Z" fill="#ffd35a" stroke="#6b4a00" stroke-width="1.5"/>`, label: "symRelic" },
   { shape: `<path d="M-8 0H8" stroke="#e08ac8" stroke-width="2" opacity="0.8"/>`, label: "symMarriageLine" },
   { shape: `<path d="M-6 0H6" stroke="#5fd8e8" stroke-width="1.5"/><circle cx="-6" r="2.5" fill="none" stroke="#5fd8e8"/><circle cx="6" r="2.5" fill="none" stroke="#5fd8e8"/>`, label: "symSisterCities" },
+  { shape: `<path d="M-8 0H8" stroke="#c9a66b" stroke-width="1.5"/>`, label: "symRoyalRoad" },
   { shape: `<path d="M-8 0H8" stroke="#ffd35a" stroke-width="2" opacity="0.7"/>`, label: "symTradeLine" },
   { shape: `<path d="M0 -7L2 -2.5L7 -2.2L3.2 1L4.4 6L0 3.3L-4.4 6L-3.2 1L-7 -2.2L-2 -2.5Z" fill="none" stroke="#fff" stroke-width="1.5"/>`, label: "symOldCapital" },
   { shape: `<circle r="5" fill="none" stroke="#c0504d" stroke-width="2"/>`, label: "symPeakGhost" },
