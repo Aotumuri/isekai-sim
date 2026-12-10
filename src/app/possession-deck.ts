@@ -13,20 +13,22 @@ import { attachPossessionDistrictCard } from "./possession-district-card";
 import { attachPossessionFrontsCard } from "./possession-fronts-card";
 import { attachPossessionDealCard } from "./possession-deal-card";
 import { attachPossessionInboxCard } from "./possession-inbox-card";
+import { attachPossessionOrdersCard } from "./possession-orders-card";
+import type { Renderer } from "../render/renderer";
+import { attachPossessionGovernmentCard } from "./possession-government-card";
 import { attachPossessionTargetCard } from "./possession-target-card";
 
 /**
  * Attaches the possession deck. Unpossessed, it shows only a "take control" card for the selected nation.
  *
  * @param root Element the deck is appended to.
+ * @param renderer Renderer used by the map order tools.
  * @param world World the deck reads and changes.
  * @param getDestination Returns the district currently selected on the map.
- * @param setGovernmentHost Moves the advanced ministries drawer into a host element, or back out with null.
  * @returns A function that refreshes the deck.
  */
 export function attachPossessionDeck(
-  root: HTMLElement, world: WorldState, getDestination: () => MesoRegionId | null,
-  setGovernmentHost: (host: HTMLElement | null) => void,
+  root: HTMLElement, world: WorldState, renderer: Renderer, getDestination: () => MesoRegionId | null,
 ): () => void {
   const panel = document.createElement("aside");
   panel.className = "map-controls possession-deck";
@@ -39,22 +41,22 @@ export function attachPossessionDeck(
         <label><input type="checkbox" data-all> <span data-all-label></span></label>
         <p class="possession-hint" data-autopilot-hint></p></details>
       <div data-inbox></div>
+      <div data-orders></div>
       <div data-fronts></div>
       <div data-cards></div>
-      <button type="button" data-advanced></button>
-      <div data-ministries></div>
+      <div data-government></div>
     </div>`;
   root.append(panel);
   const q = <T extends HTMLElement>(selector: string) => panel.querySelector<T>(selector)!;
   const cards = q("[data-cards]");
+  const refreshGovernment = attachPossessionGovernmentCard(q("[data-government]"), world);
+  const refreshOrders = attachPossessionOrdersCard(q("[data-orders]"), world, renderer);
   const refreshInbox = attachPossessionInboxCard(q("[data-inbox]"), world);
   const refreshFronts = attachPossessionFrontsCard(q("[data-fronts]"), world);
   const refreshTarget = attachPossessionTargetCard(cards, world);
   const refreshDistrict = attachPossessionDistrictCard(cards, world, getDestination);
   const refreshDeal = attachPossessionDealCard(cards, world);
-  let advanced = false;
   let shown = "";
-  const setAdvanced = (open: boolean) => { advanced = open; setGovernmentHost(open && getPlayerNation(world) ? q("[data-ministries]") : null); shown = ""; };
 
   q<HTMLInputElement>("[data-economy]").onchange = (event) => {
     const player = getPlayerNation(world);
@@ -64,7 +66,6 @@ export function attachPossessionDeck(
     const player = getPlayerNation(world);
     if (player) player.automaticGovernment = (event.target as HTMLInputElement).checked;
   };
-  q("[data-advanced]").onclick = () => setAdvanced(!advanced);
   q("[data-enter]").onclick = () => {
     const id = getMapView(world).selectedNationId;
     if (!id || !enterPlayerNation(world, id)) return;
@@ -78,7 +79,6 @@ export function attachPossessionDeck(
   };
   q("[data-leave]").onclick = () => {
     const id = getPlayerNation(world)?.nationId;
-    setAdvanced(false);
     leavePlayerNation(world);
     if (id) selectMapNation(world, id);
     update();
@@ -90,13 +90,13 @@ export function attachPossessionDeck(
     const nation = world.nations.find((entry) => entry.id === id);
     panel.hidden = !nation;
     document.body.classList.toggle("possessing", !!player);
-    if (!nation) { if (advanced && !player) setAdvanced(false); return; }
+    if (!nation) { return; }
     q("[data-command]").hidden = !player;
     q("[data-leave]").hidden = !player;
     q("[data-enter]").hidden = !!player || !isNationActive(nation);
     const wars = world.wars.filter((war) => war.nationAId === nation.id || war.nationBId === nation.id).length;
     const stats = player ? `${Math.floor(nation.treasury?.balance ?? 0)}|${Math.floor(nation.food?.stock ?? 0)}|${Math.round(getDomesticUnrest(world, nation.id).pressure)}|${world.units.filter((unit) => unit.nationId === nation.id && unit.manpower > 0).length}|${Math.floor(getInfluence(world, nation.id, true))}` : "";
-    const key = `${nation.id}:${!!player}:${wars}:${nation.macroRegionIds.length}:${stats}:${player?.delegateEconomy}:${player?.automaticGovernment}:${advanced}:${tr("pcPanelAria")}:${[...world.wars.map((war) => war.nationAId + war.nationBId)].join(",")}`;
+    const key = `${nation.id}:${!!player}:${wars}:${nation.macroRegionIds.length}:${stats}:${player?.delegateEconomy}:${player?.automaticGovernment}:${tr("pcPanelAria")}:${[...world.wars.map((war) => war.nationAId + war.nationBId)].join(",")}`;
     if (key !== shown) {
       shown = key;
       panel.setAttribute("aria-label", tr("pcPanelAria"));
@@ -115,12 +115,10 @@ export function attachPossessionDeck(
         q<HTMLInputElement>("[data-economy]").checked = player.delegateEconomy === true || player.automaticGovernment;
         q<HTMLInputElement>("[data-economy]").disabled = player.automaticGovernment;
         q<HTMLInputElement>("[data-all]").checked = player.automaticGovernment;
-        q("[data-advanced]").textContent = tr(advanced ? "pcAdvancedClose" : "pcAdvancedOpen");
-        q("[data-advanced]").title = tr("pcAdvancedHint");
         q("[data-leave]").textContent = tr("pcRelease");
       }
     }
-    if (player) { refreshInbox(); refreshFronts(); refreshTarget(); refreshDistrict(); refreshDeal(); }
+    if (player) { refreshOrders(); refreshGovernment(); refreshInbox(); refreshFronts(); refreshTarget(); refreshDistrict(); refreshDeal(); }
   };
   update();
   return update;

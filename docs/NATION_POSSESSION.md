@@ -6,7 +6,7 @@ Possession lets a person rule one nation inside the running world. Fully idle ob
 
 - One panel, few decisions. Everything that can be automated is left to the AI by default.
 - The map is the controller: clicking a nation or a district decides what the panel offers.
-- The old multi-tab ministries are still there, but one button away (**Open ministries (advanced)**).
+- Government (policy, food, treasury, army, research, factions) is a set of folding cards in the deck itself; there is no separate drawer while possessing.
 
 ## The command deck (`src/app/possession-deck.ts`)
 
@@ -18,7 +18,7 @@ Possession lets a person rule one nation inside the running world. Fully idle ob
 | War fronts | One row per war: stance (**Defend** / **Attack**), share of the army committed (25/50/100%), **Ceasefire**, peace terms; bulk buttons and **Auto ceasefire** (`possession-fronts-card.ts`) |
 | Selected nation card | Appears when a foreign nation is clicked (`possession-target-card.ts`) |
 | Selected district card | Appears when a district is clicked (`possession-district-card.ts`) |
-| Open ministries | Docks the old government drawer (policy, territory, food, treasury, research, factions) into the deck |
+| Government | Folding cards for policy, food, treasury, army, research and factions (see below) |
 
 **Reading the map.** Each of your wars is drawn as a coloured thick border line with a label (`Enemy · Defend/Attack`); the same colour marks that enemy's row in the War fronts card.
 
@@ -32,7 +32,8 @@ Possession lets a person rule one nation inside the running world. Fully idle ob
 | Territory deal / Peace terms (`possession-deal-card.ts`, `src/sim/player-deal.ts`) | A basket of districts filled from the district card. At peace: **Propose exchange**, **Demand by ultimatum**, with the partner's likely answer. At war: **Propose these peace terms** (answered at once if acceptable; both lists empty means white peace). Blocked buttons list their reasons |
 | Selected district card | Besides sending troops: **Advance the front here** (the front marches on that district, then returns to the AI), **Land troops here** (enemy ports; `launchLandingAt` picks the nearest own port that can sail), **Add to what I give / get** |
 
-Only policy, food, treasury, research and factions still live in the ministries drawer.
+| Map orders (`possession-orders-card.ts`) | **Draw advance arrow**: drag on the map to an enemy district and that front marches there (an arrow stays on the map until it is reached). **Paint landing area**: drag over the coast; every enemy port inside the painted area gets a landing. The camera does not pan while a tool is active; Esc stops |
+| Government (`possession-government-card.ts`) | Folding cards that reuse the ministry controls for the possessed nation: policy and religion, food and trade, treasury and taxes, army and mobilization, research priorities, factions and ideology. The old "Open ministries" drawer is no longer used while possessing |
 
 Selected nation card: improve relations, trade pact, non-aggression pact, alliance, end an existing pact or alliance, ultimatum and declare war (both need a second click to confirm). While at war it offers **Propose peace** and **Peace terms…**. A war that is not allowed shows the reason (truce, treaty, protection).
 
