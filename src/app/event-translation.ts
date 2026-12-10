@@ -95,6 +95,7 @@ export const EVENT_RULES: readonly EventRule[] = [
   { sample: "Town charter: A founds the town of Korvel.", pattern: /^Town charter: (.+?) founds the town of (.+?)\.$/, ja: "都市憲章：$1が$2の町を興した。" },
   { sample: "Royal road: A links its capital to Korvel.", pattern: /^Royal road: (.+?) links its capital to (.+?)\.$/, ja: "王道の建設：$1が首都と$2を結んだ。" },
   { sample: "Locusts: a swarm strips the fields around Korvel in A.", pattern: /^Locusts: a swarm strips the fields around (.+?) in (.+?)\.$/, ja: "蝗害：$2の$1周辺で蝗の群れが畑を食い尽くした。" },
+  { sample: "Bridge: A spans the river at Korvel.", pattern: /^Bridge: (.+?) spans the river at (.+?)\.$/, ja: "架橋：$1が$2で川に橋を架けた。" },
   { sample: "Earthquake: the ground splits at Korvel in A.", pattern: /^Earthquake: the ground splits at (.+?) in (.+?)\.$/, ja: "地震：$2の$1で大地が裂けた。" },
   { sample: "Border market: A and B open a market at Korvel.", pattern: /^Border market: (.+?) and (.+?) open a market at (.+?)\.$/, ja: "国境市場：$1と$2が$3に市場を開いた。" },
   { sample: "Shipwreck: a storm sinks trading ships off Korvel, costing A 20.", pattern: /^Shipwreck: a storm sinks trading ships off (.+?), costing (.+?) (\d+)\.$/, ja: "難破：嵐で$1沖の交易船が沈み、$2は$3を失った。" },

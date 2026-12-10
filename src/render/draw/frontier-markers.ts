@@ -343,6 +343,18 @@ function drawSandboxMarkers(graphics: Graphics, world: WorldState, nationColor: 
       graphics.endFill();
     }
   }
+  // Stone bridges: a short brown bar with railings across the river district.
+  if (isOverlayOn("eventMarks")) {
+    for (const id of world.bridges ?? []) {
+      const at = regions.get(id)?.center;
+      if (!at) continue;
+      const w = 7 * boost;
+      graphics.lineStyle(1.2 * boost, 0x3a2a1a, 0.95);
+      graphics.beginFill(0xb08a5a, 0.95);
+      graphics.drawRect(at.x - w, at.y - 2.5 * boost, w * 2, 5 * boost);
+      graphics.endFill();
+    }
+  }
   // Monasteries: a small white circle with a dark outline.
   if (isOverlayOn("eventMarks")) {
     for (const id of world.monasteries ?? []) {

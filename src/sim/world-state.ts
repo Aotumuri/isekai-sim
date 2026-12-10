@@ -149,6 +149,12 @@ export interface WorldState {
   phoenixCount?: number;
   /** Harbors founded so far, for diagnostics. */
   harborCount?: number;
+  /** River districts spanned by a bridge. */
+  bridges?: import("../worldgen/meso-region").MesoRegionId[];
+  /** Year of the last bridge check. */
+  bridgeYear?: number;
+  /** Bridges built so far. */
+  bridgeCount?: number;
   /** Year of the last locust roll. */
   locustYear?: number;
   /** Locust swarms so far. */
