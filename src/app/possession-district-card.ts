@@ -2,6 +2,8 @@
 import { clearPlayerMovementOrders, issuePlayerLandOrder, setPlayerCommandMode } from "../sim/player-land-orders";
 import { getPlayerNation } from "../sim/player-nation";
 import { launchLandingAt } from "../sim/player-fronts";
+import { getPlayerLandingIssue } from "../sim/player-landings";
+import { describeLandingIssue } from "./possession-landing-text";
 import { findWar } from "../sim/war-state";
 import { selectMapNation } from "../render/map-view-state";
 import { getMapView } from "../render/map-view-state";
@@ -47,7 +49,9 @@ export function attachPossessionDistrictCard(host: HTMLElement, world: WorldStat
   };
   q("[data-land]").onclick = () => {
     const target = getDestination();
-    status = target && launchLandingAt(world, target, Math.max(1, count.valueAsNumber || 1)) ? tr("pcLandingQueued") : tr("pcLandingFailed");
+    const units = Math.max(1, count.valueAsNumber || 1);
+    status = target && launchLandingAt(world, target, units) ? tr("pcLandingQueued")
+      : describeLandingIssue(target ? getPlayerLandingIssue(world, target, units) : null);
     shown = "";
   };
   q("[data-deal-give]").onclick = () => {

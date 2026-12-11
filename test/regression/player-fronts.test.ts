@@ -7,7 +7,8 @@ import { declareWar } from "../../src/sim/war-state";
 import { enterPlayerNation, getPlayerNation } from "../../src/sim/player-nation";
 import { setPlayerCommandMode } from "../../src/sim/player-land-orders";
 import { setPlayerFront, updatePlayerFronts } from "../../src/sim/player-fronts";
-import { getOwnerByMesoId } from "../../src/sim/world-cache";
+import { getMesoById, getNeighborsById, getOwnerByMesoId } from "../../src/sim/world-cache";
+import { getPlayerLandingIssue, listPlayerLandings } from "../../src/sim/player-landings";
 import { getTreatyIssue } from "../../src/sim/diplomacy";
 import { addPlayerLine, removePlayerLine } from "../../src/sim/player-lines";
 import { getDealBasket, submitDeal, toggleDealDistrict } from "../../src/sim/player-deal";
@@ -93,4 +94,16 @@ test("a deal basket sends peace terms and reports the sim's refusal", () => {
   assert.deepEqual(basket.requested, [district]);
   const result = submitDeal(world, home.id, basket, "peace");
   assert(result.ok || result.detail);
+});
+
+test("a landing that cannot be planned names its reason", () => {
+  const { world, home, foreign } = fronted();
+  const owners = getOwnerByMesoId(world);
+  const ownDistrict = [...owners].find(([, owner]) => owner === home.id)![0];
+  assert.equal(getPlayerLandingIssue(world, ownDistrict, 1), "not-enemy");
+  const neighbors = getNeighborsById(world), regions = getMesoById(world);
+  const inland = [...owners].find(([id, owner]) => owner === foreign.id &&
+    !(neighbors.get(id) ?? []).some((next) => regions.get(next)?.type === "sea") && regions.get(id)?.building !== "port");
+  if (inland) assert.equal(getPlayerLandingIssue(world, inland[0], 1), "not-coast");
+  assert.deepEqual(listPlayerLandings(world), []);
 });
