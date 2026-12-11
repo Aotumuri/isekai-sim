@@ -20,6 +20,8 @@ export interface PlayerNation {
   lines?: PlayerLine[];
   /** When true, defensive fronts keep offering white peace and accept harmless offers from the enemy. */
   autoCeasefire?: boolean;
+  /** Recent occupation balance of each war, oldest first, for the war trend. */
+  warHistory?: Map<NationId, { tick: number; balance: number }[]>;
 }
 
 /** A front line drawn on the map: a chain of districts that troops stand on. */

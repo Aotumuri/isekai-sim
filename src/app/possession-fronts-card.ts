@@ -9,6 +9,7 @@ import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "../sim/world-state";
 import { tr } from "./i18n";
 import { getThrustOdds } from "../sim/player-offensive";
+import { getPlayerWarSummaries } from "../sim/player-war-summary";
 import { districtName } from "./territory-controls";
 
 /**
@@ -83,6 +84,16 @@ export function attachPossessionFrontsCard(host: HTMLElement, world: WorldState)
     terms.title = tr("pcFrontTermsHint");
     terms.onclick = () => { selectMapNation(world, enemy); refresh(); };
     row.append(name, stance, share, peace, terms);
+    const summary = getPlayerWarSummaries(world).find((item) => item.enemyId === enemy);
+    if (summary) {
+      const stats = document.createElement("p");
+      stats.className = "possession-front-focus";
+      const trend = summary.trendDays > 0 && summary.trend !== 0 ? tr("pcWarTrend", summary.trend > 0 ? "+" : "−", Math.abs(summary.trend), summary.trendDays) : "";
+      stats.textContent = tr("pcWarStatus", summary.weHold, summary.theyHold, trend, Math.round(summary.ourLosses).toLocaleString(), Math.round(summary.theirLosses).toLocaleString(),
+        Math.round(summary.theirCollapse * 100), Math.round(summary.ourCollapse * 100));
+      stats.title = tr("pcWarStatusHint");
+      row.append(stats);
+    }
     if (front.stance === "offensive") {
       const focus = document.createElement("p");
       focus.className = "possession-front-focus";
@@ -103,7 +114,8 @@ export function attachPossessionFrontsCard(host: HTMLElement, world: WorldState)
     const thrustKey = (enemy: NationId) => {
       const front = getPlayerFront(player, enemy);
       const odds = getThrustOdds(world, player, front, enemy);
-      return `${front.thrust?.targetId}:${front.thrust?.phase}:${odds?.ratio.toFixed(1)}`;
+      const summary = getPlayerWarSummaries(world).find((item) => item.enemyId === enemy);
+      return `${front.thrust?.targetId}:${front.thrust?.phase}:${odds?.ratio.toFixed(1)}:${summary ? JSON.stringify(summary) : ""}`;
     };
     const key = `${enemies.map((enemy) => `${enemy}:${getPlayerFront(player, enemy).stance}:${getPlayerFront(player, enemy).commitment}:${thrustKey(enemy)}`).join(",")}:${player.autoCeasefire}:${status}:${tr("pcFrontsTitle")}`;
     if (key === shown) return;

@@ -9,6 +9,7 @@ import { setPlayerCommandMode } from "../../src/sim/player-land-orders";
 import { setPlayerFront, updatePlayerFronts } from "../../src/sim/player-fronts";
 import { getMesoById, getNeighborsById, getOwnerByMesoId } from "../../src/sim/world-cache";
 import { getPlayerLandingIssue, listPlayerLandings } from "../../src/sim/player-landings";
+import { getPlayerWarSummaries } from "../../src/sim/player-war-summary";
 import { getTreatyIssue } from "../../src/sim/diplomacy";
 import { addPlayerLine, removePlayerLine } from "../../src/sim/player-lines";
 import { getDealBasket, submitDeal, toggleDealDistrict } from "../../src/sim/player-deal";
@@ -106,4 +107,21 @@ test("a landing that cannot be planned names its reason", () => {
     !(neighbors.get(id) ?? []).some((next) => regions.get(next)?.type === "sea") && regions.get(id)?.building !== "port");
   if (inland) assert.equal(getPlayerLandingIssue(world, inland[0], 1), "not-coast");
   assert.deepEqual(listPlayerLandings(world), []);
+});
+
+test("the war summary counts holdings and their trend", () => {
+  const { world, home, foreign } = fronted();
+  const player = getPlayerNation(world)!;
+  updatePlayerFronts(world);
+  const owners = getOwnerByMesoId(world);
+  const enemyDistrict = [...owners].find(([, owner]) => owner === foreign.id)![0];
+  world.occupation.mesoById.set(enemyDistrict, home.id);
+  world.time.fastTick += 10;
+  const [summary] = getPlayerWarSummaries(world);
+  assert.equal(summary!.enemyId, foreign.id);
+  assert.equal(summary!.weHold, 1);
+  assert.equal(summary!.theyHold, 0);
+  assert.equal(summary!.trend, 1);
+  assert.equal(summary!.trendDays, 10);
+  assert.ok(player.warHistory?.has(foreign.id));
 });

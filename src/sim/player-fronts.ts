@@ -6,6 +6,7 @@ import { queuePlayerLanding } from "./amphibious";
 import { getMilitaryRoutingOwners } from "./military-access";
 import { getPlayerNation, type FrontStance, type PlayerFront, type PlayerNation } from "./player-nation";
 import { clearFrontThrust, updateFrontThrust } from "./player-offensive";
+import { recordPlayerWarHistory } from "./player-war-summary";
 import { updatePlayerLines } from "./player-lines";
 import { acceptPeaceOffer, getWarNegotiation } from "./war-negotiations";
 import { buildWarAdjacency, findWar, isAtWar } from "./war-state";
@@ -180,6 +181,7 @@ export function updatePlayerFronts(world: WorldState): void {
   const player = getPlayerNation(world);
   if (!player) return;
   updatePlayerLines(world);
+  recordPlayerWarHistory(world, player);
   if (!world.wars.length) return;
   if (player.autoCeasefire) updateCeasefires(world, player);
   updateOffensiveFronts(world, player);
