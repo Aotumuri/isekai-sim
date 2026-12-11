@@ -1,3 +1,4 @@
+import { getWarCapitalFalls, syncWarBaseline } from "./war-baseline";
 import { updateRecentAcquisitions } from "./recent-acquisitions";
 import { withdrawAmphibiousOperationsForPeace } from "./amphibious";
 import { warFatigueKey } from "./diplomatic-peace";
@@ -51,31 +52,25 @@ export function updateSurrender(world: WorldState): void {
       continue;
     }
     const isAtWar = (warAdjacency.get(nation.id)?.size ?? 0) > 0;
-    if (!isAtWar) {
+    const unitCount = unitCountsByNation.get(nation.id) ?? 0;
+    const currentCities = cityCountsByNation.get(nation.id) ?? 0;
+    // Defeat is judged against the strength the nation had when this war spell began.
+    const baseline = syncWarBaseline(nation, isAtWar, currentCities, unitCount);
+    if (!baseline) {
       nation.surrenderScore = 0;
       continue;
     }
 
-    const unitCount = unitCountsByNation.get(nation.id) ?? 0;
     const mesoIds = mesoByNation.get(nation.id) ?? [];
     const occupiedCount = occupationCountsByNation.get(nation.id) ?? 0;
     const occupationRatio = mesoIds.length > 0 ? occupiedCount / mesoIds.length : 0;
     const capitalFallRatio = clamp(
-      nation.capitalFallCount / Math.max(1, surrenderBalance.capitalFallMax),
+      getWarCapitalFalls(nation) / Math.max(1, surrenderBalance.capitalFallMax),
       0,
       1,
     );
-    const currentCities = cityCountsByNation.get(nation.id) ?? 0;
-    const cityLossRatio = clamp(
-      1 - currentCities / Math.max(1, nation.initialCityCount),
-      0,
-      1,
-    );
-    const unitLossRatio = clamp(
-      1 - unitCount / Math.max(1, nation.initialUnitCount),
-      0,
-      1,
-    );
+    const cityLossRatio = clamp(1 - currentCities / baseline.cities, 0, 1);
+    const unitLossRatio = clamp(1 - unitCount / baseline.units, 0, 1);
     const baseSurrenderScore =
       occupationRatio * surrenderBalance.occupationWeight +
       capitalFallRatio * surrenderBalance.capitalFallWeight +

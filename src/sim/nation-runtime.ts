@@ -110,6 +110,8 @@ export type NationRuntime = Nation & {
   integratedIntoId?: Nation["id"];
   unitRoles: NationUnitRoles;
   capitalFallCount: number;
+  /** Strength at the start of the current war spell; absent in peace. */
+  warBaseline?: import("./war-baseline").WarBaseline;
   surrenderScore: number;
   initialUnitCount: number;
   initialCityCount: number;

@@ -1,3 +1,4 @@
+import { getWarCapitalFalls } from "./war-baseline";
 import { applyMobilizationSupport, restoreMobilizationSupport } from "./mobilization";
 import { WORLD_BALANCE } from "../data/balance";
 import type { MacroRegion } from "../worldgen/macro-region";
@@ -54,13 +55,13 @@ export function updateWarCooperation(world: WorldState): void {
       1,
     );
     const capitalFallRatio = clamp(
-      nation.capitalFallCount / Math.max(1, cooperationBalance.capitalFallMax),
+      getWarCapitalFalls(nation) / Math.max(1, cooperationBalance.capitalFallMax),
       0,
       1,
     );
     const currentCities = cityCountsByNation.get(nation.id) ?? 0;
     const cityLossRatio = clamp(
-      1 - currentCities / Math.max(1, nation.initialCityCount),
+      1 - currentCities / (nation.warBaseline?.cities ?? Math.max(1, currentCities)),
       0,
       1,
     );
