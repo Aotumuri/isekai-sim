@@ -640,6 +640,8 @@ test("amphibious launch preflight rejects a landing that cannot fit its strategi
   declareWar(world.wars, NATION_A, NATION_B, 0);
   const infantry = createUnitForType(createUnitId(world.unitIdCounter++), NATION_A, id("port-a"), "Infantry");
   const escort = createUnitForType(createUnitId(world.unitIdCounter++), NATION_A, id("port-a"), "CombatShip");
+  // A slow escort keeps the voyage longer than the closing window.
+  escort.moveTicksPerRegion = 400;
   world.units.push(infantry, escort);
   world.supplyAssessment.navalStrategy.missions = [{
     id: "reserve-test", nationId: NATION_A, type: "RESERVE", shipIds: [escort.id],
