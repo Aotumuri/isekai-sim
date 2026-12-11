@@ -2,10 +2,10 @@
 import type { MesoRegionId } from "../worldgen/meso-region";
 import type { NationId } from "../worldgen/nation";
 import { offerPeace } from "./diplomatic-peace";
-import { isAmphibiousOwnedUnit, queuePlayerLanding } from "./amphibious";
+import { queuePlayerLanding } from "./amphibious";
 import { getMilitaryRoutingOwners } from "./military-access";
 import { getPlayerNation, type FrontStance, type PlayerFront, type PlayerNation } from "./player-nation";
-import { issuePlayerLandOrder } from "./player-land-orders";
+import { clearFrontThrust, updateFrontThrust } from "./player-offensive";
 import { updatePlayerLines } from "./player-lines";
 import { acceptPeaceOffer, getWarNegotiation } from "./war-negotiations";
 import { buildWarAdjacency, findWar, isAtWar } from "./war-state";
@@ -44,7 +44,9 @@ export function setPlayerFront(world: WorldState, enemyId: NationId, stance: Fro
   if (!player) return;
   const fronts = (player.fronts ??= new Map());
   const old = getPlayerFront(player, enemyId);
-  fronts.set(enemyId, { stance, commitment: Math.min(1, Math.max(0.05, commitment ?? old.commitment)) });
+  const thrust = stance === "offensive" ? old.thrust : undefined;
+  if (stance === "defend") clearFrontThrust(player, old);
+  fronts.set(enemyId, { stance, commitment: Math.min(1, Math.max(0.05, commitment ?? old.commitment)), ...(thrust ? { thrust } : {}) });
   if (stance === "defend" && old.stance === "offensive") recallFrontOrders(world, player, enemyId);
 }
 
@@ -125,28 +127,12 @@ export function findFrontTarget(world: WorldState, player: PlayerNation, enemyId
   return undefined;
 }
 
-/** Keeps every offensive front supplied with marching orders against the nearest unoccupied enemy district. */
+/** Runs every offensive front as a concentrated thrust against its weakest valuable point. */
 function updateOffensiveFronts(world: WorldState, player: PlayerNation): void {
   if (player.commandMode !== "assisted") return;
-  const owners = getOwnerByMesoId(world);
-  const land = world.units.filter((unit) => unit.domain === "land" && unit.nationId === player.nationId && unit.manpower > 0 && !isAmphibiousOwnedUnit(world, unit.id));
   for (const enemyId of getFrontEnemies(world, player)) {
-    const front = getPlayerFront(player, enemyId);
-    if (front.stance !== "offensive") continue;
-    // Units standing in a district they have taken move on to the next one.
-    const arrived = land.filter((unit) => player.landOrders.get(unit.id) === unit.regionId && owners.get(unit.regionId) === enemyId && world.occupation.mesoById.get(unit.regionId) === player.nationId);
-    if (arrived.length) {
-      const next = findFrontTarget(world, player, enemyId, arrived.map((unit) => unit.regionId));
-      if (next) { for (const unit of arrived) player.landOrders.set(unit.id, next); player.commandRevision += 1; }
-    }
-    let committed = 0;
-    for (const regionId of player.landOrders.values()) if (owners.get(regionId) === enemyId) committed++;
-    const budget = Math.ceil(land.length * front.commitment) - committed;
-    if (budget <= 0) continue;
-    const idle = land.filter((unit) => !player.landOrders.has(unit.id));
-    if (!idle.length) continue;
-    const target = findFrontTarget(world, player, enemyId, idle.map((unit) => unit.regionId));
-    if (target) issuePlayerLandOrder(world, target, budget);
+    const front = player.fronts?.get(enemyId);
+    if (front?.stance === "offensive") updateFrontThrust(world, player, enemyId, front);
   }
 }
 

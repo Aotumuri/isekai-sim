@@ -8,6 +8,8 @@ import { selectMapNation } from "../render/map-view-state";
 import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "../sim/world-state";
 import { tr } from "./i18n";
+import { getThrustOdds } from "../sim/player-offensive";
+import { districtName } from "./territory-controls";
 
 /**
  * Attaches the fronts card. Each war is a front: the player sets defend or offensive and how much of the army may march.
@@ -81,6 +83,16 @@ export function attachPossessionFrontsCard(host: HTMLElement, world: WorldState)
     terms.title = tr("pcFrontTermsHint");
     terms.onclick = () => { selectMapNation(world, enemy); refresh(); };
     row.append(name, stance, share, peace, terms);
+    if (front.stance === "offensive") {
+      const focus = document.createElement("p");
+      focus.className = "possession-front-focus";
+      const odds = getThrustOdds(world, player, front, enemy);
+      focus.textContent = front.thrust && odds
+        ? tr("pcFrontThrust", districtName(front.thrust.targetId), odds.ratio.toFixed(1), tr(front.thrust.phase === "assemble" ? "pcFrontThrustAssemble" : "pcFrontThrustAttack"))
+        : tr("pcFrontNoThrust");
+      focus.title = tr("pcFrontThrustHint");
+      row.append(focus);
+    }
     return row;
   };
 
@@ -88,7 +100,12 @@ export function attachPossessionFrontsCard(host: HTMLElement, world: WorldState)
     const player = getPlayerNation(world);
     if (!player) return;
     const enemies = getFrontEnemies(world, player);
-    const key = `${enemies.map((enemy) => `${enemy}:${getPlayerFront(player, enemy).stance}:${getPlayerFront(player, enemy).commitment}`).join(",")}:${player.autoCeasefire}:${status}:${tr("pcFrontsTitle")}`;
+    const thrustKey = (enemy: NationId) => {
+      const front = getPlayerFront(player, enemy);
+      const odds = getThrustOdds(world, player, front, enemy);
+      return `${front.thrust?.targetId}:${front.thrust?.phase}:${odds?.ratio.toFixed(1)}`;
+    };
+    const key = `${enemies.map((enemy) => `${enemy}:${getPlayerFront(player, enemy).stance}:${getPlayerFront(player, enemy).commitment}:${thrustKey(enemy)}`).join(",")}:${player.autoCeasefire}:${status}:${tr("pcFrontsTitle")}`;
     if (key === shown) return;
     shown = key;
     q("[data-title]").textContent = tr("pcFrontsTitle");

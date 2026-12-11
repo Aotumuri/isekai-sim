@@ -28,16 +28,25 @@ test("a defensive front issues no marching orders", () => {
   assert.equal(getPlayerNation(world)!.landOrders.size, 0);
 });
 
-test("an offensive front marches committed troops on enemy land and recalls them when set back to defend", () => {
+test("an offensive front gathers its troops beside one enemy district, strikes together and recalls them when set back to defend", () => {
   const { world, foreign } = fronted();
   const player = getPlayerNation(world)!;
   const total = world.units.filter((unit) => unit.nationId === player.nationId && unit.domain === "land" && unit.manpower > 0).length;
   setPlayerFront(world, foreign.id, "offensive", 0.5);
   updatePlayerFronts(world);
   const owners = getOwnerByMesoId(world);
+  const thrust = player.fronts!.get(foreign.id)!.thrust!;
+  assert.ok(thrust, "the offensive picks a target");
+  assert.equal(owners.get(thrust.targetId), foreign.id);
+  assert.equal(owners.get(thrust.stagingId), player.nationId);
   assert(player.landOrders.size > 0);
   assert(player.landOrders.size <= Math.ceil(total * 0.5));
-  for (const target of player.landOrders.values()) assert.equal(owners.get(target), foreign.id);
+  for (const target of player.landOrders.values()) assert.equal(target, thrust.stagingId, "troops first gather at one district");
+  // Once the troops have gathered, the whole thrust strikes the target.
+  for (const unit of world.units) if (player.landOrders.has(unit.id)) unit.regionId = thrust.stagingId;
+  updatePlayerFronts(world);
+  assert.equal(thrust.phase, "attack");
+  for (const target of player.landOrders.values()) assert.equal(target, thrust.targetId);
   setPlayerFront(world, foreign.id, "defend");
   assert.equal(player.landOrders.size, 0);
 });

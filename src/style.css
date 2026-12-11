@@ -482,6 +482,7 @@ body.cinema-card-on .cinema-caption { opacity: 0; }
 }
 .possession-front-row { display: grid; grid-template-columns: 1fr auto auto auto auto; gap: 4px; align-items: center; margin: 4px 0; }
 .possession-front-row button, .possession-front-row select { font: inherit; font-size: 12px; padding: 3px 6px; }
+.possession-front-focus { grid-column: 1 / -1; margin: 0 0 2px; font-size: 11px; opacity: 0.85; }
 .possession-front-name { text-align: left; overflow-wrap: anywhere; }
 .possession-front-active { background: #7a2b2b; border-color: #c25a5a; }
 .possession-fronts [data-bulk] { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }

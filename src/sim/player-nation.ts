@@ -37,10 +37,12 @@ export type FrontStance = "defend" | "offensive";
 
 /** Standing orders for the war against one enemy nation. */
 export interface PlayerFront {
-  /** Defend leaves the troops to the AI commanders; offensive keeps marching on the nearest enemy district. */
+  /** Defend leaves the troops to the AI commanders; offensive masses troops on one weak point at a time. */
   stance: FrontStance;
   /** Share (0..1) of all land units that may be committed to marching orders on this front. */
   commitment: number;
+  /** The offensive's current concentrated attack. */
+  thrust?: import("./player-offensive").FrontThrust;
 }
 
 export function getPlayerNation(world: WorldState): PlayerNation | undefined {
