@@ -111,6 +111,7 @@ function report(): void {
   });
   const duration = (war: WarRecord) => (war.endDay ?? years * 365) - war.startDay;
   const amphibious = world.amphibiousOperations;
+  const surrender = world.surrenderOutcomes ?? { partitions: 0, cessions: 0, vassalizations: 0 };
   console.log(`War experience: ${preset} seed ${seed}, ${years} years, ${world.nations.length} nations, ${((Date.now() - startedAt) / 1000).toFixed(0)} s`);
   console.table({
     wars: all.length,
@@ -123,6 +124,9 @@ function report(): void {
     medianWarDays: median(all.map(duration)),
     longestWarDays: Math.max(0, ...all.map(duration)),
     eliminations: eliminations.length,
+    surrenderPartitions: surrender.partitions,
+    surrenderCessions: surrender.cessions,
+    surrenderVassalizations: surrender.vassalizations,
     landingOpportunities: amphibious.opportunities,
     landingsLaunched: amphibious.launchedOperations,
     beachheadsWon: amphibious.successfulBeachheads,

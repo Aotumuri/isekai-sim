@@ -17,7 +17,10 @@ import { isNationActive } from "./nation-active";
 import type { WorldState } from "./world-state";
 import { getMacroAdjacency, getMesoById } from "./world-cache";
 import { getCityCountsByNation } from "./city-counts";
-import { recordSimulationEvent } from "./simulation-settings";
+import { getWarDeclarationMode, recordSimulationEvent } from "./simulation-settings";
+import { concludePeace } from "./diplomatic-peace";
+import { getNationalMilitaryStrength } from "./diplomatic-crises";
+import { getSubjectOverlord, installSubjectGovernment } from "./subject-governments";
 
 export function updateSurrender(world: WorldState): void {
   if (world.nations.length === 0) {
@@ -47,6 +50,7 @@ export function updateSurrender(world: WorldState): void {
   const cooperationBalance = WORLD_BALANCE.war.cooperation;
 
   const surrendering: NationId[] = [];
+  const decisive = new Set<NationId>();
   for (const nation of world.nations) {
     if (!isNationActive(nation)) {
       continue;
@@ -97,12 +101,18 @@ export function updateSurrender(world: WorldState): void {
     const reforming = exile?.status === "restored" && world.time.slowTick < exile.graceUntilSlowTick &&
       !occupationByMesoId.has(nation.capitalMesoId);
     if (unitCount <= 0 && !reforming) {
+      // A nation with no army left cannot bargain and is carved up whole.
       surrendering.push(nation.id);
+      decisive.add(nation.id);
       continue;
     }
 
     if (surrenderScore >= surrenderBalance.threshold) {
       surrendering.push(nation.id);
+      // Only a crushed nation is carved up whole; otherwise it gives up what the enemy holds.
+      if (occupationRatio >= PARTITION_OCCUPATION || (getWarCapitalFalls(nation) > 0 && occupationRatio >= PARTITION_OCCUPATION_WITH_CAPITAL)) {
+        decisive.add(nation.id);
+      }
       continue;
     }
 
@@ -111,6 +121,7 @@ export function updateSurrender(world: WorldState): void {
     }
     if (isFullyOccupied(nation.id, mesoIds, occupationByMesoId)) {
       surrendering.push(nation.id);
+      decisive.add(nation.id);
     }
   }
 
@@ -132,6 +143,11 @@ export function updateSurrender(world: WorldState): void {
     }
 
     const contributions = collectWarContributions(world, surrenderNationId);
+    if (!decisive.has(surrenderNationId) && settleLimitedSurrender(world, surrenderNationId, macroIds, contributions)) {
+      territoryChanged = true;
+      occupationChanged = true;
+      continue;
+    }
     const allocation = allocateMacroCounts(macroIds.length, contributions);
     if (allocation.size === 0) {
       continue;
@@ -178,6 +194,7 @@ export function updateSurrender(world: WorldState): void {
         message: `${uprising.defenderId} recovered ${restored.length} provinces after suppressing the uprising.`,
       });
       surrenderedThisTick.push(surrenderNationId);
+      countSurrenderOutcome(world, "partitions");
       const remainingMacroIds = nationById.get(surrenderNationId)?.macroRegionIds ?? [];
       if (remainingMacroIds.length === 0) {
         eliminatedNationIds.add(surrenderNationId);
@@ -233,6 +250,76 @@ export function updateSurrender(world: WorldState): void {
     updateExileGovernments(world);
     updateFactionGovernments(world);
   }
+}
+
+/** Occupied share of a nation that lets the victors carve it up whole. */
+export const PARTITION_OCCUPATION = 0.75;
+/** Occupied share that, after the capital fell in this war, lets the victors carve the nation up whole. */
+export const PARTITION_OCCUPATION_WITH_CAPITAL = 0.5;
+/** Share of a province an enemy must hold for the province to be ceded in a limited surrender. */
+export const CESSION_PROVINCE_SHARE = 0.5;
+/** Strength lead over the loser at which the main victor also makes it a subject. */
+export const VASSALIZATION_STRENGTH_RATIO = 3;
+
+/** How surrenders have ended, counted for diagnostics. */
+export interface SurrenderOutcomes {
+  partitions: number;
+  cessions: number;
+  vassalizations: number;
+}
+
+function countSurrenderOutcome(world: WorldState, kind: keyof SurrenderOutcomes): void {
+  const outcomes = world.surrenderOutcomes ??= { partitions: 0, cessions: 0, vassalizations: 0 };
+  outcomes[kind] += 1;
+}
+
+/**
+ * Ends a surrender short of partition: provinces mostly held by an enemy go to that enemy,
+ * a far stronger main victor takes the rest as a subject, and every war of the loser ends in peace.
+ *
+ * @param world World to update.
+ * @param loserId The surrendering nation.
+ * @param macroIds Provinces it owns.
+ * @param contributions War contribution of each enemy.
+ * @returns False when nothing short of partition applies, so the caller partitions.
+ */
+function settleLimitedSurrender(world: WorldState, loserId: NationId, macroIds: MacroRegion["id"][],
+  contributions: Map<NationId, number>): boolean {
+  if (getWarDeclarationMode(world) !== "diplomacy" || contributions.size === 0) return false;
+  const occupancy = collectMacroOccupancy(world.macroRegions, world.occupation.mesoById, new Set(contributions.keys()));
+  const macroById = new Map(world.macroRegions.map((macro) => [macro.id, macro] as const));
+  const cessions = new Map<MacroRegion["id"], NationId>();
+  let fallback: { macroId: MacroRegion["id"]; occupier: NationId; count: number } | null = null;
+  for (const macroId of macroIds) {
+    const size = macroById.get(macroId)?.mesoRegionIds.length ?? 0;
+    const [occupier, count] = [...(occupancy.get(macroId) ?? [])].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0] ?? [];
+    if (!occupier || !count || size === 0) continue;
+    if (count / size >= CESSION_PROVINCE_SHARE) cessions.set(macroId, occupier);
+    if (!fallback || count > fallback.count) fallback = { macroId, occupier, count };
+  }
+  // A beaten nation always gives up at least the province the enemy holds most of.
+  if (cessions.size === 0 && fallback && macroIds.length > 1) cessions.set(fallback.macroId, fallback.occupier);
+  if (cessions.size >= macroIds.length) return false;
+  const nationById = new Map(world.nations.map((nation) => [nation.id, nation] as const));
+  applyAssignments(loserId, cessions, world.macroRegions, nationById, world.occupation.mesoById, getMesoById(world),
+    world.occupation.dirtyMesoIds, world, new Set());
+  world.occupation.version += 1;
+  world.territoryVersion += 1;
+  countSurrenderOutcome(world, "cessions");
+  const victorId = [...contributions].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]![0];
+  const vassalize = !getSubjectOverlord(world, loserId) && !getSubjectOverlord(world, victorId) &&
+    getNationalMilitaryStrength(world, victorId) >= VASSALIZATION_STRENGTH_RATIO * Math.max(1, getNationalMilitaryStrength(world, loserId));
+  for (const war of world.wars.filter((item) => item.nationAId === loserId || item.nationBId === loserId)) {
+    const enemyId = war.nationAId === loserId ? war.nationBId : war.nationAId;
+    concludePeace(world, loserId, enemyId, "surrender", true);
+  }
+  if (vassalize) {
+    installSubjectGovernment(world, victorId, loserId);
+    countSurrenderOutcome(world, "vassalizations");
+  }
+  recordSimulationEvent(world, { category: "military", nationIds: [loserId, victorId],
+    message: `${loserId} surrendered, ceding ${cessions.size} provinces${vassalize ? ` and submitting to ${victorId}` : ""}.` });
+  return true;
 }
 
 function collectMesoByNation(

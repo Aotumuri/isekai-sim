@@ -376,6 +376,8 @@ export interface WorldState {
   wars: WarState[];
   battles: BattleState[];
   occupation: OccupationState;
+  /** How surrenders have ended so far. */
+  surrenderOutcomes?: import("./surrender").SurrenderOutcomes;
   landFronts: LandFrontState;
   frontPlans: NationFrontPlanState;
   frontAllocations: NationFrontAllocationState;

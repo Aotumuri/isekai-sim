@@ -30,3 +30,26 @@ test("the war baseline is cleared in peace", () => {
   updateSurrender(world);
   assert.equal(a!.warBaseline, undefined);
 });
+
+test("a beaten nation with an army left cedes the provinces the enemy holds instead of being carved up", () => {
+  const world = createSocietyWorld();
+  const [winner, loser] = world.nations;
+  assert.ok(loser!.macroRegionIds.length >= 2, "the fixture needs a loser with two provinces");
+  declareWar(world.wars, winner!.id, loser!.id, world.time.fastTick);
+  updateSurrender(world);
+  const held = world.macroRegions.find((macro) => macro.id === loser!.macroRegionIds.find((id) => {
+    const macro = world.macroRegions.find((item) => item.id === id)!;
+    return !macro.mesoRegionIds.includes(loser!.capitalMesoId);
+  }))!;
+  // The enemy holds most of one province but well under half of the nation.
+  for (const mesoId of held.mesoRegionIds.slice(0, Math.ceil(held.mesoRegionIds.length / 2))) world.occupation.mesoById.set(mesoId, winner!.id);
+  world.wars[0]!.contributionByNationId.set(winner!.id, 100);
+  loser!.capitalFallCount += 3;
+  loser!.warCooperation = -1;
+  const before = loser!.macroRegionIds.length;
+  updateSurrender(world);
+  assert.equal(world.wars.length, 0, "the surrender ends the war");
+  assert.equal(loser!.macroRegionIds.length, before - 1, "only the occupied province changes hands");
+  assert.equal(held.nationId, winner!.id);
+  assert.equal(world.surrenderOutcomes?.cessions, 1);
+});
