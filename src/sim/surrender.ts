@@ -21,6 +21,8 @@ import { getWarDeclarationMode, recordSimulationEvent } from "./simulation-setti
 import { concludePeace } from "./diplomatic-peace";
 import { getNationalMilitaryStrength } from "./diplomatic-crises";
 import { getSubjectOverlord, installSubjectGovernment } from "./subject-governments";
+import { createPeaceBorderContext, getPeaceBorderIssue } from "./peace-borders";
+import type { TerritoryTransfer } from "./territory-transfer";
 
 export function updateSurrender(world: WorldState): void {
   if (world.nations.length === 0) {
@@ -289,17 +291,24 @@ function settleLimitedSurrender(world: WorldState, loserId: NationId, macroIds: 
   const occupancy = collectMacroOccupancy(world.macroRegions, world.occupation.mesoById, new Set(contributions.keys()));
   const macroById = new Map(world.macroRegions.map((macro) => [macro.id, macro] as const));
   const cessions = new Map<MacroRegion["id"], NationId>();
-  let fallback: { macroId: MacroRegion["id"]; occupier: NationId; count: number } | null = null;
+  const held: { macroId: MacroRegion["id"]; occupier: NationId; count: number }[] = [];
   for (const macroId of macroIds) {
     const size = macroById.get(macroId)?.mesoRegionIds.length ?? 0;
     const [occupier, count] = [...(occupancy.get(macroId) ?? [])].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0] ?? [];
     if (!occupier || !count || size === 0) continue;
     if (count / size >= CESSION_PROVINCE_SHARE) cessions.set(macroId, occupier);
-    if (!fallback || count > fallback.count) fallback = { macroId, occupier, count };
+    held.push({ macroId, occupier, count });
   }
-  // A beaten nation always gives up at least the province the enemy holds most of.
-  if (cessions.size === 0 && fallback && macroIds.length > 1) cessions.set(fallback.macroId, fallback.occupier);
   if (cessions.size >= macroIds.length) return false;
+  keepContiguousCessions(world, loserId, cessions, macroById);
+  // A beaten nation always gives up at least the border province the enemy holds most of.
+  if (cessions.size === 0 && macroIds.length > 1) {
+    for (const { macroId, occupier } of held.sort((a, b) => b.count - a.count || a.macroId.localeCompare(b.macroId))) {
+      const trial = new Map([[macroId, occupier]]);
+      keepContiguousCessions(world, loserId, trial, macroById);
+      if (trial.size) { cessions.set(macroId, occupier); break; }
+    }
+  }
   const nationById = new Map(world.nations.map((nation) => [nation.id, nation] as const));
   applyAssignments(loserId, cessions, world.macroRegions, nationById, world.occupation.mesoById, getMesoById(world),
     world.occupation.dirtyMesoIds, world, new Set());
@@ -320,6 +329,36 @@ function settleLimitedSurrender(world: WorldState, loserId: NationId, macroIds: 
   recordSimulationEvent(world, { category: "military", nationIds: [loserId, victorId],
     message: `${loserId} surrendered, ceding ${cessions.size} provinces${vassalize ? ` and submitting to ${victorId}` : ""}.` });
   return true;
+}
+
+/**
+ * Drops every cession that would leave a detached enclave or split the loser, growing the
+ * accepted set from each victor's border so chains of provinces still pass together.
+ *
+ * @param world World being settled.
+ * @param loserId The surrendering nation.
+ * @param cessions Province to victor; trimmed in place.
+ * @param macroById Provinces by id.
+ */
+function keepContiguousCessions(world: WorldState, loserId: NationId, cessions: Map<MacroRegion["id"], NationId>,
+  macroById: Map<MacroRegion["id"], MacroRegion>): void {
+  const pending = new Map(cessions);
+  cessions.clear();
+  const context = createPeaceBorderContext(world);
+  const legsWith = (macroId: MacroRegion["id"], victor: NationId): TerritoryTransfer[] => {
+    const byVictor = new Map<NationId, MacroRegion["id"][]>();
+    for (const [id, to] of [...cessions, [macroId, victor] as const]) (byVictor.get(to) ?? byVictor.set(to, []).get(to)!).push(id);
+    return [...byVictor].map(([to, ids]) => ({ from: loserId, to, regionIds: ids.flatMap((id) => macroById.get(id)?.mesoRegionIds ?? []) }));
+  };
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const [macroId, victor] of [...pending].sort((a, b) => a[0].localeCompare(b[0]))) {
+      if (getPeaceBorderIssue(world, legsWith(macroId, victor), context)) continue;
+      cessions.set(macroId, victor);
+      pending.delete(macroId);
+      grew = true;
+    }
+  }
 }
 
 function collectMesoByNation(
