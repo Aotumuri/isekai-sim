@@ -35,7 +35,7 @@ export const POSSESSION_EN_MESSAGES = {
   pcFrontThrustAssemble: "gathering",
   pcFrontThrustAttack: "attacking",
   pcFrontThrustHint: "Your committed troops against the enemy at and around the target, counting the research gap. Above 1.5:1 the attack usually holds.",
-  pcFrontNoThrust: "No enemy district borders your lines on this front.",
+  pcFrontNoThrust: "No enemy district borders your lines on this front. Reach it with a landing.",
   pcAttentionNone: "Nothing urgent. Click a nation or district on the map to act.",
   pcWarRow: "War with {0}",
   pcProposePeace: "Propose peace",

@@ -99,7 +99,7 @@ export function attachPossessionFrontsCard(host: HTMLElement, world: WorldState)
       focus.className = "possession-front-focus";
       const odds = getThrustOdds(world, player, front, enemy);
       focus.textContent = front.thrust && odds
-        ? tr("pcFrontThrust", districtName(front.thrust.targetId), odds.ratio.toFixed(1), tr(front.thrust.phase === "assemble" ? "pcFrontThrustAssemble" : "pcFrontThrustAttack"))
+        ? tr("pcFrontThrust", districtName(front.thrust.targetId), odds.ratio >= 10 ? "10+" : odds.ratio.toFixed(1), tr(front.thrust.phase === "assemble" ? "pcFrontThrustAssemble" : "pcFrontThrustAttack"))
         : tr("pcFrontNoThrust");
       focus.title = tr("pcFrontThrustHint");
       row.append(focus);
