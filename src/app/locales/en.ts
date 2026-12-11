@@ -28,6 +28,8 @@ export const EN_MESSAGES = {
   warsEmpty: "At peace for now.",
   daysSuffix: " days",
   warHoldingsHint: "Occupied districts: {0} held by the aggressor, {1} by the defender",
+  warNominalAllies: "+{0} allied",
+  warNominalAlliesHint: "{0} nominal alliance wars were joined for this one by nations with no shared border. They end with it",
   rankingHint: "Share of all land. Click a row to select the nation.",
   chronicleEmpty: "No news yet. Headlines appear here as history unfolds.",
   chronicleHint: "Click the title to fold or unfold.",

@@ -13,6 +13,10 @@ export interface WarState {
   cause?: "player-declaration" | "diplomatic-crisis" | "defensive-alliance" | "faction-obligation" | "allied-request" | "subject-uprising" | "revanche" | "succession" | "colonial-independence" | "trade-dispute" | "holy-war";
   /** How many alliance calls separate this war from the original quarrel; 0 or unset for an original war. */
   callDepth?: number;
+  /** Root war of the call chain this war was joined for; the joined war ends with it. */
+  parentWarId?: WarId;
+  /** True when the war was joined through a call between nations that share no land border. */
+  nominal?: boolean;
   ultimatumRegionIds?: MesoRegionId[];
   uprisingProvinces?: MacroRegionId[];
   id: WarId;

@@ -33,7 +33,9 @@ export function attachWarPanel(root: HTMLElement, world: WorldState): () => void
       item.textContent = `${entry.aggressorName} ⚔ ${entry.defenderName} · ${entry.durationDays}${translateMessage(language, "daysSuffix")}${entry.aggressorHoldings || entry.defenderHoldings ? ` · +${entry.aggressorHoldings}/−${entry.defenderHoldings}` : ""}`;
       const cause = entry.cause ? translateWarCause(language, entry.cause) : undefined;
       const hint = entry.aggressorHoldings || entry.defenderHoldings ? tr("warHoldingsHint", entry.aggressorHoldings, entry.defenderHoldings) : "";
-      item.title = [cause, hint].filter(Boolean).join("\n");
+      if (entry.nominalAllyWars) item.textContent += ` · ${tr("warNominalAllies", entry.nominalAllyWars)}`;
+      const allies = entry.nominalAllyWars ? tr("warNominalAlliesHint", entry.nominalAllyWars) : "";
+      item.title = [cause, hint, allies].filter(Boolean).join("\n");
       item.addEventListener("click", () => selectMapNation(world, entry.aggressorId));
       return item;
     }));

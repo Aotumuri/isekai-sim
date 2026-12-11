@@ -1,3 +1,4 @@
+import { linkCalledWar } from "./called-wars";
 import { getManualGovernmentId } from "./player-nation";
 import { getSubjectOverlord } from "./subject-governments";
 import { setPoliticalMandate } from "./politics";
@@ -273,7 +274,10 @@ export function updateFactionWarCalls(world: WorldState): void {
           recordSimulationEvent(world, { category: "diplomacy", nationIds: [attacker.id, defender.id], message: "A mandatory faction call broke a prior truce." });
         }
       }
-      if (startDiplomaticWar(world, initiator, target, "faction-obligation")) state.interventions += 1;
+      if (startDiplomaticWar(world, initiator, target, "faction-obligation")) {
+        state.interventions += 1;
+        linkCalledWar(world, initiator, target, war);
+      }
     }
   }
 }

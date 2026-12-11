@@ -1,3 +1,4 @@
+import { linkCalledWar } from "./called-wars";
 import { slowTicksToDays } from "./time";
 import { CRISIS_TRUCE_SLOW_TICKS } from "./diplomatic-time";
 import { adoptTerritorialClaim, deferTerritorialClaim, getWarTerritorialDemand, recordTerritorialClaimOutcome } from "./territorial-claim-objective";
@@ -345,7 +346,10 @@ export function updateDiplomaticCrises(world: WorldState): void {
     const defender = world.nations.find((nation) => nation.id === war.defenderId);
     const overlord = getSubjectOverlord(world, war.defenderId);
     if (overlord && overlord !== playerId && defender?.subjectGovernment && war.startedAtFastTick >= defender.subjectGovernment.establishedAtFastTick &&
-      startDiplomaticWar(world, overlord, war.aggressorId, "defensive-alliance")) state.defensiveInterventions += 1;
+      startDiplomaticWar(world, overlord, war.aggressorId, "defensive-alliance")) {
+      state.defensiveInterventions += 1;
+      linkCalledWar(world, overlord, war.aggressorId, war);
+    }
   }
   // Allies defend the directly attacked state; defensive calls do not recurse.
   for (const war of [...world.wars]) {
@@ -362,7 +366,7 @@ export function updateDiplomaticCrises(world: WorldState): void {
       if (world.wars.filter((item) => item.nationAId === ally.id || item.nationBId === ally.id).length >= 2) continue;
       if (startDiplomaticWar(world, ally.id, war.aggressorId, "defensive-alliance")) {
         state.defensiveInterventions += 1;
-        const joined = findWar(world.wars, ally.id, war.aggressorId);
+        const joined = linkCalledWar(world, ally.id, war.aggressorId, war);
         if (joined) joined.callDepth = depth + 1;
       }
     }

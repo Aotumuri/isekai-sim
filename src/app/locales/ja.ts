@@ -28,6 +28,8 @@ export const JA_MESSAGES: Record<MessageKey, string> = {
   warsTitle: "進行中の戦争",
   warsEmpty: "今のところ平和です。",
   warHoldingsHint: "占領中の地区：侵攻側が{0}、防衛側が{1}",
+  warNominalAllies: "+{0}組参戦",
+  warNominalAlliesHint: "陸で接していない同盟国・派閥の名目上の参戦が{0}組あります。この戦争が終わると一緒に終わります",
   daysSuffix: "日",
   rankingHint: "全陸地に占める割合。行をクリックでその国を選択。",
   chronicleEmpty: "まだ出来事はありません。歴史が動くとここに見出しが出ます。",

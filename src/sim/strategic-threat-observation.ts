@@ -1,3 +1,4 @@
+import { isNominalWar } from "./called-wars";
 import type { NationId } from "../worldgen/nation";
 import { getControlledTopology } from "./ai-geography";
 import { getUnitCombatStrength } from "./unit-strength";
@@ -264,6 +265,8 @@ function collectNationFacts(world: WorldState): Map<NationId, MutableNationFacts
   }
   const warsByNation = new Map<NationId, number>();
   for (const war of world.wars) {
+    // Nominal alliance wars cannot be fought and do not tie a nation down.
+    if (isNominalWar(war)) continue;
     warsByNation.set(war.nationAId, (warsByNation.get(war.nationAId) ?? 0) + 1);
     warsByNation.set(war.nationBId, (warsByNation.get(war.nationBId) ?? 0) + 1);
   }

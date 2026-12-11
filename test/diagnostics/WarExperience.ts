@@ -84,7 +84,7 @@ function observeWars(state: WorldState, day: number): void {
 function openRecord(war: WarState, day: number, adjacent: Set<string>): WarRecord {
   const cause = war.cause ?? "unknown";
   return {
-    id: war.id, cause, called: CALLED_CAUSES.has(cause), parentId: null,
+    id: war.id, cause, called: CALLED_CAUSES.has(cause), parentId: war.parentWarId ?? null,
     adjacent: adjacent.has(pairKey(war.nationAId, war.nationBId)), startDay: day, endDay: null, maxOccupied: 0,
   };
 }

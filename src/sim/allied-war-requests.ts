@@ -1,3 +1,4 @@
+import { linkCalledWar } from "./called-wars";
 import { getManualGovernmentId } from "./player-nation";
 import type { NationId } from "../worldgen/nation";
 import type { WorldState } from "./world-state";
@@ -56,6 +57,7 @@ export function respondToAlliedWarRequest(world: WorldState, allyId: NationId, r
   }
   if (accept) {
     if (!startDiplomaticWar(world, allyId, request.enemyId, "allied-request")) return false;
+    linkCalledWar(world, allyId, request.enemyId, war);
     request.status = "accepted";
     const relation = getRelation(world, request.callerId, allyId); relation.trust = Math.min(100, relation.trust + 5);
   } else {

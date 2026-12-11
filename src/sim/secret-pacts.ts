@@ -1,4 +1,5 @@
 // Lets nations with a common rival sign hidden pacts that are honoured, or leak, when war breaks out.
+import { linkCalledWar } from "./called-wars";
 import { getRelation, hasTreaty } from "./diplomacy";
 import { startDiplomaticWar } from "./diplomatic-crises";
 import { getWeatherYear } from "./harvest-weather";
@@ -53,7 +54,7 @@ function honourOrLeak(world: WorldState, pact: SecretPact, year: number): void {
   const follower = leader === a ? b : a;
   if (leader && startDiplomaticWar(world, follower, pact.targetId, "defensive-alliance")) {
     // The joining war counts as an alliance call, so allies of both sides may be drawn in after it.
-    const joined = findWar(world.wars, follower, pact.targetId);
+    const joined = linkCalledWar(world, follower, pact.targetId, (warA ?? warB)!);
     if (joined) joined.callDepth = 1;
     reveal(world, pact, `Secret pact revealed: ${follower} honours its hidden pact with ${leader} and joins the war on ${pact.targetId}.`, [follower, leader]);
     return;
