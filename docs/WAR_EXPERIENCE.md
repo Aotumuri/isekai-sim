@@ -20,7 +20,7 @@ Allies, faction members, overlords and secret-pact partners that join a war get 
 | --- | --- |
 | No army left, or every district occupied | Partition: every province goes to the victors by war contribution |
 | Surrender score reached with 75% occupied, or 50% occupied after the capital fell in this war | Partition |
-| Surrender score reached otherwise | Cession: provinces at least half held by an enemy go to that enemy (at least the most-held one); a main victor 3 times stronger also makes the loser a subject; every war of the loser ends in peace |
+| Surrender score reached otherwise | Cession: provinces at least half held by an enemy go to that enemy (at least the most-held one), but only those that join the enemy's land without splitting the loser (`getPeaceBorderIssue`); a main victor 3 times stronger also makes the loser a subject; every war of the loser ends in peace |
 
 `WorldState.surrenderOutcomes` counts partitions, cessions and vassalizations.
 
@@ -34,6 +34,10 @@ flowchart TD
   V -->|no| PEACE[peace with every enemy]
   SUB --> PEACE
 ```
+
+### Enclaves
+
+Every 180 days `updateEnclaveAbsorption` (`src/sim/enclave-absorption.ts`) hands each enclave to the country around it. An enclave is a piece of a country with no coast, cut off from its capital, whose every foreign neighbour is one other country. It stays while the two are at war, and the player's own enclaves are never given away.
 
 ## Overseas campaigns
 
