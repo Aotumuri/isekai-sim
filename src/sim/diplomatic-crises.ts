@@ -1,4 +1,5 @@
 import { linkCalledWar } from "./called-wars";
+import { getEffectiveStrengthRatio } from "./war-odds";
 import { slowTicksToDays } from "./time";
 import { CRISIS_TRUCE_SLOW_TICKS } from "./diplomatic-time";
 import { adoptTerritorialClaim, deferTerritorialClaim, getWarTerritorialDemand, recordTerritorialClaimOutcome } from "./territorial-claim-objective";
@@ -55,7 +56,7 @@ function getEligibleCrisisRelation(world: WorldState, aggressorId: NationId, tar
   if (relation.crisis || world.time.slowTick < relation.cooldownUntilSlowTick) return;
   const exposure = world.strategicThreatObservation.exposures.find((item) =>
     item.observerNationId === aggressorId && item.threatNationId === targetId && (item.landAdjacent || item.sharedSeaComponent));
-  if (!exposure || !hasWarApproach(world, aggressorId, targetId) || getNationalMilitaryStrength(world, aggressorId) < Math.max(1, getNationalMilitaryStrength(world, targetId)) * 0.65) return;
+  if (!exposure || !hasWarApproach(world, aggressorId, targetId) || getEffectiveStrengthRatio(world, aggressorId, targetId) < 0.65) return;
   if ([...getDiplomacyState(world).relations.values()].some((item) => item.crisis?.aggressorId === aggressorId)) return;
   return relation;
 }
@@ -87,7 +88,7 @@ export function getUltimatumIssue(world: WorldState, aggressorId: NationId, targ
     item.observerNationId === aggressorId && item.threatNationId === targetId && (item.landAdjacent || item.sharedSeaComponent));
   if (!exposure) return { code: "no-contact" };
   if (!hasWarApproach(world, aggressorId, targetId)) return { code: "no-approach" };
-  if (getNationalMilitaryStrength(world, aggressorId) < Math.max(1, getNationalMilitaryStrength(world, targetId)) * 0.65) return { code: "weak" };
+  if (getEffectiveStrengthRatio(world, aggressorId, targetId) < 0.65) return { code: "weak" };
   if ([...getDiplomacyState(world).relations.values()].some((item) => item.crisis?.aggressorId === aggressorId)) return { code: "other-crisis" };
   const have = Math.floor(getInfluence(world, aggressorId, true));
   if (have < ULTIMATUM_INFLUENCE_COST) return { code: "influence", need: ULTIMATUM_INFLUENCE_COST, have };
@@ -291,7 +292,7 @@ export function updateDiplomaticCrises(world: WorldState): void {
       !canSettleTerritorialDemand(world, defender, attacker, crisis.regionIds))) {
       resolveCrisisPeacefully(world, attacker, defender, "territorial demand no longer valid"); continue;
     }
-    const ratio = getNationalMilitaryStrength(world, attacker) / Math.max(1, getNationalMilitaryStrength(world, defender));
+    const ratio = getEffectiveStrengthRatio(world, attacker, defender);
     if (ratio < 0.7 || world.capitalDefense.assessmentsByNationId.get(attacker)?.threatLevel === "critical") {
       resolveCrisisPeacefully(world, attacker, defender, "deterrence"); continue;
     }

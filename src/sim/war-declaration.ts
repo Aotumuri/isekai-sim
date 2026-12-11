@@ -1,3 +1,4 @@
+import { getWarOddsModifier } from "./war-odds";
 import { assessCampaignOpening } from "./war-campaign/opening-intent";
 import { getManualGovernmentId } from "./player-nation";
 import { assessMaritimeWarReadiness } from "./maritime-war-readiness";
@@ -110,7 +111,9 @@ export function assessWarIntent(world: WorldState, candidate: WarIntentCandidate
   if (!attacker || !target) return rejectedMissingAssessment(world, candidate);
   const attackerLand = attacker.power.landStrength;
   const targetLand = target.power.landStrength;
-  const strengthRatio = attackerLand / Math.max(1, targetLand);
+  // Research lead and sealift limits decide what the attacker can actually bring to bear.
+  const strengthRatio = attackerLand * getWarOddsModifier(world, candidate.aggressorId, candidate.targetNationId) /
+    Math.max(1, targetLand);
   const opportunity = clamp((strengthRatio - 0.65) * 32 +
     target.vulnerability.score * 0.22 + target.existingWars * 7 -
     Math.max(0, target.momentum.score) * 0.08, 0, 50);
