@@ -2012,7 +2012,9 @@ function updateBridgeheadStrategicAssessment(world: WorldState, campaign: Bridge
       objectiveScore = score;
     }
   }
-  const captured = [...current].filter((id) => !initial.has(id));
+  // Only districts held by occupation count; the flood fill also reaches the nation's own contiguous land.
+  const captured = [...current].filter((id) => !initial.has(id) &&
+    world.occupation.mesoById.get(id) === campaign.nationId && ownerById.get(id) === campaign.enemyNationId);
   campaign.regionsCaptured = captured.length;
   campaign.citiesCaptured = captured.filter((id) => mesoById.get(id)?.building === "city").length;
   campaign.portsCaptured = captured.filter((id) => mesoById.get(id)?.building === "port").length;
