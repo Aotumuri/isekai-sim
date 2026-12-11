@@ -84,41 +84,46 @@ export function attachPossessionFrontsCard(host: HTMLElement, world: WorldState)
     terms.title = tr("pcFrontTermsHint");
     terms.onclick = () => { selectMapNation(world, enemy); refresh(); };
     row.append(name, stance, share, peace, terms);
-    const summary = getPlayerWarSummaries(world).find((item) => item.enemyId === enemy);
-    if (summary) {
-      const stats = document.createElement("p");
-      stats.className = "possession-front-focus";
-      const trend = summary.trendDays > 0 && summary.trend !== 0 ? tr("pcWarTrend", summary.trend > 0 ? "+" : "−", Math.abs(summary.trend), summary.trendDays) : "";
-      stats.textContent = tr("pcWarStatus", summary.weHold, summary.theyHold, trend, Math.round(summary.ourLosses).toLocaleString(), Math.round(summary.theirLosses).toLocaleString(),
-        Math.round(summary.theirCollapse * 100), Math.round(summary.ourCollapse * 100));
-      stats.title = tr("pcWarStatusHint");
-      row.append(stats);
-    }
+    const stats = Object.assign(document.createElement("p"), { className: "possession-front-focus", title: tr("pcWarStatusHint") });
+    stats.dataset.stats = enemy;
+    row.append(stats);
     if (front.stance === "offensive") {
-      const focus = document.createElement("p");
-      focus.className = "possession-front-focus";
-      const odds = getThrustOdds(world, player, front, enemy);
-      focus.textContent = front.thrust && odds
-        ? tr("pcFrontThrust", districtName(front.thrust.targetId), odds.ratio >= 10 ? "10+" : odds.ratio.toFixed(1), tr(front.thrust.phase === "assemble" ? "pcFrontThrustAssemble" : "pcFrontThrustAttack"))
-        : tr("pcFrontNoThrust");
-      focus.title = tr("pcFrontThrustHint");
+      const focus = Object.assign(document.createElement("p"), { className: "possession-front-focus", title: tr("pcFrontThrustHint") });
+      focus.dataset.focus = enemy;
       row.append(focus);
     }
     return row;
+  };
+
+  /** Rewrites the live war and thrust lines in place, so the row's controls are never rebuilt under the pointer. */
+  const updateLiveText = (player: NonNullable<ReturnType<typeof getPlayerNation>>) => {
+    const summaries = getPlayerWarSummaries(world);
+    for (const stats of card.querySelectorAll<HTMLElement>("[data-stats]")) {
+      const summary = summaries.find((item) => item.enemyId === stats.dataset.stats);
+      const text = !summary ? "" : tr("pcWarStatus", summary.weHold, summary.theyHold,
+        summary.trendDays > 0 && summary.trend !== 0 ? tr("pcWarTrend", summary.trend > 0 ? "+" : "−", Math.abs(summary.trend), summary.trendDays) : "",
+        Math.round(summary.ourLosses).toLocaleString(), Math.round(summary.theirLosses).toLocaleString(),
+        Math.round(summary.theirCollapse * 100), Math.round(summary.ourCollapse * 100));
+      if (stats.textContent !== text) stats.textContent = text;
+      stats.hidden = text === "";
+    }
+    for (const focus of card.querySelectorAll<HTMLElement>("[data-focus]")) {
+      const enemy = focus.dataset.focus as NationId;
+      const front = getPlayerFront(player, enemy);
+      const odds = getThrustOdds(world, player, front, enemy);
+      const text = front.thrust && odds
+        ? tr("pcFrontThrust", districtName(front.thrust.targetId), odds.ratio >= 10 ? "10+" : odds.ratio.toFixed(1), tr(front.thrust.phase === "assemble" ? "pcFrontThrustAssemble" : "pcFrontThrustAttack"))
+        : tr("pcFrontNoThrust");
+      if (focus.textContent !== text) focus.textContent = text;
+    }
   };
 
   const update = () => {
     const player = getPlayerNation(world);
     if (!player) return;
     const enemies = getFrontEnemies(world, player);
-    const thrustKey = (enemy: NationId) => {
-      const front = getPlayerFront(player, enemy);
-      const odds = getThrustOdds(world, player, front, enemy);
-      const summary = getPlayerWarSummaries(world).find((item) => item.enemyId === enemy);
-      return `${front.thrust?.targetId}:${front.thrust?.phase}:${odds?.ratio.toFixed(1)}:${summary ? JSON.stringify(summary) : ""}`;
-    };
-    const key = `${enemies.map((enemy) => `${enemy}:${getPlayerFront(player, enemy).stance}:${getPlayerFront(player, enemy).commitment}:${thrustKey(enemy)}`).join(",")}:${player.autoCeasefire}:${status}:${tr("pcFrontsTitle")}`;
-    if (key === shown) return;
+    const key = `${enemies.map((enemy) => `${enemy}:${getPlayerFront(player, enemy).stance}:${getPlayerFront(player, enemy).commitment}`).join(",")}:${player.autoCeasefire}:${status}:${tr("pcFrontsTitle")}`;
+    if (key === shown) { updateLiveText(player); return; }
     shown = key;
     q("[data-title]").textContent = tr("pcFrontsTitle");
     q("[data-rows]").replaceChildren(...(enemies.length ? enemies.map(buildRow)
@@ -131,6 +136,7 @@ export function attachPossessionFrontsCard(host: HTMLElement, world: WorldState)
     q<HTMLInputElement>("[data-auto-ceasefire]").checked = player.autoCeasefire === true;
     q("[data-hint]").textContent = tr("pcFrontsHint");
     q("[data-status]").textContent = status;
+    updateLiveText(player);
   };
   return update;
 }
