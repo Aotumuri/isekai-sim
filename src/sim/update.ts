@@ -1,5 +1,6 @@
 import { updateCalledWarEndings } from "./called-wars";
 import { updateSealiftPrograms } from "./sealift-program";
+import { updateEnclaveAbsorption } from "./enclave-absorption";
 import { updateWarCampaigns } from "./war-campaign/update";
 import { updatePlayerNavalOrders } from "./player-naval-orders";
 import { updateResourceReparations } from "./resource-reparations";
@@ -305,6 +306,7 @@ export function stepSlowTick(world: WorldState, _dtMs: number): void {
   world.time.slowTick += 1;
   updateCalledWarEndings(world);
   updateSealiftPrograms(world);
+  updateEnclaveAbsorption(world);
   updateSubjectGovernments(world);
   updateExileGovernments(world);
   updateTerritorialClaims(world);
