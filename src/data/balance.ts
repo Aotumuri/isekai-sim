@@ -84,6 +84,8 @@ export const WORLD_BALANCE = {
       reactionMediumWeight: 0.35,
       landingValue: {
         port: 30,
+        // An open beach has no harbour to land supplies through.
+        beach: 12,
         capital: 75,
         strategicCity: 35,
         maritimeSupplySource: 45,

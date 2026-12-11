@@ -419,7 +419,7 @@ export interface AmphibiousOperationState {
   bridgeheadExpansionSamples: number;
 }
 
-export type AmphibiousTargetType = "capital" | "port" | "strategic-city";
+export type AmphibiousTargetType = "capital" | "port" | "beach" | "strategic-city";
 
 export function createAmphibiousOperationState(): AmphibiousOperationState {
   return { version: 0, nextOperationNumber: 0, nextCapabilityDemandNumber: 0,
@@ -485,7 +485,7 @@ export function queuePlayerLanding(
   if (!enemyId || unitCount > world.units.filter((unit) => unit.nationId === nationId && unit.domain === "land").length ||
     !isAtWar(nationId, enemyId, buildWarAdjacency(world.wars)) ||
     !isEffectivelyControlledPort(world, nationId, departure) ||
-    !isValidTargetPort(world, nationId, enemyId, destination)) return null;
+    !isValidLandingSite(world, nationId, enemyId, destination)) return null;
   if (world.amphibiousOperations.capabilityDemands.some((item) =>
     item.nationId === nationId && item.destinationPortId === destination && isActiveCapabilityDemand(item))) return null;
   const candidate = chooseCandidate(world, nationId, enemyId, [departure], [destination]);
@@ -510,7 +510,7 @@ function updatePlayerLanding(world: WorldState, demand: AmphibiousCapabilityDema
   const valid = player?.commandMode === "assisted" && player.landingPlanIds.has(demand.id) &&
     isAtWar(nationId, enemyNationId, buildWarAdjacency(world.wars)) &&
     isEffectivelyControlledPort(world, nationId, departurePortId) &&
-    isValidTargetPort(world, nationId, enemyNationId, destinationPortId);
+    isValidLandingSite(world, nationId, enemyNationId, destinationPortId);
   const candidate = valid
     ? chooseCandidate(world, nationId, enemyNationId, [departurePortId], [destinationPortId]) : null;
   if (!candidate) {
@@ -577,8 +577,8 @@ export function updateAmphibiousPlanning(world: WorldState): void {
     }
     const ownPorts = (portsByNation.get(demand.nationId) ?? [])
       .filter((id) => isEffectivelyControlledPort(world, demand.nationId, id));
-    const enemyPorts = (portsByNation.get(demand.enemyNationId) ?? [])
-      .filter((id) => isValidTargetPort(world, demand.nationId, demand.enemyNationId, id));
+    const enemyPorts = getLandingSites(world, demand.enemyNationId, portsByNation.get(demand.enemyNationId) ?? [])
+      .filter((id) => isValidLandingSite(world, demand.nationId, demand.enemyNationId, id));
     const committed = hasCompleteFleetLease(demand) && ownPorts.includes(demand.departurePortId);
     const opportunityValid = isAtWar(demand.nationId, demand.enemyNationId, warAdjacency) &&
       ownPorts.length > 0 && enemyPorts.length > 0 &&
@@ -622,7 +622,8 @@ export function updateAmphibiousPlanning(world: WorldState): void {
     let best: LandingCandidate | null = null;
     for (const enemyId of enemies) {
       if (campaignShouldStandDown(world, nation.id, enemyId)) continue;
-      const enemyPorts = (portsByNation.get(enemyId) ?? []).filter((id) => isValidTargetPort(world, nation.id, enemyId, id));
+      const enemyPorts = getLandingSites(world, enemyId, portsByNation.get(enemyId) ?? [])
+        .filter((id) => isValidLandingSite(world, nation.id, enemyId, id));
       if (enemyPorts.length === 0 || !isStrategicOpportunity(world, nation.id, enemyId)) continue;
       const candidate = chooseCandidate(world, nation.id, enemyId, ownPorts, enemyPorts, recentRejections);
       if (candidate && (!best || candidate.score > best.score)) best = candidate;
@@ -878,9 +879,12 @@ function chooseCandidate(world: WorldState, nationId: NationId, enemyId: NationI
     .flatMap((operation) => [operation.primaryTargetRegionId, ...operation.supportingTargetRegionIds]);
   if (world.settings?.warCampaignEnabled) friendlyObjectives.push(...getCampaignObjectives(world, nationId, enemyId));
   const candidates: LandingCandidate[] = [];
+  const isPort = (id: MesoRegionId) => mesoById.get(id)?.building === "port";
   for (const destination of [...destinations].sort((a, b) =>
     Number(!!world.settings?.warCampaignEnabled && friendlyObjectives.includes(b)) -
-      Number(!!world.settings?.warCampaignEnabled && friendlyObjectives.includes(a)) || compareIds(a, b)).slice(0, 8)) {
+      Number(!!world.settings?.warCampaignEnabled && friendlyObjectives.includes(a)) ||
+      Number(isPort(b)) - Number(isPort(a)) || compareIds(a, b)).slice(0, 12)) {
+    const port = isPort(destination);
     const estimate = estimateAssaultStrength(world, enemyId, destination, enemyUnits,
       averageRegionSpan, activeEnemyOperationUnits);
     const neighboringIds = neighborsById.get(destination) ?? [];
@@ -894,7 +898,7 @@ function chooseCandidate(world: WorldState, nationId: NationId, enemyId: NationI
     const expansionRegions = neighboringIds.filter((id) =>
       mesoById.get(id)?.type === "land" && getOwnerByMesoId(world).get(id) === enemyId).length;
     const value = WORLD_BALANCE.unit.amphibiousAssault.landingValue;
-    const strategicValue = value.port + (capitalCoast ? value.capital : 0) +
+    const strategicValue = (port ? value.port : value.beach) + (capitalCoast ? value.capital : 0) +
       (strategicCity ? value.strategicCity : 0) +
       (supplySource ? value.maritimeSupplySource : 0) +
       (estimate.immediateDefenderStrength === 0 ? value.weakDefense : 0) +
@@ -909,7 +913,7 @@ function chooseCandidate(world: WorldState, nationId: NationId, enemyId: NationI
         estimate.immediateDefenderStrength * risk.immediateDefenderPerStrength -
         estimate.reactionStrength * risk.reactionPerStrength -
         Math.max(0, route.length - 1) * risk.travelPerRouteSegment;
-      const reasons = ["enemy-port", ...(capitalCoast ? ["capital-coast"] : []),
+      const reasons = [port ? "enemy-port" : "open-beach", ...(capitalCoast ? ["capital-coast"] : []),
         ...(strategicCity ? ["strategic-city"] : []),
         ...(supplySource ? ["maritime-supply-source"] : []),
         ...(estimate.immediateDefenderStrength === 0 ? ["weak-coastal-defense"] : []),
@@ -920,7 +924,7 @@ function chooseCandidate(world: WorldState, nationId: NationId, enemyId: NationI
       const selectedReason = selectLandingReason({ capitalCoast, strategicCity, supplySource,
         weakDefense: estimate.immediateDefenderStrength === 0, nearbyFriendlyObjective,
         expansionRegions, reactionStrength: estimate.reactionStrength });
-      const targetTypes: AmphibiousTargetType[] = ["port",
+      const targetTypes: AmphibiousTargetType[] = [port ? "port" : "beach",
         ...(capitalCoast ? ["capital" as const] : []),
         ...(strategicCity ? ["strategic-city" as const] : [])];
       candidates.push({ nationId, enemyId, departure, destination, route,
@@ -1452,8 +1456,8 @@ function createOperation(world: WorldState, demand: AmphibiousCapabilityDemand, 
       destinationPortValid: candidate.kind === "bridgehead-reinforcement"
         ? world.amphibiousOperations.bridgeheadCampaigns.some((campaign) => campaign.id === demand.bridgeheadCampaignId &&
           campaign.status === "active") && (isEffectivelyControlledPort(world, candidate.nationId, candidate.destination) ||
-          isValidTargetPort(world, candidate.nationId, candidate.enemyId, candidate.destination))
-        : isValidTargetPort(world, candidate.nationId, candidate.enemyId, candidate.destination),
+          isValidLandingSite(world, candidate.nationId, candidate.enemyId, candidate.destination))
+        : isValidLandingSite(world, candidate.nationId, candidate.enemyId, candidate.destination),
       completeFleetLease: hasCompleteFleetLease(demand), activeOperationConflictCount,
       feasibilityAccepted: feasibility?.accepted ?? null,
     },
@@ -1567,7 +1571,7 @@ export function getAmphibiousOperationValidation(
   }
   const destinationValid = op.kind === "bridgehead-reinforcement"
     ? isValidReinforcementDestination(world, op)
-    : isValidTargetPort(world, op.nationId, op.enemyNationId, op.destinationPortId);
+    : isValidLandingSite(world, op.nationId, op.enemyNationId, op.destinationPortId);
   if (!destinationValid) failures.push("target-invalid");
   if ((phase === "ready" || phase === "voyage") &&
     !isStoredRouteValid(world, op.routeRegionIds, op.departurePortId, op.destinationPortId)) {
@@ -1889,7 +1893,7 @@ function reinforcementCandidate(
   const reinforcementPorts = [campaign.destinationPortId, ...campaign.operationalRegionIds]
     .filter((id, index, all) => all.indexOf(id) === index &&
       (isEffectivelyControlledPort(world, campaign.nationId, id) ||
-        isValidTargetPort(world, campaign.nationId, campaign.enemyNationId, id)));
+        isValidLandingSite(world, campaign.nationId, campaign.enemyNationId, id)));
   if (reinforcementPorts.length === 0) return null;
   const ports = (getPortTargetsByNation(world).get(campaign.nationId) ?? [])
     .filter((id) => !reinforcementPorts.includes(id) && isEffectivelyControlledPort(world, campaign.nationId, id));
@@ -2072,7 +2076,7 @@ function isValidReinforcementDestination(world: WorldState, operation: Amphibiou
   const campaign = world.amphibiousOperations.bridgeheadCampaigns.find((item) =>
     item.id === operation.bridgeheadCampaignId && item.status === "active");
   return !!campaign && (isEffectivelyControlledPort(world, operation.nationId, operation.destinationPortId) ||
-    isValidTargetPort(world, operation.nationId, operation.enemyNationId, operation.destinationPortId)) &&
+    isValidLandingSite(world, operation.nationId, operation.enemyNationId, operation.destinationPortId)) &&
     isAtWar(operation.nationId, operation.enemyNationId, buildWarAdjacency(world.wars));
 }
 
@@ -2232,7 +2236,7 @@ function evaluateRejectedOutcomes(world: WorldState): void {
     if (rejection.falsePositiveEvaluated || world.time.fastTick < rejection.estimatedCompletionTick) continue;
     rejection.falsePositiveEvaluated = true;
     if (isAtWar(rejection.nationId, rejection.enemyNationId, warAdjacency) &&
-      isValidTargetPort(world, rejection.nationId, rejection.enemyNationId, rejection.destinationPortId) &&
+      isValidLandingSite(world, rejection.nationId, rejection.enemyNationId, rejection.destinationPortId) &&
       isStrategicOpportunity(world, rejection.nationId, rejection.enemyNationId)) {
       world.amphibiousOperations.falsePositiveCount += 1;
     }
@@ -2503,8 +2507,39 @@ function releaseFleetLease(world: WorldState, demand: AmphibiousCapabilityDemand
   demand.initialAssemblyEtaTicks = 0;
   demand.readyAtTick = null;
 }
-function isValidTargetPort(world: WorldState, nationId: NationId, enemyId: NationId, id: MesoRegionId): boolean {
-  return getMesoById(world).get(id)?.building === "port" && getOwnerByMesoId(world).get(id) === enemyId && isAtWar(nationId, enemyId, buildWarAdjacency(world.wars));
+/** True when a district is an enemy port, or an enemy coast where troops can wade ashore. */
+function isValidLandingSite(world: WorldState, nationId: NationId, enemyId: NationId, id: MesoRegionId): boolean {
+  const region = getMesoById(world).get(id);
+  return !!region && region.type !== "sea" && (region.building === "port" || isCoastal(world, id)) &&
+    getOwnerByMesoId(world).get(id) === enemyId && isAtWar(nationId, enemyId, buildWarAdjacency(world.wars));
+}
+/** True when a land district touches the sea. */
+function isCoastal(world: WorldState, id: MesoRegionId): boolean {
+  const mesoById = getMesoById(world);
+  return (getNeighborsById(world).get(id) ?? []).some((neighbor) => mesoById.get(neighbor)?.type === "sea");
+}
+/** Most beaches beside the enemy's ports that a landing plan weighs. */
+const MAX_BEACH_SITES = 6;
+/**
+ * Enemy ports followed by the open beaches nearest its cities, where a landing may go ashore without a harbour.
+ *
+ * @param world World to read.
+ * @param enemyId Nation whose coast is searched.
+ * @param ports The enemy's ports.
+ */
+function getLandingSites(world: WorldState, enemyId: NationId, ports: readonly MesoRegionId[]): MesoRegionId[] {
+  const owners = getOwnerByMesoId(world);
+  const mesoById = getMesoById(world);
+  const neighbors = getNeighborsById(world);
+  const beaches: { id: MesoRegionId; urban: number }[] = [];
+  for (const region of world.mesoRegions) {
+    if (region.type === "sea" || region.building === "port" || owners.get(region.id) !== enemyId || !isCoastal(world, region.id)) continue;
+    const near = [region.id, ...(neighbors.get(region.id) ?? [])].map((id) => mesoById.get(id)?.building);
+    const urban = Number(near.includes("capital")) * 2 + Number(near.includes("city"));
+    beaches.push({ id: region.id, urban });
+  }
+  beaches.sort((a, b) => b.urban - a.urban || compareIds(a.id, b.id));
+  return [...ports, ...beaches.slice(0, MAX_BEACH_SITES).map((beach) => beach.id)];
 }
 function isStoredRouteValid(world: WorldState, route: readonly MesoRegionId[], departure: MesoRegionId, destination: MesoRegionId): boolean {
   if (route.length < 2 || route[0] !== departure || route.at(-1) !== destination) return false;
